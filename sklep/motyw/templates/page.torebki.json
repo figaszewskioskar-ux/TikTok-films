@@ -1,1 +1,1 @@
-{ "sections": { "panel": { "type": "torebki-panel", "settings": {} } }, "order": ["panel"] }
+{ "layout": "torebki", "sections": { "panel": { "type": "torebki-panel", "settings": {} } }, "order": ["panel"] }
