@@ -1,108 +1,153 @@
-{%- comment -%} Prywatny panel inwestycji torebkowej. Logowanie: konta figaa i nicole (w kodzie są tylko skróty haseł SHA-256). Dane zapisywane w przeglądarce (localStorage) + eksport/import kopii. {%- endcomment -%}
+{%- comment -%} Prywatny panel inwestycji torebkowej. 3 zakładki: Panel (zysk), Na stanie (+ Dodaj, Sprzedana), Sprzedane. Logowanie: konta figaa i nicole (w kodzie tylko skróty SHA-256). Dane w przeglądarce (localStorage) + kopia JSON. {%- endcomment -%}
 <style>
-  .tb{--bg:#140F14;--card:#1F1820;--card2:#2A2029;--ink:#F7EEF2;--mut:#B9A9B2;--pink:#F2A7C3;--gold:#E8C27A;--green:#6FD3A0;--red:#FF7B8A;--line:rgba(255,255,255,.09);background:radial-gradient(1200px 600px at 10% -10%,#3A1F33 0,transparent 60%),var(--bg);color:var(--ink);min-height:100vh;padding:24px 16px 80px;font-family:'DM Sans',system-ui,sans-serif}
-  .tb *{box-sizing:border-box}.tb-wrap{max-width:1100px;margin:0 auto}
-  .tb h1{font-family:'UnifrakturMaguntia',serif;font-weight:400;font-size:clamp(44px,11vw,76px);margin:0;letter-spacing:.5px;line-height:1}
-  .tb h2,.tb .tb-k b,.tb button{font-family:'DM Sans',system-ui,sans-serif}
-  .tb-hero{position:relative;overflow:hidden;text-align:center;border-radius:26px;padding:34px 18px 26px;margin-bottom:16px;background:radial-gradient(120% 140% at 50% 0%,#F8C9DB 0,#E58BB0 45%,#9C3A68 100%);color:#2A0E1C;box-shadow:0 18px 50px rgba(229,139,176,.25)}
-  .tb-hero:before{content:'';position:absolute;inset:10px;border:1.5px solid rgba(255,255,255,.55);border-radius:18px;pointer-events:none}
-  .tb-hero h1{color:#2A0E1C;text-shadow:0 2px 0 rgba(255,255,255,.35)}.tb-hero .crown{font-size:26px;letter-spacing:6px;opacity:.85}.tb-hero p{margin:8px 0 0;font-size:15px;color:#4A1A30;font-weight:500;letter-spacing:.3px}
-  .tb-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.tb-top span{color:var(--mut);font-size:13px}
-  .tb h1 em{color:var(--pink);font-style:italic}.tb .sub{color:var(--mut);margin:0 0 22px}
-  .tb-kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}@media(min-width:760px){.tb-kpi{grid-template-columns:repeat(4,1fr)}}
-  .tb-k{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}.tb-k b{display:block;font-size:clamp(20px,4.6vw,30px);font-weight:800;margin-top:4px}.tb-k span{color:var(--mut);font-size:13px}
-  .tb-k.big{background:linear-gradient(135deg,#3A1F33,#24182A);border-color:rgba(242,167,195,.35)}.pos{color:var(--green)}.neg{color:var(--red)}
-  .tb-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:16px}.tb-card h2{font-size:18px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
-  .tb-add{display:grid;gap:10px;grid-template-columns:1fr}@media(min-width:760px){.tb-add{grid-template-columns:2fr 1fr 1fr auto}}
-  .tb label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}.tb input,.tb select{width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px}
-  .tb button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px}.tb .btn{background:var(--pink);color:#2A1020}.tb .ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-  .tb-swatches{display:flex;flex-wrap:wrap;gap:8px}.sw{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 6px;font-size:14px;cursor:pointer;color:var(--ink)}.sw.on{border-color:var(--pink);box-shadow:0 0 0 2px rgba(242,167,195,.35)}
-  .dot{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.25)}
-  .tb-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chip{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}.chip.on{background:var(--pink);color:#2A1020;border-color:var(--pink)}
-  .tb-list{display:grid;gap:10px}.it{display:grid;grid-template-columns:auto 1fr;gap:12px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px}
-  .it .dot{width:40px;height:40px}.it h3{margin:0;font-size:16px}.it .meta{color:var(--mut);font-size:12px;margin:2px 0 8px}
-  .st{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.st button{padding:6px 10px;font-size:12px;border-radius:999px;background:transparent;color:var(--mut);border:1px solid var(--line)}.st button.on{color:#1A1016;border-color:transparent}
-  .st button[data-s=wdrodze].on{background:#9BB8FF}.st button[data-s=stan].on{background:var(--gold)}.st button[data-s=wystawiona].on{background:#C9A7FF}.st button[data-s=rezerwacja].on{background:#FFB37A}.st button[data-s=sprzedana].on{background:var(--green)}
-  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row>div{min-width:0}.row input{padding:8px 10px;font-size:15px;min-width:0}.res{margin-top:8px;font-weight:800}
-  .del{background:transparent!important;color:var(--mut)!important;padding:4px 8px!important;font-size:12px!important;float:right}
-  table.tb-t{width:100%;border-collapse:collapse;font-size:14px}.tb-t th,.tb-t td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}.tb-t th:first-child,.tb-t td:first-child{text-align:left}.tb-t th{color:var(--mut);font-weight:600;font-size:12px}
-  .tb-scroll{overflow-x:auto}.tb-tools{display:flex;gap:8px;flex-wrap:wrap}.note{color:var(--mut);font-size:12px;margin-top:10px}
-  .tb-gate{max-width:460px;margin:12vh auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 22px}.tb-gate a{display:inline-block;margin-top:14px;background:var(--pink);color:#2A1020;padding:12px 22px;border-radius:12px;font-weight:800;text-decoration:none}
-  .empty{color:var(--mut);text-align:center;padding:20px}
-  .ph{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.18);background:#000}.ph.big{width:84px;height:96px;border-radius:14px}
-  .sw{padding:5px 12px 5px 5px}.sw .ph{width:44px;height:44px}.tb-gate input{text-align:left}
+  .tb{--bg:#140F14;--card:#1F1820;--card2:#2A2029;--ink:#F7EEF2;--mut:#B9A9B2;--pink:#F2A7C3;--gold:#E8C27A;--green:#6FD3A0;--red:#FF7B8A;--line:rgba(255,255,255,.09);background:radial-gradient(1200px 600px at 10% -10%,#3A1F33 0,transparent 60%),var(--bg);color:var(--ink);min-height:100vh;padding:18px 16px 60px;font-family:'DM Sans',system-ui,sans-serif}
+  .tb *{box-sizing:border-box}.tb-wrap{max-width:720px;margin:0 auto}
+  .tb h1{font-family:'UnifrakturMaguntia',serif;font-weight:400;font-size:clamp(40px,10vw,64px);margin:0;letter-spacing:.5px;line-height:1}
+  .tb button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px}
+  .tb .btn{background:var(--pink);color:#2A1020}.tb .ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+  .tb-hero{position:relative;text-align:center;border-radius:24px;padding:24px 16px 18px;margin-bottom:14px;background:radial-gradient(120% 140% at 50% 0%,#F8C9DB 0,#E58BB0 45%,#9C3A68 100%);color:#2A0E1C;box-shadow:0 18px 50px rgba(229,139,176,.22)}
+  .tb-hero:before{content:'';position:absolute;inset:8px;border:1.5px solid rgba(255,255,255,.55);border-radius:17px;pointer-events:none}
+  .tb-hero h1{color:#2A0E1C;text-shadow:0 2px 0 rgba(255,255,255,.35)}.tb-hero .crown{font-size:22px;opacity:.85}.tb-hero p{margin:6px 0 0;font-size:14px;color:#4A1A30;font-weight:500}
+  .tb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.tb-top span{color:var(--mut);font-size:13px}.tb-top button{padding:7px 12px;font-size:13px}
+  .tb-tabs{position:sticky;top:8px;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(31,24,32,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:14px}
+  .tb-tabs button{background:transparent;color:var(--mut);padding:10px 4px;font-size:14px;border-radius:12px}.tb-tabs button.on{background:var(--pink);color:#2A1020}
+  .tb-tabs b{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.1);font-size:12px}.tb-tabs .on b{background:rgba(42,16,32,.15)}
+  .tb-kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  .tb-k{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}.tb-k span{color:var(--mut);font-size:13px}.tb-k b{display:block;font-size:clamp(20px,5.4vw,28px);font-weight:800;margin-top:4px}
+  .tb-k.big{grid-column:1/-1;background:linear-gradient(135deg,#3A1F33,#24182A);border-color:rgba(242,167,195,.35);text-align:center}.tb-k.big b{font-size:clamp(32px,9vw,44px)}
+  .pos{color:var(--green)}.neg{color:var(--red)}
+  .tb-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}.tb-card h2{font-size:17px;margin:0 0 12px}
+  .tb-head{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 12px}.tb-head h2{margin:0;font-size:18px}.tb-head .btn{padding:8px 14px;font-size:14px;border-radius:999px}
+  .ph{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.18);background:#000}.ph.big{width:72px;height:84px;border-radius:14px}
+  .it{display:flex;gap:12px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+  .it .tx{flex:1;min-width:0}.it h3{margin:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .meta{color:var(--mut);font-size:12px;margin-top:3px}.it .pr{font-weight:800;font-size:15px;margin-top:4px}
+  .it .act{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.it .act button{padding:7px 12px;font-size:13px;border-radius:999px}.it .sell{background:var(--green);color:#0E2418}
+  .lnk{background:transparent!important;color:var(--mut)!important;padding:2px 4px!important;font-size:12px!important;font-weight:500!important}
+  .empty{color:var(--mut);text-align:center;padding:26px 10px;font-size:14px}
+  .rank{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.rank:last-child{border:0}.rank .n{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2A1A06;font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+  .rank .tx{flex:1;min-width:0}.rank .tx div{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rank .tx small{color:var(--mut);font-size:12px}.rank b{font-size:16px}
+  .cl{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.cl:last-child{border:0}.cl .tx{flex:1;min-width:0}.cl .tx div{font-size:14px;font-weight:700}.cl .tx small{color:var(--mut);font-size:12px}
+  .cl .z{text-align:right}.cl .z b{display:block;font-size:15px}.cl .z small{color:var(--mut);font-size:11px}
+  .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:3px}
+  .tb-tools{display:flex;gap:8px;flex-wrap:wrap}.tb-tools button,.tb-tools label{padding:9px 12px;font-size:13px}.note{color:var(--mut);font-size:12px;margin:10px 0 0}
+  .tb-gate{max-width:440px;margin:6vh auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 20px}
+  .tb label.f{font-size:12px;color:var(--mut);display:block;margin-bottom:4px;text-align:left}
+  .tb input[type=text],.tb input[type=password],.tb input[type=number],.tb input:not([type]){width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;font-family:inherit}
+  .sheet{position:fixed;inset:0;z-index:50;background:rgba(10,6,10,.7);display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+  .sheet .box{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:18px 16px 22px;animation:up .2s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sheet h3{margin:0 0 4px;font-size:19px}.sheet .sub2{color:var(--mut);font-size:13px;margin:0 0 14px}
+  .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  .pick button{display:flex;align-items:center;gap:8px;background:var(--card2);border:1.5px solid var(--line);color:var(--ink);padding:6px;font-size:13px;font-weight:600;text-align:left;border-radius:14px;min-width:0}.pick button span{overflow:hidden;text-overflow:ellipsis}
+  .pick button.on{border-color:var(--pink);box-shadow:0 0 0 2px rgba(242,167,195,.3)}
+  .sbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}.sbtns button{padding:14px;font-size:16px}
+  .live{margin-top:10px;font-weight:800;font-size:16px;text-align:center;min-height:22px}
 </style>
 <div class="tb"><div class="tb-wrap">
-  <div class="tb-gate" id="tbLogin"><div class="tb-hero" style="margin:-10px -6px 18px"><div class="crown">♛</div><h1>{{ section.settings.heading | escape }}</h1><p>panel prywatny</p></div><p class="sub">Zaloguj się, żeby zobaczyć panel.</p>
-    <form id="tbForm" autocomplete="on" style="display:grid;gap:10px;text-align:left"><div><label for="tbU">Login</label><input id="tbU" name="username" autocomplete="username" autocapitalize="none" required></div><div><label for="tbP">Hasło</label><input id="tbP" name="password" type="password" autocomplete="current-password" required></div><label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:2px 0 4px;cursor:pointer"><input type="checkbox" id="tbRem" checked style="width:20px;height:20px;accent-color:#F2A7C3">Zapamiętaj mnie na tym telefonie</label><button class="btn" type="submit">Zaloguj</button><p id="tbErr" class="neg" style="margin:0;min-height:20px;font-size:14px"></p></form></div>
+  <div class="tb-gate" id="tbLogin"><div class="tb-hero" style="margin:-6px -4px 16px"><div class="crown">♛</div><h1>{{ section.settings.heading | escape }}</h1><p>panel prywatny</p></div>
+    <form id="tbForm" autocomplete="on" style="display:grid;gap:10px;text-align:left"><div><label class="f" for="tbU">Login</label><input id="tbU" name="username" autocomplete="username" autocapitalize="none" required></div><div><label class="f" for="tbP">Hasło</label><input id="tbP" name="password" type="password" autocomplete="current-password" required></div><label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin:2px 0 4px"><input type="checkbox" id="tbRem" checked style="width:20px;height:20px;accent-color:#F2A7C3">Zapamiętaj mnie na tym telefonie</label><button class="btn" type="submit">Zaloguj</button><p id="tbErr" class="neg" style="margin:0;min-height:20px;font-size:14px"></p></form></div>
+
   <div id="tbApp" hidden>
-  <div class="tb-top"><span id="tbWho"></span><button class="ghost" type="button" id="tbOut" style="padding:7px 12px;font-size:13px">Wyloguj</button></div>
-  <div class="tb-hero"><div class="crown">♛</div><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.subheading | escape }}</p></div>
-  <div class="tb-kpi" id="tbKpi"></div>
+    <div class="tb-top"><span id="tbWho"></span><button class="ghost" type="button" id="tbOut">Wyloguj</button></div>
+    <div class="tb-hero"><div class="crown">♛</div><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.subheading | escape }}</p></div>
+    <div class="tb-tabs" id="tbTabs"></div>
 
-  <div class="tb-card"><h2>Dodaj torebkę</h2>
-    <label>Wybierz kolor</label><div class="tb-swatches" id="tbSw"></div>
-    <button class="btn" id="tbAddBtn" type="button" style="width:100%;margin-top:14px;font-size:17px;padding:14px">+ Dodaj</button>
-    <p class="note" id="tbAdded" style="text-align:center;min-height:16px"></p>
+    <section data-tab="panel">
+      <div class="tb-kpi" id="tbKpi"></div>
+      <div class="tb-card"><h2>🏆 Największy zysk</h2><div id="tbTop"></div></div>
+      <div class="tb-card"><h2>🎨 Według koloru</h2><div id="tbColors"></div></div>
+      <div class="tb-card"><h2>💾 Kopia zapasowa</h2>
+        <div class="tb-tools"><button class="ghost" id="tbExp" type="button">Pobierz kopię</button><button class="ghost" id="tbCsv" type="button">Excel (CSV)</button><label class="ghost" style="margin:0;border-radius:12px;cursor:pointer;font-weight:700;display:inline-block">Wczytaj kopię<input type="file" id="tbImp" accept="application/json" hidden></label></div>
+        <p class="note">Dane zapisują się w tej przeglądarce. Kopia przenosi je na inny telefon.</p></div>
+    </section>
+    <section data-tab="stan" hidden>
+      <div class="tb-head"><h2>Na stanie</h2><button class="btn" type="button" id="tbAddOpen">+ Dodaj</button></div>
+      <div id="tbStan"></div>
+    </section>
+    <section data-tab="sprzedane" hidden>
+      <div class="tb-head"><h2>Sprzedane</h2><span id="tbSoldSum" style="font-weight:800"></span></div>
+      <div id="tbSold"></div>
+    </section>
   </div>
 
-  <div class="tb-card"><h2>👜 Torebki</h2>
-    <div class="tb-filters" id="tbF"></div>
-    <div class="tb-list" id="tbList"></div>
-  </div>
-
-  <div class="tb-card"><h2>🎨 Według koloru</h2><div class="tb-scroll"><table class="tb-t" id="tbColors"></table></div></div>
-
-  <div class="tb-card"><h2>💾 Kopia zapasowa</h2>
-    <div class="tb-tools"><button class="ghost" id="tbExp" type="button">Pobierz kopię (JSON)</button><button class="ghost" id="tbCsv" type="button">Eksport do Excela (CSV)</button><label class="ghost" style="margin:0;display:inline-block;padding:11px 16px;border-radius:12px;cursor:pointer;color:var(--ink);font-weight:700;font-size:15px">Wczytaj kopię<input type="file" id="tbImp" accept="application/json" hidden></label></div>
-    <p class="note">Dane zapisują się w tej przeglądarce. Rób kopię co jakiś czas i wczytaj ją na innym telefonie lub komputerze.</p>
-  </div>
+  <div class="sheet" id="tbSheet" hidden><div class="box" id="tbBox"></div></div>
   <script type="application/json" id="tbCfg">{"price": {{ section.settings.price | json }}, "colors": {{ section.settings.colors | json }}, "salt": "989e98fbf67b2e9a", "users": {"figaa": "0da3fa1a89b28ac4e4aa9df95f5056d29e4dc127d907b2ae5a58756d090c19b1", "nicole": "780ed16f24b46b1f00a947dad404605356914dbeb0dede746a46f2c196707f3d"}, "photos": ["{% render 'torebki-f1' %}","{% render 'torebki-f2' %}","{% render 'torebki-f3' %}","{% render 'torebki-f4' %}","{% render 'torebki-f5' %}","{% render 'torebki-f6' %}","{% render 'torebki-f7' %}"]}</script>
   <script>
   (function(){
     const cfg = JSON.parse(document.getElementById('tbCfg').textContent);
-    const COLORS = String(cfg.colors || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [n, a, b] = l.split('|').map(s => (s || '').trim()); return { n, a: a || '#888', b: b || a || '#888', f: (cfg.photos || [])[(parseInt((l.split('|')[3] || '0'), 10) || 0) - 1] || '' }; });
-    const ST = [['stan','Na stanie'],['sprzedana','Sprzedana']];
-    const zl = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
-    let user = '', KEY = '', items = [];
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
-    const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(b => b.toString(16).padStart(2, '0')).join('');
-    function start(u) { user = u; KEY = 'torebki_v2_' + u; try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; } items.forEach(i => { if (i.status !== 'sprzedana') i.status = 'stan'; }); document.getElementById('tbLogin').hidden = true; document.getElementById('tbApp').hidden = false; document.getElementById('tbWho').textContent = 'Zalogowano: ' + u; render(); }
-    let pick = COLORS[0] ? COLORS[0].n : '', filt = 'all';
-    document.getElementById('tbForm').addEventListener('submit', async e => { e.preventDefault(); const u = document.getElementById('tbU').value.trim().toLowerCase(), p = document.getElementById('tbP').value; const h = await sha(cfg.salt + '|' + u + '|' + p); if (cfg.users[u] && cfg.users[u] === h) { const rem = document.getElementById('tbRem').checked; try { (rem ? localStorage : sessionStorage).setItem('torebki_sesja', u); } catch (x) {} if (rem && window.PasswordCredential) { try { navigator.credentials.store(new PasswordCredential({ id: u, password: p, name: u })).catch(() => {}); } catch (x) {} } start(u); } else { document.getElementById('tbErr').textContent = 'Zły login lub hasło.'; } });
-    document.getElementById('tbOut').addEventListener('click', () => { try { localStorage.removeItem('torebki_sesja'); sessionStorage.removeItem('torebki_sesja'); } catch (x) {} location.reload(); });
+    const COLORS = String(cfg.colors || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split('|').map(s => (s || '').trim()); return { n: p[0], a: p[1] || '#888', b: p[2] || p[1] || '#888', f: (cfg.photos || [])[(parseInt(p[3] || '0', 10) || 0) - 1] || '' }; });
+    const PRICE = +cfg.price || 240;
     const $ = id => document.getElementById(id);
-    const col = n => COLORS.find(c => c.n === n) || { a: '#888', b: '#555' };
-    const dot = (n, big) => { const c = col(n); return c.f ? `<img class="ph${big ? ' big' : ''}" src="${c.f}" alt="${esc(n)}" loading="lazy">` : `<span class="dot" style="background:linear-gradient(135deg,${c.a} 50%,${c.b} 50%)"></span>`; };
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-    const profit = it => it.status === 'sprzedana' ? (+it.sold || 0) - (+it.cost || 0) : 0;
-    function swatches() { $('tbSw').innerHTML = COLORS.map(c => `<button type="button" class="sw ${c.n === pick ? 'on' : ''}" data-n="${esc(c.n)}">${dot(c.n)}${esc(c.n)}</button>`).join(''); }
-    function kpi() { const spent = items.reduce((a, i) => a + (+i.cost || 0), 0), sold = items.filter(i => i.status === 'sprzedana'), rev = sold.reduce((a, i) => a + (+i.sold || 0), 0), net = sold.reduce((a, i) => a + profit(i), 0), stock = items.length - sold.length;
-      $('tbKpi').innerHTML = [
-        ['Wydałam na torebki', zl(spent), ''], ['Sprzedałam za', zl(rev), ''], ['Zysk na czysto', zl(net), net >= 0 ? 'pos' : 'neg', 'big'], ['Na stanie / sprzedane', stock + ' / ' + sold.length + ' szt.', '']
-      ].map(([l, v, c, b]) => `<div class="tb-k ${b || ''}"><span>${l}</span><b class="${c}">${v}</b></div>`).join(''); }
-    function filters() { const cnt = s => s === 'all' ? items.length : items.filter(i => i.status === s).length; $('tbF').innerHTML = [['all', 'Wszystkie']].concat(ST).map(([k, l]) => `<button type="button" class="chip ${filt === k ? 'on' : ''}" data-f="${k}">${l} (${cnt(k)})</button>`).join(''); }
-    function list() { const arr = items.map((it, idx) => ({ it, idx })).filter(o => filt === 'all' || o.it.status === filt).reverse();
-      $('tbList').innerHTML = arr.length ? arr.map(({ it, idx }) => { const p = profit(it); return `<div class="it" data-i="${idx}">${dot(it.color, 1)}<div><button type="button" class="del" data-act="del">usuń</button><h3>${esc(it.color)} <small style="color:var(--mut);font-weight:400">#${it.nr}</small></h3><div class="meta">kupiona ${esc(it.date)} · ${zl(it.cost)}${it.soldDate ? ' · sprzedana ' + esc(it.soldDate) : ''}</div>
-        <div class="st">${ST.map(([k, l]) => `<button type="button" data-s="${k}" class="${it.status === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <div class="row"><div><label>Kupiłam za</label><input type="number" step="0.01" inputmode="decimal" data-k="cost" value="${esc(it.cost)}"></div><div><label>Sprzedałam za</label><input type="number" step="0.01" inputmode="decimal" data-k="sold" value="${esc(it.sold || '')}" placeholder="—"></div></div>
-        ${it.status === 'sprzedana' ? `<div class="res ${p >= 0 ? 'pos' : 'neg'}">Zysk na czysto: ${zl(p)}</div>` : ''}</div></div>`; }).join('') : '<div class="empty">Brak torebek w tym widoku. Dodaj pierwszy zakup powyżej.</div>'; }
-    function colors() { const rows = COLORS.map(c => { const g = items.filter(i => i.color === c.n), s = g.filter(i => i.status === 'sprzedana'); return { c, n: g.length, s: s.length, st: g.length - s.length, cost: g.reduce((a, i) => a + (+i.cost || 0), 0), net: s.reduce((a, i) => a + profit(i), 0) }; }).filter(r => r.n);
-      $('tbColors').innerHTML = '<tr><th>Kolor</th><th>Kupione</th><th>Sprzedane</th><th>Na stanie</th><th>Wydane</th><th>Zysk</th></tr>' + (rows.length ? rows.map(r => `<tr><td style="display:flex;align-items:center;gap:8px">${dot(r.c.n)}${esc(r.c.n)}</td><td>${r.n}</td><td>${r.s}</td><td>${r.st}</td><td>${zl(r.cost)}</td><td class="${r.net >= 0 ? 'pos' : 'neg'}">${zl(r.net)}</td></tr>`).join('') : '<tr><td colspan="6" class="empty">Jeszcze nic.</td></tr>'); }
-    const render = () => { swatches(); kpi(); filters(); list(); colors(); };
-    $('tbSw').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; pick = b.dataset.n; swatches(); });
-    $('tbAddBtn').addEventListener('click', () => { const nr = items.reduce((m, i) => Math.max(m, i.nr || 0), 0) + 1; items.push({ nr, color: pick, date: new Date().toISOString().slice(0, 10), cost: +cfg.price || 240, status: 'stan', sold: '' }); save(); filt = 'all'; render(); $('tbAdded').textContent = 'Dodano: ' + pick + ' (#' + nr + ')'; });
-    $('tbF').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; filt = b.dataset.f; filters(); list(); });
-    $('tbList').addEventListener('click', e => { const card = e.target.closest('.it'); if (!card) return; const it = items[+card.dataset.i]; const sb = e.target.closest('[data-s]'); if (sb) { it.status = sb.dataset.s; if (it.status === 'sprzedana' && !it.soldDate) it.soldDate = new Date().toISOString().slice(0, 10); if (it.status !== 'sprzedana') it.soldDate = ''; save(); render(); return; } if (e.target.closest('[data-act=del]') && confirm('Usunąć tę torebkę z listy?')) { items.splice(+card.dataset.i, 1); save(); render(); } });
-    $('tbList').addEventListener('change', e => { const inp = e.target.closest('[data-k]'); if (!inp) return; const it = items[+e.target.closest('.it').dataset.i]; it[inp.dataset.k] = inp.dataset.k === 'note' ? inp.value : inp.value; save(); kpi(); colors(); list(); });
+    const zl = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('pl-PL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' zł';
+    const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    const pd = s => s ? String(s).split('-').reverse().join('.') : '';
+    const col = n => COLORS.find(c => c.n === n) || { n, a: '#888', b: '#555', f: '' };
+    const img = (n, big) => { const c = col(n); return c.f ? `<img class="ph${big ? ' big' : ''}" src="${c.f}" alt="${esc(n)}" loading="lazy">` : `<span class="ph${big ? ' big' : ''}" style="background:linear-gradient(135deg,${c.a} 50%,${c.b} 50%)"></span>`; };
+    const profit = it => (+it.sold || 0) - (+it.cost || 0);
+    const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(b => b.toString(16).padStart(2, '0')).join('');
+    let KEY = '', items = [], tab = 'panel';
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+    const stock = () => items.filter(i => i.status !== 'sprzedana');
+    const soldL = () => items.filter(i => i.status === 'sprzedana');
+
+    function start(u) { KEY = 'torebki_v2_' + u; try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; } items.forEach(i => { if (i.status !== 'sprzedana') i.status = 'stan'; }); try { tab = sessionStorage.getItem('torebki_tab') || 'panel'; } catch (e) {} $('tbLogin').hidden = true; $('tbApp').hidden = false; $('tbWho').textContent = 'Zalogowano: ' + u; render(); }
+    $('tbForm').addEventListener('submit', async e => { e.preventDefault(); const u = $('tbU').value.trim().toLowerCase(), p = $('tbP').value; const h = await sha(cfg.salt + '|' + u + '|' + p); if (cfg.users[u] && cfg.users[u] === h) { const rem = $('tbRem').checked; try { (rem ? localStorage : sessionStorage).setItem('torebki_sesja', u); } catch (x) {} if (rem && window.PasswordCredential) { try { navigator.credentials.store(new PasswordCredential({ id: u, password: p, name: u })).catch(() => {}); } catch (x) {} } start(u); } else { $('tbErr').textContent = 'Zły login lub hasło.'; } });
+    $('tbOut').addEventListener('click', () => { try { localStorage.removeItem('torebki_sesja'); sessionStorage.removeItem('torebki_sesja'); } catch (x) {} location.reload(); });
+
+    function tabs() { const T = [['panel', 'Panel', ''], ['stan', 'Na stanie', stock().length], ['sprzedane', 'Sprzedane', soldL().length]];
+      $('tbTabs').innerHTML = T.map(([k, l, n]) => `<button type="button" data-t="${k}" class="${tab === k ? 'on' : ''}">${l}${n !== '' ? `<b>${n}</b>` : ''}</button>`).join('');
+      document.querySelectorAll('.tb section[data-tab]').forEach(s => s.hidden = s.dataset.tab !== tab); }
+    function panel() { const all = items, S = soldL(), spent = all.reduce((a, i) => a + (+i.cost || 0), 0), rev = S.reduce((a, i) => a + (+i.sold || 0), 0), net = S.reduce((a, i) => a + profit(i), 0), st = stock();
+      $('tbKpi').innerHTML = `<div class="tb-k big"><span>Zysk na czysto</span><b class="${net >= 0 ? 'pos' : 'neg'}">${zl(net)}</b></div>
+        <div class="tb-k"><span>Wydałam na torebki</span><b>${zl(spent)}</b></div><div class="tb-k"><span>Sprzedałam za</span><b>${zl(rev)}</b></div>
+        <div class="tb-k"><span>Na stanie</span><b>${st.length} szt.</b></div><div class="tb-k"><span>Sprzedane</span><b>${S.length} szt.</b></div>`;
+      const top = S.slice().sort((a, b) => profit(b) - profit(a)).slice(0, 5);
+      $('tbTop').innerHTML = top.length ? top.map((it, k) => `<div class="rank"><span class="n">${k + 1}</span>${img(it.color)}<div class="tx"><div>${esc(it.color)}</div><small>${zl(it.cost)} → ${zl(it.sold)}${it.soldDate ? ' · ' + pd(it.soldDate) : ''}</small></div><b class="${profit(it) >= 0 ? 'pos' : 'neg'}">${profit(it) >= 0 ? '+' : ''}${zl(profit(it))}</b></div>`).join('') : '<div class="empty">Jeszcze nic nie sprzedane.</div>';
+      const rows = COLORS.map(c => { const g = all.filter(i => i.color === c.n), s = g.filter(i => i.status === 'sprzedana'); return { c, n: g.length, s: s.length, st: g.length - s.length, net: s.reduce((a, i) => a + profit(i), 0) }; }).filter(r => r.n).sort((a, b) => b.net - a.net);
+      const mx = Math.max(1, ...rows.map(r => Math.abs(r.net)));
+      $('tbColors').innerHTML = rows.length ? rows.map(r => `<div class="cl">${img(r.c.n)}<div class="tx"><div>${esc(r.c.n)}</div><small>kupione ${r.n} · sprzedane ${r.s} · na stanie ${r.st}</small><div class="bar"><i style="width:${Math.round(Math.max(0, r.net) / mx * 100)}%"></i></div></div><div class="z"><b class="${r.net >= 0 ? 'pos' : 'neg'}">${zl(r.net)}</b><small>zysk</small></div></div>`).join('') : '<div class="empty">Dodaj pierwszą torebkę w zakładce „Na stanie”.</div>'; }
+    function stan() { const L = items.map((it, i) => ({ it, i })).filter(o => o.it.status !== 'sprzedana').reverse();
+      $('tbStan').innerHTML = L.length ? L.map(({ it, i }) => `<div class="it" data-i="${i}">${img(it.color, 1)}<div class="tx"><h3>${esc(it.color)}</h3><div class="meta">kupiona ${pd(it.date)}</div><div class="pr">${zl(it.cost)}</div></div><div class="act"><button type="button" class="sell" data-a="sell">Sprzedana</button><button type="button" class="lnk" data-a="del">usuń</button></div></div>`).join('') : '<div class="empty">Nic na stanie. Kliknij „+ Dodaj”, żeby dodać torebkę.</div>'; }
+    function sprzedane() { const L = items.map((it, i) => ({ it, i })).filter(o => o.it.status === 'sprzedana').sort((a, b) => String(b.it.soldDate || '').localeCompare(String(a.it.soldDate || '')));
+      const net = L.reduce((a, o) => a + profit(o.it), 0); $('tbSoldSum').innerHTML = L.length ? `<span class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${zl(net)}</span>` : '';
+      $('tbSold').innerHTML = L.length ? L.map(({ it, i }) => `<div class="it" data-i="${i}">${img(it.color, 1)}<div class="tx"><h3>${esc(it.color)}</h3><div class="meta">${zl(it.cost)} → ${zl(it.sold)}${it.soldDate ? ' · ' + pd(it.soldDate) : ''}</div><div class="pr ${profit(it) >= 0 ? 'pos' : 'neg'}">${profit(it) >= 0 ? '+' : ''}${zl(profit(it))} zysku</div></div><div class="act"><button type="button" class="lnk" data-a="edit">zmień cenę</button><button type="button" class="lnk" data-a="back">cofnij na stan</button></div></div>`).join('') : '<div class="empty">Jeszcze nic nie sprzedane.</div>'; }
+    function render() { tabs(); panel(); stan(); sprzedane(); }
+
+    const openSheet = html => { $('tbBox').innerHTML = html; $('tbSheet').hidden = false; };
+    const closeSheet = () => { $('tbSheet').hidden = true; $('tbBox').innerHTML = ''; };
+    $('tbSheet').addEventListener('click', e => { if (e.target.id === 'tbSheet' || e.target.closest('[data-x]')) closeSheet(); });
+    let pick = '';
+    function addSheet() { pick = pick || (COLORS[0] && COLORS[0].n) || '';
+      openSheet(`<h3>Nowa torebka</h3><p class="sub2">Data zakupu: dziś, ${pd(today())}</p><label class="f">Kolor</label><div class="pick" id="tbPick">${COLORS.map(c => `<button type="button" data-n="${esc(c.n)}" class="${c.n === pick ? 'on' : ''}">${img(c.n)}<span>${esc(c.n)}</span></button>`).join('')}</div>
+        <label class="f" for="tbCost">Cena zakupu (zł)</label><input type="number" id="tbCost" inputmode="decimal" step="0.01" value="${PRICE}">
+        <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbAddOk">Dodaj</button></div>`);
+      $('tbPick').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; pick = b.dataset.n; $('tbPick').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+      $('tbAddOk').addEventListener('click', () => { const nr = items.reduce((m, i) => Math.max(m, i.nr || 0), 0) + 1; items.push({ nr, color: pick, date: today(), cost: +$('tbCost').value || PRICE, status: 'stan', sold: '' }); save(); closeSheet(); render(); }); }
+    function sellSheet(i) { const it = items[i];
+      openSheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${img(it.color, 1)}<div><h3>${esc(it.color)}</h3><p class="sub2" style="margin:0">kupiona ${pd(it.date)} za ${zl(it.cost)}</p></div></div>
+        <label class="f" for="tbSoldIn">Za ile sprzedałaś? (zł)</label><input type="number" id="tbSoldIn" inputmode="decimal" step="0.01" value="${esc(it.sold || '')}" placeholder="np. 420">
+        <div class="live" id="tbLive"></div>
+        <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbSellOk" style="background:var(--green);color:#0E2418">Sprzedana ✓</button></div>`);
+      const inp = $('tbSoldIn'), live = () => { const v = +inp.value; $('tbLive').innerHTML = inp.value ? `<span class="${v - it.cost >= 0 ? 'pos' : 'neg'}">Zysk: ${v - it.cost >= 0 ? '+' : ''}${zl(v - it.cost)}</span>` : ''; };
+      inp.addEventListener('input', live); live(); setTimeout(() => inp.focus(), 50);
+      $('tbSellOk').addEventListener('click', () => { if (!inp.value) { inp.focus(); return; } it.sold = +inp.value; it.status = 'sprzedana'; if (!it.soldDate) it.soldDate = today(); save(); closeSheet(); render(); }); }
+
+    $('tbTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; try { sessionStorage.setItem('torebki_tab', tab); } catch (x) {} tabs(); window.scrollTo({ top: 0 }); });
+    $('tbAddOpen').addEventListener('click', addSheet);
+    const onList = e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('.it').dataset.i, it = items[i], a = b.dataset.a;
+      if (a === 'sell' || a === 'edit') return sellSheet(i);
+      if (a === 'back' && confirm('Cofnąć tę torebkę na stan?')) { it.status = 'stan'; it.sold = ''; it.soldDate = ''; save(); render(); }
+      if (a === 'del' && confirm('Usunąć tę torebkę?')) { items.splice(i, 1); save(); render(); } };
+    $('tbStan').addEventListener('click', onList); $('tbSold').addEventListener('click', onList);
+
     const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
-    $('tbExp').addEventListener('click', () => dl('torebki-kopia-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(items, null, 2), 'application/json'));
-    $('tbCsv').addEventListener('click', () => { const h = ['nr', 'kolor', 'data_zakupu', 'koszt', 'status', 'sprzedana_za', 'zysk', 'data_sprzedazy']; const lines = [h.join(';')].concat(items.map(i => [i.nr, i.color, i.date, i.cost, i.status, i.sold, profit(i), i.soldDate].join(';'))); dl('torebki.csv', '\ufeff' + lines.join('\n'), 'text/csv'); });
+    $('tbExp').addEventListener('click', () => dl('torebki-kopia-' + today() + '.json', JSON.stringify(items, null, 2), 'application/json'));
+    $('tbCsv').addEventListener('click', () => { const h = ['nr', 'kolor', 'data_zakupu', 'koszt', 'status', 'sprzedana_za', 'zysk', 'data_sprzedazy']; const lines = [h.join(';')].concat(items.map(i => [i.nr, i.color, i.date, i.cost, i.status, i.sold, i.status === 'sprzedana' ? profit(i) : '', i.soldDate || ''].join(';'))); dl('torebki.csv', '\ufeff' + lines.join('\n'), 'text/csv'); });
     $('tbImp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d)) throw 0; if (confirm('Zastąpić obecną listę danymi z kopii (' + d.length + ' szt.)?')) { items = d; save(); render(); } } catch (x) { alert('To nie jest poprawny plik kopii.'); } }; r.readAsText(f); });
     let ses = ''; try { ses = localStorage.getItem('torebki_sesja') || sessionStorage.getItem('torebki_sesja') || ''; } catch (x) {} if (ses && cfg.users[ses]) start(ses);
   })();
   </script>
-  </div>
 </div></div>
 {% schema %}
 {
