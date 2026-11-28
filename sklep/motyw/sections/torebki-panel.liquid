@@ -100,7 +100,7 @@
       document.querySelectorAll('.tb section[data-tab]').forEach(s => s.hidden = s.dataset.tab !== tab); }
     function panel() { const all = items, S = soldL(), spent = all.reduce((a, i) => a + (+i.cost || 0), 0), rev = S.reduce((a, i) => a + (+i.sold || 0), 0), net = S.reduce((a, i) => a + profit(i), 0), st = stock();
       $('tbKpi').innerHTML = `<div class="tb-k big"><span>Zysk na czysto</span><b class="${net >= 0 ? 'pos' : 'neg'}">${zl(net)}</b></div>
-        <div class="tb-k"><span>Wydałam na torebki</span><b>${zl(spent)}</b></div><div class="tb-k"><span>Sprzedałam za</span><b>${zl(rev)}</b></div>
+        <div class="tb-k"><span>Wydane na torebki</span><b>${zl(spent)}</b></div><div class="tb-k"><span>Sprzedane za</span><b>${zl(rev)}</b></div>
         <div class="tb-k"><span>Na stanie</span><b>${st.length} szt.</b></div><div class="tb-k"><span>Sprzedane</span><b>${S.length} szt.</b></div>`;
       const top = S.slice().sort((a, b) => profit(b) - profit(a)).slice(0, 5);
       $('tbTop').innerHTML = top.length ? top.map((it, k) => `<div class="rank"><span class="n">${k + 1}</span>${img(it.color)}<div class="tx"><div>${esc(it.color)}</div><small>${zl(it.cost)} → ${zl(it.sold)}${it.soldDate ? ' · ' + pd(it.soldDate) : ''}</small></div><b class="${profit(it) >= 0 ? 'pos' : 'neg'}">${profit(it) >= 0 ? '+' : ''}${zl(profit(it))}</b></div>`).join('') : '<div class="empty">Jeszcze nic nie sprzedane.</div>';
@@ -126,7 +126,7 @@
       $('tbAddOk').addEventListener('click', () => { const nr = items.reduce((m, i) => Math.max(m, i.nr || 0), 0) + 1; items.push({ nr, color: pick, date: today(), cost: +$('tbCost').value || PRICE, status: 'stan', sold: '' }); save(); closeSheet(); render(); }); }
     function sellSheet(i) { const it = items[i];
       openSheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${img(it.color, 1)}<div><h3>${esc(it.color)}</h3><p class="sub2" style="margin:0">kupiona ${pd(it.date)} za ${zl(it.cost)}</p></div></div>
-        <label class="f" for="tbSoldIn">Za ile sprzedałaś? (zł)</label><input type="number" id="tbSoldIn" inputmode="decimal" step="0.01" value="${esc(it.sold || '')}" placeholder="np. 420">
+        <label class="f" for="tbSoldIn">Cena sprzedaży (zł)</label><input type="number" id="tbSoldIn" inputmode="decimal" step="0.01" value="${esc(it.sold || '')}" placeholder="np. 420">
         <div class="live" id="tbLive"></div>
         <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbSellOk" style="background:var(--green);color:#0E2418">Sprzedana ✓</button></div>`);
       const inp = $('tbSoldIn'), live = () => { const v = +inp.value; $('tbLive').innerHTML = inp.value ? `<span class="${v - it.cost >= 0 ? 'pos' : 'neg'}">Zysk: ${v - it.cost >= 0 ? '+' : ''}${zl(v - it.cost)}</span>` : ''; };
@@ -153,7 +153,7 @@
 {
   "name": "Panel torebek",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Nagłówek", "default": "Juicy Couture" },
+    { "type": "text", "id": "heading", "label": "Nagłówek", "default": "Hustler Couple" },
     { "type": "text", "id": "subheading", "label": "Podtytuł", "default": "kolekcja · zakupy · sprzedaż · zysk" },
     { "type": "number", "id": "price", "label": "Domyślna cena zakupu (zł)", "default": 240 },
     { "type": "textarea", "id": "colors", "label": "Kolory (jeden w linii: Nazwa|kolor1|kolor2|nr zdjęcia 1-7)", "default": "Czarna · srebro|#2A2A2E|#B8BCC4|1\nBordo · pudrowy róż|#6E2234|#E2BFBF|2\nGranat · fiolet|#1E2E6E|#B04A9A|3\nBrąz · złoto|#4A3428|#D4AE5A|4\nLimonka · róż|#A8C83A|#F2A7C3|5\nRóż · czekolada|#D8A8AE|#3E2A22|6\nCzarna · róż metalik|#1E1A20|#C88AB8|7" }
