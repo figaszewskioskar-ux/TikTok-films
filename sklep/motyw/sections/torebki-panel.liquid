@@ -1,6 +1,4 @@
-{%- comment -%} Prywatny panel inwestycji torebkowej. Widoczny tylko dla zalogowanego klienta z tagiem z ustawień sekcji. Dane zapisywane w przeglądarce (localStorage) + eksport/import kopii. {%- endcomment -%}
-{%- assign tag_ok = false -%}
-{%- if customer and customer.tags contains section.settings.access_tag -%}{%- assign tag_ok = true -%}{%- endif -%}
+{%- comment -%} Prywatny panel inwestycji torebkowej. Logowanie: konta figaa i nicole (w kodzie są tylko skróty haseł SHA-256). Dane zapisywane w przeglądarce (localStorage) + eksport/import kopii. {%- endcomment -%}
 <style>
   .tb{--bg:#140F14;--card:#1F1820;--card2:#2A2029;--ink:#F7EEF2;--mut:#B9A9B2;--pink:#F2A7C3;--gold:#E8C27A;--green:#6FD3A0;--red:#FF7B8A;--line:rgba(255,255,255,.09);background:radial-gradient(1200px 600px at 10% -10%,#3A1F33 0,transparent 60%),var(--bg);color:var(--ink);min-height:100vh;padding:24px 16px 80px;font-family:'Poppins',system-ui,sans-serif}
   .tb *{box-sizing:border-box}.tb-wrap{max-width:1100px;margin:0 auto}
@@ -26,9 +24,14 @@
   .tb-scroll{overflow-x:auto}.tb-tools{display:flex;gap:8px;flex-wrap:wrap}.note{color:var(--mut);font-size:12px;margin-top:10px}
   .tb-gate{max-width:460px;margin:12vh auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:32px 22px}.tb-gate a{display:inline-block;margin-top:14px;background:var(--pink);color:#2A1020;padding:12px 22px;border-radius:12px;font-weight:800;text-decoration:none}
   .empty{color:var(--mut);text-align:center;padding:20px}
+  .ph{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.18);background:#000}.ph.big{width:84px;height:96px;border-radius:14px}
+  .sw{padding:5px 12px 5px 5px}.sw .ph{width:44px;height:44px}.tb-gate input{text-align:left}
 </style>
 <div class="tb"><div class="tb-wrap">
-{%- if tag_ok -%}
+  <div class="tb-gate" id="tbLogin"><h1 style="font-size:30px">🔒 Panel torebek</h1><p class="sub">Zaloguj się, żeby zobaczyć panel.</p>
+    <form id="tbForm" autocomplete="on" style="display:grid;gap:10px;text-align:left"><div><label for="tbU">Login</label><input id="tbU" name="username" autocomplete="username" autocapitalize="none" required></div><div><label for="tbP">Hasło</label><input id="tbP" name="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Zaloguj</button><p id="tbErr" class="neg" style="margin:0;min-height:20px;font-size:14px"></p></form></div>
+  <div id="tbApp" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><span class="sub" style="margin:0" id="tbWho"></span><button class="ghost" type="button" id="tbOut" style="padding:7px 12px;font-size:13px">Wyloguj</button></div>
   <h1>{{ section.settings.heading | escape }}</h1>
   <p class="sub">{{ section.settings.subheading | escape }}</p>
   <div class="tb-kpi" id="tbKpi"></div>
@@ -54,31 +57,35 @@
     <div class="tb-tools"><button class="ghost" id="tbExp" type="button">Pobierz kopię (JSON)</button><button class="ghost" id="tbCsv" type="button">Eksport do Excela (CSV)</button><label class="ghost" style="margin:0;display:inline-block;padding:11px 16px;border-radius:12px;cursor:pointer;color:var(--ink);font-weight:700;font-size:15px">Wczytaj kopię<input type="file" id="tbImp" accept="application/json" hidden></label></div>
     <p class="note">Dane zapisują się w tej przeglądarce. Rób kopię co jakiś czas i wczytaj ją na innym telefonie lub komputerze.</p>
   </div>
-  <script type="application/json" id="tbCfg">{"price": {{ section.settings.price | json }}, "colors": {{ section.settings.colors | json }}, "key": {{ 'torebki_v1_' | append: customer.id | json }}}</script>
+  <script type="application/json" id="tbCfg">{"price": {{ section.settings.price | json }}, "colors": {{ section.settings.colors | json }}, "salt": "989e98fbf67b2e9a", "users": {"figaa": "0da3fa1a89b28ac4e4aa9df95f5056d29e4dc127d907b2ae5a58756d090c19b1", "nicole": "780ed16f24b46b1f00a947dad404605356914dbeb0dede746a46f2c196707f3d"}, "photos": ["{% render 'torebki-f1' %}","{% render 'torebki-f2' %}","{% render 'torebki-f3' %}","{% render 'torebki-f4' %}","{% render 'torebki-f5' %}","{% render 'torebki-f6' %}","{% render 'torebki-f7' %}"]}</script>
   <script>
   (function(){
     const cfg = JSON.parse(document.getElementById('tbCfg').textContent);
-    const COLORS = String(cfg.colors || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [n, a, b] = l.split('|').map(s => (s || '').trim()); return { n, a: a || '#888', b: b || a || '#888' }; });
-    const ST = [['wdrodze','W drodze'],['stan','Na stanie'],['wystawiona','Wystawiona'],['rezerwacja','Rezerwacja'],['sprzedana','Sprzedana']];
+    const COLORS = String(cfg.colors || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const [n, a, b] = l.split('|').map(s => (s || '').trim()); return { n, a: a || '#888', b: b || a || '#888', f: (cfg.photos || [])[(parseInt((l.split('|')[3] || '0'), 10) || 0) - 1] || '' }; });
+    const ST = [['stan','Na stanie'],['sprzedana','Sprzedana']];
     const zl = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
-    let items = []; try { items = JSON.parse(localStorage.getItem(cfg.key) || '[]'); } catch (e) { items = []; }
-    const save = () => { try { localStorage.setItem(cfg.key, JSON.stringify(items)); } catch (e) {} };
+    let user = '', KEY = '', items = [];
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+    const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(b => b.toString(16).padStart(2, '0')).join('');
+    function start(u) { user = u; KEY = 'torebki_v2_' + u; try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; } items.forEach(i => { if (i.status !== 'sprzedana') i.status = 'stan'; }); document.getElementById('tbLogin').hidden = true; document.getElementById('tbApp').hidden = false; document.getElementById('tbWho').textContent = 'Zalogowano: ' + u; render(); }
     let pick = COLORS[0] ? COLORS[0].n : '', filt = 'all';
+    document.getElementById('tbForm').addEventListener('submit', async e => { e.preventDefault(); const u = document.getElementById('tbU').value.trim().toLowerCase(), p = document.getElementById('tbP').value; const h = await sha(cfg.salt + '|' + u + '|' + p); if (cfg.users[u] && cfg.users[u] === h) { try { localStorage.setItem('torebki_sesja', u); } catch (x) {} start(u); } else { document.getElementById('tbErr').textContent = 'Zły login lub hasło.'; } });
+    document.getElementById('tbOut').addEventListener('click', () => { try { localStorage.removeItem('torebki_sesja'); } catch (x) {} location.reload(); });
     const $ = id => document.getElementById(id);
     $('tbCost').value = cfg.price || 240; $('tbDate').value = new Date().toISOString().slice(0, 10);
     const col = n => COLORS.find(c => c.n === n) || { a: '#888', b: '#555' };
-    const dot = n => { const c = col(n); return `<span class="dot" style="background:linear-gradient(135deg,${c.a} 50%,${c.b} 50%)"></span>`; };
+    const dot = (n, big) => { const c = col(n); return c.f ? `<img class="ph${big ? ' big' : ''}" src="${c.f}" alt="${esc(n)}" loading="lazy">` : `<span class="dot" style="background:linear-gradient(135deg,${c.a} 50%,${c.b} 50%)"></span>`; };
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
     const profit = it => it.status === 'sprzedana' ? (+it.sold || 0) - (+it.cost || 0) - (+it.fees || 0) : 0;
     function swatches() { $('tbSw').innerHTML = COLORS.map(c => `<button type="button" class="sw ${c.n === pick ? 'on' : ''}" data-n="${esc(c.n)}">${dot(c.n)}${esc(c.n)}</button>`).join(''); }
     function kpi() { const spent = items.reduce((a, i) => a + (+i.cost || 0), 0), sold = items.filter(i => i.status === 'sprzedana'), rev = sold.reduce((a, i) => a + (+i.sold || 0), 0), fees = sold.reduce((a, i) => a + (+i.fees || 0), 0), net = sold.reduce((a, i) => a + profit(i), 0), stock = items.filter(i => i.status !== 'sprzedana'), stockVal = stock.reduce((a, i) => a + (+i.cost || 0), 0), soldCost = sold.reduce((a, i) => a + (+i.cost || 0), 0), roi = soldCost ? net / soldCost * 100 : 0, bal = rev - fees - spent;
       $('tbKpi').innerHTML = [
         ['Wydane na torebki', zl(spent), ''], ['Przychód ze sprzedaży', zl(rev), ''], ['Zysk na czysto', zl(net), net >= 0 ? 'pos' : 'neg', 'big'], ['Bilans (przychód − wszystkie zakupy)', zl(bal), bal >= 0 ? 'pos' : 'neg'],
-        ['Sprzedane', sold.length + ' szt.', ''], ['Na stanie / w drodze', stock.length + ' szt.', ''], ['Towar na stanie (koszt)', zl(stockVal), ''], ['Średni zysk / ROI', (sold.length ? zl(net / sold.length) : '—') + ' · ' + roi.toFixed(0) + '%', roi >= 0 ? 'pos' : 'neg']
+        ['Sprzedane', sold.length + ' szt.', ''], ['Na stanie', stock.length + ' szt.', ''], ['Towar na stanie (koszt)', zl(stockVal), ''], ['Średni zysk / ROI', (sold.length ? zl(net / sold.length) : '—') + ' · ' + roi.toFixed(0) + '%', roi >= 0 ? 'pos' : 'neg']
       ].map(([l, v, c, b]) => `<div class="tb-k ${b || ''}"><span>${l}</span><b class="${c}">${v}</b></div>`).join(''); }
     function filters() { const cnt = s => s === 'all' ? items.length : items.filter(i => i.status === s).length; $('tbF').innerHTML = [['all', 'Wszystkie']].concat(ST).map(([k, l]) => `<button type="button" class="chip ${filt === k ? 'on' : ''}" data-f="${k}">${l} (${cnt(k)})</button>`).join(''); }
     function list() { const arr = items.map((it, idx) => ({ it, idx })).filter(o => filt === 'all' || o.it.status === filt).reverse();
-      $('tbList').innerHTML = arr.length ? arr.map(({ it, idx }) => { const p = profit(it); return `<div class="it" data-i="${idx}">${dot(it.color)}<div><button type="button" class="del" data-act="del">usuń</button><h3>${esc(it.color)} <small style="color:var(--mut);font-weight:400">#${it.nr}</small></h3><div class="meta">kupiona ${esc(it.date)} · ${zl(it.cost)}${it.soldDate ? ' · sprzedana ' + esc(it.soldDate) : ''}</div>
+      $('tbList').innerHTML = arr.length ? arr.map(({ it, idx }) => { const p = profit(it); return `<div class="it" data-i="${idx}">${dot(it.color, 1)}<div><button type="button" class="del" data-act="del">usuń</button><h3>${esc(it.color)} <small style="color:var(--mut);font-weight:400">#${it.nr}</small></h3><div class="meta">kupiona ${esc(it.date)} · ${zl(it.cost)}${it.soldDate ? ' · sprzedana ' + esc(it.soldDate) : ''}</div>
         <div class="st">${ST.map(([k, l]) => `<button type="button" data-s="${k}" class="${it.status === k ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="row"><div><label>Koszt zakupu</label><input type="number" step="0.01" inputmode="decimal" data-k="cost" value="${esc(it.cost)}"></div><div><label>Sprzedana za</label><input type="number" step="0.01" inputmode="decimal" data-k="sold" value="${esc(it.sold || '')}" placeholder="—"></div><div><label>Wysyłka / prowizja</label><input type="number" step="0.01" inputmode="decimal" data-k="fees" value="${esc(it.fees || '')}" placeholder="0"></div></div>
         <input type="text" data-k="note" value="${esc(it.note || '')}" placeholder="Notatka (np. Vinted, kupujący, numer paczki)" style="margin-top:8px;padding:8px 10px;font-size:14px">
@@ -95,14 +102,10 @@
     $('tbExp').addEventListener('click', () => dl('torebki-kopia-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(items, null, 2), 'application/json'));
     $('tbCsv').addEventListener('click', () => { const h = ['nr', 'kolor', 'data_zakupu', 'koszt', 'status', 'sprzedana_za', 'wysylka_prowizja', 'zysk', 'data_sprzedazy', 'notatka']; const lines = [h.join(';')].concat(items.map(i => [i.nr, i.color, i.date, i.cost, i.status, i.sold, i.fees, profit(i), i.soldDate, (i.note || '').replace(/;/g, ',')].join(';'))); dl('torebki.csv', '﻿' + lines.join('\n'), 'text/csv'); });
     $('tbImp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d)) throw 0; if (confirm('Zastąpić obecną listę danymi z kopii (' + d.length + ' szt.)?')) { items = d; save(); render(); } } catch (x) { alert('To nie jest poprawny plik kopii.'); } }; r.readAsText(f); });
-    render();
+    let ses = ''; try { ses = localStorage.getItem('torebki_sesja') || ''; } catch (x) {} if (ses && cfg.users[ses]) start(ses);
   })();
   </script>
-{%- elsif customer -%}
-  <div class="tb-gate"><h1 style="font-size:30px">Brak dostępu</h1><p class="sub">To konto nie ma dostępu do tej strony.</p><a href="{{ routes.account_logout_url }}">Wyloguj</a></div>
-{%- else -%}
-  <div class="tb-gate"><h1 style="font-size:30px">🔒 Strona prywatna</h1><p class="sub">Zaloguj się, żeby zobaczyć panel.</p><a href="{{ routes.account_login_url }}?return_url={{ request.path | url_encode }}">Zaloguj się</a></div>
-{%- endif -%}
+  </div>
 </div></div>
 {% schema %}
 {
@@ -111,8 +114,7 @@
     { "type": "text", "id": "heading", "label": "Nagłówek", "default": "Inwestycja torebkowa" },
     { "type": "text", "id": "subheading", "label": "Podtytuł", "default": "Zakupy, sprzedaż i zysk na czysto w jednym miejscu." },
     { "type": "number", "id": "price", "label": "Domyślna cena zakupu (zł)", "default": 240 },
-    { "type": "textarea", "id": "colors", "label": "Kolory (jeden w linii: Nazwa|kolor1|kolor2)", "default": "Czarna · srebro|#2A2A2E|#B8BCC4\nBordo · pudrowy róż|#6E2234|#E2BFBF\nGranat · fiolet|#1E2E6E|#B04A9A\nBrąz · złoto|#4A3428|#D4AE5A\nLimonka · róż|#A8C83A|#F2A7C3\nRóż · czekolada|#D8A8AE|#3E2A22\nCzarna · róż metalik|#1E1A20|#C88AB8" },
-    { "type": "text", "id": "access_tag", "label": "Tag klienta z dostępem", "default": "torebki-admin" }
+    { "type": "textarea", "id": "colors", "label": "Kolory (jeden w linii: Nazwa|kolor1|kolor2|nr zdjęcia 1-7)", "default": "Czarna · srebro|#2A2A2E|#B8BCC4|1\nBordo · pudrowy róż|#6E2234|#E2BFBF|2\nGranat · fiolet|#1E2E6E|#B04A9A|3\nBrąz · złoto|#4A3428|#D4AE5A|4\nLimonka · róż|#A8C83A|#F2A7C3|5\nRóż · czekolada|#D8A8AE|#3E2A22|6\nCzarna · róż metalik|#1E1A20|#C88AB8|7" }
   ]
 }
 {% endschema %}
