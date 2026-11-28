@@ -38,3 +38,7 @@ create policy "zalogowani - notatki" on public.notes
 -- Zmiany widoczne na żywo u obu osób
 alter publication supabase_realtime add table public.bags;
 alter publication supabase_realtime add table public.notes;
+
+-- Uprawnienia dla zalogowanych (nowe projekty Supabase nie nadają ich automatycznie)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.bags, public.notes to authenticated;
