@@ -45,6 +45,7 @@
   .pick button.on{border-color:var(--pink);box-shadow:0 0 0 2px rgba(242,167,195,.3)}
   .sbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}.sbtns button{padding:14px;font-size:16px}
   .live{margin-top:10px;font-weight:800;font-size:16px;text-align:center;min-height:22px}
+  .qrow{display:flex;gap:10px;align-items:flex-end}.qty{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;height:50px}.qty button{width:46px;height:100%;background:none;color:var(--pink);font-size:24px;padding:0;border-radius:12px}.qty b{min-width:30px;text-align:center;font-size:19px}
   .cats{display:flex;gap:6px;margin-bottom:12px}.cats button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:9px 4px;font-size:13px;border-radius:999px}.cats button.on{background:var(--pink);color:#2A1020;border-color:var(--pink)}
   .nt{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;margin-bottom:8px}.nt h3{margin:0 0 6px;font-size:15px}
   .nt .txt{white-space:pre-wrap;font-size:14px;line-height:1.45;color:#E9DCE3;max-height:6.2em;overflow:hidden;position:relative}.nt.open .txt{max-height:none}
@@ -164,10 +165,13 @@
     let pick = '';
     function addSheet() { pick = pick || (COLORS[0] && COLORS[0].n) || '';
       openSheet(`<h3>Nowa torebka</h3><p class="sub2">Data zakupu: dziś, ${pd(today())}</p><label class="f">Kolor</label><div class="pick" id="tbPick">${COLORS.map(c => `<button type="button" data-n="${esc(c.n)}" class="${c.n === pick ? 'on' : ''}">${img(c.n)}<span>${esc(c.n)}</span></button>`).join('')}</div>
-        <label class="f" for="tbCost">Cena zakupu (zł)</label><input type="number" id="tbCost" inputmode="decimal" step="0.01" value="${PRICE}">
+        <div class="qrow"><div style="flex:1;min-width:0"><label class="f" for="tbCost">Cena za sztukę (zł)</label><input type="number" id="tbCost" inputmode="decimal" step="0.01" value="${PRICE}"></div><div><label class="f">Ile sztuk</label><div class="qty"><button type="button" data-q="-1">−</button><b id="tbQty">1</b><button type="button" data-q="1">+</button></div></div></div>
+        <p class="sub2" id="tbQSum" style="margin:10px 0 0;text-align:center"></p>
         <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbAddOk">Dodaj</button></div>`);
       $('tbPick').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; pick = b.dataset.n; $('tbPick').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-      $('tbAddOk').addEventListener('click', () => { const nr = items.reduce((m, i) => Math.max(m, i.nr || 0), 0) + 1, cost = +$('tbCost').value || PRICE; closeSheet(); run(() => api('bags', { method: 'POST', body: JSON.stringify({ nr, color: pick, date: today(), cost, status: 'stan', created_by: user }) })); }); }
+      let qty = 1; const qsum = () => { const c = +$('tbCost').value || PRICE; $('tbQty').textContent = qty; $('tbAddOk').textContent = qty > 1 ? 'Dodaj ' + qty + ' szt.' : 'Dodaj'; $('tbQSum').textContent = qty > 1 ? qty + ' × ' + zl(c) + ' = ' + zl(qty * c) : ''; };
+      $('tbBox').querySelector('.qty').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; qty = Math.min(50, Math.max(1, qty + +b.dataset.q)); qsum(); }); $('tbCost').addEventListener('input', qsum); qsum();
+      $('tbAddOk').addEventListener('click', () => { const nr0 = items.reduce((m, i) => Math.max(m, i.nr || 0), 0) + 1, cost = +$('tbCost').value || PRICE, n = qty, color = pick; closeSheet(); run(() => api('bags', { method: 'POST', body: JSON.stringify(Array.from({ length: n }, (_, k) => ({ nr: nr0 + k, color, date: today(), cost, status: 'stan', created_by: user }))) })); }); }
     function sellSheet(it) {
       openSheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${img(it.color, 1)}<div><h3>${esc(it.color)}</h3><p class="sub2" style="margin:0">kupiona ${pd(it.date)} za ${zl(it.cost)}</p></div></div>
         <label class="f" for="tbSoldIn">Cena sprzedaży (zł)</label><input type="number" id="tbSoldIn" inputmode="decimal" step="0.01" value="${esc(it.sold === '' ? '' : it.sold)}" placeholder="np. 420">
