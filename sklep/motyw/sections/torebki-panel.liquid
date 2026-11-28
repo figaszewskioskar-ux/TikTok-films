@@ -1,4 +1,4 @@
-{%- comment -%} Prywatny panel inwestycji torebkowej. 4 zakładki: Panel (zysk), Na stanie (+ Dodaj, Sprzedana), Sprzedane, Notatki (tytuły, opisy, notatki do kopiowania). Logowanie: konta figaa i nicole (w kodzie tylko skróty SHA-256). Dane w przeglądarce (localStorage) + kopia JSON. {%- endcomment -%}
+{%- comment -%} Prywatny panel inwestycji torebkowej. 4 zakładki: Panel (zysk), Na stanie (+ Dodaj, Sprzedana), Sprzedane, Notatki (tytuły, opisy, notatki do kopiowania). Logowanie i wspólne dane: Supabase (konta figaa i nicole). Odświeżanie co 5 s. {%- endcomment -%}
 <style>
   .tb{--bg:#140F14;--card:#1F1820;--card2:#2A2029;--ink:#F7EEF2;--mut:#B9A9B2;--pink:#F2A7C3;--gold:#E8C27A;--green:#6FD3A0;--red:#FF7B8A;--line:rgba(255,255,255,.09);background:radial-gradient(1200px 600px at 10% -10%,#3A1F33 0,transparent 60%),var(--bg);color:var(--ink);min-height:100vh;padding:18px 16px 60px;font-family:'DM Sans',system-ui,sans-serif}
   .tb *{box-sizing:border-box}.tb-wrap{max-width:720px;margin:0 auto}
@@ -56,7 +56,7 @@
     <form id="tbForm" autocomplete="on" style="display:grid;gap:10px;text-align:left"><div><label class="f" for="tbU">Login</label><input id="tbU" name="username" autocomplete="username" autocapitalize="none" required></div><div><label class="f" for="tbP">Hasło</label><input id="tbP" name="password" type="password" autocomplete="current-password" required></div><label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin:2px 0 4px"><input type="checkbox" id="tbRem" checked style="width:20px;height:20px;accent-color:#F2A7C3">Zapamiętaj mnie na tym telefonie</label><button class="btn" type="submit">Zaloguj</button><p id="tbErr" class="neg" style="margin:0;min-height:20px;font-size:14px"></p></form></div>
 
   <div id="tbApp" hidden>
-    <div class="tb-top"><span id="tbWho"></span><button class="ghost" type="button" id="tbOut">Wyloguj</button></div>
+    <div class="tb-top"><span><span id="tbWho"></span> <span id="tbSync" style="color:var(--pink);margin-left:6px"></span></span><button class="ghost" type="button" id="tbOut">Wyloguj</button></div>
     <div class="tb-hero"><div class="crown">♛</div><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.subheading | escape }}</p></div>
     <div class="tb-tabs" id="tbTabs"></div>
 
@@ -66,7 +66,7 @@
       <div class="tb-card"><h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Według koloru</h2><div id="tbColors"></div></div>
       <div class="tb-card"><h2><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>Kopia zapasowa</h2>
         <div class="tb-tools"><button class="ghost" id="tbExp" type="button">Pobierz kopię</button><button class="ghost" id="tbCsv" type="button">Excel (CSV)</button><label class="ghost" style="margin:0;border-radius:12px;cursor:pointer;font-weight:700;display:inline-block">Wczytaj kopię<input type="file" id="tbImp" accept="application/json" hidden></label></div>
-        <p class="note">Dane zapisują się w tej przeglądarce. Kopia przenosi je na inny telefon.</p></div>
+        <p class="note">Dane są we wspólnej bazie – figaa i nicole widzą to samo. Kopia to dodatkowe zabezpieczenie.</p></div>
     </section>
     <section data-tab="stan" hidden>
       <div class="tb-head"><h2>Na stanie</h2><button class="btn" type="button" id="tbAddOpen">+ Dodaj</button></div>
@@ -84,12 +84,12 @@
   </div>
 
   <div class="sheet" id="tbSheet" hidden><div class="box" id="tbBox"></div></div>
-  <script type="application/json" id="tbCfg">{"price": {{ section.settings.price | json }}, "colors": {{ section.settings.colors | json }}, "salt": "989e98fbf67b2e9a", "users": {"figaa": "0da3fa1a89b28ac4e4aa9df95f5056d29e4dc127d907b2ae5a58756d090c19b1", "nicole": "780ed16f24b46b1f00a947dad404605356914dbeb0dede746a46f2c196707f3d"}, "photos": ["{% render 'torebki-f1' %}","{% render 'torebki-f2' %}","{% render 'torebki-f3' %}","{% render 'torebki-f4' %}","{% render 'torebki-f5' %}","{% render 'torebki-f6' %}","{% render 'torebki-f7' %}"]}</script>
+  <script type="application/json" id="tbCfg">{"price": {{ section.settings.price | json }}, "colors": {{ section.settings.colors | json }}, "sbUrl": {{ section.settings.sb_url | json }}, "sbKey": {{ section.settings.sb_key | json }}, "domain": {{ section.settings.login_domain | json }}, "photos": ["{% render 'torebki-f1' %}","{% render 'torebki-f2' %}","{% render 'torebki-f3' %}","{% render 'torebki-f4' %}","{% render 'torebki-f5' %}","{% render 'torebki-f6' %}","{% render 'torebki-f7' %}"]}</script>
   <script>
   (function(){
     const cfg = JSON.parse(document.getElementById('tbCfg').textContent);
     const COLORS = String(cfg.colors || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split('|').map(s => (s || '').trim()); return { n: p[0], a: p[1] || '#888', b: p[2] || p[1] || '#888', f: (cfg.photos || [])[(parseInt(p[3] || '0', 10) || 0) - 1] || '' }; });
-    const PRICE = +cfg.price || 240;
+    const PRICE = +cfg.price || 240, SB = String(cfg.sbUrl || '').replace(/\/+$/, ''), KEYA = cfg.sbKey;
     const $ = id => document.getElementById(id);
     const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
     const zl = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('pl-PL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' zł';
@@ -98,18 +98,40 @@
     const col = n => COLORS.find(c => c.n === n) || { n, a: '#888', b: '#555', f: '' };
     const img = (n, big) => { const c = col(n); return c.f ? `<img class="ph${big ? ' big' : ''}" src="${c.f}" alt="${esc(n)}" loading="lazy">` : `<span class="ph${big ? ' big' : ''}" style="background:linear-gradient(135deg,${c.a} 50%,${c.b} 50%)"></span>`; };
     const profit = it => (+it.sold || 0) - (+it.cost || 0);
-    const sha = async t => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(b => b.toString(16).padStart(2, '0')).join('');
-    let KEY = '', NKEY = '', items = [], notes = [], cat = 'tytuly', tab = 'panel';
+    let user = '', ses = null, items = [], notes = [], cat = 'tytuly', tab = 'panel', lastSig = '';
     const CATS = [['tytuly', 'Tytuły'], ['opisy', 'Opisy'], ['notatki', 'Notatki']];
-    const saveN = () => { try { localStorage.setItem(NKEY, JSON.stringify(notes)); } catch (e) {} };
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
     const stock = () => items.filter(i => i.status !== 'sprzedana');
     const soldL = () => items.filter(i => i.status === 'sprzedana');
+    const store = () => { try { return localStorage.getItem('tb_rem') === '1' ? localStorage : sessionStorage; } catch (e) { return null; } };
 
-    function start(u) { KEY = 'torebki_v2_' + u; NKEY = 'torebki_notatki_' + u; try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; } try { const raw = localStorage.getItem(NKEY); notes = raw ? JSON.parse(raw) : [{ id: 1, cat: 'tytuly', title: 'Tytuł ogłoszenia', text: 'Torebka Juicy Couture – nowa' }, { id: 2, cat: 'opisy', title: 'Opis ogłoszenia', text: 'Torebka Juicy Couture, nowa.\nWysyłka w 24 h.\nZapraszam do innych ogłoszeń 💕' }, { id: 3, cat: 'notatki', title: 'Odpowiedź: dostępna', text: 'Dzień dobry! Torebka jest dostępna, mogę wysłać jeszcze dziś 😊' }]; } catch (e) { notes = []; } items.forEach(i => { if (i.status !== 'sprzedana') i.status = 'stan'; }); try { tab = sessionStorage.getItem('torebki_tab') || 'panel'; } catch (e) {} $('tbLogin').hidden = true; $('tbApp').hidden = false; $('tbWho').textContent = 'Zalogowano: ' + u; render(); }
-    $('tbForm').addEventListener('submit', async e => { e.preventDefault(); const u = $('tbU').value.trim().toLowerCase(), p = $('tbP').value; const h = await sha(cfg.salt + '|' + u + '|' + p); if (cfg.users[u] && cfg.users[u] === h) { const rem = $('tbRem').checked; try { (rem ? localStorage : sessionStorage).setItem('torebki_sesja', u); } catch (x) {} if (rem && window.PasswordCredential) { try { navigator.credentials.store(new PasswordCredential({ id: u, password: p, name: u })).catch(() => {}); } catch (x) {} } start(u); } else { $('tbErr').textContent = 'Zły login lub hasło.'; } });
-    $('tbOut').addEventListener('click', () => { try { localStorage.removeItem('torebki_sesja'); sessionStorage.removeItem('torebki_sesja'); } catch (x) {} location.reload(); });
+    /* ---- Supabase: logowanie i zapis ---- */
+    async function auth(body, grant) { const r = await fetch(SB + '/auth/v1/token?grant_type=' + grant, { method: 'POST', headers: { apikey: KEYA, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw d; ses = { at: d.access_token, rt: d.refresh_token, exp: Date.now() + (d.expires_in || 3600) * 1000 - 60000, u: (d.user && d.user.email || '').split('@')[0] }; try { const st = store(); st && st.setItem('tb_ses', JSON.stringify(ses)); } catch (e) {} return ses; }
+    async function token() { if (ses && Date.now() > ses.exp) await auth({ refresh_token: ses.rt }, 'refresh_token'); return ses.at; }
+    async function api(path, opt = {}) { const r = await fetch(SB + '/rest/v1/' + path, { ...opt, headers: { apikey: KEYA, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opt.headers || {}) } }); if (r.status === 401) { logout(); throw 'auth'; } if (!r.ok) throw await r.text(); return r.status === 204 ? null : r.json(); }
+    const toItem = b => ({ id: b.id, nr: b.nr, color: b.color, date: b.date, cost: +b.cost, status: b.status, sold: b.sold == null ? '' : +b.sold, soldDate: b.sold_date || '', by: b.created_by || '' });
+    async function load() { const [b, n] = await Promise.all([api('bags?select=*&order=id'), api('notes?select=*&order=id')]); const sig = JSON.stringify([b, n]); if (sig === lastSig) return false; lastSig = sig; items = b.map(toItem); notes = n; render(); return true; }
+    let busy = 0; const run = async fn => { busy++; setSync('Zapisuję…'); try { await fn(); await load(); setSync(''); } catch (e) { if (e !== 'auth') { setSync('Błąd zapisu – sprawdź internet'); console.error(e); } } finally { busy--; } };
+    const setSync = t => { const s = $('tbSync'); if (s) s.textContent = t; };
 
+    async function start() { user = ses.u; $('tbLogin').hidden = true; $('tbApp').hidden = false; $('tbWho').textContent = 'Zalogowano: ' + user; try { tab = sessionStorage.getItem('torebki_tab') || 'panel'; } catch (e) {} render(); setSync('Wczytuję…');
+      try { await load(); setSync(''); await migrate(); } catch (e) { if (e !== 'auth') setSync('Brak połączenia z bazą'); }
+      setInterval(() => { if (!document.hidden && !busy && ses) load().catch(() => {}); }, 5000); }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && ses && !busy) load().catch(() => {}); });
+    async function migrate() { let loc = [], ln = null; try { loc = JSON.parse(localStorage.getItem('torebki_v2_' + user) || '[]'); ln = JSON.parse(localStorage.getItem('torebki_notatki_' + user) || 'null'); } catch (e) {}
+      const done = (() => { try { return localStorage.getItem('torebki_przeniesione_' + user); } catch (e) { return '1'; } })(); if (done || (!loc.length && !(ln && ln.length))) return;
+      if (confirm('Na tym telefonie są stare dane (' + loc.length + ' torebek, ' + ((ln && ln.length) || 0) + ' notatek). Przenieść je do wspólnej bazy?')) await run(async () => {
+        if (loc.length) await api('bags', { method: 'POST', body: JSON.stringify(loc.map(i => ({ nr: i.nr, color: i.color, date: i.date || today(), cost: +i.cost || PRICE, status: i.status === 'sprzedana' ? 'sprzedana' : 'stan', sold: i.sold === '' || i.sold == null ? null : +i.sold, sold_date: i.soldDate || null, created_by: user }))) });
+        if (ln && ln.length) await api('notes', { method: 'POST', body: JSON.stringify(ln.map(n => ({ cat: n.cat, title: n.title || '', text: n.text, created_by: user }))) }); });
+      try { localStorage.setItem('torebki_przeniesione_' + user, '1'); } catch (e) {} }
+
+    $('tbForm').addEventListener('submit', async e => { e.preventDefault(); const u = $('tbU').value.trim().toLowerCase(), p = $('tbP').value, rem = $('tbRem').checked; $('tbErr').textContent = '';
+      try { localStorage.setItem('tb_rem', rem ? '1' : '0'); } catch (x) {}
+      try { await auth({ email: u.includes('@') ? u : u + '@' + cfg.domain, password: p }, 'password'); if (rem && window.PasswordCredential) { try { navigator.credentials.store(new PasswordCredential({ id: u, password: p, name: u })).catch(() => {}); } catch (x) {} } start(); }
+      catch (x) { $('tbErr').textContent = x && x.error_code === 'invalid_credentials' ? 'Zły login lub hasło.' : 'Nie udało się zalogować. Sprawdź internet.'; } });
+    function logout() { ses = null; try { localStorage.removeItem('tb_ses'); sessionStorage.removeItem('tb_ses'); } catch (x) {} location.reload(); }
+    $('tbOut').addEventListener('click', logout);
+
+    /* ---- Widoki ---- */
     const TI = { panel: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>', stan: '<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>', sprzedane: '<path d="M20 12l-8 8-9-9V3h8l9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>', notatki: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>' };
     function tabs() { const T = [['panel', 'Panel', ''], ['stan', 'Na stanie', stock().length], ['sprzedane', 'Sprzedane', soldL().length], ['notatki', 'Notatki', '']];
       $('tbTabs').innerHTML = T.map(([k, l, n]) => `<button type="button" data-t="${k}" class="${tab === k ? 'on' : ''}"><span class="icw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TI[k]}</svg></span>${l}${n ? `<b>${n}</b>` : ''}</button>`).join('');
@@ -123,26 +145,19 @@
       const rows = COLORS.map(c => { const g = all.filter(i => i.color === c.n), s = g.filter(i => i.status === 'sprzedana'); return { c, n: g.length, s: s.length, st: g.length - s.length, net: s.reduce((a, i) => a + profit(i), 0) }; }).filter(r => r.n).sort((a, b) => b.net - a.net);
       const mx = Math.max(1, ...rows.map(r => Math.abs(r.net)));
       $('tbColors').innerHTML = rows.length ? rows.map(r => `<div class="cl">${img(r.c.n)}<div class="tx"><div>${esc(r.c.n)}</div><small>kupione ${r.n} · sprzedane ${r.s} · na stanie ${r.st}</small><div class="bar"><i style="width:${Math.round(Math.max(0, r.net) / mx * 100)}%"></i></div></div><div class="z"><b class="${r.net >= 0 ? 'pos' : 'neg'}">${zl(r.net)}</b><small>zysk</small></div></div>`).join('') : '<div class="empty">Dodaj pierwszą torebkę w zakładce „Na stanie”.</div>'; }
-    function stan() { const L = items.map((it, i) => ({ it, i })).filter(o => o.it.status !== 'sprzedana').reverse();
-      $('tbStan').innerHTML = L.length ? L.map(({ it, i }) => `<div class="it" data-i="${i}">${img(it.color, 1)}<div class="tx"><h3>${esc(it.color)}</h3><div class="meta">kupiona ${pd(it.date)}</div><div class="pr">${zl(it.cost)}</div></div><div class="act"><button type="button" class="sell" data-a="sell">Sprzedana</button><button type="button" class="lnk" data-a="del">usuń</button></div></div>`).join('') : '<div class="empty">Nic na stanie. Kliknij „+ Dodaj”, żeby dodać torebkę.</div>'; }
-    function sprzedane() { const L = items.map((it, i) => ({ it, i })).filter(o => o.it.status === 'sprzedana').sort((a, b) => String(b.it.soldDate || '').localeCompare(String(a.it.soldDate || '')));
-      const net = L.reduce((a, o) => a + profit(o.it), 0); $('tbSoldSum').innerHTML = L.length ? `<span class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${zl(net)}</span>` : '';
-      $('tbSold').innerHTML = L.length ? L.map(({ it, i }) => `<div class="it" data-i="${i}">${img(it.color, 1)}<div class="tx"><h3>${esc(it.color)}</h3><div class="meta">${zl(it.cost)} → ${zl(it.sold)}${it.soldDate ? ' · ' + pd(it.soldDate) : ''}</div><div class="pr ${profit(it) >= 0 ? 'pos' : 'neg'}">${profit(it) >= 0 ? '+' : ''}${zl(profit(it))} zysku</div></div><div class="act"><button type="button" class="lnk" data-a="edit">zmień cenę</button><button type="button" class="lnk" data-a="back">cofnij na stan</button></div></div>`).join('') : '<div class="empty">Jeszcze nic nie sprzedane.</div>'; }
+    const by = it => it.by ? ' · ' + esc(it.by) : '';
+    function stan() { const L = stock().slice().reverse();
+      $('tbStan').innerHTML = L.length ? L.map(it => `<div class="it" data-id="${it.id}">${img(it.color, 1)}<div class="tx"><h3>${esc(it.color)}</h3><div class="meta">kupiona ${pd(it.date)}${by(it)}</div><div class="pr">${zl(it.cost)}</div></div><div class="act"><button type="button" class="sell" data-a="sell">Sprzedana</button><button type="button" class="lnk" data-a="del">usuń</button></div></div>`).join('') : '<div class="empty">Nic na stanie. Kliknij „+ Dodaj”, żeby dodać torebkę.</div>'; }
+    function sprzedane() { const L = soldL().slice().sort((a, b) => String(b.soldDate || '').localeCompare(String(a.soldDate || '')));
+      const net = L.reduce((a, it) => a + profit(it), 0); $('tbSoldSum').innerHTML = L.length ? `<span class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${zl(net)}</span>` : '';
+      $('tbSold').innerHTML = L.length ? L.map(it => `<div class="it" data-id="${it.id}">${img(it.color, 1)}<div class="tx"><h3>${esc(it.color)}</h3><div class="meta">${zl(it.cost)} → ${zl(it.sold)}${it.soldDate ? ' · ' + pd(it.soldDate) : ''}</div><div class="pr ${profit(it) >= 0 ? 'pos' : 'neg'}">${profit(it) >= 0 ? '+' : ''}${zl(profit(it))} zysku</div></div><div class="act"><button type="button" class="lnk" data-a="edit">zmień cenę</button><button type="button" class="lnk" data-a="back">cofnij na stan</button></div></div>`).join('') : '<div class="empty">Jeszcze nic nie sprzedane.</div>'; }
     function notesR() { $('tbCats').innerHTML = CATS.map(([k, l]) => `<button type="button" data-c="${k}" class="${cat === k ? 'on' : ''}">${l} (${notes.filter(n => n.cat === k).length})</button>`).join('');
+      const open = new Set([...document.querySelectorAll('#tbNotes .nt.open')].map(x => x.dataset.id));
       const L = notes.filter(n => n.cat === cat).slice().reverse();
-      $('tbNotes').innerHTML = L.length ? L.map(n => `<div class="nt" data-id="${n.id}">${n.title ? `<h3>${esc(n.title)}</h3>` : ''}<div class="txt">${esc(n.text)}</div><div class="row2"><button type="button" class="cp" data-n="copy">Kopiuj</button><span class="sp"></span><button type="button" class="lnk" data-n="more">rozwiń</button><button type="button" class="lnk" data-n="edit">edytuj</button><button type="button" class="lnk" data-n="del">usuń</button></div></div>`).join('') : '<div class="empty">Pusto. Kliknij „+ Dodaj”, żeby zapisać tekst do kopiowania.</div>'; }
-    function noteSheet(id) { const n = notes.find(x => x.id === id) || { cat, title: '', text: '' }; let c = n.cat;
-      openSheet(`<h3>${id ? 'Edytuj tekst' : 'Nowy tekst'}</h3><p class="sub2">Zapisz raz, potem kopiujesz jednym kliknięciem.</p><label class="f">Kategoria</label><div class="cats" id="tbNC">${CATS.map(([k, l]) => `<button type="button" data-c="${k}" class="${c === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <label class="f" for="tbNT">Nazwa (dla Ciebie)</label><input id="tbNT" value="${esc(n.title)}" placeholder="np. Odpowiedź o wysyłkę">
-        <label class="f" for="tbNX" style="margin-top:10px">Tekst do skopiowania</label><textarea id="tbNX" placeholder="Wpisz tekst…">${esc(n.text)}</textarea>
-        <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbNOk">Zapisz</button></div>`);
-      $('tbNC').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; c = b.dataset.c; $('tbNC').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-      $('tbNOk').addEventListener('click', () => { const text = $('tbNX').value.trim(); if (!text) { $('tbNX').focus(); return; } const title = $('tbNT').value.trim();
-        if (id) Object.assign(notes.find(x => x.id === id), { cat: c, title, text }); else notes.push({ id: notes.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1, cat: c, title, text });
-        cat = c; saveN(); closeSheet(); notesR(); }); }
-    const copyT = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} a.remove(); return ok; } };
+      $('tbNotes').innerHTML = L.length ? L.map(n => `<div class="nt${open.has(String(n.id)) ? ' open' : ''}" data-id="${n.id}">${n.title ? `<h3>${esc(n.title)}</h3>` : ''}<div class="txt">${esc(n.text)}</div><div class="row2"><button type="button" class="cp" data-n="copy">Kopiuj</button><span class="sp"></span><button type="button" class="lnk" data-n="more">${open.has(String(n.id)) ? 'zwiń' : 'rozwiń'}</button><button type="button" class="lnk" data-n="edit">edytuj</button><button type="button" class="lnk" data-n="del">usuń</button></div></div>`).join('') : '<div class="empty">Pusto. Kliknij „+ Dodaj”, żeby zapisać tekst do kopiowania.</div>'; }
     function render() { tabs(); panel(); stan(); sprzedane(); notesR(); }
 
+    /* ---- Okienka ---- */
     const openSheet = html => { $('tbBox').innerHTML = html; $('tbSheet').hidden = false; };
     const closeSheet = () => { $('tbSheet').hidden = true; $('tbBox').innerHTML = ''; };
     $('tbSheet').addEventListener('click', e => { if (e.target.id === 'tbSheet' || e.target.closest('[data-x]')) closeSheet(); });
@@ -152,15 +167,24 @@
         <label class="f" for="tbCost">Cena zakupu (zł)</label><input type="number" id="tbCost" inputmode="decimal" step="0.01" value="${PRICE}">
         <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbAddOk">Dodaj</button></div>`);
       $('tbPick').addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; pick = b.dataset.n; $('tbPick').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-      $('tbAddOk').addEventListener('click', () => { const nr = items.reduce((m, i) => Math.max(m, i.nr || 0), 0) + 1; items.push({ nr, color: pick, date: today(), cost: +$('tbCost').value || PRICE, status: 'stan', sold: '' }); save(); closeSheet(); render(); }); }
-    function sellSheet(i) { const it = items[i];
+      $('tbAddOk').addEventListener('click', () => { const nr = items.reduce((m, i) => Math.max(m, i.nr || 0), 0) + 1, cost = +$('tbCost').value || PRICE; closeSheet(); run(() => api('bags', { method: 'POST', body: JSON.stringify({ nr, color: pick, date: today(), cost, status: 'stan', created_by: user }) })); }); }
+    function sellSheet(it) {
       openSheet(`<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">${img(it.color, 1)}<div><h3>${esc(it.color)}</h3><p class="sub2" style="margin:0">kupiona ${pd(it.date)} za ${zl(it.cost)}</p></div></div>
-        <label class="f" for="tbSoldIn">Cena sprzedaży (zł)</label><input type="number" id="tbSoldIn" inputmode="decimal" step="0.01" value="${esc(it.sold || '')}" placeholder="np. 420">
+        <label class="f" for="tbSoldIn">Cena sprzedaży (zł)</label><input type="number" id="tbSoldIn" inputmode="decimal" step="0.01" value="${esc(it.sold === '' ? '' : it.sold)}" placeholder="np. 420">
         <div class="live" id="tbLive"></div>
         <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbSellOk" style="background:var(--green);color:#0E2418">Sprzedana ✓</button></div>`);
       const inp = $('tbSoldIn'), live = () => { const v = +inp.value; $('tbLive').innerHTML = inp.value ? `<span class="${v - it.cost >= 0 ? 'pos' : 'neg'}">Zysk: ${v - it.cost >= 0 ? '+' : ''}${zl(v - it.cost)}</span>` : ''; };
       inp.addEventListener('input', live); live(); setTimeout(() => inp.focus(), 50);
-      $('tbSellOk').addEventListener('click', () => { if (!inp.value) { inp.focus(); return; } it.sold = +inp.value; it.status = 'sprzedana'; if (!it.soldDate) it.soldDate = today(); save(); closeSheet(); render(); }); }
+      $('tbSellOk').addEventListener('click', () => { if (!inp.value) { inp.focus(); return; } const sold = +inp.value; closeSheet(); run(() => api('bags?id=eq.' + it.id, { method: 'PATCH', body: JSON.stringify({ sold, status: 'sprzedana', sold_date: it.soldDate || today() }) })); }); }
+    function noteSheet(id) { const n = notes.find(x => x.id === id) || { cat, title: '', text: '' }; let c = n.cat;
+      openSheet(`<h3>${id ? 'Edytuj tekst' : 'Nowy tekst'}</h3><p class="sub2">Zapisz raz, potem kopiujesz jednym kliknięciem.</p><label class="f">Kategoria</label><div class="cats" id="tbNC">${CATS.map(([k, l]) => `<button type="button" data-c="${k}" class="${c === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <label class="f" for="tbNT">Nazwa (dla Ciebie)</label><input id="tbNT" value="${esc(n.title)}" placeholder="np. Odpowiedź o wysyłkę">
+        <label class="f" for="tbNX" style="margin-top:10px">Tekst do skopiowania</label><textarea id="tbNX" placeholder="Wpisz tekst…">${esc(n.text)}</textarea>
+        <div class="sbtns"><button type="button" class="ghost" data-x>Anuluj</button><button type="button" class="btn" id="tbNOk">Zapisz</button></div>`);
+      $('tbNC').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; c = b.dataset.c; $('tbNC').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+      $('tbNOk').addEventListener('click', () => { const text = $('tbNX').value.trim(); if (!text) { $('tbNX').focus(); return; } const title = $('tbNT').value.trim(); cat = c; closeSheet();
+        run(() => id ? api('notes?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ cat: c, title, text }) }) : api('notes', { method: 'POST', body: JSON.stringify({ cat: c, title, text, created_by: user }) })); }); }
+    const copyT = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} a.remove(); return ok; } };
 
     $('tbTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tab = b.dataset.t; try { sessionStorage.setItem('torebki_tab', tab); } catch (x) {} tabs(); window.scrollTo({ top: 0 }); });
     $('tbAddOpen').addEventListener('click', addSheet);
@@ -170,18 +194,21 @@
       if (a === 'copy') { const ok = await copyT(n.text); b.textContent = ok ? 'Skopiowano ✓' : 'Zaznacz i skopiuj'; b.classList.toggle('ok', ok); if (!ok) card.classList.add('open'); setTimeout(() => { b.textContent = 'Kopiuj'; b.classList.remove('ok'); }, 1600); }
       if (a === 'more') { card.classList.toggle('open'); b.textContent = card.classList.contains('open') ? 'zwiń' : 'rozwiń'; }
       if (a === 'edit') noteSheet(id);
-      if (a === 'del' && confirm('Usunąć ten tekst?')) { notes = notes.filter(x => x.id !== id); saveN(); notesR(); } });
-    const onList = e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('.it').dataset.i, it = items[i], a = b.dataset.a;
-      if (a === 'sell' || a === 'edit') return sellSheet(i);
-      if (a === 'back' && confirm('Cofnąć tę torebkę na stan?')) { it.status = 'stan'; it.sold = ''; it.soldDate = ''; save(); render(); }
-      if (a === 'del' && confirm('Usunąć tę torebkę?')) { items.splice(i, 1); save(); render(); } };
+      if (a === 'del' && confirm('Usunąć ten tekst?')) run(() => api('notes?id=eq.' + id, { method: 'DELETE' })); });
+    const onList = e => { const b = e.target.closest('[data-a]'); if (!b) return; const id = +b.closest('.it').dataset.id, it = items.find(x => x.id === id), a = b.dataset.a;
+      if (a === 'sell' || a === 'edit') return sellSheet(it);
+      if (a === 'back' && confirm('Cofnąć tę torebkę na stan?')) run(() => api('bags?id=eq.' + id, { method: 'PATCH', body: JSON.stringify({ status: 'stan', sold: null, sold_date: null }) }));
+      if (a === 'del' && confirm('Usunąć tę torebkę?')) run(() => api('bags?id=eq.' + id, { method: 'DELETE' })); };
     $('tbStan').addEventListener('click', onList); $('tbSold').addEventListener('click', onList);
 
     const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
     $('tbExp').addEventListener('click', () => dl('torebki-kopia-' + today() + '.json', JSON.stringify({ items, notes }, null, 2), 'application/json'));
-    $('tbCsv').addEventListener('click', () => { const h = ['nr', 'kolor', 'data_zakupu', 'koszt', 'status', 'sprzedana_za', 'zysk', 'data_sprzedazy']; const lines = [h.join(';')].concat(items.map(i => [i.nr, i.color, i.date, i.cost, i.status, i.sold, i.status === 'sprzedana' ? profit(i) : '', i.soldDate || ''].join(';'))); dl('torebki.csv', '\ufeff' + lines.join('\n'), 'text/csv'); });
-    $('tbImp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); const its = Array.isArray(d) ? d : d.items; if (!Array.isArray(its)) throw 0; if (confirm('Zastąpić obecne dane danymi z kopii (' + its.length + ' torebek)?')) { items = its; save(); if (Array.isArray(d.notes)) { notes = d.notes; saveN(); } render(); } } catch (x) { alert('To nie jest poprawny plik kopii.'); } }; r.readAsText(f); });
-    let ses = ''; try { ses = localStorage.getItem('torebki_sesja') || sessionStorage.getItem('torebki_sesja') || ''; } catch (x) {} if (ses && cfg.users[ses]) start(ses);
+    $('tbCsv').addEventListener('click', () => { const h = ['nr', 'kolor', 'data_zakupu', 'koszt', 'status', 'sprzedana_za', 'zysk', 'data_sprzedazy', 'dodal']; const lines = [h.join(';')].concat(items.map(i => [i.nr, i.color, i.date, i.cost, i.status, i.sold, i.status === 'sprzedana' ? profit(i) : '', i.soldDate || '', i.by].join(';'))); dl('torebki.csv', '﻿' + lines.join('\n'), 'text/csv'); });
+    $('tbImp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); const its = Array.isArray(d) ? d : d.items; if (!Array.isArray(its)) throw 0; if (confirm('Dodać do wspólnej bazy ' + its.length + ' torebek z kopii?')) run(async () => {
+        if (its.length) await api('bags', { method: 'POST', body: JSON.stringify(its.map(i => ({ nr: i.nr, color: i.color, date: i.date || today(), cost: +i.cost || PRICE, status: i.status === 'sprzedana' ? 'sprzedana' : 'stan', sold: i.sold === '' || i.sold == null ? null : +i.sold, sold_date: i.soldDate || null, created_by: i.by || user }))) });
+        if (Array.isArray(d.notes) && d.notes.length) await api('notes', { method: 'POST', body: JSON.stringify(d.notes.map(n => ({ cat: n.cat, title: n.title || '', text: n.text, created_by: n.created_by || user }))) }); }); } catch (x) { alert('To nie jest poprawny plik kopii.'); } }; r.readAsText(f); });
+
+    try { const raw = localStorage.getItem('tb_ses') || sessionStorage.getItem('tb_ses'); if (raw) { ses = JSON.parse(raw); start(); } } catch (x) {}
   })();
   </script>
 </div></div>
@@ -191,6 +218,9 @@
   "settings": [
     { "type": "text", "id": "heading", "label": "Nagłówek", "default": "Juicy Couture" },
     { "type": "text", "id": "subheading", "label": "Podtytuł", "default": "Hustler Couple" },
+    { "type": "text", "id": "sb_url", "label": "Supabase URL", "default": "https://achwivjhnnisybvcoplj.supabase.co" },
+    { "type": "text", "id": "sb_key", "label": "Supabase publishable key", "default": "sb_publishable_xpegsASn8jlPIHj5uPR22A_1-e2ABzf" },
+    { "type": "text", "id": "login_domain", "label": "Domena loginów", "default": "hustlercouple.app" },
     { "type": "number", "id": "price", "label": "Domyślna cena zakupu (zł)", "default": 240 },
     { "type": "textarea", "id": "colors", "label": "Kolory (jeden w linii: Nazwa|kolor1|kolor2|nr zdjęcia 1-7)", "default": "Czarna · srebro|#2A2A2E|#B8BCC4|1\nBordo · pudrowy róż|#6E2234|#E2BFBF|2\nGranat · fiolet|#1E2E6E|#B04A9A|3\nBrąz · złoto|#4A3428|#D4AE5A|4\nLimonka · róż|#A8C83A|#F2A7C3|5\nRóż · czekolada|#D8A8AE|#3E2A22|6\nCzarna · róż metalik|#1E1A20|#C88AB8|7" }
   ]
