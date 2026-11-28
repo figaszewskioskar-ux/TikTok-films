@@ -138,7 +138,7 @@
       document.querySelectorAll('.tb section[data-tab]').forEach(s => s.hidden = s.dataset.tab !== tab); }
     function panel() { const all = items, S = soldL(), spent = all.reduce((a, i) => a + (+i.cost || 0), 0), rev = S.reduce((a, i) => a + (+i.sold || 0), 0), net = S.reduce((a, i) => a + profit(i), 0), st = stock();
       $('tbKpi').innerHTML = `<div class="tb-k big"><span>Zysk na czysto</span><b class="${net >= 0 ? 'pos' : 'neg'}">${zl(net)}</b></div>
-        <div class="tb-k"><span>Wydane na torebki</span><b>${zl(spent)}</b></div><div class="tb-k"><span>Sprzedane za</span><b>${zl(rev)}</b></div>
+        <div class="tb-k"><span>Wydane łącznie</span><b>${zl(spent)}</b></div><div class="tb-k"><span>Wydane (na stanie)</span><b>${zl(st.reduce((a, i) => a + (+i.cost || 0), 0))}</b></div><div class="tb-k" style="grid-column:1/-1"><span>Sprzedane za</span><b>${zl(rev)}</b></div>
         <div class="tb-k"><span>Na stanie</span><b>${st.length} szt.</b></div><div class="tb-k"><span>Sprzedane</span><b>${S.length} szt.</b></div>`;
       const top = S.slice().sort((a, b) => profit(b) - profit(a)).slice(0, 5);
       $('tbTop').innerHTML = top.length ? top.map((it, k) => `<div class="rank"><span class="n">${k + 1}</span>${img(it.color)}<div class="tx"><div>${esc(it.color)}</div><small>${zl(it.cost)} → ${zl(it.sold)}${it.soldDate ? ' · ' + pd(it.soldDate) : ''}</small></div><b class="${profit(it) >= 0 ? 'pos' : 'neg'}">${profit(it) >= 0 ? '+' : ''}${zl(profit(it))}</b></div>`).join('') : '<div class="empty">Jeszcze nic nie sprzedane.</div>';
