@@ -2,12 +2,12 @@
 <style>
   .tb{--bg:#140F14;--card:#1F1820;--card2:#2A2029;--ink:#F7EEF2;--mut:#B9A9B2;--pink:#F2A7C3;--gold:#E8C27A;--green:#6FD3A0;--red:#FF7B8A;--line:rgba(255,255,255,.09);background:radial-gradient(1200px 600px at 10% -10%,#3A1F33 0,transparent 60%),var(--bg);color:var(--ink);min-height:100vh;padding:18px 16px 60px;font-family:'DM Sans',system-ui,sans-serif}
   .tb *{box-sizing:border-box}.tb-wrap{max-width:720px;margin:0 auto}
-  .tb h1{font-family:'UnifrakturMaguntia',serif;font-weight:400;font-size:clamp(40px,10vw,64px);margin:0;letter-spacing:.5px;line-height:1}
+  .tb h1{font-family:'UnifrakturCook',serif;font-weight:700;font-size:clamp(42px,11.5vw,70px);margin:0;letter-spacing:1px;line-height:1.05}
   .tb button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px}
   .tb .btn{background:var(--pink);color:#2A1020}.tb .ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
   .tb-hero{position:relative;text-align:center;border-radius:24px;padding:24px 16px 18px;margin-bottom:14px;background:radial-gradient(120% 140% at 50% 0%,#F8C9DB 0,#E58BB0 45%,#9C3A68 100%);color:#2A0E1C;box-shadow:0 18px 50px rgba(229,139,176,.22)}
   .tb-hero:before{content:'';position:absolute;inset:8px;border:1.5px solid rgba(255,255,255,.55);border-radius:17px;pointer-events:none}
-  .tb-hero h1{color:#2A0E1C;text-shadow:0 2px 0 rgba(255,255,255,.35)}.tb-hero .crown{font-size:22px;opacity:.85}.tb-hero p{margin:6px 0 0;font-size:14px;color:#4A1A30;font-weight:500}
+  .tb-hero h1{color:#2A0E1C;text-shadow:0 2px 0 rgba(255,255,255,.35)}.tb-hero .crown{font-size:22px;opacity:.85}.tb-hero p{margin:10px 0 0;font-size:12px;color:#4A1A30;font-weight:800;letter-spacing:5px;text-transform:uppercase}
   .tb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.tb-top span{color:var(--mut);font-size:13px}.tb-top button{padding:7px 12px;font-size:13px}
   .tb-tabs{position:sticky;top:8px;z-index:5;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(31,24,32,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:14px}
   .tb-tabs button{background:transparent;color:var(--mut);padding:10px 4px;font-size:14px;border-radius:12px}.tb-tabs button.on{background:var(--pink);color:#2A1020}
@@ -44,7 +44,7 @@
   .live{margin-top:10px;font-weight:800;font-size:16px;text-align:center;min-height:22px}
 </style>
 <div class="tb"><div class="tb-wrap">
-  <div class="tb-gate" id="tbLogin"><div class="tb-hero" style="margin:-6px -4px 16px"><div class="crown">♛</div><h1>{{ section.settings.heading | escape }}</h1><p>panel prywatny</p></div>
+  <div class="tb-gate" id="tbLogin"><div class="tb-hero" style="margin:-6px -4px 16px"><div class="crown">♛</div><h1>{{ section.settings.heading | escape }}</h1><p>{{ section.settings.subheading | escape }}</p></div>
     <form id="tbForm" autocomplete="on" style="display:grid;gap:10px;text-align:left"><div><label class="f" for="tbU">Login</label><input id="tbU" name="username" autocomplete="username" autocapitalize="none" required></div><div><label class="f" for="tbP">Hasło</label><input id="tbP" name="password" type="password" autocomplete="current-password" required></div><label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin:2px 0 4px"><input type="checkbox" id="tbRem" checked style="width:20px;height:20px;accent-color:#F2A7C3">Zapamiętaj mnie na tym telefonie</label><button class="btn" type="submit">Zaloguj</button><p id="tbErr" class="neg" style="margin:0;min-height:20px;font-size:14px"></p></form></div>
 
   <div id="tbApp" hidden>
@@ -153,8 +153,8 @@
 {
   "name": "Panel torebek",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Nagłówek", "default": "Hustler Couple" },
-    { "type": "text", "id": "subheading", "label": "Podtytuł", "default": "kolekcja · zakupy · sprzedaż · zysk" },
+    { "type": "text", "id": "heading", "label": "Nagłówek", "default": "Juicy Couture" },
+    { "type": "text", "id": "subheading", "label": "Podtytuł", "default": "Hustler Couple" },
     { "type": "number", "id": "price", "label": "Domyślna cena zakupu (zł)", "default": 240 },
     { "type": "textarea", "id": "colors", "label": "Kolory (jeden w linii: Nazwa|kolor1|kolor2|nr zdjęcia 1-7)", "default": "Czarna · srebro|#2A2A2E|#B8BCC4|1\nBordo · pudrowy róż|#6E2234|#E2BFBF|2\nGranat · fiolet|#1E2E6E|#B04A9A|3\nBrąz · złoto|#4A3428|#D4AE5A|4\nLimonka · róż|#A8C83A|#F2A7C3|5\nRóż · czekolada|#D8A8AE|#3E2A22|6\nCzarna · róż metalik|#1E1A20|#C88AB8|7" }
   ]

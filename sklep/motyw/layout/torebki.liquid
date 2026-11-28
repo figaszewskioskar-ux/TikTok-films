@@ -17,7 +17,7 @@
   {%- capture jh_manifest -%}{"name":"Hustler Couple","short_name":"Hustler Couple","start_url":"{{ shop.url }}/pages/torebki","scope":"{{ shop.url }}/","display":"standalone","background_color":"#140F14","theme_color":"#140F14","icons":[{"src":"https:{{ jh_icon }}","sizes":"192x192","type":"image/png","purpose":"any"}]}{%- endcapture -%}
   <link rel="manifest" href="data:application/manifest+json,{{ jh_manifest | url_encode | replace: '+', '%20' }}">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
   {{ content_for_header }}
   <style>html,body{margin:0;background:#140F14}</style>
 </head>
