@@ -2,10 +2,20 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#140F14">
-  <title>Juicy Couture · panel</title>
+  <title>Juicy Hustle</title>
+  <meta name="application-name" content="Juicy Hustle">
+  <meta name="apple-mobile-web-app-title" content="Juicy Hustle">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  {%- assign jh_icon = 'juicy-hustle-192.png' | asset_url -%}
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ jh_icon }}">
+  <link rel="apple-touch-icon" href="{{ jh_icon }}">
+  {%- capture jh_manifest -%}{"name":"Juicy Hustle","short_name":"Juicy Hustle","start_url":"{{ shop.url }}/pages/torebki","scope":"{{ shop.url }}/","display":"standalone","background_color":"#140F14","theme_color":"#140F14","icons":[{"src":"https:{{ jh_icon }}","sizes":"192x192","type":"image/png","purpose":"any"}]}{%- endcapture -%}
+  <link rel="manifest" href="data:application/manifest+json,{{ jh_manifest | url_encode | replace: '+', '%20' }}">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
   {{ content_for_header }}
