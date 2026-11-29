@@ -7,7 +7,7 @@ VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'dziadek': ('JWUOws
 VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08'}
 TEMPO = {'lektor': 1.08, 'dziadek': 1.05}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = 118
 SQUEEZE = 0.75
 SCENES = [('karta', 0, 4.4), ('las0', 4.4, 8.0), ('zdjecia', 8.0, 11.4), ('dziadek', 11.4, 15.8), ('kuba0', 15.8, 18.4), ('wycieczka', 18.4, 22.0), ('mgla', 22.0, 25.2), ('zdjecie1', 25.2, 28.8), ('galeria1', 28.8, 32.6), ('galeria2', 32.6, 36.0), ('galeria3', 36.0, 39.6), ('zoom', 39.6, 43.2), ('nikt', 43.2, 46.4), ('okno', 46.4, 50.0), ('latarnia', 50.0, 53.8), ('mruga', 53.8, 57.2), ('szyba', 57.2, 61.0), ('dzwonie', 61.0, 64.0), ('dziadek2', 64.0, 68.0), ('gasi', 68.0, 71.0), ('klik', 71.0, 74.2), ('selfie', 74.2, 78.2), ('patrzy', 78.2, 81.6), ('ciemnosc', 81.6, 84.0), ('epilog', 84.0, 89.2), ('end', 89.2, 94.2)]
