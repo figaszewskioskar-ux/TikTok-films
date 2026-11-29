@@ -4,8 +4,8 @@ window.EP = {
   loop: false,
   vignette: .5,
   hideHud: () => true,
-  images: { m1: 'promo19/m_MOMO.jpg', m2: 'promo19/m_KLAUN_Z_KOSZALINA.jpg', m3: 'promo19/m_ZIELONA_NOC.jpg', m4: 'promo19/m_PAN_BEZ_TWARZY.jpg', p1: 'promo19/wg-01.png', p2: 'promo19/wg-02.png', p3: 'promo19/wg-03.png', p4: 'promo19/wg-04.png' },
-  cues(add) { add(0.1, 'stab'); add(3.6, 'whoosh'); add(5.2, 'tap'); add(9.2, 'notif'); },
+  images: { prof: 'promo19/profil.jpg', g1: 'promo19/grid_blok.jpg', g2: 'promo19/grid_legendy.jpg', m1: 'promo19/m_MOMO.jpg', m2: 'promo19/m_KLAUN_Z_KOSZALINA.jpg', m3: 'promo19/m_ZIELONA_NOC.jpg', m4: 'promo19/m_PAN_BEZ_TWARZY.jpg', p1: 'promo19/wg-01.png', p2: 'promo19/wg-02.png', p3: 'promo19/wg-03.png', p4: 'promo19/wg-04.png' },
+  cues(add) { add(0.1, 'stab'); add(3.6, 'whoosh'); add(5.4, 'notif'); add(9.0, 'whoosh'); add(10.6, 'tap'); add(14.6, 'whoosh'); add(19.0, 'notif'); },
 };
 const S = [];
 function scene(o) { S.push(o); return o; }
@@ -31,9 +31,38 @@ scene({
     pill(c, lt, 'SKLEP PROTOKÓŁ OCALENI', 600, .7);
   },
 });
+
+function shotR(c, k, x, y, w, h, fromY, rot = 0, a = 1) { const im = (window.IMGS || {})[k]; if (!im || !im.naturalWidth) return; const s = w / im.naturalWidth; c.save(); c.globalAlpha = a; c.translate(x + w / 2, y + h / 2); c.rotate(rot); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 40; fillRR(c, -w / 2 - 14, -h / 2 - 14, w + 28, h + 28, 34, '#111'); c.shadowColor = 'transparent'; c.beginPath(); rr(c, -w / 2, -h / 2, w, h, 24); c.clip(); c.drawImage(im, 0, fromY / s, im.naturalWidth, h / s, -w / 2, -h / 2, w, h); c.restore(); }
+function stat(c, lt, t0, x, y, big, small, col = '#FFFFFF') { const a = back(clamp((lt - t0) / .35)); if (a <= 0) return; c.save(); c.translate(x, y); c.scale(a, a); fillRR(c, -230, -95, 460, 190, 26, 'rgba(20,22,30,.92)'); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 3; rr(c, -230, -95, 460, 190, 26); c.stroke(); txt(c, big, 0, -18, 78, col, 900); txt(c, small, 0, 52, 32, '#C9CDD2', 800); c.restore(); }
+// 2. WYNIKI KANAŁU (prawdziwe liczby z profilu, 29.11.2026)
+scene({
+  name: 'wyniki', start: 3.6, end: 9.0,
+  draw(c, lt) {
+    dark(c);
+    const k = lt < 2.6 ? 'g1' : 'g2'; shotR(c, k, 150, 330, 780, 940, Math.min(lt, 2.6) * 60 % 400, -.02, eout(clamp(lt / .4)));
+    c.fillStyle = 'rgba(7,8,12,.35)'; c.fillRect(0, 0, W, H);
+    sign(c, lt, 'MNIEJ NIŻ', 'MIESIĄC TEMU', 230, '#D7263D');
+    pill(c, lt, 'ZACZĘLIŚMY 6 LISTOPADA', 440, .5);
+    stat(c, lt, 1.0, 300, 1340, '940 TYS.', 'wyświetleń 1 filmu', '#FFD23F');
+    stat(c, lt, 1.5, 780, 1340, '7 000+', 'obserwujących');
+    stat(c, lt, 2.0, 300, 1560, '102 TYS.', 'polubień');
+    stat(c, lt, 2.5, 780, 1560, '2,5 MLN', 'wyświetleń razem');
+  },
+});
+// 4. WSPÓŁPRACE
+scene({
+  name: 'wspolprace', start: 14.6, end: 19.0,
+  draw(c, lt) {
+    dark(c);
+    sign(c, lt, 'ZASIĘGI', '= WSPÓŁPRACE', 260, '#1E8E5A');
+    shotR(c, 'prof', 160, 470, 760, 600, 0, .015, eout(clamp((lt - .3) / .4)));
+    chips(c, lt, [['💸 REKLAMY I LOKOWANIA', 'dark'], ['🤝 WSPÓŁPRACE Z MARKAMI', 'dark'], ['🛍️ WŁASNY SKLEP', 'dark']], 1200, .9);
+    if (lt > 2.2) txt(c, 'Wyniki zależą od Ciebie – nie gwarantujemy wyświetleń ani zarobków.', 540, 1560, 26, 'rgba(220,220,230,.75)', 700);
+  },
+});
 // 2. WARSZTAT GROZY
 scene({
-  name: 'warsztat', start: 3.6, end: 9.2,
+  name: 'warsztat', start: 9.0, end: 14.6,
   draw(c, lt) {
     dark(c);
     sign(c, lt, 'WARSZTAT GROZY', null, 250);
@@ -45,7 +74,7 @@ scene({
 });
 // 3. LINK W BIO
 scene({
-  name: 'cta', start: 9.2, end: 13.6,
+  name: 'cta', start: 19.0, end: 23.4,
   draw(c, lt) {
     blockBg(c, lt, { night: true }); c.fillStyle = 'rgba(7,9,16,.5)'; c.fillRect(0, 0, W, H);
     txt(c, 'PLIK OD RAZU', 540, 330, 92, '#FFFFFF', 900); txt(c, 'PO PŁATNOŚCI', 540, 430, 92, '#FFD23F', 900);
