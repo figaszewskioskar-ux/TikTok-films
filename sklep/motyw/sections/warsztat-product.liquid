@@ -1,0 +1,108 @@
+{%- comment -%} Strona produktu: Warsztat Grozy. Przecena pokazywana tylko do daty z ustawień (promo_end); rabat naliczany automatycznie w Shopify. {%- endcomment -%}
+{%- assign v = product.selected_or_first_available_variant -%}
+<style>
+  .wg{--bg:#0B0A0E;--card:#16141B;--card2:#1E1B24;--ink:#F5F2F6;--mut:#A9A3AE;--red:#E0263D;--yel:#FFD23F;--grn:#2EBD6B;--line:rgba(255,255,255,.08);background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;padding:24px 16px 120px}
+  .wg *{box-sizing:border-box}.wg-w{max-width:1120px;margin:0 auto}
+  .wg-hero{display:grid;gap:28px}@media(min-width:900px){.wg-hero{grid-template-columns:1.05fr 1fr;align-items:start}}
+  .wg-gal{display:grid;gap:10px}.wg-gal .main{border-radius:22px;overflow:hidden;background:#000;aspect-ratio:1/1}.wg-gal .main img{width:100%;height:100%;object-fit:cover;display:block}
+  .wg-th{display:flex;gap:10px}.wg-th button{flex:0 0 84px;height:84px;border-radius:14px;overflow:hidden;border:2px solid var(--line);padding:0;background:#000;cursor:pointer}.wg-th button.on{border-color:var(--yel)}.wg-th img{width:100%;height:100%;object-fit:cover}
+  .wg-kick{display:inline-block;background:var(--yel);color:#14161B;font-weight:900;font-size:13px;letter-spacing:1.5px;padding:7px 14px;border-radius:999px;text-transform:uppercase}
+  .wg h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:14px 0 10px;font-weight:900;letter-spacing:-.5px}
+  .wg .lead{color:#D6D0DA;font-size:18px;line-height:1.5;margin:0 0 18px}
+  .wg-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 4px}.wg-price .now{font-size:44px;font-weight:900}.wg-price .old{font-size:22px;color:var(--mut);text-decoration:line-through}.wg-price .tag{background:var(--red);color:#fff;font-weight:900;font-size:15px;padding:6px 12px;border-radius:10px}
+  .wg-promo{display:none;margin:8px 0 16px;background:linear-gradient(90deg,rgba(224,38,61,.18),rgba(224,38,61,.04));border:1px solid rgba(224,38,61,.45);border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px}.wg-promo b{color:var(--yel);font-variant-numeric:tabular-nums}
+  .wg-form{display:grid;gap:10px;margin:14px 0}.wg-btn{width:100%;border:0;border-radius:14px;padding:18px;font-size:18px;font-weight:900;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(224,38,61,.35)}.wg-btn:hover{filter:brightness(1.08)}
+  .wg-trust{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none;color:#D6D0DA;font-size:15px}.wg-trust li:before{content:'✓';color:var(--grn);font-weight:900;margin-right:8px}
+  .wg-sec{margin-top:64px}.wg-sec h2{font-size:clamp(26px,4.5vw,36px);margin:0 0 8px;font-weight:900}.wg-sec .sub{color:var(--mut);margin:0 0 22px;font-size:16px}
+  .wg-grid{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:640px){.wg-grid{grid-template-columns:1fr 1fr}}@media(min-width:980px){.wg-grid.c3{grid-template-columns:repeat(3,1fr)}}
+  .wg-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.wg-card .ic{font-size:28px}.wg-card h3{margin:10px 0 6px;font-size:18px}.wg-card p{margin:0;color:#C9C3CE;line-height:1.5;font-size:15px}
+  .wg-stats{display:grid;gap:12px;grid-template-columns:1fr 1fr}@media(min-width:900px){.wg-stats{grid-template-columns:repeat(4,1fr)}}.wg-stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}.wg-stat b{display:block;font-size:clamp(26px,5vw,38px);font-weight:900}.wg-stat span{color:var(--mut);font-size:14px}.wg-stat.y b{color:var(--yel)}
+  .wg-img{border-radius:22px;overflow:hidden;margin-top:18px;border:1px solid var(--line)}.wg-img img{width:100%;display:block}
+  .wg-op{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;position:relative}.wg-op:before{content:'”';position:absolute;top:10px;left:20px;font-size:64px;color:var(--red);font-weight:900;line-height:1}.wg-op p{margin:40px 0 14px;font-size:16px;line-height:1.55}.wg-op .who{display:flex;align-items:center;gap:10px;font-weight:800}.wg-op .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#14161B}
+  .wg-note{color:var(--mut);font-size:13px;margin-top:12px}
+  .wg-need{background:var(--card2);border:1px dashed rgba(255,210,63,.4);border-radius:18px;padding:20px}.wg-need ul{margin:8px 0 0;padding-left:20px;line-height:1.7;color:#D6D0DA}
+  .wg-faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}.wg-faq summary{cursor:pointer;font-weight:800;font-size:16px;list-style:none}.wg-faq summary::-webkit-details-marker{display:none}.wg-faq summary:after{content:'+';float:right;color:var(--yel);font-size:22px;line-height:1}.wg-faq details[open] summary:after{content:'–'}.wg-faq p{color:#C9C3CE;line-height:1.55;margin:10px 0 0}
+  .wg-sticky{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(11,10,14,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between}@media(min-width:900px){.wg-sticky{display:none}}.wg-sticky .p{font-weight:900;font-size:20px}.wg-sticky .p s{color:var(--mut);font-size:14px;font-weight:600;margin-left:6px}.wg-sticky a{background:var(--red);color:#fff;font-weight:900;padding:14px 22px;border-radius:12px;text-decoration:none}
+</style>
+<section class="wg"><div class="wg-w">
+  <div class="wg-hero">
+    <div class="wg-gal">
+      <div class="main"><img id="wgMain" src="{% if product.featured_image %}{{ product.featured_image | image_url: width: 1200 }}{% endif %}" alt="{{ product.featured_image.alt | default: product.title | escape }}" width="1200" height="1200"></div>
+      {%- if product.images.size > 1 -%}<div class="wg-th">{%- for img in product.images -%}<button type="button" class="{% if forloop.first %}on{% endif %}" data-src="{{ img | image_url: width: 1200 }}"><img src="{{ img | image_url: width: 200 }}" alt="{{ img.alt | escape }}" loading="lazy"></button>{%- endfor -%}</div>{%- endif -%}
+    </div>
+    <div>
+      <span class="wg-kick">Jak robimy nasze horrory</span>
+      <h1>{{ product.title | escape }}</h1>
+      <p class="lead">Kompletny warsztat, na którym powstają nasze <b>Legendy grozy</b>: od haka w pierwszej sekundzie do gotowego filmu 1080×1920 z lektorem i dźwiękiem grozy.</p>
+      <div class="wg-price"><span class="now" id="wgNow">{{ v.price | money }}</span><span class="old" id="wgOld" hidden>{{ v.price | money }}</span><span class="tag" id="wgTag" hidden>−{{ section.settings.promo_off }} zł</span></div>
+      <div class="wg-promo" id="wgPromo">🔥 {{ section.settings.promo_label | escape }} · do końca: <b id="wgCd">–</b></div>
+      {%- form 'product', product, class: 'wg-form', id: 'wg-buy' -%}
+        <input type="hidden" name="id" value="{{ v.id }}">
+        <button class="wg-btn" type="submit" name="add"{% unless v.available %} disabled{% endunless %}>{% if v.available %}Kup Warsztat Grozy{% else %}Niedostępne{% endif %}</button>
+        {{ form | payment_button }}
+      {%- endform -%}
+      <ul class="wg-trust"><li>Plik ZIP od razu po płatności i w mailu</li><li>Ten sam silnik, dźwięki i schemat co na naszym kanale</li><li>Poradnik krok po kroku – zaczniesz jeszcze dziś</li></ul>
+    </div>
+  </div>
+
+  <div class="wg-sec">
+    <h2>Co dostajesz</h2><p class="sub">Wszystko, czego używamy przy każdym odcinku.</p>
+    <div class="wg-grid c3">
+      <div class="wg-card"><div class="ic">📕</div><h3>Poradnik PDF · 17 stron</h3><p>12 rozdziałów: scenariusz, lektor, postacie, światło, kamera, napisy, dźwięk, render i publikacja.</p></div>
+      <div class="wg-card"><div class="ic">🎬</div><h3>Rozbiórka „Baba Jaga”</h3><p>Nasz odcinek ujęcie po ujęciu – zobaczysz, dlaczego widz ogląda do końca.</p></div>
+      <div class="wg-card"><div class="ic">⚙️</div><h3>Silnik animacji + przykład</h3><p>Zestaw startowy z przykładowym odcinkiem, z którego budujemy nasze filmy.</p></div>
+      <div class="wg-card"><div class="ic">🔊</div><h3>5 dźwięków grozy</h3><p>Napięcie, dron, uderzenia i zakończenie, które zostawia ciarki.</p></div>
+      <div class="wg-card"><div class="ic">📝</div><h3>Szablony scenariuszy</h3><p>Gotowe schematy: legenda i dylemat. Wypełniasz – i masz odcinek.</p></div>
+      <div class="wg-card"><div class="ic">🤖</div><h3>Prompty do Claude Code</h3><p>Sprawdzone polecenia, którymi robimy sceny, miniaturki i opisy.</p></div>
+    </div>
+  </div>
+
+  <div class="wg-sec">
+    <h2>Nasz kanał w niecały miesiąc</h2><p class="sub">Zaczęliśmy 6 listopada 2026. Tak to wyglądało po 23 dniach:</p>
+    <div class="wg-stats"><div class="wg-stat y"><b>940 tys.</b><span>wyświetleń jednego filmu</span></div><div class="wg-stat"><b>7 000+</b><span>obserwujących</span></div><div class="wg-stat"><b>102 tys.</b><span>polubień</span></div><div class="wg-stat"><b>2,5 mln</b><span>wyświetleń razem</span></div></div>
+    {%- if product.images.size > 1 -%}<div class="wg-img"><img src="{{ product.images[1] | image_url: width: 1200 }}" alt="{{ product.images[1].alt | escape }}" loading="lazy"></div>{%- endif -%}
+  </div>
+
+  <div class="wg-sec">
+    <h2>Opinie kupujących</h2><p class="sub">Co piszą osoby, które już mają Warsztat.</p>
+    <div class="wg-grid c3">
+      <div class="wg-op"><p>Super warsztat, stworzyłem film za jego pomocą i ma teraz ponad 150 tys. wyświetleń. Polecam!</p><div class="who"><span class="av" style="background:#FFD23F">K</span>Konrad</div></div>
+      <div class="wg-op"><p>Warsztat godny polecenia, wszystko bardzo dobrze opisane.</p><div class="who"><span class="av" style="background:#F2A7C3">M</span>Maja</div></div>
+      <div class="wg-op"><p>Zakup warsztatu to moja najlepsza decyzja. Gotowe schematy do tworzenia filmów na bardzo wysokim poziomie przy zerowym wysiłku.</p><div class="who"><span class="av" style="background:#9FD8A8">A</span>Adam</div></div>
+    </div>
+    <p class="wg-note">Opinie przesłane nam przez kupujących. Wyniki są indywidualne – zakup nie gwarantuje wyświetleń ani zarobków.</p>
+  </div>
+
+  <div class="wg-sec">
+    <div class="wg-need"><h2 style="font-size:22px;margin:0">Czego potrzebujesz do startu</h2><ul><li>Komputer (Windows, Mac lub Linux)</li><li>Własne konto <b>ElevenLabs</b> – lektor i głosy postaci</li><li>Plan <b>Claude</b> z dostępem do <b>Claude Code</b></li></ul><p class="wg-note" style="margin-top:10px">Konta ElevenLabs i Claude nie są wliczone w cenę Warsztatu.</p></div>
+  </div>
+
+  <div class="wg-sec wg-faq">
+    <h2>Pytania</h2>
+    <details><summary>Kiedy dostanę Warsztat?</summary><p>Od razu po płatności – link do pobrania pliku ZIP pojawi się na stronie zamówienia i przyjdzie e-mailem.</p></details>
+    <details><summary>Czy muszę umieć programować?</summary><p>Nie musisz być programistą. Poradnik prowadzi krok po kroku, a kod piszesz razem z Claude Code, korzystając z naszych gotowych promptów.</p></details>
+    <details><summary>Czy mogę publikować filmy zrobione Warsztatem?</summary><p>Tak – filmy, które zrobisz, są Twoje. Nie udostępniaj dalej samego Warsztatu (plików, poradnika, silnika).</p></details>
+    <details><summary>Czy to produkt cyfrowy?</summary><p>Tak. Kupując, zgadzasz się na dostarczenie treści cyfrowej przed upływem terminu odstąpienia od umowy.</p></details>
+  </div>
+</div>
+<div class="wg-sticky"><span class="p" id="wgSp">{{ v.price | money }}</span><a href="#wg-buy">Kup teraz</a></div>
+</section>
+<script type="application/json" id="wgCfg">{"end": {{ section.settings.promo_end | json }}, "promo": {{ section.settings.promo_price | json }}, "regular": {{ v.price | money | json }}}</script>
+<script>
+(function(){
+  var th=document.querySelectorAll('.wg-th button'),m=document.getElementById('wgMain');th.forEach(function(b){b.addEventListener('click',function(){m.src=b.dataset.src;th.forEach(function(x){x.classList.toggle('on',x===b)});});});
+  var c=JSON.parse(document.getElementById('wgCfg').textContent),end=Date.parse(c.end);
+  function tick(){var left=end-Date.now();if(!c.end||isNaN(end)||left<=0){document.getElementById('wgPromo').style.display='none';return false;}
+    document.getElementById('wgNow').textContent=c.promo;var o=document.getElementById('wgOld');o.hidden=false;o.textContent=c.regular;document.getElementById('wgTag').hidden=false;document.getElementById('wgPromo').style.display='block';document.getElementById('wgSp').innerHTML=c.promo+' <s>'+c.regular+'</s>';
+    var s=Math.floor(left/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60),se=s%60;document.getElementById('wgCd').textContent=(d?d+' d ':'')+String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0')+':'+String(se).padStart(2,'0');return true;}
+  if(tick()){var iv=setInterval(function(){if(!tick()){clearInterval(iv);location.reload();}},1000);}
+})();
+</script>
+{% schema %}
+{"name":"Warsztat Grozy – produkt","settings":[
+  {"type":"text","id":"promo_end","label":"Koniec promocji (ISO, UTC)","default":"2026-12-01T22:59:59Z"},
+  {"type":"text","id":"promo_price","label":"Cena promocyjna (tekst)","default":"69,99 zł"},
+  {"type":"text","id":"promo_off","label":"Rabat w zł","default":"30"},
+  {"type":"text","id":"promo_label","label":"Napis promocji","default":"Przecena -30 zł tylko do wtorku 23:59"}
+]}
+{% endschema %}
