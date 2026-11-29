@@ -8,7 +8,7 @@ VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=
            'lalka': 'asetrate=48000*0.86,aresample=48000,atempo=1.1,highpass=f=140,aecho=0.7:0.6:60|140:0.45|0.3'}
 TEMPO = {'lektor': 1.08, 'babcia': 1.03}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = 118
 SQUEEZE = 0.75
 SCENES = [('karta', 0, 4.4), ('strych', 4.4, 8.4), ('pudlo', 8.4, 11.6), ('babcia', 11.6, 16.0), ('kuba0', 16.0, 18.6), ('pokoj', 18.6, 22.4), ('dobranoc', 22.4, 25.6), ('zegar2', 25.6, 28.8), ('skrzyp', 28.8, 32.4), ('krzeslo', 32.4, 36.2), ('twarz', 36.2, 39.4), ('szafa', 39.4, 43.4), ('klucz', 43.4, 46.6), ('lozko', 46.6, 49.6), ('zegar3', 49.6, 52.4), ('smiech', 52.4, 56.0), ('rysy', 56.0, 59.6), ('dzwoni', 59.6, 62.6), ('babcia2', 62.6, 66.6), ('imie', 66.6, 69.8), ('otwarta', 69.8, 73.6), ('materac', 73.6, 76.6), ('obok', 76.6, 81.0), ('ciemnosc', 81.0, 83.4), ('epilog', 83.4, 88.6), ('end', 88.6, 93.6)]
