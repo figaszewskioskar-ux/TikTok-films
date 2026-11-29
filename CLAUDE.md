@@ -99,3 +99,14 @@
 - Rysujemy silnikiem filmu (te same postacie co w odcinku), nie wycinamy klatek z napisami.
 - **Strefy TikToka:** wszystko ważne w kadrze siatki profilu 3:4 (y 240–1680 przy 1080×1920), nic pod przyciskami po prawej (x > 930, y 700–1650) i nad opisem na dole (y > 1560). Dymek nie zasłania twarzy.
 - Pliki: `film/miniatury/render.js` (uruchomienie: `node film/miniatury/render.js legN wyjscie.jpg "$(cat wzor.js)"`), wzory `film/miniatury/wzor_*.js`. Gotowa miniaturka: `wideo/LEGENDY/MINIATURKA_<NAZWA>.jpg`.
+
+## Schemat scenariusza LEGENDY GROZY – początek i koniec zawsze takie same (uwagi użytkownika, 29.11.2026)
+- **Początek (scena `karta`, ok. 4 s):** karta postaci jak w Beboku / Panu Bez Twarzy – „TO JEST…”, nazwa legendy dużymi literami,
+  podpis (np. „legenda z lasu”), portret potwora w złotej ramce, **POZIOM ZAGROŻENIA** (czerwone kreski), krótkie „POJAWIA SIĘ:” / „ZBLIŻA SIĘ:” (albo „GDZIE MIESZKA / CZEGO NIE ZNOSI”).
+  Lektor: „To jest <nazwa>.”, potem 1–2 zdania „Mówi się, że…” i od razu przestroga dziadka/mamy („Nie rób X, bo…”), bohater ją lekceważy.
+- **Koniec (ostatnie ok. 13 s), zawsze w tej kolejności:**
+  1. `ciemnosc` – czarny ekran z błyskiem po strasznym zwrocie (cisza po uderzeniu),
+  2. `epilog` – ramka ze złotą obwódką: „Mówi się, że…” + 3–4 linijki o tym, że potwór wciąż czeka (lektor czyta),
+  3. `end` – potwór z bliska wyłania się z ciemności, lektor szepcze ostatnią krótką kwestię (np. „Nie mrugaj.”),
+     potem napis „OBSERWUJ, / ŻEBY POZNAĆ / NASTĘPNĄ LEGENDĘ” (żółty + biały).
+- Wzór w kodzie: `film/leg22/scenes.js` (sceny `karta` → `kartaBT`, `ciemnosc`, `epilog`, `end`).
