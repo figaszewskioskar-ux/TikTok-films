@@ -1,11 +1,11 @@
-// Story: sklep protokolocaleni.online – Warsztat Grozy i Protokół 72h, link w bio.
+// Story: sklep protokolocaleni.online – Warsztat Grozy (jak robimy legendy grozy), link w bio.
 window.EP = {
   badge: 'SKLEP',
   loop: false,
   vignette: .5,
   hideHud: () => true,
   images: { m1: 'promo19/m_MOMO.jpg', m2: 'promo19/m_KLAUN_Z_KOSZALINA.jpg', m3: 'promo19/m_ZIELONA_NOC.jpg', m4: 'promo19/m_PAN_BEZ_TWARZY.jpg', p1: 'promo19/wg-01.png', p2: 'promo19/wg-02.png', p3: 'promo19/wg-03.png', p4: 'promo19/wg-04.png' },
-  cues(add) { add(0.1, 'stab'); add(3.6, 'whoosh'); add(5.2, 'tap'); add(9.2, 'whoosh'); add(13.6, 'notif'); },
+  cues(add) { add(0.1, 'stab'); add(3.6, 'whoosh'); add(5.2, 'tap'); add(9.2, 'notif'); },
 };
 const S = [];
 function scene(o) { S.push(o); return o; }
@@ -27,7 +27,7 @@ scene({
     c.fillStyle = '#07080C'; c.fillRect(0, 0, W, H);
     [['m1', 250, 1080, -.08], ['m2', 830, 1060, .07], ['m3', 300, 1560, .05], ['m4', 790, 1540, -.06]].forEach(([k, x, y, r], i) => { const a = eout(clamp((lt - .15 - i * .18) / .4)); page(c, k, x, y + (1 - a) * 90, 400, r + Math.sin(lt * 1.3 + i) * .01, a); });
     c.fillStyle = 'rgba(7,8,12,.25)'; c.fillRect(0, 0, W, H);
-    sign(c, lt, 'CHCESZ ROBIĆ', 'TAKIE FILMY?', 380);
+    sign(c, lt, 'CHCESZ ROBIĆ', 'LEGENDY GROZY?', 380);
     pill(c, lt, 'SKLEP PROTOKÓŁ OCALENI', 600, .7);
   },
 });
@@ -43,24 +43,9 @@ scene({
     if (lt > 2.6) label(c, '99,99 ZŁ', 540, 1500, 'red', 70, lt - 2.6, 9);
   },
 });
-// 3. PROTOKÓŁ 72H
+// 3. LINK W BIO
 scene({
-  name: 'protokol', start: 9.2, end: 13.6,
-  draw(c, lt) {
-    dark(c);
-    sign(c, lt, 'PROTOKÓŁ 72H', null, 250, '#1F6FB2');
-    const a = eout(clamp((lt - .3) / .45)); c.save(); c.globalAlpha = a; c.translate(540, 760 + (1 - a) * 100); c.rotate(-.03);
-    c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 40; fillRR(c, -260, -330, 520, 660, 14, '#14213A'); c.shadowColor = 'transparent';
-    fillRR(c, -260, -330, 520, 110, 14, '#D7263D'); txt(c, 'PORADNIK PDF', 0, -272, 40, '#FFFFFF', 900);
-    txt(c, '72H', 0, -110, 150, '#FFD23F', 900); txt(c, 'bez prądu, wody', 0, 20, 40, '#FFFFFF', 800); txt(c, 'i łączności', 0, 70, 40, '#FFFFFF', 800);
-    ['✓ plecak ewakuacyjny', '✓ lista zakupów', '✓ plan rodzinny'].forEach((t, i) => txt(c, t, 0, 160 + i * 52, 34, '#9FD8A8', 800)); c.restore();
-    chips(c, lt, [['24 STRONY · 6 ROZDZIAŁÓW', 'dark'], ['KARTA DO PORTFELA', 'dark']], 1220, 1.0);
-    if (lt > 2.0) label(c, '9,99 ZŁ', 540, 1460, 'red', 70, lt - 2.0, 9);
-  },
-});
-// 4. LINK W BIO
-scene({
-  name: 'cta', start: 13.6, end: 18.0,
+  name: 'cta', start: 9.2, end: 13.6,
   draw(c, lt) {
     blockBg(c, lt, { night: true }); c.fillStyle = 'rgba(7,9,16,.5)'; c.fillRect(0, 0, W, H);
     txt(c, 'PLIK OD RAZU', 540, 330, 92, '#FFFFFF', 900); txt(c, 'PO PŁATNOŚCI', 540, 430, 92, '#FFD23F', 900);
