@@ -45,6 +45,7 @@
   .pick button.on{border-color:var(--pink);box-shadow:0 0 0 2px rgba(242,167,195,.3)}
   .sbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}.sbtns button{padding:14px;font-size:16px}
   .live{margin-top:10px;font-weight:800;font-size:16px;text-align:center;min-height:22px}
+  .tb-sec{grid-column:1/-1;color:var(--mut);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin:6px 2px -2px}.tb-k.sm b{font-size:clamp(18px,4.8vw,22px)}.tb-k.sm .ph{width:34px;height:34px}
   .qrow{display:flex;gap:10px;align-items:flex-end}.qty{display:flex;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;height:50px}.qty button{width:46px;height:100%;background:none;color:var(--pink);font-size:24px;padding:0;border-radius:12px}.qty b{min-width:30px;text-align:center;font-size:19px}
   .cats{display:flex;gap:6px;margin-bottom:12px}.cats button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--mut);padding:9px 4px;font-size:13px;border-radius:999px}.cats button.on{background:var(--pink);color:#2A1020;border-color:var(--pink)}
   .nt{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;margin-bottom:8px}.nt h3{margin:0 0 6px;font-size:15px}
@@ -141,6 +142,14 @@
       $('tbKpi').innerHTML = `<div class="tb-k big"><span>Zysk na czysto</span><b class="${net >= 0 ? 'pos' : 'neg'}">${zl(net)}</b></div>
         <div class="tb-k"><span>Wydane łącznie</span><b>${zl(spent)}</b></div><div class="tb-k"><span>Wydane (na stanie)</span><b>${zl(st.reduce((a, i) => a + (+i.cost || 0), 0))}</b></div><div class="tb-k" style="grid-column:1/-1"><span>Sprzedane za</span><b>${zl(rev)}</b></div>
         <div class="tb-k"><span>Na stanie</span><b>${st.length} szt.</b></div><div class="tb-k"><span>Sprzedane</span><b>${S.length} szt.</b></div>`;
+      { const ym = today().slice(0, 7), mS = S.filter(i => String(i.soldDate || '').slice(0, 7) === ym), mNet = mS.reduce((a, i) => a + profit(i), 0), sc = S.reduce((a, i) => a + (+i.cost || 0), 0), roi = sc ? Math.round(net / sc * 100) : 0;
+        const dl = S.filter(i => i.date && i.soldDate).map(i => Math.max(0, Math.round((new Date(i.soldDate) - new Date(i.date)) / 864e5))), avgD = dl.length ? Math.round(dl.reduce((a, b) => a + b, 0) / dl.length) : null;
+        const byC = {}; S.forEach(i => { byC[i.color] = (byC[i.color] || 0) + profit(i); }); const best = Object.keys(byC).sort((a, b) => byC[b] - byC[a])[0];
+        const MN = ['styczeń', 'luty', 'marzec', 'kwiecień', 'maj', 'czerwiec', 'lipiec', 'sierpień', 'wrzesień', 'październik', 'listopad', 'grudzień'][new Date().getMonth()];
+        const t = (l, v, c, x) => `<div class="tb-k sm"${x || ''}><span>${l}</span><b class="${c || ''}">${v}</b></div>`;
+        $('tbKpi').insertAdjacentHTML('beforeend', `<div class="tb-sec">Statystyki</div>` + t('Zysk – ' + MN, (mNet >= 0 ? '+' : '') + zl(mNet), mNet >= 0 ? 'pos' : 'neg') + t('Sprzedane – ' + MN, mS.length + ' szt.')
+          + t('Średni zysk / torebka', S.length ? zl(net / S.length) : '—', net >= 0 ? 'pos' : 'neg') + t('Zwrot z inwestycji', S.length ? roi + '%' : '—', roi >= 0 ? 'pos' : 'neg')
+          + t('Średnio schodzi w', avgD == null ? '—' : avgD + (avgD === 1 ? ' dzień' : ' dni')) + (best ? `<div class="tb-k sm"><span>Najlepszy kolor</span><b style="display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.2">${img(best)}${esc(best)}</b></div>` : t('Najlepszy kolor', '—'))); }
       const top = S.slice().sort((a, b) => profit(b) - profit(a)).slice(0, 5);
       $('tbTop').innerHTML = top.length ? top.map((it, k) => `<div class="rank"><span class="n">${k + 1}</span>${img(it.color)}<div class="tx"><div>${esc(it.color)}</div><small>${zl(it.cost)} → ${zl(it.sold)}${it.soldDate ? ' · ' + pd(it.soldDate) : ''}</small></div><b class="${profit(it) >= 0 ? 'pos' : 'neg'}">${profit(it) >= 0 ? '+' : ''}${zl(profit(it))}</b></div>`).join('') : '<div class="empty">Jeszcze nic nie sprzedane.</div>';
       const rows = COLORS.map(c => { const g = all.filter(i => i.color === c.n), s = g.filter(i => i.status === 'sprzedana'); return { c, n: g.length, s: s.length, st: g.length - s.length, net: s.reduce((a, i) => a + profit(i), 0) }; }).filter(r => r.n).sort((a, b) => b.net - a.net);
