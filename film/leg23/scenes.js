@@ -2318,47 +2318,59 @@ function strych(c, lt, o = {}) {
   const bulb = o.bulb ?? 0; c.strokeStyle = '#1A1208'; c.lineWidth = 3; c.beginPath(); c.moveTo(300, 560); c.lineTo(300 + Math.sin(lt * 1.2) * 6, 760); c.stroke(); circ(c, 300 + Math.sin(lt * 1.2) * 6, 780, 22, bulb > .5 ? '#FFE8B0' : '#5A5040');
   if (bulb > .5) { c.save(); c.globalCompositeOperation = 'lighter'; const bg = c.createRadialGradient(300, 780, 10, 300, 780, 520); bg.addColorStop(0, 'rgba(255,200,120,.45)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = bg; c.fillRect(0, 0, W, H); c.restore(); }
   NIGHT(c, o.dark ?? (bulb > .5 ? .35 : .55), bulb > .5 ? 300 : 560, bulb > .5 ? 900 : 1300, 760); }
-// ===================== POKÓJ KUBY W KAMIENICY =====================
-// o.szafa {open 0..1, shake 0..1, scratch 0..1, key 0..1 (obrót)}, o.shelf: 'back'|'front'|null, o.chair: lalka na krześle, o.lamp (0..1), o.bed: {expr} Kuba w łóżku, o.bedDoll (lalka na poduszce), o.time
+// ===================== POKÓJ KUBY (nowoczesny, nowe mieszkanie) =====================
+// o.szafa {open, shake, scratch, key}, o.shelf: 'back'|'front'|null, o.chair: lalka na fotelu, o.lamp (monitor+lampka 0..1), o.bed: {expr}, o.bedDoll, o.time, o.led (0..1)
 function pokojKam(c, lt, o = {}) {
-  // tapeta w romby
-  c.fillStyle = '#3E4A5E'; c.fillRect(0, 0, W, 1360); for (let y = 0; y < 1360; y += 90) for (let x = (y / 90) % 2 ? 45 : 0; x < W; x += 90) { c.fillStyle = 'rgba(170,180,200,.12)'; c.beginPath(); c.moveTo(x, y - 30); c.lineTo(x + 20, y); c.lineTo(x, y + 30); c.lineTo(x - 20, y); c.fill(); circ(c, x, y, 3, 'rgba(200,190,150,.25)'); }
-  fillRR(c, 0, 0, W, 40, 0, '#E2DCCF'); fillRR(c, 0, 40, W, 14, 0, '#C8C0B0'); fillRR(c, 0, 1340, W, 30, 0, '#5A4030');
-  // wysokie okno z firanką, kaloryfer, widok na kamienicę naprzeciwko
-  c.save(); c.translate(540, 0); fillRR(c, -170, 220, 340, 620, 6, '#E8E2D6'); c.fillStyle = '#0A1226'; c.fillRect(-150, 240, 300, 580); fillRR(c, -150, 520, 300, 300, 0, '#3A2A2A'); for (let r = 0; r < 3; r++) for (let q = 0; q < 3; q++) { const lit = hash(r * 3 + q) > .6; fillRR(c, -130 + q * 96, 540 + r * 92, 60, 70, 2, lit ? '#E8B860' : '#1A1418'); } circ(c, 90, 320, 30, '#EDE8D0'); fillRR(c, -6, 240, 12, 580, 0, '#E8E2D6'); fillRR(c, -150, 520, 300, 12, 0, '#E8E2D6');
-  c.fillStyle = 'rgba(240,236,226,.55)'; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 170, 200); c.lineTo(sx * 60, 200); c.quadraticCurveTo(sx * 110, 520, sx * 150, 860); c.lineTo(sx * 200, 860); c.fill(); } fillRR(c, -220, 190, 440, 16, 6, '#8A6440');
-  fillRR(c, -150, 880, 300, 160, 10, '#E8E4DA'); for (let k = 0; k < 9; k++) fillRR(c, -140 + k * 32, 890, 22, 140, 8, '#D8D2C6'); c.restore();
-  // szafa (lewa ściana): dwudrzwiowa, ciemny orzech, klucz w zamku
+  const led = o.led ?? 1, lamp = o.lamp ?? 0;
+  // ściana: szałwiowa, z muralem gór
+  const wg = c.createLinearGradient(0, 0, 0, 1360); wg.addColorStop(0, '#4E6462'); wg.addColorStop(1, '#3A4C4A'); c.fillStyle = wg; c.fillRect(0, 0, W, 1360);
+  c.save(); c.beginPath(); c.rect(380, 120, 700, 640); c.clip(); c.fillStyle = 'rgba(220,230,226,.10)'; c.beginPath(); c.moveTo(380, 760); c.lineTo(560, 380); c.lineTo(700, 560); c.lineTo(860, 300); c.lineTo(1080, 620); c.lineTo(1080, 760); c.fill(); c.fillStyle = 'rgba(220,230,226,.07)'; c.beginPath(); c.moveTo(380, 760); c.lineTo(480, 560); c.lineTo(640, 700); c.lineTo(800, 480); c.lineTo(980, 700); c.lineTo(1080, 640); c.lineTo(1080, 760); c.fill(); circ(c, 960, 260, 50, 'rgba(240,236,214,.14)'); c.restore();
+  // sufit i taśma LED (fiolet)
+  fillRR(c, 0, 0, W, 70, 0, '#2E3A3A'); fillRR(c, 0, 66, W, 8, 0, led > 0 ? '#C86AFF' : '#3A3A40');
+  if (led > 0) { c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createLinearGradient(0, 70, 0, 520); lg.addColorStop(0, `rgba(170,80,255,${.45 * led})`); lg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = lg; c.fillRect(0, 70, W, 450); c.restore(); }
+  // okno z żaluzjami (środek) + pasy światła na podłodze
+  c.save(); c.translate(536, 0); c.scale(.78, 1); fillRR(c, -200, 210, 400, 560, 6, '#E6E4DE'); c.fillStyle = '#0A1226'; c.fillRect(-182, 228, 364, 524); for (let k = 0; k < 40; k++) circ(c, -170 + hash(k) * 340, 240 + hash(k + 5) * 200, 1.6, '#FFF'); circ(c, 110, 300, 34, '#EDE8D0');
+  c.fillStyle = '#18202C'; c.fillRect(-182, 520, 364, 232); for (let r = 0; r < 2; r++) for (let q = 0; q < 4; q++) fillRR(c, -170 + q * 90, 540 + r * 100, 60, 70, 2, hash(r * 4 + q + 9) > .55 ? '#E8B860' : '#121620');
+  for (let k = 0; k < 15; k++) { fillRR(c, -186, 236 + k * 34, 372, 16, 3, 'rgba(214,210,200,.85)'); }
+  fillRR(c, -220, 770, 440, 22, 6, '#E6E4DE'); for (const [px, pc] of [[-150, '#3E7A4A'], [120, '#4E8A5A']]) { fillRR(c, px - 26, 726, 52, 46, 8, '#C86A4A'); for (let k = 0; k < 5; k++) { c.fillStyle = pc; c.beginPath(); c.ellipse(px + (k - 2) * 12, 700 - Math.abs(k - 2) * 6, 10, 30, (k - 2) * .35, 0, 7); c.fill(); } }
+  c.restore();
+  // plakaty
+  fillRR(c, 400, 860, 120, 170, 4, '#1A1A22'); fillRR(c, 410, 870, 100, 120, 2, '#7A3AA8'); circ(c, 460, 920, 30, '#F2C21A'); fillRR(c, 410, 1000, 100, 16, 2, '#E8E8F0'); fillRR(c, 560, 880, 100, 140, 4, '#E8E4DA'); c.strokeStyle = '#D7263D'; c.lineWidth = 6; c.beginPath(); c.moveTo(580, 1000); c.lineTo(610, 930); c.lineTo(640, 980); c.stroke();
+  // szafa po babci: ciemny orzech z rzeźbionym zwieńczeniem, klucz w zamku
   const sz = o.szafa || {}, sh = (sz.shake || 0) * Math.sin(lt * 40) * 6; c.save(); c.translate(40 + sh, 0);
-  fillRR(c, 0, 300, 330, 1060, 8, '#3A2416'); fillRR(c, -10, 280, 350, 40, 6, '#4E3220');
+  fillRR(c, 0, 300, 330, 1060, 8, '#2E1C10'); c.fillStyle = '#3E2616'; c.beginPath(); c.moveTo(-14, 300); c.lineTo(344, 300); c.lineTo(330, 270); c.quadraticCurveTo(165, 190, 0, 270); c.fill(); circ(c, 165, 236, 18, '#5A3A20'); for (const fx of [10, 300]) fillRR(c, fx, 1340, 20, 30, 6, '#2E1C10');
   const op = sz.open || 0; c.fillStyle = '#07060A'; c.fillRect(14, 330, 302, 1010);
-  if (op > 0) { c.fillStyle = '#100C10'; c.fillRect(14, 330, 302, 1010); c.strokeStyle = '#2A2028'; c.lineWidth = 8; c.beginPath(); c.moveTo(20, 420); c.lineTo(310, 420); c.stroke(); for (let k = 0; k < 3; k++) { c.strokeStyle = '#4A4048'; c.lineWidth = 4; c.beginPath(); c.moveTo(80 + k * 80, 420); c.lineTo(80 + k * 80, 450); c.stroke(); } }
-  for (const side of [0, 1]) { const wdt = 151 * (1 - op * .85); const x0 = side ? 316 - wdt : 14; c.save(); fillRR(c, x0, 330, wdt, 1010, 4, side ? '#5A3A24' : '#56381F'); c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 4; rr(c, x0 + 18 * (1 - op), 360, Math.max(0, wdt - 36 * (1 - op)), 420, 6); c.stroke(); rr(c, x0 + 18 * (1 - op), 820, Math.max(0, wdt - 36 * (1 - op)), 480, 6); c.stroke();
-    c.strokeStyle = 'rgba(30,16,8,.35)'; c.lineWidth = 2; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x0 + 20 + k * 30 * (1 - op * .8), 340); c.bezierCurveTo(x0 + 30 + k * 30, 700, x0 + 10 + k * 30, 1000, x0 + 24 + k * 30 * (1 - op * .8), 1330); c.stroke(); }
+  if (op > 0) { c.fillStyle = '#0E0A0E'; c.fillRect(14, 330, 302, 1010); c.strokeStyle = '#2A2028'; c.lineWidth = 8; c.beginPath(); c.moveTo(20, 420); c.lineTo(310, 420); c.stroke(); for (let k = 0; k < 3; k++) { c.strokeStyle = '#4A4048'; c.lineWidth = 4; c.beginPath(); c.moveTo(80 + k * 80, 420); c.lineTo(80 + k * 80, 450); c.stroke(); } }
+  for (const side of [0, 1]) { const wdt = 151 * (1 - op * .85); const x0 = side ? 316 - wdt : 14; c.save(); fillRR(c, x0, 330, wdt, 1010, 4, side ? '#4A2E1C' : '#46301A'); c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 4; const iw = Math.max(0, wdt - 36 * (1 - op)), ix = x0 + 18 * (1 - op); rr(c, ix, 360, iw, 420, 6); c.stroke(); rr(c, ix, 820, iw, 480, 6); c.stroke(); if (iw > 40) { c.strokeStyle = 'rgba(200,160,90,.25)'; c.lineWidth = 3; c.beginPath(); c.ellipse(ix + iw / 2, 570, iw * .3, 120, 0, 0, 7); c.stroke(); }
+    c.strokeStyle = 'rgba(20,10,4,.35)'; c.lineWidth = 2; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x0 + 20 + k * 30 * (1 - op * .8), 340); c.bezierCurveTo(x0 + 30 + k * 30, 700, x0 + 10 + k * 30, 1000, x0 + 24 + k * 30 * (1 - op * .8), 1330); c.stroke(); }
     if (sz.scratch && !side) { c.strokeStyle = `rgba(240,220,190,${.7 * sz.scratch})`; c.lineWidth = 3; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x0 + 40 + k * 22, 980); c.lineTo(x0 + 70 + k * 22, 1160); c.stroke(); } }
     c.restore(); }
   if (op < .2) { fillRR(c, 150, 760, 30, 50, 6, '#C8A850'); c.save(); c.translate(165, 800); c.rotate((sz.key || 0) * Math.PI / 2); fillRR(c, -5, 0, 10, 40, 3, '#B8A070'); c.strokeStyle = '#B8A070'; c.lineWidth = 6; c.beginPath(); c.arc(0, 54, 14, 0, 7); c.stroke(); c.restore(); }
   c.restore();
-  // półka nad biurkiem (prawa strona) i biurko z lampką
-  fillRR(c, 700, 640, 340, 18, 4, '#8A6440'); for (let k = 0; k < 6; k++) fillRR(c, 900 + k * 22, 560, 18, 80, 3, ['#C8402A', '#2A6AB0', '#E8B860', '#3E8A4A', '#8A3AA0', '#D8D2C6'][k]);
+  // biała półka z podświetleniem i figurkami
+  fillRR(c, 700, 640, 340, 16, 4, '#F2F0EA'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,230,190,.18)'; c.fillRect(700, 656, 340, 40); c.restore(); fillRR(c, 960, 570, 50, 70, 8, '#E8E4DA'); for (let k = 0; k < 4; k++) { c.fillStyle = '#4E8A5A'; c.beginPath(); c.ellipse(985 + (k - 1.5) * 10, 560, 8, 24, (k - 1.5) * .4, 0, 7); c.fill(); } fillRR(c, 900, 590, 30, 50, 6, '#3E6FB0'); circ(c, 915, 582, 14, '#F2C7A8');
   if (o.shelf) { lalka(c, 790, 640, .5, lt, { sit: true, back: o.shelf === 'back', eyes: 'open', grin: .25, look: -.4 }); }
-  fillRR(c, 680, 1040, 380, 24, 6, '#8A6440'); for (const lx of [700, 1030]) fillRR(c, lx, 1060, 16, 280, 4, '#5A4028');
-  const lamp = o.lamp ?? 0; c.save(); c.translate(980, 1040); fillRR(c, -40, -12, 80, 12, 4, '#2A2A30'); c.strokeStyle = '#2A2A30'; c.lineWidth = 8; c.beginPath(); c.moveTo(0, -12); c.lineTo(-30, -150); c.lineTo(-90, -190); c.stroke(); c.fillStyle = '#2E6A4A'; c.beginPath(); c.moveTo(-130, -230); c.lineTo(-60, -230); c.lineTo(-40, -170); c.lineTo(-150, -170); c.fill(); if (lamp > .5) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(-95, -150, 10, -95, -120, 420); g.addColorStop(0, 'rgba(255,214,150,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(-600, -600, 1200, 1200); c.restore(); } c.restore();
-  fillRR(c, 760, 960, 120, 80, 8, '#E8E0D0'); txt(c, 'ZESZYT', 820, 1004, 20, '#4A4A50', 800);
-  // krzesło
-  c.save(); c.translate(800, 1340); fillRR(c, -90, -230, 180, 24, 6, '#6A4A30'); fillRR(c, -80, -520, 20, 300, 6, '#6A4A30'); fillRR(c, 60, -520, 20, 300, 6, '#6A4A30'); fillRR(c, -80, -520, 160, 26, 6, '#6A4A30'); fillRR(c, -80, -420, 160, 18, 6, '#6A4A30'); for (const lx of [-84, 70]) fillRR(c, lx, -206, 16, 206, 4, '#5A3A24'); c.restore();
-  if (o.chair) lalka(c, 800, 1118, .86, lt, Object.assign({ sit: true }, o.chair));
-  // dywan, podłoga
-  const fl = c.createLinearGradient(0, 1360, 0, H); fl.addColorStop(0, '#6A4A30'); fl.addColorStop(1, '#4A3020'); c.fillStyle = fl; c.fillRect(0, 1370, W, 560); for (let k = 0; k < 14; k++) { c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(k * 80, 1370, 3, 560); }
-  c.save(); c.translate(540, 1660); ell(c, 0, 0, 420, 150, '#7A2A2A'); ell(c, 0, 0, 360, 124, '#9A3A30'); c.strokeStyle = '#E8C070'; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 300, 100, 0, 0, 7); c.stroke(); for (let k = 0; k < 12; k++) { const a = k / 12 * 7; circ(c, Math.cos(a) * 250, Math.sin(a) * 82, 8, '#E8C070'); } c.restore();
-  // łóżko (przód kadru po prawej) – opcjonalnie
-  if (o.bed) { fillRR(c, 380, 1300, 720, 420, 26, '#5A3A24'); fillRR(c, 1030, 1080, 60, 640, 14, '#5A3A24'); fillRR(c, 400, 1270, 680, 180, 40, '#E8E4DA'); fillRR(c, 760, 1200, 300, 130, 50, '#FFFFFF'); fillRR(c, 780, 1215, 260, 100, 44, '#F2F0EA');
+  // białe biurko z monitorem
+  fillRR(c, 660, 1040, 400, 22, 6, '#F2F0EA'); for (const lx of [680, 1030]) fillRR(c, lx, 1060, 14, 280, 4, '#D8D6D0');
+  c.save(); c.translate(900, 1040); fillRR(c, -10, -60, 20, 60, 4, '#2A2A30'); fillRR(c, -60, -10, 120, 10, 4, '#2A2A30'); fillRR(c, -150, -260, 300, 200, 10, '#14161B'); fillRR(c, -140, -250, 280, 180, 6, lamp > .5 ? '#2A4A7A' : '#0A0C12'); if (lamp > .5) { txt(c, '▶', 0, -160, 50, 'rgba(255,255,255,.6)', 900); } c.restore();
+  fillRR(c, 720, 1010, 120, 30, 6, '#2A2A30'); fillRR(c, 860, 1020, 50, 20, 8, '#3A3A44');
+  if (lamp > .5) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(900, 880, 10, 900, 900, 460); g.addColorStop(0, 'rgba(120,170,255,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(380, 400, 700, 1000); c.restore(); }
+  // fotel gamingowy (czarno-czerwony)
+  c.save(); c.translate(800, 1340); fillRR(c, -100, -250, 200, 40, 14, '#1A1A20'); fillRR(c, -86, -560, 172, 330, 40, '#1A1A20'); fillRR(c, -30, -560, 60, 330, 20, '#C8302A'); fillRR(c, -70, -520, 140, 40, 16, '#2A2A30'); for (const sx of [-1, 1]) fillRR(c, sx * 96 - 12, -330, 24, 110, 8, '#2A2A30'); fillRR(c, -8, -210, 16, 150, 4, '#3A3A44'); for (const a2 of [-.9, -.3, .3, .9]) { c.save(); c.rotate(a2); fillRR(c, -6, -60, 12, 70, 4, '#2A2A30'); c.restore(); } c.restore();
+  if (o.chair) lalka(c, 800, 1100, .86, lt, Object.assign({ sit: true }, o.chair));
+  // podłoga w jodełkę, puszysty dywan
+  c.fillStyle = '#8A6A48'; c.fillRect(0, 1370, W, 560); c.save(); c.beginPath(); c.rect(0, 1370, W, 560); c.clip(); for (let r = 0; r < 12; r++) for (let q = -1; q < 14; q++) { const x = q * 90, y = 1370 + r * 50; c.fillStyle = (r + q) % 2 ? '#94744E' : '#7E5E3E'; c.save(); c.translate(x, y); c.rotate((q % 2 ? 1 : -1) * .5); c.fillRect(0, 0, 100, 26); c.restore(); } c.restore();
+  c.save(); c.translate(560, 1680); ell(c, 0, 0, 380, 130, '#C8C4BC'); for (let k = 0; k < 90; k++) { const a2 = hash(k) * 7, r2 = hash(k + 3); circ(c, Math.cos(a2) * 360 * r2, Math.sin(a2) * 120 * r2, 6, 'rgba(240,236,228,.5)'); } c.restore();
+  // pasy księżycowego światła z żaluzji
+  if (led < 1 || (o.dark ?? 0) > .5) { c.save(); c.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { c.fillStyle = 'rgba(150,170,220,.10)'; c.beginPath(); c.moveTo(380 + k * 40, 760); c.lineTo(400 + k * 40, 760); c.lineTo(500 + k * 90, 1900); c.lineTo(440 + k * 90, 1900); c.fill(); } c.restore(); }
+  // łóżko: szara rama, zagłówek z lampkami, kołdra w gwiazdki
+  if (o.bed) { fillRR(c, 380, 1300, 720, 420, 26, '#5A5A62'); fillRR(c, 1020, 1060, 70, 660, 20, '#6A6A72'); for (let k = 0; k < 8; k++) { const lit = (Math.floor(lt * 2) + k) % 3 !== 0; circ(c, 1055, 1090 + k * 26, 6, lit ? '#FFE6A0' : '#5A5040'); }
+    fillRR(c, 400, 1270, 680, 180, 40, '#E8E4DA'); fillRR(c, 760, 1200, 300, 130, 50, '#FFFFFF'); fillRR(c, 780, 1215, 260, 100, 44, '#F2F0EA');
     if (o.bedDoll) { c.save(); c.translate(720, 1250); c.rotate(-.25); c.scale(.62, .62); lalkaHead(c, lt, Object.assign({ eyes: 'evil', grin: .9, look: 1 }, o.bedDoll)); c.restore(); }
     c.save(); c.translate(900, 1262); c.scale(.66, .66); toonHead(c, Object.assign({ kind: 'kuba', expr: o.bed.expr || 'fear', t: lt, look: o.bed.look ?? -1 }, o.bed), toonPal({ kind: 'kuba' })); c.restore();
-    c.save(); c.beginPath(); rr(c, 390, 1330, 690, 360, 40); c.clip(); c.fillStyle = '#2E5A94'; c.fillRect(390, 1330, 690, 360); for (let k = 0; k < 10; k++) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(390 + k * 72, 1330, 26, 360); c.fillRect(390, 1340 + k * 40, 690, 10); } c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(390, 1330, 690, 16); c.restore(); }
-  // szafka nocna z budzikiem
-  if (o.time) { fillRR(c, 230, 1250, 170, 150, 8, '#6A4A30'); fillRR(c, 240, 1300, 150, 6, 2, '#4A3020'); budzikMini(c, 315, 1215, .8, o.time); }
-  NIGHT(c, o.dark ?? (lamp > .5 ? .25 : .62), lamp > .5 ? 885 : (o.lx ?? 630), lamp > .5 ? 900 : (o.ly ?? 500), 760); }
+    c.save(); c.beginPath(); rr(c, 390, 1330, 690, 360, 40); c.clip(); c.fillStyle = '#2A3354'; c.fillRect(390, 1330, 690, 360); for (let k = 0; k < 26; k++) { const sx = 400 + hash(k + 70) * 670, sy = 1350 + hash(k + 71) * 320; c.fillStyle = 'rgba(240,210,120,.7)'; c.beginPath(); for (let q = 0; q < 10; q++) { const rr2 = q % 2 ? 5 : 12, a3 = q / 10 * Math.PI * 2 - Math.PI / 2; c.lineTo(sx + Math.cos(a3) * rr2, sy + Math.sin(a3) * rr2); } c.fill(); } c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(390, 1330, 690, 16); c.restore(); }
+  if (o.time) { fillRR(c, 230, 1250, 170, 150, 8, '#F2F0EA'); fillRR(c, 240, 1300, 150, 6, 2, '#D8D6D0'); budzikMini(c, 315, 1215, .8, o.time); }
+  NIGHT(c, o.dark ?? (lamp > .5 ? .25 : .55), lamp > .5 ? 900 : (o.lx ?? 630), lamp > .5 ? 880 : (o.ly ?? 500), 760); }
 function budzikMini(c, x, y, s, time) { c.save(); c.translate(x, y); c.scale(s, s); fillRR(c, -80, -50, 160, 90, 16, '#1A1C22'); fillRR(c, -68, -38, 136, 66, 8, '#0A0A0C'); c.save(); c.shadowColor = '#FF3030'; c.shadowBlur = 16; txt(c, time, 0, -4, 46, '#FF3B30', 900); c.restore(); c.restore(); }
 // zbliżenie: budzik na szafce nocnej
 function budzikClose(c, lt, time) { c.fillStyle = '#0A0B10'; c.fillRect(0, 0, W, H); fillRR(c, -40, 1100, W + 80, 900, 30, '#4A3020'); c.save(); c.translate(540, 960); fillRR(c, -360, -200, 720, 380, 60, '#1A1C22'); fillRR(c, -320, -160, 640, 300, 30, '#050506'); c.save(); c.shadowColor = '#FF2020'; c.shadowBlur = 50; txt(c, time, 0, -4, 230, '#FF3B30', 900); c.restore(); c.restore(); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(540, 960, 40, 540, 960, 700); g.addColorStop(0, 'rgba(255,40,40,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); }
