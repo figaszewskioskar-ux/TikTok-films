@@ -1,0 +1,10 @@
+const lt=0.5; lasJesien(c, 2, { fog: .5, dusk: true, path: false });
+c.fillStyle='rgba(0,0,8,.55)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; const rg=c.createRadialGradient(700,860,40,700,860,600); rg.addColorStop(0,'rgba(200,210,255,.28)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+c.save(); c.translate(700,0); c.rotate(-.05); c.translate(-700,0); bezTwarzy(c, 700, 3300, 1.2, lt, { tilt: .2, reach: .5 }); c.restore();
+c.save(); c.translate(290,1290); fillRR(c,-240,110,480,460,150,'#4E7A3A'); c.fillStyle='#3E6630'; c.fillRect(-6,160,12,420); for (let k=0;k<7;k++) fillRR(c,-14,180+k*56,28,14,4,'#D8D8D0'); c.fillStyle='#EDEDE8'; c.beginPath(); c.moveTo(-84,110); c.lineTo(0,205); c.lineTo(84,110); c.fill(); c.scale(1.22,1.22); toonHead(c,{kind:'kuba',expr:'shock',t:.3,look:1,tears:true},toonPal({kind:'kuba'})); c.restore();
+NIGHT(c,.25,560,1100,800);
+c.save(); c.translate(705,1215); c.rotate(.03); fillRR(c,-225,-56,450,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(20,-52); c.lineTo(60,-118); c.lineTo(90,-52); c.fill(); txt(c,'NIE MRUGAJ…',0,6,52,'#D7263D',900); c.restore();
+c.save(); c.translate(510,350); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,500); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-430,-88,860,176,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,500); c.rotate(-.04); txt(c,'PAN BEZ TWARZY',0,8,88,'#FFFFFF',900); c.restore();

@@ -88,3 +88,14 @@
 - **Bez kart ZASADA** w legendach (w Beboku ich nie było).
 - **Wybieramy straszydła, którymi rodzice i dziadkowie naprawdę straszyli dzieci** (żeby wracały przed zmrokiem, nie szły nad wodę, w zboże, nie gwizdały, spały w nocy): Bebok, Baba Jaga, Dziad z workiem, Czarna Wołga, Mamuna, Południca, Licho, Skarbnik.
 - **Historia jak przestroga od rodziców/dziadków:** „Nie rób X, bo przyjdzie Y” (np. „wracaj przed zmrokiem, bo bebok cię weźmie”, „nie gwiżdż pod ziemią, bo Skarbnik cię zabierze”). W filmie pokazujemy, jak dziadek/mama to mówi, a bohater łamie zakaz.
+
+## Schemat miniaturek LEGENDY GROZY (uwagi użytkownika, 29.11.2026)
+- Każda miniaturka legendy w tym samym stylu (wzór: Momo, Klaun z Koszalina, Zielona noc, Pan Bez Twarzy):
+  1. u góry żółta pigułka **„POLSKIE LEGENDY GROZY”** (czarny tekst),
+  2. pod nią **czerwona, lekko przechylona tablica z nazwą legendy** (biały gruby tekst, cień),
+  3. **Kuba z bliska** z przodu po lewej: duża głowa, przerażony, ze łzami (`toonHead` z `expr:'shock', tears:true`), w ubraniu z odcinka,
+  4. **potwór/złoczyńca duży tuż obok lub nad Kubą**, z twarzą dobrze widoczną, w tle scenografia z odcinka, ciemno z poświatą,
+  5. **biały dymek z czerwonym tekstem** – krótka kwestia potwora („NIE MRUGAJ…”, „ZAGRAMY W GRĘ?”).
+- Rysujemy silnikiem filmu (te same postacie co w odcinku), nie wycinamy klatek z napisami.
+- **Strefy TikToka:** wszystko ważne w kadrze siatki profilu 3:4 (y 240–1680 przy 1080×1920), nic pod przyciskami po prawej (x > 930, y 700–1650) i nad opisem na dole (y > 1560). Dymek nie zasłania twarzy.
+- Pliki: `film/miniatury/render.js` (uruchomienie: `node film/miniatury/render.js legN wyjscie.jpg "$(cat wzor.js)"`), wzory `film/miniatury/wzor_*.js`. Gotowa miniaturka: `wideo/LEGENDY/MINIATURKA_<NAZWA>.jpg`.
