@@ -4,7 +4,7 @@ window.EP = {
   loop: false,
   vignette: .5,
   hideHud: () => true,
-  images: { prof: 'promo19/profil.jpg', g1: 'promo19/grid_blok.jpg', g2: 'promo19/grid_legendy.jpg', m1: 'promo19/m_MOMO.jpg', m2: 'promo19/m_KLAUN_Z_KOSZALINA.jpg', m3: 'promo19/m_ZIELONA_NOC.jpg', m4: 'promo19/m_PAN_BEZ_TWARZY.jpg', p1: 'promo19/wg-01.png', p2: 'promo19/wg-02.png', p3: 'promo19/wg-03.png', p4: 'promo19/wg-04.png' },
+  images: { shop: 'promo19/sklep.jpg', prof: 'promo19/profil.jpg', g1: 'promo19/grid_blok.jpg', g2: 'promo19/grid_legendy.jpg', m1: 'promo19/m_MOMO.jpg', m2: 'promo19/m_KLAUN_Z_KOSZALINA.jpg', m3: 'promo19/m_ZIELONA_NOC.jpg', m4: 'promo19/m_PAN_BEZ_TWARZY.jpg', p1: 'promo19/wg-01.png', p2: 'promo19/wg-02.png', p3: 'promo19/wg-03.png', p4: 'promo19/wg-04.png' },
   cues(add) { add(0.1, 'stab'); add(3.6, 'whoosh'); add(5.4, 'notif'); add(9.0, 'whoosh'); add(10.6, 'tap'); add(14.6, 'whoosh'); add(19.0, 'notif'); },
 };
 const S = [];
@@ -72,15 +72,35 @@ scene({
     if (lt > 2.6) label(c, '99,99 ZŁ', 540, 1500, 'red', 70, lt - 2.6, 9);
   },
 });
-// 3. LINK W BIO
+// 5. LINK W BIO – telefon ze sklepem, kliknięcie „Dodaj do koszyka”, powiadomienie, konfetti
+function hand(c, x, y, s = 1, press = 0) { c.save(); c.translate(x, y); c.scale(s * (1 - press * .08), s * (1 - press * .08)); c.fillStyle = '#F2C7A8'; c.strokeStyle = '#3A2418'; c.lineWidth = 5; c.beginPath(); c.moveTo(-14, 0); c.quadraticCurveTo(-16, -60, 0, -64); c.quadraticCurveTo(16, -60, 14, 0); c.lineTo(14, 40); c.quadraticCurveTo(50, 30, 56, 70); c.quadraticCurveTo(60, 150, 10, 170); c.lineTo(-40, 170); c.quadraticCurveTo(-70, 120, -54, 60); c.quadraticCurveTo(-40, 30, -14, 40); c.closePath(); c.fill(); c.stroke(); c.restore(); }
 scene({
   name: 'cta', start: 19.0, end: 23.4,
   draw(c, lt) {
-    blockBg(c, lt, { night: true }); c.fillStyle = 'rgba(7,9,16,.5)'; c.fillRect(0, 0, W, H);
-    txt(c, 'PLIK OD RAZU', 540, 330, 92, '#FFFFFF', 900); txt(c, 'PO PŁATNOŚCI', 540, 430, 92, '#FFD23F', 900);
-    const a = back(clamp((lt - .3) / .35)); c.save(); c.translate(540, 600); c.scale(a, a); fillRR(c, -420, -64, 840, 128, 64, '#FFFFFF'); txt(c, 'protokolocaleni.online', 0, 2, 54, '#14161B', 900); c.restore();
-    if (lt > 1.2) label(c, 'LINK W BIO 👆', 540, 780, 'red', 64, lt - 1.2, 9);
-    person(c, 'ola', 820, 1720, 1.6, { t: lt, phone: 2, aR: 2.2, mouth: 'smile' });
-    person(c, 'kuba', 260, 1720, 1.6, { t: lt, aR: 2.5 + Math.sin(lt * 9) * .2, mouth: 'smile' });
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120A14'); g.addColorStop(1, '#05060A'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.save(); c.globalCompositeOperation = 'lighter'; const sw = ((lt * .5) % 1) * 2200 - 600; const lg = c.createLinearGradient(sw - 200, 0, sw + 200, 400); lg.addColorStop(0, 'rgba(255,60,80,0)'); lg.addColorStop(.5, 'rgba(255,60,80,.14)'); lg.addColorStop(1, 'rgba(255,60,80,0)'); c.fillStyle = lg; c.fillRect(0, 0, W, H);
+    for (let k = 0; k < 36; k++) { const x = hash(k) * W + Math.sin(lt + k) * 20, y = H - ((hash(k + 3) * H + lt * (60 + hash(k + 5) * 120)) % H); circ(c, x, y, 2 + hash(k + 7) * 3, `rgba(255,${120 + hash(k) * 80 | 0},90,.5)`); } c.restore();
+    // tytuł
+    const t1 = back(clamp(lt / .35)), t2 = back(clamp((lt - .2) / .35)); c.save(); c.translate(540, 220); c.scale(t1, t1); txt(c, 'PLIK OD RAZU', 0, 0, 92, '#FFFFFF', 900); c.restore(); c.save(); c.translate(540, 320); c.scale(t2, t2); txt(c, 'PO PŁATNOŚCI', 0, 0, 92, '#FFD23F', 900); c.restore();
+    // telefon ze stroną sklepu
+    const im = (window.IMGS || {}).shop, pg = (window.IMGS || {}).p1; const px = 250, py = 420, pw = 580, ph = 1080, sc = pw / 780; const scroll = 120 + eout(clamp((lt - .2) / 1.0)) * 280;
+    const ph0 = eout(clamp(lt / .5)); c.save(); c.translate(540, 960 + (1 - ph0) * 200); c.rotate(-.04 + Math.sin(lt * 1.3) * .006); c.translate(-540, -960);
+    c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 60; fillRR(c, px - 22, py - 22, pw + 44, ph + 44, 70, '#16181E'); c.shadowColor = 'transparent'; fillRR(c, px - 14, py - 14, pw + 28, ph + 28, 62, '#2A2D36');
+    c.save(); c.beginPath(); rr(c, px, py, pw, ph, 50); c.clip(); c.fillStyle = '#000'; c.fillRect(px, py, pw, ph);
+    if (im && im.naturalWidth) { c.drawImage(im, 0, scroll, 780, ph / sc, px, py, pw, ph); }
+    if (pg && pg.naturalWidth) { const iy = py + (350 - scroll) * sc; fillRR(c, px + 40 * sc, iy, 700 * sc, 740 * sc, 26, '#0A0A0C'); const w2 = 380 * sc, h2 = w2 * pg.naturalHeight / pg.naturalWidth; c.drawImage(pg, px + pw / 2 - w2 / 2, iy + 370 * sc - h2 / 2, w2, h2); }
+    const by = py + (1440 - scroll) * sc, press = lt > 1.55 && lt < 1.8 ? 1 : 0; if (press) { c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(px + 40 * sc, by, 700 * sc, 100 * sc); }
+    if (lt > 1.55) { const rp = clamp((lt - 1.55) / .5); c.strokeStyle = `rgba(255,255,255,${.8 * (1 - rp)})`; c.lineWidth = 6; c.beginPath(); c.arc(540, by + 50 * sc, 20 + rp * 160, 0, 7); c.stroke(); }
+    // powiadomienie
+    if (lt > 1.9) { const tp = eout(clamp((lt - 1.9) / .35)); c.save(); c.translate(0, (1 - tp) * -140); fillRR(c, px + 24, py + 30, pw - 48, 130, 30, 'rgba(240,250,244,.97)'); circ(c, px + 90, py + 95, 34, '#2EBD6B'); txt(c, '✓', px + 90, py + 97, 40, '#FFFFFF', 900); c.textAlign = 'left'; c.font = `900 30px ${FONT}`; c.fillStyle = '#14161B'; c.fillText('Zamówienie opłacone', px + 140, py + 82); c.font = `700 24px ${FONT}`; c.fillStyle = '#5A6070'; c.fillText('Warsztat Grozy · link ZIP w mailu', px + 140, py + 122); c.textAlign = 'center'; c.restore(); }
+    c.restore();
+    c.restore();
+    // ręka z palcem
+    if (lt > .9 && lt < 2.3) { const hp = eout(clamp((lt - .9) / .6)); const hx = lerp(980, 560, hp), hy = lerp(1500, by + 70 * sc + 64, hp); hand(c, hx, hy, 1.1, press); }
+    // konfetti
+    if (lt > 1.9) { const cp = lt - 1.9; for (let k = 0; k < 70; k++) { const a = hash(k) * Math.PI * 2, v = 380 + hash(k + 1) * 520, x = 540 + Math.cos(a) * v * cp, y = 900 + Math.sin(a) * v * cp + 600 * cp * cp; c.save(); c.translate(x, y); c.rotate(cp * 8 + k); c.fillStyle = ['#FFD23F', '#D7263D', '#2EBD6B', '#4A8AF0', '#FFFFFF'][k % 5]; c.globalAlpha = clamp(1.6 - cp); c.fillRect(-9, -5, 18, 10); c.restore(); } }
+    // adres i LINK W BIO ze skaczącą strzałką
+    if (lt > 2.3) { const a = back(clamp((lt - 2.3) / .35)), pul = 1 + Math.sin(lt * 7) * .03; c.save(); c.translate(540, 1610); c.scale(a * pul, a * pul); c.shadowColor = 'rgba(255,255,255,.35)'; c.shadowBlur = 30; fillRR(c, -400, -60, 800, 120, 60, '#FFFFFF'); c.shadowColor = 'transparent'; txt(c, 'protokolocaleni.online', 0, 2, 52, '#14161B', 900); c.restore(); }
+    if (lt > 2.6) { const a = back(clamp((lt - 2.6) / .35)), bob = Math.sin(lt * 9) * 12; c.save(); c.translate(540, 1745); c.scale(a, a); fillRR(c, -230, -50, 460, 100, 50, '#D7263D'); txt(c, 'LINK W BIO', -20, 4, 50, '#FFFFFF', 900); c.fillStyle = '#FFFFFF'; c.beginPath(); c.moveTo(170, -24 + bob); c.lineTo(198, 8 + bob); c.lineTo(182, 8 + bob); c.lineTo(182, 30 + bob); c.lineTo(158, 30 + bob); c.lineTo(158, 8 + bob); c.lineTo(142, 8 + bob); c.closePath(); c.fill(); c.restore(); }
   },
 });
