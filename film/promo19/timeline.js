@@ -1,0 +1,2 @@
+window.TIMELINE = [];
+window.LINES = [{"t": 0.2, "dur": 2.476, "text": "[storytelling, tense] Chcesz robić takie filmy jak my?", "who": "lektor"}, {"t": 3.9, "dur": 5.468, "text": "[storytelling] Warsztat Grozy. Poradnik, rozbiórka odcinka, dźwięki i nasz silnik animacji.", "who": "lektor"}, {"t": 9.5, "dur": 5.74, "text": "[storytelling, serious] A Protokół siedemdziesiąt dwa godziny pokaże, jak przetrwać trzy doby bez prądu.", "who": "lektor"}, {"t": 13.9, "dur": 2.68, "text": "[storytelling] Plik dostajesz od razu. Link w bio.", "who": "lektor"}];
