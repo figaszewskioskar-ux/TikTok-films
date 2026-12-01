@@ -63,6 +63,17 @@ input.ans { font: 700 17px 'Manrope', sans-serif; padding: 10px 12px; border-rad
 .pane { display: none; } .pane.on { display: block; }
 .hint { color: var(--muted); font-size: 14px; }
 .trap { border-left: 4px solid var(--bad); }
+.tools { margin-top: 8px; }
+.calc { margin-top: 10px; background: var(--card2); border-radius: 16px; padding: 10px; }
+.calc .disp { width: 100%; font: 700 20px 'Manrope', sans-serif; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); }
+.calc .res { font-weight: 800; margin: 6px 2px 8px; min-height: 24px; color: var(--accent); }
+.calc .keys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.calc .keys button { padding: 12px 0; border-radius: 10px; border: 0; background: var(--card); color: var(--text); font: 800 17px 'Manrope', sans-serif; cursor: pointer; }
+.calc .keys button.op { background: rgba(37,99,235,.12); color: var(--accent); }
+.calc .keys button.eq { background: var(--accent); color: #fff; }
+.calc .keys button.ins { background: var(--love); color: #fff; font-size: 13px; }
+textarea.note { display: block; width: 100%; min-height: 120px; margin-top: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card2); color: var(--text); font: 600 15px/1.5 'Manrope', sans-serif; padding: 10px 12px; resize: vertical; }
+.saved { font-size: 12px; color: var(--muted); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -190,7 +201,7 @@ input.ans { font: 700 17px 'Manrope', sans-serif; padding: 10px 12px; border-rad
     <p class="fb" id="streak">Seria: 0</p>
     <div class="q" id="tQ"></div>
     <div class="row" style="margin-top:10px"><input class="ans" id="tA" inputmode="text" placeholder="np. 1/6"><button class="btn" id="tCheck">Sprawdź</button><button class="btn ghost" id="tNext">Następne</button><button class="btn ghost" id="tWhy">Wyjaśnij</button></div>
-    <div class="fb" id="tFb"></div>
+    <div id="tTools"></div><div class="fb" id="tFb"></div>
     <div class="sol" id="tSol"></div>
   </div>
 </section>
@@ -268,6 +279,50 @@ input.ans { font: 700 17px 'Manrope', sans-serif; padding: 10px 12px; border-rad
     ['r', 'Rzut monetą wybiera urnę: I (2 białe, 3 czarne) albo II (4 białe, 1 czarna). Losujemy kulę. Oblicz P(biała).', 3 / 5, 'Drzewko: mnożysz wzdłuż gałęzi, dodajesz gałęzie.', '½ · 2/5 + ½ · 4/5 = 1/5 + 2/5 = <b>3/5</b>.'],
     ['r', 'Rzucamy 5 razy kostką. Oblicz P(dokładnie dwa razy wypadnie szóstka).', 625 / 3888, 'Bernoulli: n = 5, k = 2, p = 1/6.', 'C(5,2) · (1/6)² · (5/6)³ = 10 · 1/36 · 125/216 = 1250/7776 = <b>625/3888</b> ≈ 0,161.']
   ];
+  var fact = function (n) { n = Math.round(n); if (n < 0 || n > 170) return NaN; var r = 1; for (var i = 2; i <= n; i++) r *= i; return r; };
+  var comb = function (n, k) { if (k < 0 || k > n) return 0; return Math.round(fact(n) / (fact(k) * fact(n - k))); };
+  var toFrac = function (x) { if (!isFinite(x)) return null; if (Math.abs(x - Math.round(x)) < 1e-9) return String(Math.round(x)); var h1 = 1, h0 = 0, k1 = 0, k0 = 1, b = x; for (var i = 0; i < 30; i++) { var a = Math.floor(b), h2 = a * h1 + h0, k2 = a * k1 + k0; h0 = h1; h1 = h2; k0 = k1; k1 = k2; if (Math.abs(x - h1 / k1) < 1e-10 || k1 > 100000) break; b = 1 / (b - a); } return (k1 <= 100000 && Math.abs(x - h1 / k1) < 1e-9) ? (k1 < 0 ? -h1 + '/' + -k1 : h1 + '/' + k1) : null; };
+  var calcEval = function (s) {
+    s = String(s).replace(/[×·*]/g, '*').replace(/[÷:]/g, '/').replace(/−/g, '-').replace(/\s/g, '');
+    if (!s) return NaN;
+    s = s.replace(/C\((\d+)[,;](\d+)\)/g, function (m, n, k) { return '(' + comb(+n, +k) + ')'; });
+    s = s.replace(/(\d+)!/g, function (m, n) { return '(' + fact(+n) + ')'; });
+    s = s.replace(/,/g, '.').replace(/\^/g, '**');
+    if (!/^[0-9+\-*/().]+$/.test(s)) return NaN;
+    try { var v = Function('"use strict"; return (' + s + ');')(); return typeof v === 'number' ? v : NaN; } catch (e) { return NaN; }
+  };
+  var fmt = function (v) { var r = Math.round(v * 1e8) / 1e8; return String(r).replace('.', ','); };
+  var makeCalc = function (box, ans) {
+    if (box.firstChild) { box.innerHTML = ''; return; }
+    var w = document.createElement('div'); w.className = 'calc';
+    w.innerHTML = '<input class="disp" inputmode="none" placeholder="np. 5·4/(8·7)"><div class="res">&nbsp;</div><div class="keys"></div><p class="hint" style="margin:8px 2px 0">C(n,k) wpisz jako C(10,2). Silnia: 5!. Potęga: 2^4.</p>';
+    var d = w.querySelector('.disp'), res = w.querySelector('.res'), keys = w.querySelector('.keys');
+    var show = function () { var v = calcEval(d.value); if (!d.value) { res.innerHTML = '&nbsp;'; return; } if (isNaN(v)) { res.textContent = '…'; return; } var f = toFrac(v); res.textContent = '= ' + fmt(v) + (f && f.indexOf('/') > -1 ? '  (' + f + ')' : ''); };
+    [['7'], ['8'], ['9'], ['÷', 'op'], ['⌫', 'op'], ['4'], ['5'], ['6'], ['×', 'op'], ['(', 'op'], ['1'], ['2'], ['3'], ['−', 'op'], [')', 'op'], ['0'], [','], ['!', 'op'], ['+', 'op'], ['^', 'op'], ['C(', 'op'], ['/', 'op'], ['AC', 'op'], ['→ odp.', 'ins'], ['=', 'eq']].forEach(function (k) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = k[0]; if (k[1]) b.className = k[1];
+      b.onclick = function () {
+        var t = k[0];
+        if (t === 'AC') d.value = '';
+        else if (t === '⌫') d.value = d.value.slice(0, -1);
+        else if (t === '=') { var v = calcEval(d.value); if (!isNaN(v)) { var f = toFrac(v); d.value = f || fmt(v); } }
+        else if (t === '→ odp.') { var v2 = calcEval(d.value); if (!isNaN(v2) && ans) { var f2 = toFrac(v2); ans.value = f2 || fmt(v2); ans.focus(); } }
+        else d.value += t;
+        show();
+      };
+      keys.appendChild(b);
+    });
+    d.addEventListener('input', show); d.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var v = calcEval(d.value); if (!isNaN(v)) { d.value = toFrac(v) || fmt(v); show(); } } });
+    box.appendChild(w); d.focus();
+  };
+  var makeNote = function (box, key) {
+    if (box.firstChild) { box.innerHTML = ''; return; }
+    var t = document.createElement('textarea'); t.className = 'note'; t.placeholder = 'Twoje notatki do tego zadania (zapisują się same)…'; t.value = LS('note.' + key) || '';
+    var s = document.createElement('div'); s.className = 'saved';
+    t.addEventListener('input', function () { LS('note.' + key, t.value); s.textContent = 'Zapisano'; });
+    box.appendChild(t); box.appendChild(s); t.focus();
+  };
+  var toolsHTML = '<div class="row tools"><button type="button" class="btn ghost sm tc">🧮 Kalkulator</button><button type="button" class="btn ghost sm tn">📝 Notatki</button></div><div class="calcBox"></div><div class="noteBox"></div>';
+  var wireTools = function (root, ans, key) { root.querySelector('.tc').onclick = function () { makeCalc(root.querySelector('.calcBox'), ans); }; root.querySelector('.tn').onclick = function () { makeNote(root.querySelector('.noteBox'), key); }; };
   var steps = function (a) { return '<ol class="steps">' + a.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>'; };
   var W = [
     ['Liczba dwucyfrowa to dwa miejsca: <b>_ _</b> (dziesiątki, jedności).', 'Na pierwszym miejscu nie może stać 0, więc zostają cyfry 1–9 → <b>9</b> możliwości.', 'Na drugim miejscu może być każda z 10 cyfr (0–9), ale nie ta sama co na pierwszym (cyfry mają być różne) → 10 − 1 = <b>9</b>.', 'Reguła mnożenia: do każdej z 9 pierwszych cyfr pasuje 9 drugich → 9 · 9 = <b>81</b>.'],
@@ -306,12 +361,13 @@ input.ans { font: 700 17px 'Manrope', sans-serif; padding: 10px 12px; border-rad
   Z.forEach(function (z, i) {
     var c = document.createElement('div'); c.className = 'card'; c.dataset.k = z[0];
     c.innerHTML = '<span class="tag' + (z[0] === 'r' ? ' r' : '') + '">' + (i + 1) + ' · ' + ({ k: 'kombinatoryka', p: 'prawdopodobieństwo', r: 'rozszerzenie' })[z[0]] + '</span>' + (done[i] ? '<span class="tag" style="color:var(--ok)">✓ zrobione</span>' : '') +
-      '<p class="q">' + z[1] + '</p><div class="row"><input class="ans" placeholder="wynik"><button class="btn">Sprawdź</button><button class="btn ghost sm h">Podpowiedź</button><button class="btn ghost sm s">Rozwiązanie</button><button class="btn ghost sm w">Wyjaśnij krok po kroku</button></div><div class="fb"></div><div class="sol"></div>';
+      '<p class="q">' + z[1] + '</p><div class="row"><input class="ans" placeholder="wynik"><button class="btn">Sprawdź</button><button class="btn ghost sm h">Podpowiedź</button><button class="btn ghost sm s">Rozwiązanie</button><button class="btn ghost sm w">Wyjaśnij krok po kroku</button></div>' + toolsHTML + '<div class="fb"></div><div class="sol"></div>';
     var inp = c.querySelector('input'), fb = c.querySelector('.fb'), sol = c.querySelector('.sol');
     var check = function () { var v = parse(inp.value); if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = 'Wpisz liczbę albo ułamek, np. 3/8.'; return; } if (same(v, z[2])) { fb.className = 'fb ok'; fb.textContent = 'Dobrze! 🎉'; done[i] = 1; LS('done', done); upd(); } else { fb.className = 'fb no'; fb.textContent = 'Jeszcze nie. Spróbuj podpowiedzi.'; } };
     c.querySelector('.btn').onclick = check; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
     c.querySelector('.h').onclick = function () { sol.innerHTML = '💡 ' + z[3]; sol.classList.add('on'); };
     c.querySelector('.s').onclick = function () { sol.innerHTML = z[4]; sol.classList.add('on'); };
+    wireTools(c, inp, 'z' + i);
     c.querySelector('.w').onclick = function () { sol.innerHTML = '<b>Wyjaśnienie</b>' + steps(W[i]); sol.classList.add('on'); };
     zl.appendChild(c);
   });
@@ -339,6 +395,7 @@ input.ans { font: 700 17px 'Manrope', sans-serif; padding: 10px 12px; border-rad
   var next = function () { cur = gens[R(0, gens.length - 1)](); tQ.textContent = cur.q; tA.value = ''; tFb.textContent = ''; tSol.classList.remove('on'); };
   var tcheck = function () { var v = parse(tA.value); if (isNaN(v)) { tFb.className = 'fb no'; tFb.textContent = 'Wpisz wynik.'; return; } if (same(v, cur.a)) { streak++; tFb.className = 'fb ok'; tFb.textContent = streak >= 5 ? 'Dobrze! 5 pod rząd – możesz iść na maturę! 🎉' : 'Dobrze! 🎉'; } else { streak = 0; tFb.className = 'fb no'; tFb.textContent = 'Źle. Zobacz rozwiązanie poniżej.'; } tSol.innerHTML = cur.s; tSol.classList.add('on'); tS.textContent = 'Seria: ' + streak; };
   document.getElementById('tWhy').onclick = function () { tSol.innerHTML = '<b>Wyjaśnienie</b>' + steps(cur.w); tSol.classList.add('on'); }; document.getElementById('tCheck').onclick = tcheck; document.getElementById('tNext').onclick = next; tA.addEventListener('keydown', function (e) { if (e.key === 'Enter') tcheck(); });
+  var tt = document.getElementById('tTools'); tt.innerHTML = toolsHTML; wireTools(tt, tA, 'trening');
   next();
 })();
 </script>
