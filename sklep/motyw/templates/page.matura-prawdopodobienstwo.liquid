@@ -1,0 +1,334 @@
+{% layout none %}
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F7C6C9">
+<title>Prawdopodobieństwo · Matura</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #F3EEF6; --card: #FFFFFF; --card2: #F4F6F9; --text: #0E1116; --muted: #6B7280; --line: #E6E8EC; --accent: #2563EB; --love: #DB2777; --bad: #C62828; --ok: #15803D; --tile: #FFF6DA; --g1: #E3F6EE; --g2: #FBEFF5; --g3: #FFF6EA; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0D0B12; --card: #17161C; --card2: #201F26; --text: #F2F3F5; --muted: #9A9CA6; --line: rgba(255,255,255,.08); --accent: #7AA2F8; --love: #F472B6; --bad: #F87171; --ok: #4ADE80; --tile: rgba(250,204,21,.12); --g1: #2A1430; --g2: #1E1736; --g3: #2B1B14; color-scheme: dark; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: linear-gradient(160deg, var(--g1), var(--g2) 50%, var(--g3)) fixed; color: var(--text); font: 500 16px/1.55 'Manrope', system-ui, sans-serif; padding: 0 16px 96px; overflow-x: hidden; }
+.wrap { max-width: 760px; margin: 0 auto; }
+header { padding: 22px 0 8px; display: flex; align-items: center; gap: 12px; }
+header a.back { text-decoration: none; color: var(--muted); font-weight: 700; font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+h1 { font-size: 26px; line-height: 1.15; margin: 6px 0 2px; letter-spacing: -.02em; }
+.sub { color: var(--muted); margin: 0 0 14px; }
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 10px 0; background: linear-gradient(var(--bg) 70%, transparent); scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 700 14px 'Manrope', sans-serif; padding: 9px 14px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin: 12px 0; box-shadow: 0 8px 24px rgba(30,20,60,.05); }
+.card h2 { font-size: 19px; margin: 0 0 8px; }
+.card h3 { font-size: 16px; margin: 14px 0 6px; }
+.f { display: block; background: var(--tile); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-weight: 800; font-size: 17px; overflow-x: auto; white-space: nowrap; }
+.f small { font-weight: 600; color: var(--muted); font-size: 13px; white-space: normal; display: block; }
+.ex { background: var(--card2); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+.ex b { color: var(--accent); }
+.tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--card2); color: var(--muted); margin-right: 6px; }
+.tag.r { background: rgba(219,39,119,.12); color: var(--love); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+table.dice { border-collapse: collapse; margin: 8px auto; font-weight: 800; }
+table.dice td, table.dice th { width: 40px; height: 36px; text-align: center; border: 1px solid var(--line); font-size: 14px; }
+table.dice th { color: var(--muted); }
+table.dice td.on { background: var(--love); color: #fff; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 0; background: var(--accent); color: #fff; font: 800 15px 'Manrope', sans-serif; padding: 10px 16px; border-radius: 12px; cursor: pointer; }
+.btn.ghost { background: var(--card2); color: var(--text); }
+.btn.sm { padding: 6px 12px; font-size: 13px; }
+input.ans { font: 700 17px 'Manrope', sans-serif; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card2); color: var(--text); width: 150px; }
+.fb { font-weight: 800; margin-top: 8px; }
+.fb.ok { color: var(--ok); } .fb.no { color: var(--bad); }
+.sol { display: none; margin-top: 10px; border-left: 4px solid var(--accent); padding: 6px 12px; background: var(--card2); border-radius: 0 12px 12px 0; }
+.sol.on { display: block; }
+.prog { height: 10px; background: var(--card2); border-radius: 99px; overflow: hidden; margin: 8px 0 2px; }
+.prog span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--love)); width: 0; transition: width .4s; }
+.q { font-size: 17px; font-weight: 700; }
+.opts { display: grid; gap: 8px; margin-top: 10px; }
+.opts button { text-align: left; border: 1.5px solid var(--line); background: var(--card2); color: var(--text); font: 700 15px 'Manrope', sans-serif; padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+.opts button.ok { border-color: var(--ok); background: rgba(21,128,61,.12); }
+.opts button.no { border-color: var(--bad); background: rgba(198,40,40,.1); }
+.steps { counter-reset: s; padding: 0; list-style: none; margin: 6px 0; }
+.steps li { counter-increment: s; position: relative; padding: 6px 0 6px 40px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 4px; width: 28px; height: 28px; border-radius: 50%; background: var(--love); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.check input { flex: 0 0 20px; width: 20px; height: 20px; margin-top: 3px; accent-color: var(--love); }
+.check.done span { text-decoration: line-through; color: var(--muted); }
+.pane { display: none; } .pane.on { display: block; }
+.hint { color: var(--muted); font-size: 14px; }
+.trap { border-left: 4px solid var(--bad); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="back" href="/pages/matura">← Matura</a></header>
+<h1>Prawdopodobieństwo i kombinatoryka</h1>
+<p class="sub">Szybka nauka na jutro rano: ściąga, metoda krok po kroku, zadania z rozwiązaniami i nieskończony trening.</p>
+<div class="prog"><span id="progBar"></span></div>
+<p class="hint" id="progTxt">Rozwiązane: 0</p>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="plan" aria-selected="true">Plan na dziś</button>
+  <button role="tab" data-t="komb">Kombinatoryka</button>
+  <button role="tab" data-t="prob">Prawdopodobieństwo</button>
+  <button role="tab" data-t="zad">Zadania</button>
+  <button role="tab" data-t="trening">Trening ∞</button>
+  <button role="tab" data-t="sciaga">Ściąga</button>
+</nav>
+
+<!-- PLAN -->
+<section class="pane on" id="plan">
+  <div class="card">
+    <h2>Plan nauki · ok. 90 minut</h2>
+    <p class="hint">Odhaczaj po kolei. Postęp zapisuje się na tym telefonie.</p>
+    <div id="planList"></div>
+  </div>
+  <div class="card">
+    <h2>Jedna metoda do każdego zadania</h2>
+    <ol class="steps">
+      <li><b>Co losujemy?</b> Jedna rzecz czy kilka? Po kolei czy naraz?</li>
+      <li><b>Czy kolejność ma znaczenie?</b> Kod, liczba, kolejka → TAK. Grupa, delegacja, garść kul → NIE.</li>
+      <li><b>Policz |Ω|</b> – wszystkie możliwe wyniki (reguła mnożenia).</li>
+      <li><b>Policz |A|</b> – wyniki „dobre”. Jeśli trudno, policz przeciwne: P(A) = 1 − P(A′).</li>
+      <li><b>P(A) = |A| / |Ω|</b>, skróć ułamek i sprawdź, czy wynik jest między 0 a 1.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Rano przed wyjściem (10 minut)</h2>
+    <p>Przeczytaj zakładkę <b>Ściąga</b> i zrób 5 zadań w <b>Treningu ∞</b>. To wystarczy, żeby wzory były świeże.</p>
+  </div>
+</section>
+
+<!-- KOMBINATORYKA -->
+<section class="pane" id="komb">
+  <div class="card">
+    <h2>1. Reguła mnożenia</h2>
+    <p>Jeśli wybór robisz w kilku etapach, <b>mnożysz</b> liczby możliwości z każdego etapu.</p>
+    <span class="f">a · b · c · …<small>etap 1 ma a możliwości, etap 2 ma b możliwości…</small></span>
+    <div class="ex"><b>Przykład:</b> ile jest liczb trzycyfrowych?<br>setki: 9 (bez zera) · dziesiątki: 10 · jedności: 10 = <b>900</b></div>
+    <div class="ex"><b>Przykład:</b> ile jest liczb dwucyfrowych o <u>różnych</u> cyfrach?<br>dziesiątki: 9 (1–9) · jedności: 9 (0–9 bez tej użytej) = <b>81</b></div>
+    <div class="ex"><b>Przykład:</b> ile jest liczb trzycyfrowych parzystych?<br>9 · 10 · 5 (ostatnia: 0,2,4,6,8) = <b>450</b></div>
+    <p class="hint">Zawsze zaczynaj od miejsca z <b>ograniczeniem</b> (pierwsza cyfra ≠ 0, ostatnia parzysta itd.).</p>
+  </div>
+  <div class="card">
+    <h2>2. Reguła dodawania</h2>
+    <p>Jeśli są <b>rozłączne przypadki</b> („albo tak, albo tak”), liczysz każdy osobno i <b>dodajesz</b>.</p>
+    <div class="ex"><b>Przykład:</b> ile liczb dwucyfrowych ma sumę cyfr 5?<br>14, 23, 32, 41, 50 → <b>5</b></div>
+    <div class="ex"><b>Przykład:</b> ile liczb z 1–30 dzieli się przez 3 <u>lub</u> przez 5?<br>przez 3: 10, przez 5: 6, przez 15 (liczone dwa razy): 2 → 10 + 6 − 2 = <b>14</b></div>
+  </div>
+  <div class="card">
+    <h2>3. Silnia i ustawianie w kolejce</h2>
+    <span class="f">n! = 1 · 2 · 3 · … · n<small>tyle jest sposobów ustawienia n różnych rzeczy w kolejce (permutacje)</small></span>
+    <p>0! = 1, 3! = 6, 4! = 24, 5! = 120, 6! = 720</p>
+    <div class="ex"><b>Przykład:</b> na ile sposobów 5 osób może stanąć w kolejce? 5! = <b>120</b></div>
+  </div>
+  <div class="card">
+    <h2>4. Wybór k z n – kolejność WAŻNA</h2>
+    <span class="f">bez powtórzeń: n · (n−1) · … (k czynników)<small>wariacje bez powtórzeń, np. przewodniczący i zastępca, kod z różnych cyfr</small></span>
+    <span class="f">z powtórzeniami: n<sup>k</sup><small>np. PIN, rzuty monetą lub kostką</small></span>
+    <div class="ex"><b>Przykład:</b> z 10 osób wybieramy przewodniczącego i zastępcę: 10 · 9 = <b>90</b></div>
+    <div class="ex"><b>Przykład:</b> PIN 4-cyfrowy: 10<sup>4</sup> = <b>10 000</b>; z różnych cyfr: 10·9·8·7 = <b>5040</b></div>
+  </div>
+  <div class="card">
+    <h2>5. Wybór k z n – kolejność NIEWAŻNA</h2>
+    <span class="f">C(n, k) = n! / (k! · (n−k)!)<small>symbol Newtona, kombinacje: grupa, delegacja, garść kul</small></span>
+    <span class="f">C(n, 2) = n(n−1)/2 &nbsp;&nbsp; C(n, 3) = n(n−1)(n−2)/6</span>
+    <div class="ex"><b>Przykład:</b> z 10 osób wybieramy 2-osobową delegację: 10·9/2 = <b>45</b></div>
+    <div class="ex"><b>Przykład:</b> 6 osób wita się każdy z każdym: C(6,2) = <b>15</b> uścisków</div>
+    <div class="ex"><b>Przykład:</b> przekątne ośmiokąta: 8·5/2 = <b>20</b> (wzór n(n−3)/2)</div>
+    <p class="hint">Sprawdzian: „Czy zamiana dwóch wybranych rzeczy miejscami daje coś innego?” Tak → kolejność ważna. Nie → C(n,k).</p>
+  </div>
+  <div class="card trap">
+    <h2>Pułapki</h2>
+    <p>• Pierwsza cyfra liczby nie może być 0.<br>• „Różne cyfry” = bez powtórzeń.<br>• „Co najmniej jeden” → licz przez zdarzenie przeciwne.<br>• Losowanie „jednocześnie” = bez zwracania i bez kolejności.</p>
+  </div>
+</section>
+
+<!-- PRAWDOPODOBIEŃSTWO -->
+<section class="pane" id="prob">
+  <div class="card">
+    <h2>Definicja klasyczna</h2>
+    <span class="f">P(A) = |A| / |Ω|<small>|Ω| – wszystkie wyniki, |A| – wyniki sprzyjające. Zawsze 0 ≤ P(A) ≤ 1</small></span>
+    <span class="f">P(A′) = 1 − P(A)<small>zdarzenie przeciwne („nie A”, „ani razu”, „co najmniej jeden”)</small></span>
+    <span class="f">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)<small>„A lub B”; gdy A i B się wykluczają, P(A ∩ B) = 0</small></span>
+  </div>
+  <div class="card">
+    <h2>Rzut dwiema kostkami: |Ω| = 36</h2>
+    <p class="hint">Kliknij sumę i zobacz, ile jest wyników. Ta tabela rozwiązuje większość zadań z kostkami.</p>
+    <div class="row" id="sumBtns"></div>
+    <div id="diceWrap"></div>
+    <p class="fb" id="diceTxt"></p>
+  </div>
+  <div class="card">
+    <h2>Monety</h2>
+    <span class="f">n rzutów monetą: |Ω| = 2<sup>n</sup></span>
+    <div class="ex"><b>3 monety:</b> |Ω| = 8. „Co najmniej jeden orzeł” = 1 − P(same reszki) = 1 − 1/8 = <b>7/8</b></div>
+    <div class="ex"><b>4 monety, dokładnie 2 orły:</b> C(4,2) = 6 wyników, P = 6/16 = <b>3/8</b></div>
+  </div>
+  <div class="card">
+    <h2>Kule z urny</h2>
+    <div class="ex"><b>Urna: 5 białych, 3 czarne.</b> Losujemy jedną: P(czarna) = <b>3/8</b></div>
+    <div class="ex"><b>Dwie kule bez zwracania (po kolei):</b> |Ω| = 8 · 7 = 56, obie białe: 5 · 4 = 20 → P = 20/56 = <b>5/14</b></div>
+    <div class="ex"><b>Dwie kule ze zwracaniem:</b> |Ω| = 8 · 8 = 64, obie białe: 5 · 5 = 25 → P = <b>25/64</b></div>
+    <p class="hint">Bez zwracania liczba kul maleje po każdym losowaniu, ze zwracaniem zostaje taka sama.</p>
+  </div>
+  <div class="card">
+    <h2><span class="tag r">rozszerzenie</span>Drzewko i Bernoulli</h2>
+    <span class="f">P(A | B) = P(A ∩ B) / P(B)<small>prawdopodobieństwo warunkowe: „wiedząc, że zaszło B”</small></span>
+    <span class="f">P(A) = P(B₁)·P(A|B₁) + P(B₂)·P(A|B₂)<small>prawdopodobieństwo całkowite: mnożysz wzdłuż gałęzi drzewka i dodajesz gałęzie</small></span>
+    <span class="f">P(k sukcesów w n próbach) = C(n,k) · p<sup>k</sup> · (1−p)<sup>n−k</sup><small>schemat Bernoulliego</small></span>
+    <div class="ex"><b>Przykład:</b> rzut monetą wybiera urnę: I (2B, 3C) lub II (4B, 1C). P(biała) = ½·2/5 + ½·4/5 = <b>3/5</b></div>
+  </div>
+</section>
+
+<!-- ZADANIA -->
+<section class="pane" id="zad">
+  <div class="card">
+    <h2>Zadania typu maturalnego</h2>
+    <p class="hint">Wpisz wynik (ułamek np. <b>3/8</b>, liczba albo dziesiętny <b>0,25</b>) i sprawdź. Jeśli utkniesz, kliknij „Podpowiedź”, a potem „Rozwiązanie”.</p>
+    <div class="row"><button class="btn ghost sm" data-f="all">Wszystkie</button><button class="btn ghost sm" data-f="k">Kombinatoryka</button><button class="btn ghost sm" data-f="p">Prawdopodobieństwo</button><button class="btn ghost sm" data-f="r">Rozszerzenie</button></div>
+  </div>
+  <div id="zList"></div>
+</section>
+
+<!-- TRENING -->
+<section class="pane" id="trening">
+  <div class="card">
+    <h2>Trening bez końca</h2>
+    <p class="hint">Losowe zadania z kostkami, monetami, kulami i liczbami. Rób, aż 5 pod rząd wyjdzie dobrze.</p>
+    <p class="fb" id="streak">Seria: 0</p>
+    <div class="q" id="tQ"></div>
+    <div class="row" style="margin-top:10px"><input class="ans" id="tA" inputmode="text" placeholder="np. 1/6"><button class="btn" id="tCheck">Sprawdź</button><button class="btn ghost" id="tNext">Następne</button></div>
+    <div class="fb" id="tFb"></div>
+    <div class="sol" id="tSol"></div>
+  </div>
+</section>
+
+<!-- ŚCIĄGA -->
+<section class="pane" id="sciaga">
+  <div class="card">
+    <h2>Ściąga na jedną kartkę</h2>
+    <div class="grid2">
+      <div><h3>Liczenie</h3>
+        <span class="f">etapy → mnożę</span><span class="f">przypadki → dodaję</span><span class="f">kolejka: n!</span><span class="f">ważna kolejność: n·(n−1)·…</span><span class="f">z powtórzeniami: n<sup>k</sup></span><span class="f">bez kolejności: C(n,k)</span><span class="f">C(n,2) = n(n−1)/2</span>
+      </div>
+      <div><h3>Prawdopodobieństwo</h3>
+        <span class="f">P(A) = |A| / |Ω|</span><span class="f">P(A′) = 1 − P(A)</span><span class="f">P(A∪B) = P(A)+P(B)−P(A∩B)</span><span class="f">2 kostki: |Ω| = 36</span><span class="f">n monet: |Ω| = 2<sup>n</sup></span><span class="f">„co najmniej 1” → 1 − P(żaden)</span>
+      </div>
+    </div>
+    <h3>Sumy na dwóch kostkach (ile wyników na 36)</h3>
+    <span class="f">2:1 · 3:2 · 4:3 · 5:4 · 6:5 · 7:6 · 8:5 · 9:4 · 10:3 · 11:2 · 12:1</span>
+    <h3>Silnie</h3>
+    <span class="f">3! = 6 · 4! = 24 · 5! = 120 · 6! = 720</span>
+  </div>
+</section>
+</div>
+
+<script>
+(function () {
+  var LS = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('mp.' + k)); localStorage.setItem('mp.' + k, JSON.stringify(v)); } catch (e) { return null; } };
+  /* zakładki */
+  var tabs = document.querySelectorAll('.tabs button');
+  var show = function (id) { tabs.forEach(function (b) { b.setAttribute('aria-selected', b.dataset.t === id); }); document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('on', p.id === id); }); LS('tab', id); window.scrollTo({ top: 0 }); };
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.t); }); });
+  if (LS('tab')) show(LS('tab'));
+
+  /* plan */
+  var plan = ['Przeczytaj zakładkę Kombinatoryka (15 min)', 'Zrób zadania 1–12 (kombinatoryka) w zakładce Zadania (20 min)', 'Przeczytaj zakładkę Prawdopodobieństwo i pobaw się tabelą kostek (15 min)', 'Zrób zadania 13–26 (prawdopodobieństwo) (25 min)', 'Trening ∞: 5 dobrych odpowiedzi pod rząd (10 min)', 'Rano: Ściąga + 5 zadań w Treningu'];
+  var pd = LS('plan') || {};
+  var pl = document.getElementById('planList');
+  plan.forEach(function (t, i) { var l = document.createElement('label'); l.className = 'check' + (pd[i] ? ' done' : ''); l.innerHTML = '<input type="checkbox"' + (pd[i] ? ' checked' : '') + '><span>' + t + '</span>'; l.querySelector('input').addEventListener('change', function (e) { pd[i] = e.target.checked; LS('plan', pd); l.classList.toggle('done', e.target.checked); }); pl.appendChild(l); });
+
+  /* ułamki */
+  var gcd = function (a, b) { return b ? gcd(b, a % b) : Math.abs(a); };
+  var fr = function (a, b) { var g = gcd(a, b); return (b / g === 1) ? String(a / g) : (a / g) + '/' + (b / g); };
+  var parse = function (s) { s = String(s).trim().replace(/\s/g, '').replace(',', '.'); if (!s) return NaN; if (s.indexOf('/') > -1) { var p = s.split('/'); return parseFloat(p[0]) / parseFloat(p[1]); } if (/%$/.test(s)) return parseFloat(s) / 100; return parseFloat(s); };
+  var same = function (x, y) { return Math.abs(x - y) < 1e-6; };
+
+  /* tabela kostek */
+  var sb = document.getElementById('sumBtns');
+  var drawDice = function (sum) { var h = '<table class="dice"><tr><th></th>'; for (var j = 1; j <= 6; j++) h += '<th>' + j + '</th>'; h += '</tr>'; var n = 0; for (var i = 1; i <= 6; i++) { h += '<tr><th>' + i + '</th>'; for (var j = 1; j <= 6; j++) { var on = i + j === sum; if (on) n++; h += '<td class="' + (on ? 'on' : '') + '">' + (i + j) + '</td>'; } h += '</tr>'; } document.getElementById('diceWrap').innerHTML = h + '</table>'; document.getElementById('diceTxt').textContent = sum ? 'Suma ' + sum + ': ' + n + ' wyników → P = ' + n + '/36 = ' + fr(n, 36) : 'Wiersz = 1. kostka, kolumna = 2. kostka.'; };
+  for (var s = 2; s <= 12; s++) (function (s) { var b = document.createElement('button'); b.className = 'btn ghost sm'; b.textContent = s; b.onclick = function () { drawDice(s); }; sb.appendChild(b); })(s);
+  drawDice(0);
+
+  /* zadania */
+  var Z = [
+    ['k', 'Ile jest liczb dwucyfrowych o różnych cyfrach?', 81, 'Pierwsza cyfra nie może być 0.', 'Dziesiątki: 9 możliwości (1–9). Jedności: 9 (wszystkie 10 cyfr bez tej użytej). 9 · 9 = <b>81</b>.'],
+    ['k', 'Ile jest liczb trzycyfrowych parzystych?', 450, 'Ostatnia cyfra: 0, 2, 4, 6 lub 8.', 'Setki: 9, dziesiątki: 10, jedności: 5. 9 · 10 · 5 = <b>450</b>.'],
+    ['k', 'Ile jest 4-cyfrowych kodów PIN o różnych cyfrach?', 5040, 'W PIN-ie zero może być na początku.', '10 · 9 · 8 · 7 = <b>5040</b>.'],
+    ['k', 'Na ile sposobów 5 osób może stanąć w kolejce?', 120, 'To jest silnia.', '5! = 1·2·3·4·5 = <b>120</b>.'],
+    ['k', 'Z 10 osób wybieramy przewodniczącego i zastępcę. Na ile sposobów?', 90, 'Kolejność jest ważna (to różne funkcje).', '10 · 9 = <b>90</b>.'],
+    ['k', 'Z 10 osób wybieramy 2-osobową delegację. Na ile sposobów?', 45, 'Kolejność NIE jest ważna.', 'C(10,2) = 10·9/2 = <b>45</b>.'],
+    ['k', 'Ile jest liczb czterocyfrowych zapisanych tylko cyframi 1, 2, 3, 4, 5 (cyfry mogą się powtarzać)?', 625, 'Każde miejsce: 5 możliwości.', '5 · 5 · 5 · 5 = 5<sup>4</sup> = <b>625</b>.'],
+    ['k', 'Ile liczb trzycyfrowych o różnych cyfrach można ułożyć z cyfr 1, 2, 3, 4, 5? Ile z nich jest parzystych? Wpisz liczbę PARZYSTYCH.', 24, 'Zacznij od ostatniej cyfry: 2 albo 4.', 'Wszystkich: 5·4·3 = 60. Parzyste: jedności 2 możliwości, setki 4, dziesiątki 3 → 2·4·3 = <b>24</b>.'],
+    ['k', 'Ile liczb czterocyfrowych o różnych cyfrach zaczyna się od 7 i kończy na 0?', 56, 'Zostają dwa środkowe miejsca i 8 nieużytych cyfr.', '7 _ _ 0: 8 · 7 = <b>56</b>.'],
+    ['k', 'Ile liczb trzycyfrowych ma cyfrę setek parzystą, a cyfrę jedności nieparzystą?', 200, 'Setki parzyste: 2, 4, 6, 8 (bez zera!).', '4 · 10 · 5 = <b>200</b>.'],
+    ['k', 'Ile przekątnych ma ośmiokąt wypukły?', 20, 'Wzór n(n−3)/2.', '8 · 5 / 2 = <b>20</b>.'],
+    ['k', '6 osób wita się uściskiem dłoni każdy z każdym. Ile jest uścisków?', 15, 'Para osób, kolejność nieważna.', 'C(6,2) = 6·5/2 = <b>15</b>.'],
+    ['p', 'Rzucamy dwiema kostkami. Oblicz P(suma oczek = 7).', 1 / 6, 'Spójrz na przekątną tabeli 6×6.', '|Ω| = 36. Suma 7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) = 6. P = 6/36 = <b>1/6</b>.'],
+    ['p', 'Rzucamy dwiema kostkami. Oblicz P(suma oczek ≥ 10).', 1 / 6, 'Policz sumy 10, 11 i 12.', 'Suma 10: 3, suma 11: 2, suma 12: 1 → 6. P = 6/36 = <b>1/6</b>.'],
+    ['p', 'Rzucamy trzema monetami. Oblicz P(co najmniej jeden orzeł).', 7 / 8, 'Zdarzenie przeciwne: same reszki.', '|Ω| = 2³ = 8. P(same reszki) = 1/8. P = 1 − 1/8 = <b>7/8</b>.'],
+    ['p', 'W urnie jest 5 kul białych i 3 czarne. Losujemy jedną. Oblicz P(czarna).', 3 / 8, 'Ile kul razem?', '|Ω| = 8, |A| = 3. P = <b>3/8</b>.'],
+    ['p', 'Z urny z 5 białymi i 3 czarnymi kulami losujemy dwie bez zwracania. Oblicz P(obie białe).', 5 / 14, 'Po kolei: 8·7 możliwości.', '|Ω| = 8·7 = 56, |A| = 5·4 = 20. P = 20/56 = <b>5/14</b>.'],
+    ['p', 'Ze zbioru liczb 1, 2, …, 30 losujemy jedną. Oblicz P(liczba podzielna przez 3 lub przez 5).', 7 / 15, 'Nie licz dwa razy liczb podzielnych przez 15.', 'Przez 3: 10, przez 5: 6, przez 15: 2. |A| = 10 + 6 − 2 = 14. P = 14/30 = <b>7/15</b>.'],
+    ['p', 'Rzucamy dwa razy kostką. Oblicz P(iloczyn oczek jest parzysty).', 3 / 4, 'Przeciwne: iloczyn nieparzysty = obie nieparzyste.', 'Obie nieparzyste: 3·3 = 9. P = 1 − 9/36 = 27/36 = <b>3/4</b>.'],
+    ['p', 'Rzucamy dwa razy kostką. Oblicz P(w drugim rzucie wypadnie więcej oczek niż w pierwszym).', 5 / 12, 'Pary z równymi oczkami: 6. Reszta dzieli się po połowie.', '(36 − 6) / 2 = 15. P = 15/36 = <b>5/12</b>.'],
+    ['p', 'Rzucamy dwiema kostkami. Oblicz P(suma oczek jest liczbą pierwszą).', 5 / 12, 'Pierwsze: 2, 3, 5, 7, 11.', '1 + 2 + 4 + 6 + 2 = 15. P = 15/36 = <b>5/12</b>.'],
+    ['p', 'Rzucamy 4 razy monetą. Oblicz P(dokładnie 2 orły).', 3 / 8, 'Na których 2 z 4 miejsc są orły? C(4,2).', '|Ω| = 16, |A| = C(4,2) = 6. P = 6/16 = <b>3/8</b>.'],
+    ['p', 'P(A) = 0,3, P(B) = 0,5, P(A ∩ B) = 0,1. Oblicz P(A ∪ B).', 0.7, 'Wzór na sumę zdarzeń.', '0,3 + 0,5 − 0,1 = <b>0,7</b>.'],
+    ['p', 'W klasie jest 12 dziewcząt i 10 chłopców. Losujemy 2 osoby. Oblicz P(jedna dziewczyna i jeden chłopak).', 40 / 77, 'Losujemy naraz: C(22,2).', '|Ω| = C(22,2) = 231, |A| = 12·10 = 120. P = 120/231 = <b>40/77</b>.'],
+    ['p', 'Ze zbioru {1, 2, …, 9} losujemy dwie różne liczby. Oblicz P(ich suma jest parzysta).', 4 / 9, 'Suma parzysta: obie parzyste albo obie nieparzyste.', '|Ω| = C(9,2) = 36. Obie nieparzyste: C(5,2) = 10, obie parzyste: C(4,2) = 6. P = 16/36 = <b>4/9</b>.'],
+    ['p', 'Rzucamy kostką i monetą. Oblicz P(orzeł i więcej niż 4 oczka).', 1 / 6, '|Ω| = 6 · 2.', 'Dobre: (O,5), (O,6) → 2. P = 2/12 = <b>1/6</b>.'],
+    ['r', 'Rzucamy dwiema kostkami. Wiemy, że na pierwszej wypadła liczba parzysta. Oblicz P(suma = 8).', 1 / 6, 'Nowe Ω: tylko wyniki z parzystą pierwszą kostką (18).', 'Suma 8 przy parzystej pierwszej: (2,6), (4,4), (6,2) → 3. P = 3/18 = <b>1/6</b>.'],
+    ['r', 'Rzut monetą wybiera urnę: I (2 białe, 3 czarne) albo II (4 białe, 1 czarna). Losujemy kulę. Oblicz P(biała).', 3 / 5, 'Drzewko: mnożysz wzdłuż gałęzi, dodajesz gałęzie.', '½ · 2/5 + ½ · 4/5 = 1/5 + 2/5 = <b>3/5</b>.'],
+    ['r', 'Rzucamy 5 razy kostką. Oblicz P(dokładnie dwa razy wypadnie szóstka).', 625 / 3888, 'Bernoulli: n = 5, k = 2, p = 1/6.', 'C(5,2) · (1/6)² · (5/6)³ = 10 · 1/36 · 125/216 = 1250/7776 = <b>625/3888</b> ≈ 0,161.']
+  ];
+  var done = LS('done') || {};
+  var upd = function () { var n = Object.keys(done).length; document.getElementById('progBar').style.width = Math.round(n / Z.length * 100) + '%'; document.getElementById('progTxt').textContent = 'Rozwiązane: ' + n + ' z ' + Z.length; };
+  var zl = document.getElementById('zList');
+  Z.forEach(function (z, i) {
+    var c = document.createElement('div'); c.className = 'card'; c.dataset.k = z[0];
+    c.innerHTML = '<span class="tag' + (z[0] === 'r' ? ' r' : '') + '">' + (i + 1) + ' · ' + ({ k: 'kombinatoryka', p: 'prawdopodobieństwo', r: 'rozszerzenie' })[z[0]] + '</span>' + (done[i] ? '<span class="tag" style="color:var(--ok)">✓ zrobione</span>' : '') +
+      '<p class="q">' + z[1] + '</p><div class="row"><input class="ans" placeholder="wynik"><button class="btn">Sprawdź</button><button class="btn ghost sm h">Podpowiedź</button><button class="btn ghost sm s">Rozwiązanie</button></div><div class="fb"></div><div class="sol"></div>';
+    var inp = c.querySelector('input'), fb = c.querySelector('.fb'), sol = c.querySelector('.sol');
+    var check = function () { var v = parse(inp.value); if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = 'Wpisz liczbę albo ułamek, np. 3/8.'; return; } if (same(v, z[2])) { fb.className = 'fb ok'; fb.textContent = 'Dobrze! 🎉'; done[i] = 1; LS('done', done); upd(); } else { fb.className = 'fb no'; fb.textContent = 'Jeszcze nie. Spróbuj podpowiedzi.'; } };
+    c.querySelector('.btn').onclick = check; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    c.querySelector('.h').onclick = function () { sol.innerHTML = '💡 ' + z[3]; sol.classList.add('on'); };
+    c.querySelector('.s').onclick = function () { sol.innerHTML = z[4]; sol.classList.add('on'); };
+    zl.appendChild(c);
+  });
+  document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { var f = b.dataset.f; zl.querySelectorAll('.card').forEach(function (c) { c.style.display = (f === 'all' || c.dataset.k === f) ? '' : 'none'; }); }; });
+  upd();
+
+  /* trening: generator */
+  var R = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+  var C2 = function (n) { return n * (n - 1) / 2; };
+  var gens = [
+    function () { var s = R(2, 12), n = 6 - Math.abs(7 - s); return { q: 'Rzucamy dwiema kostkami. Oblicz P(suma oczek = ' + s + ').', a: n / 36, s: 'Suma ' + s + ' wypada na ' + n + ' sposobów z 36. P = ' + n + '/36 = <b>' + fr(n, 36) + '</b>.' }; },
+    function () { var n = R(2, 5); return { q: 'Rzucamy ' + n + ' razy monetą. Oblicz P(co najmniej jeden orzeł).', a: 1 - 1 / Math.pow(2, n), s: '|Ω| = 2<sup>' + n + '</sup> = ' + Math.pow(2, n) + '. Przeciwne: same reszki (1 wynik). P = 1 − 1/' + Math.pow(2, n) + ' = <b>' + fr(Math.pow(2, n) - 1, Math.pow(2, n)) + '</b>.' }; },
+    function () { var b = R(2, 7), c = R(2, 6), t = b + c; return { q: 'W urnie jest ' + b + ' kul białych i ' + c + ' czarnych. Losujemy dwie bez zwracania. Oblicz P(obie czarne).', a: c * (c - 1) / (t * (t - 1)), s: '|Ω| = ' + t + '·' + (t - 1) + ' = ' + t * (t - 1) + ', |A| = ' + c + '·' + (c - 1) + ' = ' + c * (c - 1) + '. P = <b>' + fr(c * (c - 1), t * (t - 1)) + '</b>.' }; },
+    function () { var b = R(2, 7), c = R(2, 6), t = b + c; return { q: 'W urnie jest ' + b + ' kul białych i ' + c + ' czarnych. Losujemy dwie ze zwracaniem. Oblicz P(obie białe).', a: b * b / (t * t), s: '|Ω| = ' + t + '·' + t + ' = ' + t * t + ', |A| = ' + b + '·' + b + ' = ' + b * b + '. P = <b>' + fr(b * b, t * t) + '</b>.' }; },
+    function () { var n = R(5, 12); return { q: 'Z ' + n + ' osób wybieramy 2-osobową delegację. Na ile sposobów?', a: C2(n), s: 'Kolejność nieważna: C(' + n + ',2) = ' + n + '·' + (n - 1) + '/2 = <b>' + C2(n) + '</b>.' }; },
+    function () { var n = R(5, 12); return { q: 'Z ' + n + ' osób wybieramy kapitana i zastępcę. Na ile sposobów?', a: n * (n - 1), s: 'Kolejność ważna: ' + n + '·' + (n - 1) + ' = <b>' + n * (n - 1) + '</b>.' }; },
+    function () { var n = R(3, 6), f = [1, 1, 2, 6, 24, 120, 720][n]; return { q: 'Na ile sposobów można ustawić ' + n + ' różnych książek na półce?', a: f, s: n + '! = <b>' + f + '</b>.' }; },
+    function () { var N = R(2, 5) * 10, d = [2, 3, 4, 5, 6][R(0, 4)], k = Math.floor(N / d); return { q: 'Ze zbioru {1, 2, …, ' + N + '} losujemy jedną liczbę. Oblicz P(liczba podzielna przez ' + d + ').', a: k / N, s: 'Podzielnych przez ' + d + ': ' + k + '. P = ' + k + '/' + N + ' = <b>' + fr(k, N) + '</b>.' }; },
+    function () { var p = R(1, 9) / 10, q = R(1, 9) / 10, i = Math.round(R(0, Math.round(Math.min(p, q) * 10)) ) / 10; if (p + q - i > 1) { i = Math.round((p + q - 1) * 10) / 10; } var u = Math.round((p + q - i) * 10) / 10; return { q: 'P(A) = ' + String(p).replace('.', ',') + ', P(B) = ' + String(q).replace('.', ',') + ', P(A ∩ B) = ' + String(i).replace('.', ',') + '. Oblicz P(A ∪ B).', a: u, s: 'P(A∪B) = P(A) + P(B) − P(A∩B) = <b>' + String(u).replace('.', ',') + '</b>.' }; },
+    function () { var n = R(3, 5), k = R(1, n - 1), cnk = [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1], [1, 5, 10, 10, 5, 1]][n][k]; return { q: 'Rzucamy ' + n + ' razy monetą. Oblicz P(dokładnie ' + k + ' orły/orłów).', a: cnk / Math.pow(2, n), s: '|Ω| = ' + Math.pow(2, n) + ', |A| = C(' + n + ',' + k + ') = ' + cnk + '. P = <b>' + fr(cnk, Math.pow(2, n)) + '</b>.' }; },
+    function () { var d = R(3, 5); return { q: 'Ile jest liczb ' + d + '-cyfrowych o różnych cyfrach?', a: d === 3 ? 648 : d === 4 ? 4536 : 27216, s: 'Pierwsza cyfra: 9 (bez zera), dalej 9, 8, 7… → ' + (d === 3 ? '9·9·8 = <b>648</b>' : d === 4 ? '9·9·8·7 = <b>4536</b>' : '9·9·8·7·6 = <b>27216</b>') + '.' }; }
+  ];
+  var cur, streak = 0;
+  var tQ = document.getElementById('tQ'), tA = document.getElementById('tA'), tFb = document.getElementById('tFb'), tSol = document.getElementById('tSol'), tS = document.getElementById('streak');
+  var next = function () { cur = gens[R(0, gens.length - 1)](); tQ.textContent = cur.q; tA.value = ''; tFb.textContent = ''; tSol.classList.remove('on'); };
+  var tcheck = function () { var v = parse(tA.value); if (isNaN(v)) { tFb.className = 'fb no'; tFb.textContent = 'Wpisz wynik.'; return; } if (same(v, cur.a)) { streak++; tFb.className = 'fb ok'; tFb.textContent = streak >= 5 ? 'Dobrze! 5 pod rząd – możesz iść na maturę! 🎉' : 'Dobrze! 🎉'; } else { streak = 0; tFb.className = 'fb no'; tFb.textContent = 'Źle. Zobacz rozwiązanie poniżej.'; } tSol.innerHTML = cur.s; tSol.classList.add('on'); tS.textContent = 'Seria: ' + streak; };
+  document.getElementById('tCheck').onclick = tcheck; document.getElementById('tNext').onclick = next; tA.addEventListener('keydown', function (e) { if (e.key === 'Enter') tcheck(); });
+  next();
+})();
+</script>
+</body>
+</html>
