@@ -5,7 +5,8 @@ SETTINGS = {'stability': 0.4, 'similarity_boost': 0.85}
 V3 = {'stability': 0.5, 'similarity_boost': 0.8}
 VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3), 'on': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3)}
 VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08',
-           'on': 'asetrate=48000*0.82,aresample=48000,atempo=1.12,highpass=f=90,aecho=0.7:0.6:70|160:0.5|0.35'}
+           'on': 'asetrate=48000*0.88,aresample=48000,atempo=1.08,highpass=f=90,acompressor=threshold=-24dB:ratio=3,aecho=0.6:0.4:60:0.22'}
+VGAIN = {'on': 2.4}
 TEMPO = {'lektor': 1.08}
 MAXK = 1.6
 PREVIEW_NO_VOICE = False
@@ -45,12 +46,12 @@ SEG = [
 SKIP = ['tik']
 AUDIO = dict(
     bed=([0, 88.59], [-34, -34]),
-    loops={'groza': ([0, .2, 11.6, 18.6, 25.8, 39.8, 50.6, 60.8, 76.0, 88.59], [-60, -10, -24, -18, -10, -8, -6, -3, -16, -40]),
-           'tension': ([0, 11.6, 22.4, 29.4, 43.2, 54.4, 64.6, 76.0, 88.59], [-18, -24, -16, -10, -14, -6, -3, -24, -40]),
+    loops={'groza': ([0, .2, 11.6, 18.6, 25.8, 39.8, 50.6, 57.4, 59.0, 60.8, 76.0, 88.59], [-60, -10, -24, -18, -10, -8, -6, -18, -6, -3, -16, -40]),
+           'tension': ([0, 11.6, 22.4, 29.4, 43.2, 54.4, 57.4, 59.0, 64.6, 76.0, 88.59], [-18, -24, -16, -10, -14, -6, -20, -8, -3, -24, -40]),
            'drone': ([0, 11.6, 29.4, 50.6, 64.6, 76.0, 83.6], [-40, -26, -12, -8, -4, -26, -30]),
            'wind': ([0, 15.2, 43.2, 46.6, 68.0, 73.0, 88.59], [-40, -16, -16, -50, -18, -50, -60]),
            'roomtone': ([0, 88.59], [-36, -36])},
-    heartbeat=([0, 29.4, 43.2, 54.4, 76.0, 88.59], [-90, -12, -90, -4, -90, -90]),
+    heartbeat=([0, 29.4, 43.2, 54.4, 57.4, 59.0, 76.0, 88.59], [-90, -12, -90, -4, -16, -4, -90, -90]),
 )
 REALMAP = {'handle': [('handle', -4)], 'stab': [('boom', -6)], 'hit': [('boom', -3)], 'jolt': [('jolt', -2)], 'notif': [('notif', -8)], 'engine': [('wind', -6)], 'slide': [('scrape', -3)], 'knock': [('knock', -3)], 'lock': [('doorlock', -4)], 'ring': [('ring', -8)], 'run': [('run', -6)], 'whoosh': [('whoosh', -6)]}
-EXTRA = [(0.1, 'hit_low', -4), (4.4, 'hit_low', -9), (11.6, 'hit_low', -4), (15.2, 'hit_low', -8), (22.4, 'hit_low', -2), (25.8, 'hit_low', -3), (30.0, 'hit_low', 0), (30.0, 'sting', -4), (36.4, 'hit_low', -3), (39.8, 'hit_low', -2), (46.6, 'hit_low', -6), (50.6, 'hit_low', -2), (57.8, 'hit_low', 0), (57.8, 'sting', -4), (60.8, 'hit_low', -1), (62.6, 'riser', -6), (65.6, 'hit_low', 0), (65.6, 'sting', 0), (68.0, 'hit_low', -2), (73.0, 'riser', -5), (75.6, 'hit_low', 0), (75.6, 'sting', 0), (76.05, 'hit_low', 0), (83.6, 'hit_low', -2)]
+EXTRA = [(0.1, 'hit_low', -4), (4.4, 'hit_low', -9), (11.6, 'hit_low', -4), (15.2, 'hit_low', -8), (22.4, 'hit_low', -2), (25.8, 'hit_low', -3), (30.0, 'hit_low', 0), (30.0, 'sting', -4), (36.4, 'hit_low', -3), (39.8, 'hit_low', -2), (46.6, 'hit_low', -6), (50.6, 'hit_low', -2), (59.1, 'hit_low', 0), (59.1, 'sting', -4), (60.8, 'hit_low', -1), (62.6, 'riser', -6), (65.6, 'hit_low', 0), (65.6, 'sting', 0), (68.0, 'hit_low', -2), (73.0, 'riser', -5), (75.6, 'hit_low', 0), (75.6, 'sting', 0), (76.05, 'hit_low', 0), (83.6, 'hit_low', -2)]
