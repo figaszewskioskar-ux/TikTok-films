@@ -2588,7 +2588,7 @@ function busVan(c, lt, x, y, s, o = {}) { c.save(); c.translate(x, y); c.scale(s
 // widok z przodu (bus jedzie za Kubą): x,y = środek dołu
 function busFront(c, lt, x, y, s, o = {}) { c.save(); c.translate(x, y); c.scale(s, s); ell(c, 0, 0, 300, 24, 'rgba(0,0,0,.5)');
   const g = c.createLinearGradient(0, -620, 0, 0); g.addColorStop(0, '#E8E8E2'); g.addColorStop(1, '#8A8478'); fillRR(c, -260, -620, 520, 560, 40, g);
-  fillRR(c, -220, -580, 440, 200, 24, '#07080C'); if (o.driver) { c.save(); c.beginPath(); rr(c, -220, -580, 440, 200, 24); c.clip(); c.translate(80, -430); c.scale(.6, .6); kierHead(c, lt, { grin: .8, glare: 1 }); c.restore(); }
+  fillRR(c, -220, -580, 440, 200, 24, '#07080C'); if (o.driver) { c.save(); c.beginPath(); rr(c, -220, -580, 440, 200, 24); c.clip(); c.translate(o.dx ?? 80, o.dy ?? -430); c.scale(o.ds ?? .6, o.ds ?? .6); kierHead(c, lt, { grin: .8, glare: o.glare ?? 1 }); c.restore(); }
   c.fillStyle = 'rgba(180,200,230,.12)'; c.beginPath(); c.moveTo(-200, -580); c.lineTo(-120, -580); c.lineTo(-200, -400); c.fill();
   fillRR(c, -270, -170, 540, 90, 20, '#3A3A3E'); fillRR(c, -80, -150, 160, 46, 6, '#C8C2B0');
   for (const sx of [-1, 1]) { fillRR(c, sx * 190 - 50, -300, 100, 60, 18, '#FFF6D0'); }

@@ -8,7 +8,7 @@ VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=
            'on': 'asetrate=48000*0.82,aresample=48000,atempo=1.12,highpass=f=90,aecho=0.7:0.6:70|160:0.5|0.35'}
 TEMPO = {'lektor': 1.08}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = 118
 SQUEEZE = 0.75
 SCENES = [('karta', 0, 4.4), ('mama', 4.4, 9.0), ('kuba0', 9.0, 11.6), ('okno1', 11.6, 15.2), ('szkola', 15.2, 18.6), ('przystanek', 18.6, 22.4),
@@ -16,30 +16,30 @@ SCENES = [('karta', 0, 4.4), ('mama', 4.4, 9.0), ('kuba0', 9.0, 11.6), ('okno1',
           ('dom', 43.2, 46.6), ('tel', 46.6, 50.6), ('puk', 50.6, 54.4), ('haslo2', 54.4, 57.2), ('szept', 57.2, 60.8), ('sms', 60.8, 64.6),
           ('wizjer', 64.6, 68.0), ('podoknem', 68.0, 73.0), ('klamka', 73.0, 76.0), ('ciemnosc', 76.0, 78.4), ('epilog', 78.4, 83.6), ('end', 83.6, 88.6)]
 SEG = [
-    ['karta', 0.15, '[storytelling, tense, slow] To jest Biały Bus.'],
+    ['karta', 0.15, '[tense] To jest Biały Bus.'],
     ['karta', 2.2, '[whispering] Mówi się, że zimą krąży pod szkołami. Bez szyb. Bez tablic.'],
-    ['mama', 0.15, '[woman, serious, warning] Kuba, jak ktoś obcy powie, że to ja go przysłałam, zapytaj o nasze hasło.', 'mama'],
+    ['mama', 0.15, '[serious] Kuba, jak ktoś obcy powie, że go przysłałam, zapytaj o nasze hasło.', 'mama'],
     ['kuba0', 0.15, '[boy, whispering] Wiem, mamo. Rudy kot.', 'kuba'],
-    ['okno1', 0.15, '[whispering, slow] Nie wiedzieliśmy, że ktoś słucha.'],
-    ['szkola', 0.15, '[storytelling] Następnego dnia trening skończył się po zmroku.'],
-    ['przystanek', 0.15, '[storytelling, tense] Autobus odjechał mi sprzed nosa. Następny za czterdzieści minut.'],
-    ['plakat', 0.15, '[storytelling, tense, slow] Na wiacie wisiał plakat. Zaginęła dziewczynka. Spod mojej szkoły.'],
-    ['podjezdza', 0.15, '[storytelling, tense] Wtedy pod przystanek podjechał biały bus.'],
+    ['okno1', 0.15, '[whispering] Nie wiedzieliśmy, że ktoś słucha.'],
+    ['szkola', 0.15, 'Następnego dnia trening skończył się po zmroku.'],
+    ['przystanek', 0.15, '[tense] Autobus mi uciekł. Następny za czterdzieści minut.'],
+    ['plakat', 0.15, '[tense] Na wiacie wisiał plakat. Zaginęła dziewczynka. Spod mojej szkoły.'],
+    ['podjezdza', 0.15, '[tense] Wtedy pod przystanek podjechał biały bus.'],
     ['kabina', 0.6, '[whispering, eerie] Kuba? Mama prosiła, żebym cię odebrał. Wsiadaj.', 'on'],
     ['haslo', 0.15, '[boy, scared] Jakie jest nasze hasło?', 'kuba'],
     ['cisza', 0.15, '[whispering] Uśmiechnął się. Zamknął szybę. I odjechał.'],
-    ['pomocy', 0.15, '[storytelling, tense, slow] Na tylnych drzwiach ktoś napisał palcem: pomocy.'],
-    ['dom', 0.15, '[storytelling, urgent] Pobiegłem do domu. Mamy jeszcze nie było.'],
-    ['tel', 0.3, '[woman, calm] Jestem w pracy do dziesiątej. Zamknij się na klucz.', 'mama'],
-    ['puk', 0.15, '[storytelling, tense] O dwudziestej trzeciej ktoś zapukał.'],
-    ['puk', 1.7, '[woman, calm, sweet] Kuba, to ja. Zapomniałam kluczy.', 'mama'],
+    ['pomocy', 0.15, '[tense] Na tylnych drzwiach ktoś napisał palcem: pomocy.'],
+    ['dom', 0.15, '[urgent] Pobiegłem do domu. Mamy jeszcze nie było.'],
+    ['tel', 0.3, '[calm] Jestem w pracy do dziesiątej. Zamknij się na klucz.', 'mama'],
+    ['puk', 0.15, '[tense] O dwudziestej trzeciej ktoś zapukał.'],
+    ['puk', 1.7, '[sweet] Kuba, to ja. Zapomniałam kluczy.', 'mama'],
     ['haslo2', 0.15, '[boy, scared] Jakie jest nasze hasło?', 'kuba'],
     ['szept', 0.6, '[whispering, eerie] Rudy kot.', 'on'],
-    ['sms', 0.15, '[whispering, slow] I wtedy SMS od mamy: Nadal jestem w pracy. Nie otwieraj nikomu.'],
+    ['sms', 0.15, '[whispering] SMS od mamy: Nadal jestem w pracy. Nie otwieraj nikomu.'],
     ['wizjer', 0.15, '[whispering] Spojrzałem przez wizjer.'],
-    ['podoknem', 0.15, '[storytelling, tense, slow] Hasło znaliśmy tylko my dwoje. I ten, kto tamtego wieczoru stał pod naszym oknem.'],
+    ['podoknem', 0.15, '[tense] Hasło znaliśmy tylko my dwoje. I ten, kto stał wtedy pod naszym oknem.'],
     ['klamka', 0.15, '[whispering] Klamka powoli poszła w dół.'],
-    ['epilog', 0.15, '[storytelling] Mówi się, że biały bus wciąż krąży pod szkołami. I zna każde hasło.'],
+    ['epilog', 0.15, 'Mówi się, że biały bus wciąż krąży pod szkołami. I zna każde hasło.'],
     ['end', 0.15, '[whispering, eerie] Wsiadaj.', 'on'],
 ]
 SKIP = ['tik']

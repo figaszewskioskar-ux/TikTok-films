@@ -1,10 +1,11 @@
-const lt=0.5; przystanek(c, lt, { van: { x: 600, lights: true, door: 1, eyes: 1, driver: 0 }, dark: .4 });
-c.fillStyle='rgba(0,0,8,.42)'; c.fillRect(0,0,W,H);
-c.save(); c.globalCompositeOperation='lighter'; const rg=c.createRadialGradient(720,860,40,720,860,620); rg.addColorStop(0,'rgba(255,60,60,.25)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
-kierowca(c, 680, 2420, 1.05, lt, { grin: 1, glare: .55, tilt: .05 });
-c.save(); c.translate(290,1290); fillRR(c,-240,110,480,460,150,'#5E7A3A'); c.save(); c.beginPath(); rr(c,-240,110,480,460,150); c.clip(); c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=6; c.beginPath(); c.moveTo(0,130); c.lineTo(0,600); c.stroke(); c.restore(); c.fillStyle='#4E6830'; c.beginPath(); c.moveTo(-84,110); c.lineTo(0,190); c.lineTo(84,110); c.fill(); c.scale(1.22,1.22); toonHead(c,{kind:'kuba',expr:'shock',t:.3,look:1,tears:true},toonPal({kind:'kuba',home:false})); c.restore();
-NIGHT(c,.22,560,1100,800);
-c.save(); c.translate(690,1215); c.rotate(.03); fillRR(c,-210,-56,420,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-10,-52); c.lineTo(20,-118); c.lineTo(50,-52); c.fill(); txt(c,'WSIADAJ, KUBA.',0,6,42,'#D7263D',900); c.restore();
+const lt=0.5; przystanek(c, lt, { dark: .45 });
+c.fillStyle='rgba(0,0,8,.35)'; c.fillRect(0,0,W,H);
+busFront(c, lt, 640, 1720, 1.45, { driver: true, lights: false, ds: 1.0, dx: 40, dy: -500, glare: .5 });
+c.save(); c.globalCompositeOperation='lighter'; for (const hx of [640-190*1.45, 640+190*1.45]) { const g=c.createRadialGradient(hx,1720-270*1.45,4,hx,1720-270*1.45,110); g.addColorStop(0,'rgba(255,250,220,.9)'); g.addColorStop(1,'rgba(255,240,190,0)'); c.fillStyle=g; c.fillRect(hx-200,1720-270*1.45-200,400,400);} c.restore();
+c.save(); c.translate(640,1720); c.scale(1.45,1.45); for (const sx of [-1,1]) { fillRR(c, sx*290-22, -470, 44, 90, 10, '#2A2A2E'); c.strokeStyle='#2A2A2E'; c.lineWidth=6; c.beginPath(); c.moveTo(sx*262,-430); c.lineTo(sx*280,-430); c.stroke(); } c.strokeStyle='#1A1A1E'; c.lineWidth=7; c.beginPath(); c.moveTo(-180,-390); c.lineTo(-40,-440); c.moveTo(20,-390); c.lineTo(160,-440); c.stroke(); fillRR(c,-120,-250,240,60,10,'#2A2A2E'); for (let k=0;k<5;k++) fillRR(c,-110+k*46,-242,36,44,4,'#151518'); for (let k=0;k<18;k++){ c.fillStyle=`rgba(120,95,60,${.2+hash(k)*.3})`; c.beginPath(); c.ellipse(-240+hash(k+1)*480,-200+hash(k+2)*120,10+hash(k+3)*24,6+hash(k+4)*10,0,0,7); c.fill(); } txt(c,'BEZ TABLIC',0,-126,22,'#5A5448',900); c.restore();
+c.save(); c.translate(270,1330); fillRR(c,-240,110,480,460,150,'#5E7A3A'); c.save(); c.beginPath(); rr(c,-240,110,480,460,150); c.clip(); c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=6; c.beginPath(); c.moveTo(0,130); c.lineTo(0,600); c.stroke(); c.restore(); c.fillStyle='#4E6830'; c.beginPath(); c.moveTo(-84,110); c.lineTo(0,190); c.lineTo(84,110); c.fill(); c.scale(1.15,1.15); toonHead(c,{kind:'kuba',expr:'shock',t:.3,look:1,tears:true},toonPal({kind:'kuba',home:false})); c.restore();
+snowfall(c, lt, 60, .8); NIGHT(c,.2,640,1000,800);
+c.save(); c.translate(660,770); c.rotate(.03); fillRR(c,-210,-56,420,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-10,52); c.lineTo(20,118); c.lineTo(50,52); c.fill(); txt(c,'WSIADAJ, KUBA.',0,6,42,'#D7263D',900); c.restore();
 c.save(); c.translate(510,350); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
 c.save(); c.translate(510,500); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-380,-88,760,176,22,'#D7263D'); c.restore();
 c.save(); c.translate(510,500); c.rotate(-.04); txt(c,'BIAŁY BUS',0,8,110,'#FFFFFF',900); c.restore();
