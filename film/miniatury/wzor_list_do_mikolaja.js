@@ -1,0 +1,11 @@
+const lt=0.5; pokojSwieta(c, lt, { dark: .5, open: .8, lx: 760, ly: 700 });
+c.fillStyle='rgba(0,0,8,.45)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; const rg=c.createRadialGradient(720,880,40,720,880,620); rg.addColorStop(0,'rgba(255,60,60,.25)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+odpisujacy(c, 720, 900 + 1680*2.05, 2.05, lt, { grin: 1, sack: false, tilt: .06 });
+c.save(); c.translate(290,1290); fillRR(c,-240,110,480,460,150,'#3E6FB0'); c.save(); c.beginPath(); rr(c,-240,110,480,460,150); c.clip(); c.fillStyle='#2E5A94'; for (let k=0;k<6;k++) c.fillRect(-240,160+k*66,480,24); c.restore(); c.fillStyle='#EDEDE8'; c.beginPath(); c.moveTo(-84,110); c.lineTo(0,205); c.lineTo(84,110); c.fill(); c.scale(1.22,1.22); toonHead(c,{kind:'kuba',expr:'shock',t:.3,look:1,tears:true},toonPal({kind:'kuba'})); c.restore();
+c.save(); c.translate(250,1590); c.rotate(-.1); fillRR(c,-130,-80,260,160,8,'#EDE6D4'); c.strokeStyle='rgba(0,0,0,.15)'; c.lineWidth=3; c.beginPath(); c.moveTo(-130,-80); c.lineTo(0,10); c.lineTo(130,-80); c.stroke(); circ(c,0,10,24,'#B81E2A'); c.restore();
+NIGHT(c,.22,560,1100,800);
+c.save(); c.translate(690,1215); c.rotate(.03); fillRR(c,-225,-56,450,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-10,-52); c.lineTo(20,-118); c.lineTo(50,-52); c.fill(); txt(c,'BYŁEŚ GRZECZNY?',0,6,40,'#D7263D',900); c.restore();
+c.save(); c.translate(510,350); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,500); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-450,-88,900,176,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,500); c.rotate(-.04); txt(c,'LIST DO MIKOŁAJA',0,8,84,'#FFFFFF',900); c.restore();
