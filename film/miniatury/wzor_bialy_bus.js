@@ -1,0 +1,10 @@
+const lt=0.5; ulicaSzkola(c, lt, { dark: .45, bus: { x: 560, y: 1500, s: 1.0, lights: true, door: 1, bag: true, eyes: 1, driver: 0 } });
+c.fillStyle='rgba(0,0,8,.42)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; const rg=c.createRadialGradient(720,860,40,720,860,620); rg.addColorStop(0,'rgba(255,60,60,.25)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+kierowca(c, 680, 2420, 1.05, lt, { grin: 1, glare: .55, tilt: .05 });
+c.save(); c.translate(290,1290); fillRR(c,-240,110,480,460,150,'#5E7A3A'); c.save(); c.beginPath(); rr(c,-240,110,480,460,150); c.clip(); c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=6; c.beginPath(); c.moveTo(0,130); c.lineTo(0,600); c.stroke(); c.restore(); c.fillStyle='#4E6830'; c.beginPath(); c.moveTo(-84,110); c.lineTo(0,190); c.lineTo(84,110); c.fill(); c.scale(1.22,1.22); toonHead(c,{kind:'kuba',expr:'shock',t:.3,look:1,tears:true},toonPal({kind:'kuba',home:false})); c.restore();
+NIGHT(c,.22,560,1100,800);
+c.save(); c.translate(690,1215); c.rotate(.03); fillRR(c,-210,-56,420,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-10,-52); c.lineTo(20,-118); c.lineTo(50,-52); c.fill(); txt(c,'WSIADAJ, KUBA.',0,6,42,'#D7263D',900); c.restore();
+c.save(); c.translate(510,350); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,500); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-380,-88,760,176,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,500); c.rotate(-.04); txt(c,'BIAŁY BUS',0,8,110,'#FFFFFF',900); c.restore();
