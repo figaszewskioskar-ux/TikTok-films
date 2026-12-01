@@ -2644,41 +2644,161 @@ function kartaBus(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); cons
   fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); ulicaSzkola(c, lt, { dark: .5, bus: { x: 560, y: 1180, s: .66, lights: true, driver: 1, grin: .9 } }); c.restore();
   txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
   txt(c, 'POJAWIA SIĘ: pod szkołą po zmroku', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'ZABIERA: dzieci, które wracają same', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
-// ===================== BIAŁY BUS: sceny =====================
-const MAMA = { kind: 'mama', cloth: '#3A6A8A', hair: '#6A3A22' }, KUBAS = { kind: 'kuba', home: false };
-const TSK = {'karta':{start:0,end:4.4},'mama':{start:4.4,end:8.8},'kuba0':{start:8.8,end:11.2},'trening':{start:11.2,end:14.8},'bus':{start:14.8,end:18.8},'pomocy':{start:18.8,end:22.2},'grupa':{start:22.2,end:25.8},'idzie':{start:25.8,end:29.4},'szybciej':{start:29.4,end:32.4},'staje':{start:32.4,end:36.6},'kierowca':{start:36.6,end:40.0},'haslo':{start:40.0,end:42.8},'cisza':{start:42.8,end:45.8},'ucieczka':{start:45.8,end:49.4},'zamek':{start:49.4,end:52.4},'okno':{start:52.4,end:56.0},'sms':{start:56.0,end:59.6},'puk':{start:59.6,end:63.2},'mamatel':{start:63.2,end:67.4},'wizjer':{start:67.4,end:70.6},'oko':{start:70.6,end:73.8},'ciemnosc':{start:73.8,end:76.2},'epilog':{start:76.2,end:81.4},'end':{start:81.4,end:86.4}};
-let _lt = 0; const SC = (name, o) => { const d = o.draw; if (d) o.draw = (c, lt) => { _lt = lt; d(c, lt); }; return scene(Object.assign({ name }, TSK[name], o)); };
 // połączenie od mamy (telefon w dłoni, przedpokój w tle)
 function mamaCall(c, lt, o = {}) { c.fillStyle = '#05060A'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 980); c.rotate(-.03 + Math.sin(lt * 30) * .004); c.shadowColor = 'rgba(120,150,255,.4)'; c.shadowBlur = 90; fillRR(c, -330, -560, 660, 1120, 70, '#16171C'); c.shadowColor = 'transparent'; fillRR(c, -312, -542, 624, 1084, 56, '#0B0D14');
-  txt(c, '17:26', -250, -500, 24, '#FFFFFF', 800, 'left'); fillRR(c, 200, -510, 50, 22, 6, '#FFFFFF');
+  txt(c, o.clock || '18:05', -250, -500, 24, '#FFFFFF', 800, 'left'); fillRR(c, 200, -510, 50, 22, 6, '#FFFFFF');
   c.save(); c.beginPath(); c.arc(0, -260, 130, 0, 7); c.clip(); c.fillStyle = '#C8B88A'; c.fillRect(-130, -390, 260, 260); toon(c, 0, 250, .62, Object.assign({ t: lt, expr: 'smile' }, MAMA)); c.restore(); c.strokeStyle = '#30A46C'; c.lineWidth = 6; c.beginPath(); c.arc(0, -260, 134, 0, 7); c.stroke();
   txt(c, 'Mama ❤', 0, -60, 56, '#FFFFFF', 900); txt(c, o.sub || 'połączenie przychodzące', 0, 0, 30, '#9AA2AB', 800);
   for (let k = 0; k < 3; k++) { c.strokeStyle = `rgba(48,164,108,${.6 - k * .18})`; c.lineWidth = 6; c.beginPath(); c.arc(0, -260, 150 + k * 26 + (lt * 50 % 26), 0, 7); c.stroke(); }
   if (o.work) { fillRR(c, -270, 90, 540, 120, 24, 'rgba(48,164,108,.18)'); txt(c, '📍 Praca · Szpital Miejski', 0, 150, 30, '#7FE0A8', 800); }
   circ(c, -160, 400, 66, '#FF3B30'); txt(c, '✆', -160, 404, 54, '#FFFFFF', 900); circ(c, 160, 400, 66, '#30A46C'); txt(c, '✆', 160, 404, 54, '#FFFFFF', 900); c.restore(); }
 
+// ===================== KUCHNIA W BLOKU (wysoki parter) =====================
+// lodówka z magnesami, szafki, kafelki we wzór, czajnik, radio, kalendarz, zegar, lampa nad stołem, okno na ulicę (nocą)
+// o.van {x, driver} – bus za oknem, o.clock [hh,mm], o.dark
+function kuchniaBlok(c, lt, o = {}) {
+  c.fillStyle = '#E6D6B4'; c.fillRect(0, 0, W, 1400); for (let x = 0; x < W; x += 54) { c.fillStyle = 'rgba(170,120,70,.08)'; c.fillRect(x, 0, 22, 700); }
+  // kafelki
+  for (let r = 0; r < 5; r++) for (let q = 0; q < 20; q++) { const x = q * 60, y = 700 + r * 60; fillRR(c, x + 2, y + 2, 56, 56, 4, (r + q) % 2 ? '#F2EEE6' : '#DCE8E4'); if ((r + q) % 2 === 0) { c.fillStyle = '#4A8A86'; for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(x + 30 + Math.cos(k * 1.57) * 10, y + 30 + Math.sin(k * 1.57) * 10, 7, 4, k * 1.57, 0, 7); c.fill(); } circ(c, x + 30, y + 30, 4, '#D8A040'); } }
+  // okno na ulicę
+  const wx = 600, wy = 190, ww = 420, wh = 500; c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip(); const sky = c.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, '#060912'); sky.addColorStop(1, '#1C2540'); c.fillStyle = sky; c.fillRect(wx, wy, ww, wh);
+  fillRR(c, wx - 20, wy + 60, 240, 400, 0, '#20283A'); fillRR(c, wx + 260, wy + 20, 220, 440, 0, '#1A2132'); for (let r = 0; r < 7; r++) for (let q = 0; q < 3; q++) { if (hash(r * 3 + q + 77) > .5) fillRR(c, wx + 10 + q * 66, wy + 80 + r * 52, 36, 30, 2, hash(r + q) > .6 ? '#7FA0D8' : '#E8B860'); if (hash(r * 5 + q + 12) > .55) fillRR(c, wx + 280 + q * 64, wy + 40 + r * 56, 34, 30, 2, '#E8B860'); }
+  c.fillStyle = '#C8D0DC'; c.fillRect(wx, wy + wh - 70, ww, 70); c.fillStyle = '#2A2E38'; c.fillRect(wx, wy + wh - 40, ww, 40);
+  c.fillStyle = '#1E2330'; c.fillRect(wx + 340, wy + 180, 8, 260); const lg = c.createRadialGradient(wx + 344, wy + 190, 4, wx + 344, wy + 380, 220); lg.addColorStop(0, 'rgba(255,210,140,.45)'); lg.addColorStop(1, 'rgba(255,210,140,0)'); c.fillStyle = lg; c.fillRect(wx, wy, ww, wh);
+  if (o.van) busVan(c, lt, o.van.x, wy + wh - 20, .26, { lights: o.van.lights, driver: o.van.driver, grin: 1 });
+  snow(c, lt, 40, .7); c.restore();
+  c.strokeStyle = '#F4F2EC'; c.lineWidth = 22; c.strokeRect(wx, wy, ww, wh); c.lineWidth = 14; c.beginPath(); c.moveTo(wx + ww / 2, wy); c.lineTo(wx + ww / 2, wy + wh); c.stroke(); fillRR(c, wx + ww / 2 + 14, wy + 240, 12, 50, 4, '#C9CDD2');
+  // firanka i zasłonki
+  c.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 14; k++) { c.beginPath(); c.moveTo(wx + k * 30, wy - 10); c.quadraticCurveTo(wx + k * 30 + 15, wy + 90, wx + k * 30 + 30, wy - 10); c.fill(); }
+  for (const sx of [wx - 70, wx + ww - 10]) { fillRR(c, sx, wy - 30, 80, wh + 90, 10, '#B8484A'); c.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 0; k < 4; k++) c.fillRect(sx + 10 + k * 18, wy - 30, 6, wh + 90); }
+  fillRR(c, wx - 90, wy - 44, ww + 180, 16, 6, '#6A4A2A');
+  fillRR(c, wx - 20, wy + wh + 4, ww + 40, 26, 4, '#F4F2EC'); // parapet
+  fillRR(c, wx + 30, wy + wh - 60, 70, 64, 10, '#B0603A'); for (let i = 0; i < 5; i++) { c.save(); c.translate(wx + 65, wy + wh - 60); c.rotate(-1 + i * .5); ell(c, 0, -40, 12, 40, i % 2 ? '#3F8A4E' : '#357A43'); c.restore(); }
+  // lodówka z magnesami i rysunkiem
+  fillRR(c, 10, 300, 200, 1100, 18, '#EFEFEA'); c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(10, 700, 200, 6); fillRR(c, 180, 380, 12, 200, 6, '#B8BCC2'); fillRR(c, 180, 760, 12, 200, 6, '#B8BCC2');
+  fillRR(c, 40, 400, 120, 150, 4, '#FFFFFF'); c.strokeStyle = '#3A7AD0'; c.lineWidth = 4; c.beginPath(); c.arc(80, 470, 22, 0, 7); c.stroke(); c.strokeStyle = '#E04040'; c.beginPath(); c.moveTo(110, 520); c.lineTo(140, 450); c.stroke(); txt(c, 'MAMA', 100, 532, 16, '#E04040', 900);
+  for (const [mx, my, col] of [[50, 600, '#F5C542'], [140, 620, '#E04040'], [90, 820, '#3FA06A']]) circ(c, mx, my, 16, col);
+  // szafki górne i zegar, kalendarz
+  for (let k = 0; k < 3; k++) { fillRR(c, 230 + k * 120, 110, 114, 380, 6, '#B07A4A'); fillRR(c, 244 + k * 120, 124, 86, 352, 4, '#BE8858'); fillRR(c, 320 + k * 120, 380, 10, 50, 4, '#E0C080'); }
+  wallClock(c, 430, 590, 56, ...(o.clock || [18, 10]));
+  fillRR(c, 250, 520, 110, 150, 4, '#F4F0E6'); fillRR(c, 250, 520, 110, 40, 4, '#C23A3A'); txt(c, 'GRUDZIEŃ', 305, 541, 14, '#FFFFFF', 900); for (let k = 0; k < 20; k++) txt(c, String(k + 1), 262 + (k % 5) * 21, 580 + Math.floor(k / 5) * 22, 12, k === 3 ? '#C23A3A' : '#2A2D36', 800, 'left');
+  // blat i szafki dolne
+  fillRR(c, 210, 1000, 870, 40, 4, '#8A6A4A'); for (let k = 0; k < 4; k++) { fillRR(c, 220 + k * 215, 1040, 205, 360, 6, '#B07A4A'); fillRR(c, 300 + k * 215, 1070, 50, 10, 4, '#E0C080'); }
+  // czajnik, radio, chleb, jabłka
+  c.save(); c.translate(320, 1000); fillRR(c, -60, -130, 120, 130, 40, '#C8302F'); fillRR(c, -30, -150, 60, 24, 10, '#2A2D36'); c.strokeStyle = '#2A2D36'; c.lineWidth = 10; c.beginPath(); c.arc(50, -70, 40, -1.2, 1.2); c.stroke(); c.restore();
+  if (o.steam) for (let k = 0; k < 4; k++) { const p = (lt * .5 + k / 4) % 1; c.fillStyle = `rgba(255,255,255,${.3 * (1 - p)})`; c.beginPath(); c.arc(300 + Math.sin(p * 6) * 10, 840 - p * 160, 10 + p * 24, 0, 7); c.fill(); }
+  fillRR(c, 440, 920, 160, 80, 12, '#5A5048'); circ(c, 480, 960, 26, '#2A2D36'); fillRR(c, 520, 940, 60, 20, 4, '#E8B860');
+  ell(c, 990, 990, 70, 18, '#E8E4DA'); for (const [ax, col] of [[960, '#C8302F'], [1000, '#5AA03A'], [1030, '#C8302F']]) circ(c, ax, 965, 24, col);
+  // podłoga w kratkę
+  for (let r = 0; r < 6; r++) for (let q = 0; q < 12; q++) { c.fillStyle = (r + q) % 2 ? '#C9B89A' : '#8A7258'; c.fillRect(q * 90, 1400 + r * 90, 90, 90); }
+  // lampa nad stołem
+  c.fillStyle = '#2A2D36'; c.fillRect(538, 0, 4, 200); c.fillStyle = '#E8A040'; c.beginPath(); c.moveTo(470, 260); c.lineTo(610, 260); c.lineTo(580, 200); c.lineTo(500, 200); c.fill();
+  NIGHT(c, o.dark ?? .18, 540, 600, 900); }
+// ===================== PRZYSTANEK POD SZKOŁĄ =====================
+// kiosk, wiata z plakatem ZAGINĘŁA, tablica LED, rozkład; o.city (x autobusu 17), o.van {x, lights, driver, win}, o.kid
+function cityBus(c, lt, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); fillRR(c, 0, -520, 1300, 470, 30, '#E8C020'); fillRR(c, 0, -200, 1300, 70, 0, '#C8302F'); for (let k = 0; k < 5; k++) fillRR(c, 220 + k * 210, -460, 180, 200, 10, '#3A4A60'); fillRR(c, 20, -470, 160, 300, 14, '#2A3A50'); fillRR(c, 40, -510, 240, 40, 6, '#0B0C10'); txt(c, '17 OS. SŁONECZNE', 160, -489, 20, '#FFB020', 900); for (const wx of [200, 1050]) { circ(c, wx, -50, 70, '#141518'); circ(c, wx, -50, 32, '#5E6670'); } fillRR(c, 1270, -300, 30, 80, 8, '#FF3030'); c.restore(); }
+function przystanek(c, lt, o = {}) {
+  const sky = c.createLinearGradient(0, 0, 0, 1100); sky.addColorStop(0, '#070A16'); sky.addColorStop(1, '#2A3050'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  for (let k = 0; k < 40; k++) circ(c, hash(k + 300) * W, hash(k + 301) * 300, 1.4, 'rgba(255,255,255,.6)');
+  // bloki w tle
+  for (let b = 0; b < 4; b++) { const bx = -60 + b * 300, bh = 540 + hash(b + 9) * 200; fillRR(c, bx, 1040 - bh, 270, bh, 0, b % 2 ? '#1C2236' : '#232A40'); for (let r = 0; r < 9; r++) for (let q = 0; q < 4; q++) if (hash(b * 50 + r * 4 + q) > .55) fillRR(c, bx + 24 + q * 60, 1040 - bh + 30 + r * 56, 34, 32, 2, hash(b + r + q) > .75 ? '#7FA0D8' : '#E8B860'); ell(c, bx + 135, 1040 - bh, 140, 10, 'rgba(235,240,250,.7)'); }
+  // drzewa ze śniegiem
+  for (const tx of [90, 980]) { c.fillStyle = '#14100C'; c.fillRect(tx - 8, 760, 16, 300); for (let k = 0; k < 6; k++) { c.strokeStyle = '#14100C'; c.lineWidth = 6; c.beginPath(); c.moveTo(tx, 840 + k * 30); c.lineTo(tx + (k % 2 ? 1 : -1) * (80 - k * 6), 780 + k * 30); c.stroke(); ell(c, tx + (k % 2 ? 1 : -1) * (60 - k * 6), 778 + k * 30, 26, 6, 'rgba(235,240,250,.7)'); } }
+  // chodnik i jezdnia
+  c.fillStyle = '#C8D0DC'; c.fillRect(0, 1040, W, 320); c.fillStyle = '#9AA4B4'; c.fillRect(0, 1350, W, 18); c.fillStyle = '#1A1D26'; c.fillRect(0, 1368, W, 560); for (let i = 0; i < 6; i++) fillRR(c, i * 220 - 40, 1700, 130, 12, 4, 'rgba(230,230,210,.3)'); for (let k = 0; k < 10; k++) ell(c, hash(k + 40) * W, 1380 + hash(k + 41) * 40, 60, 8, 'rgba(200,190,170,.25)');
+  // kiosk RUCH
+  fillRR(c, 20, 760, 220, 300, 8, '#3A6A9A'); fillRR(c, 30, 720, 200, 50, 8, '#C8302F'); txt(c, 'RUCH', 130, 746, 32, '#FFFFFF', 900); fillRR(c, 44, 800, 180, 130, 4, '#F2D08A'); for (let k = 0; k < 6; k++) fillRR(c, 54 + (k % 3) * 56, 812 + Math.floor(k / 3) * 60, 46, 52, 2, ['#E04040', '#3A7AD0', '#F5C542'][k % 3]); ell(c, 130, 720, 110, 10, 'rgba(240,244,250,.9)');
+  // wiata
+  c.fillStyle = '#8A94A0'; c.fillRect(300, 640, 12, 720); c.fillRect(880, 640, 12, 720); fillRR(c, 280, 620, 630, 30, 6, '#5E6670'); ell(c, 595, 618, 320, 10, 'rgba(240,244,250,.95)');
+  c.fillStyle = 'rgba(170,200,230,.13)'; c.fillRect(312, 650, 568, 560); c.strokeStyle = 'rgba(200,220,240,.35)'; c.lineWidth = 3; c.strokeRect(312, 650, 568, 560);
+  fillRR(c, 380, 1100, 420, 22, 6, '#4A4F58'); c.fillStyle = '#3A3F48'; c.fillRect(410, 1122, 12, 100); c.fillRect(760, 1122, 12, 100);
+  // reklama świetlna
+  const ag = c.createLinearGradient(0, 690, 0, 1000); ag.addColorStop(0, '#2A5A9A'); ag.addColorStop(1, '#1A3A6A'); fillRR(c, 700, 690, 160, 300, 6, ag); txt(c, 'ŚWIĘTA', 780, 760, 26, '#FFFFFF', 900); txt(c, 'W GALERII', 780, 792, 18, '#F5C542', 900); txt(c, '🎄', 780, 880, 60, '#FFFFFF', 900);
+  // plakat ZAGINĘŁA
+  c.save(); c.translate(500, 820); c.rotate(-.04); fillRR(c, -90, -120, 180, 240, 2, '#F4F2EA'); txt(c, 'ZAGINĘŁA', 0, -94, 26, '#C8202F', 900); fillRR(c, -50, -70, 100, 100, 2, '#C8D0DC'); c.save(); c.beginPath(); c.rect(-50, -70, 100, 100); c.clip(); c.translate(0, 0); c.scale(.3, .3); toonHead(c, { kind: 'zosia', expr: 'smile', t: 0 }, toonPal({ kind: 'zosia' })); c.restore(); txt(c, 'ZUZIA, 11 LAT', 0, 52, 16, '#14161B', 900); txt(c, 'SP nr 8 · 16:50', 0, 76, 13, '#3A3F48', 800); fillRR(c, -100, -128, 40, 16, 2, 'rgba(240,230,190,.8)'); fillRR(c, 60, -128, 40, 16, 2, 'rgba(240,230,190,.8)'); c.restore();
+  // tablica LED i znak przystanku
+  fillRR(c, 360, 560, 400, 56, 8, '#0B0C10'); txt(c, o.led || '17  OS. SŁONECZNE  40 min', 560, 589, 24, '#FFB020', 900);
+  c.fillStyle = '#8A94A0'; c.fillRect(956, 560, 10, 800); fillRR(c, 920, 470, 82, 82, 41, '#F5C542'); txt(c, 'A', 961, 513, 46, '#14161B', 900); fillRR(c, 900, 560, 122, 40, 4, '#E8E4DA'); txt(c, 'SZKOŁA', 961, 580, 18, '#14161B', 900);
+  // kosz i latarnia
+  fillRR(c, 230, 1180, 60, 100, 10, '#2A6A4A'); c.fillStyle = '#1E2330'; c.fillRect(1040, 520, 14, 840); fillRR(c, 990, 510, 90, 20, 8, '#2E3446'); c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(1040, 530, 6, 1000, 1100, 600); lg.addColorStop(0, 'rgba(255,214,140,.5)'); lg.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = lg; c.fillRect(300, 500, 780, 1000); c.restore();
+  // zaspy
+  for (let k = 0; k < 8; k++) ell(c, hash(k + 70) * W, 1350, 70 + hash(k + 71) * 60, 16, '#EEF2F8');
+  if (o.city != null) cityBus(c, lt, o.city, 1560, .9);
+  if (o.van) busVan(c, lt, o.van.x, 1640, .95, Object.assign({ lights: true }, o.van));
+  if (o.kid) toon(c, o.kid.x, o.kid.y, o.kid.s, Object.assign({ t: lt }, o.kid.o));
+  snowfall(c, lt, 80, .8); NIGHT(c, o.dark ?? .3, 1000, 1100, 700); }
+// zbliżenie plakatu na wiacie
+function plakatClose(c, lt) { c.fillStyle = '#1A2034'; c.fillRect(0, 0, W, H); for (let k = 0; k < 30; k++) circ(c, hash(k) * W, hash(k + 1) * H, 30 + hash(k + 2) * 60, `rgba(255,210,140,${.04 + hash(k + 3) * .05})`);
+  c.save(); c.translate(540, 960); c.rotate(-.04); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 30; fillRR(c, -340, -480, 680, 940, 4, '#F4F2EA'); c.shadowColor = 'transparent';
+  txt(c, 'ZAGINĘŁA', 0, -390, 100, '#C8202F', 900); fillRR(c, -200, -310, 400, 400, 4, '#C8D0DC'); c.save(); c.beginPath(); rr(c, -200, -310, 400, 400, 4); c.clip(); c.translate(0, -60); c.scale(1.15, 1.15); toonHead(c, { kind: 'zosia', expr: 'smile', t: 0 }, toonPal({ kind: 'zosia' })); c.restore();
+  txt(c, 'ZUZIA, 11 LAT', 0, 150, 56, '#14161B', 900); txt(c, 'ostatnio widziana: przy SP nr 8', 0, 216, 30, '#3A3F48', 800); txt(c, 'wtorek, ok. 16:50', 0, 258, 30, '#3A3F48', 800); txt(c, 'tel. 112', 0, 310, 34, '#14161B', 900);
+  c.save(); c.translate(80, 390); c.rotate(-.12); c.font = "italic 800 42px Inter, sans-serif"; c.fillStyle = '#1A2A8A'; c.textAlign = 'center'; c.fillText('biały bus???', 0, 0); c.restore();
+  for (const [tx, ty] of [[-340, -480], [340, -480], [-340, 460], [340, 460]]) fillRR(c, tx - 50, ty - 14, 100, 28, 2, 'rgba(240,230,190,.85)'); c.restore();
+  c.fillStyle = 'rgba(180,210,240,.08)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(300, 0); c.lineTo(0, 600); c.fill(); snow(c, lt, 50, .7); NIGHT(c, .25, 540, 900, 760); }
+// kabina busa z bliska: szyba zjeżdża, kierowca wychyla się; o.win 0..1 (opuszczona), o.grin
+function kabinaOkno(c, lt, o = {}) { c.fillStyle = '#0A0E1A'; c.fillRect(0, 0, W, H); for (let k = 0; k < 24; k++) { c.fillStyle = `rgba(${hash(k) > .5 ? '255,200,120' : '160,190,255'},${.08 + hash(k + 1) * .1})`; c.beginPath(); c.arc(hash(k + 2) * W, 200 + hash(k + 3) * 600, 30 + hash(k + 4) * 70, 0, 7); c.fill(); }
+  // drzwi kabiny
+  const g = c.createLinearGradient(0, 700, 0, 1920); g.addColorStop(0, '#F0F0EA'); g.addColorStop(1, '#9A9080'); c.fillStyle = g; c.beginPath(); c.moveTo(-20, 560); c.lineTo(1100, 460); c.lineTo(1100, 1920); c.lineTo(-20, 1920); c.fill();
+  for (let k = 0; k < 30; k++) { c.fillStyle = `rgba(110,90,60,${.15 + hash(k + 50) * .3})`; c.beginPath(); c.ellipse(hash(k + 51) * W, 1300 + hash(k + 52) * 600, 14 + hash(k + 53) * 40, 6 + hash(k + 54) * 14, 0, 0, 7); c.fill(); }
+  // otwór okna
+  c.save(); c.beginPath(); c.moveTo(60, 620); c.lineTo(1000, 540); c.lineTo(1000, 1200); c.lineTo(60, 1240); c.closePath(); c.fillStyle = '#05060A'; c.fill(); c.clip();
+  const dg = c.createRadialGradient(560, 1260, 10, 560, 1100, 600); dg.addColorStop(0, 'rgba(80,200,140,.35)'); dg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = dg; c.fillRect(0, 500, W, 800);
+  c.save(); c.translate(560, 960); c.scale(2.5, 2.5); kierHead(c, lt, { grin: o.grin ?? .6, glare: .5, look: -.3 }); c.restore();
+  c.save(); c.translate(860, 640); c.rotate(Math.sin(lt * 2) * .15); c.strokeStyle = '#2A2A2E'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -40); c.lineTo(0, 0); c.stroke(); c.fillStyle = '#2A8A4A'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-30, 50); c.lineTo(-14, 50); c.lineTo(-34, 100); c.lineTo(34, 100); c.lineTo(14, 50); c.lineTo(30, 50); c.fill(); c.restore();
+  // szyba (zjeżdża w dół)
+  const wy = 620 + (o.win ?? 1) * 640; c.fillStyle = 'rgba(140,170,210,.28)'; c.beginPath(); c.moveTo(60, wy); c.lineTo(1000, wy - 80); c.lineTo(1000, 1300); c.lineTo(60, 1300); c.fill(); c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 6; c.beginPath(); c.moveTo(60, wy); c.lineTo(1000, wy - 80); c.stroke();
+  c.restore();
+  // ręka w rękawiczce na ramie
+  c.save(); c.translate(240, 1240); c.rotate(-.06); fillRR(c, -60, -30, 380, 70, 30, '#7A8086'); fillRR(c, 300, -40, 110, 84, 30, '#0E0E10'); for (let f = 0; f < 4; f++) fillRR(c, 330 + f * 20, 30, 16, 60, 8, '#0E0E10'); c.restore();
+  c.strokeStyle = '#3A3A3E'; c.lineWidth = 16; c.beginPath(); c.moveTo(60, 620); c.lineTo(1000, 540); c.stroke(); c.beginPath(); c.moveTo(60, 1240); c.lineTo(1000, 1200); c.stroke(); fillRR(c, 100, 1400, 140, 34, 14, '#5A5A5A');
+  snowfall(c, lt, 70, .8); NIGHT(c, .2, 560, 960, 700); }
+// blok nocą z zewnątrz: oświetlone okno kuchni na wysokim parterze, pod nim bus i kierowca przy ścianie
+function podOknem(c, lt, o = {}) { const sky = c.createLinearGradient(0, 0, 0, 900); sky.addColorStop(0, '#05070F'); sky.addColorStop(1, '#141B2E'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#C8C0A8'; c.fillRect(0, 120, W, 1320); for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(90,80,60,${.06 + hash(k + 600) * .08})`; c.beginPath(); c.ellipse(hash(k + 601) * W, 160 + hash(k + 602) * 1200, 30 + hash(k + 603) * 80, 60 + hash(k + 604) * 120, 0, 0, 7); c.fill(); }
+  for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) { const x = 60 + q * 360, y = 180 + r * 300; fillRR(c, x, y, 220, 220, 2, hash(r * 3 + q + 5) > .6 ? '#E8B860' : '#121828'); c.fillStyle = '#C8C0A8'; c.fillRect(x + 106, y, 8, 220); fillRR(c, x - 10, y + 220, 240, 14, 2, '#8A8478'); }
+  // okno kuchni
+  const wx = 360, wy = 780; fillRR(c, wx - 14, wy - 14, 388, 388, 4, '#F4F2EC'); fillRR(c, wx, wy, 360, 360, 2, '#F2C878'); c.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k < 12; k++) { c.beginPath(); c.moveTo(wx + k * 30, wy); c.quadraticCurveTo(wx + k * 30 + 15, wy + 70, wx + k * 30 + 30, wy); c.fill(); }
+  c.save(); c.beginPath(); c.rect(wx, wy, 360, 360); c.clip(); c.globalAlpha = .55; c.fillStyle = '#5A3A2A'; c.beginPath(); c.ellipse(wx + 110, wy + 200, 60, 70, 0, 0, 7); c.fill(); c.fillRect(wx + 40, wy + 260, 140, 120); c.beginPath(); c.ellipse(wx + 260, wy + 230, 50, 56, 0, 0, 7); c.fill(); c.fillRect(wx + 200, wy + 280, 120, 100); c.restore();
+  c.fillStyle = '#F4F2EC'; c.fillRect(wx + 176, wy, 8, 360); fillRR(c, wx - 30, wy + 360, 420, 22, 3, '#8A8478'); ell(c, wx + 180, wy + 358, 200, 8, '#EEF2F8');
+  c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(wx + 180, wy + 180, 20, wx + 180, wy + 420, 520); lg.addColorStop(0, 'rgba(255,200,120,.35)'); lg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = lg; c.fillRect(0, 400, W, 1300); c.restore();
+  // cokół, chodnik, śnieg
+  c.fillStyle = '#6A6458'; c.fillRect(0, 1320, W, 120); c.fillStyle = '#DDE4EE'; c.fillRect(0, 1440, W, 480); for (let k = 0; k < 10; k++) ell(c, hash(k + 650) * W, 1450, 70, 12, '#F2F5FA');
+  if (o.van !== false) busVan(c, lt, 840, 1880, .7, { lights: false });
+  if (o.fig) kierowca(c, 560, 1560, .44, lt, { a: o.fig, grin: 1, glare: .8, tilt: -.3 });
+  snowfall(c, lt, 70, .8); NIGHT(c, .4, wx + 180, wy + 200, 700); }
+// karta postaci
+function kartaBus(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; c.translate(0, (1 - p) * 40);
+  txt(c, 'TO JEST…', 540, 220, 56, '#C9CDD2', 900); c.save(); c.shadowColor = '#FF4A3A'; c.shadowBlur = 26; txt(c, 'BIAŁY BUS', 540, 330, 110, '#FFFFFF', 900); c.restore(); txt(c, 'legenda spod polskich szkół', 540, 418, 30, '#E8B13A', 800);
+  fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(540, 855); c.scale(.7, .7); c.translate(-540, -960); przystanek(c, lt, { van: { x: 560, lights: true, driver: 1, grin: 1 }, dark: .4 }); c.restore();
+  txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
+  txt(c, 'POJAWIA SIĘ: pod szkołą po zmroku', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'ZNA: twoje imię i twoje sekrety', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
+// ===================== BIAŁY BUS: sceny =====================
+const MAMA = { kind: 'mama', cloth: '#3A6A8A', hair: '#6A3A22' }, KUBAS = { kind: 'kuba', home: false };
+const TSK = {'karta':{start:0,end:4.4},'mama':{start:4.4,end:9.0},'kuba0':{start:9.0,end:11.6},'okno1':{start:11.6,end:15.2},'szkola':{start:15.2,end:18.6},'przystanek':{start:18.6,end:22.4},'plakat':{start:22.4,end:25.8},'podjezdza':{start:25.8,end:29.4},'kabina':{start:29.4,end:33.6},'haslo':{start:33.6,end:36.4},'cisza':{start:36.4,end:39.8},'pomocy':{start:39.8,end:43.2},'dom':{start:43.2,end:46.6},'tel':{start:46.6,end:50.6},'puk':{start:50.6,end:54.4},'haslo2':{start:54.4,end:57.2},'szept':{start:57.2,end:60.8},'sms':{start:60.8,end:64.6},'wizjer':{start:64.6,end:68.0},'podoknem':{start:68.0,end:73.0},'klamka':{start:73.0,end:76.0},'ciemnosc':{start:76.0,end:78.4},'epilog':{start:78.4,end:83.6},'end':{start:83.6,end:88.6}};
+let _lt = 0; const SC = (name, o) => { const d = o.draw; if (d) o.draw = (c, lt) => { _lt = lt; d(c, lt); }; return scene(Object.assign({ name }, TSK[name], o)); };
+const KUCH = (o) => (cc, l) => kuchniaBlok(cc, l, o || {});
 SC('karta', { draw(c, lt) { kartaBus(c, lt); } });
-SC('mama', { cam: P(1.08, 4.4), draw(c, lt) { toonClose(c, lt, 'mama', 'neutral', Object.assign({}, MAMA, { talk: true, look: 1, bg: '#C8B88A', scene: (cc, l) => kuchniaNowa(cc, l, {}), n: .2 })); } });
-SC('kuba0', { cam: P(1.08, 2.4), draw(c, lt) { toonClose(c, lt, 'kuba', 'smile', { kind: 'kuba', home: true, talk: true, look: -1, bg: '#C8B88A', scene: (cc, l) => kuchniaNowa(cc, l, {}), n: .2 }); } });
-SC('trening', { cam: (lt) => ({ z: 1.02 + lt * .03 }), draw(c, lt) { ulicaSzkola(c, lt, { kid: { x: 540 - lt * 30, y: 1700, s: .8, o: Object.assign({ expr: 'neutral', look: 1, walk: lt * 6 }, KUBAS) }, dark: .3 }); }, post(c, lt) { band(c, lt, '16:47 · PO TRENINGU', .4, 300, '#14161D'); } });
-SC('bus', { cam: (lt) => ({ z: 1.04 + lt * .05 }), draw(c, lt) { ulicaSzkola(c, lt, { bus: { x: 600, s: .82, lights: true, driver: .25 }, dark: .4 }); }, post(c, lt) { target(c, lt, 640, 1350, 640, 380, 'BEZ SZYB', .9); } });
+SC('mama', { cam: P(1.08, 4.6), draw(c, lt) { toonClose(c, lt, 'mama', 'neutral', Object.assign({}, MAMA, { talk: true, look: 1, bg: '#E6D6B4', scene: KUCH({ steam: true }), n: .15 })); } });
+SC('kuba0', { cam: P(1.1, 2.6), draw(c, lt) { toonClose(c, lt, 'kuba', 'neutral', { kind: 'kuba', home: true, talk: true, look: -1, bg: '#E6D6B4', scene: KUCH({ van: { x: 1100 - lt * 200, lights: true } }), n: .15 }); } });
+SC('okno1', { cam: (lt) => ({ z: 1.0 + lt * .12, x: -lt * 40, y: lt * 30 }), draw(c, lt) { kuchniaBlok(c, lt, { van: { x: Math.max(820, 1100 - lt * 260), driver: clamp((lt - 1.4) / .6), lights: lt < 1.2 }, clock: [18, 12], dark: .22 }); }, post(c, lt) { if (lt > 1.6) target(c, lt, 820, 640, 220, 140, 'POD OKNEM', 1.6); } });
+SC('szkola', { cam: (lt) => ({ z: 1.02 + lt * .03 }), draw(c, lt) { ulicaSzkola(c, lt, { kid: { x: 560 - lt * 40, y: 1700, s: .8, o: Object.assign({ expr: 'neutral', look: 1, walk: lt * 6 }, KUBAS) }, dark: .3 }); }, post(c, lt) { band(c, lt, '16:52 · PO TRENINGU', .4, 300, '#14161D'); } });
+SC('przystanek', { cam: (lt) => ({ z: 1.02 + lt * .03 }), draw(c, lt) { przystanek(c, lt, { city: -80 - lt * 420, kid: { x: 700 - lt * 60, y: 1560, s: .62, o: Object.assign({ expr: 'shock', look: -1, walk: lt * 12, arms: 'up' }, KUBAS) }, led: lt < 1.5 ? '17  OS. SŁONECZNE  >>>' : '17  OS. SŁONECZNE  40 min' }); }, post(c, lt) { if (lt > 1.6) target(c, lt, 560, 588, 420, 80, 'NASTĘPNY ZA 40 MIN', 1.6); } });
+SC('plakat', { cam: (lt) => ({ z: 1.0 + lt * .05 }), draw(c, lt) { plakatClose(c, lt); } });
+SC('podjezdza', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { przystanek(c, lt, { van: { x: 1700 - eout(clamp(lt / 1.8)) * 1100, lights: true, driver: .5 }, kid: { x: 220, y: 1560, s: .62, o: Object.assign({ expr: 'fear', look: 1 }, KUBAS) }, dark: .35 }); } });
+SC('kabina', { cam: (lt) => ({ z: 1.0 + lt * .05 }), draw(c, lt) { kabinaOkno(c, lt, { win: clamp((lt - .1) / .8) * .85 + .15, grin: .5 + lt * .1 }); } });
+SC('haslo', { cam: P(1.1, 2.8), draw(c, lt) { toonClose(c, lt, 'kuba', 'fear', Object.assign({ talk: true, look: 1, sweat: true, bg: '#1A2034', scene: (cc, l) => przystanek(cc, l, {}), n: .25 }, KUBAS)); }, post(c, lt) { band(c, lt, 'HASŁO RODZINNE', .6, 300, '#D7263D'); } });
+SC('cisza', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { kabinaOkno(c, lt, { win: 1 - clamp((lt - 1.2) / 1.2) * .85, grin: 1 }); } });
 SC('pomocy', { cam: (lt) => ({ z: 1.02 + lt * .05 }), draw(c, lt) { busRear(c, lt, { write: clamp((lt - .4) / 1.6), hand: clamp((lt - 2.4) / .3) }); }, post(c, lt) { joltFlash(c, lt, [2.45]); } });
-SC('grupa', { cam: P(1.05, 3.6), draw(c, lt) { groupChat(c, lt, '6B 💬', [['Zuzia', 'Ktoś widział Olka?? 😟'], ['Bartek', 'był na treningu'], ['Lena', 'Jego mama dzwoni do wszystkich'], ['sys', 'Olek nie wrócił z treningu', 'red']], { time: '16:52', ava: '6B', sub: '24 członków', pop: clamp((lt - .5) / .3) }); } });
-SC('idzie', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { garazeIdzie(c, lt, { dist: .15 + lt * .08, kidExpr: 'fear', look: 1 }); } });
-SC('szybciej', { cam: (lt) => ({ z: 1.06 + lt * .05, x: Math.sin(lt * 18) * 6 }), draw(c, lt) { garazeIdzie(c, lt, { dist: .5 + lt * .1, kidExpr: 'shock', run: true, look: 0 }); } });
-SC('staje', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { garagesBg(c, lt, {}); busVan(c, lt, 600, 1600, .9, { lights: true, door: clamp((lt - .8) / 1.0), bag: true, driver: .6 }); toon(c, 190, 1840, .7, Object.assign({ t: lt, expr: 'fear', look: 1 }, KUBAS)); snowfall(c, lt, 60, .7); NIGHT(c, .22, 640, 1300, 760); }, post(c, lt) { if (lt > 2.2) target(c, lt, 590, 1440, 220, 220, 'PLECAK OLKA', 2.2); } });
-SC('kierowca', { cam: (lt) => ({ z: 1.12 + lt * .06 }), draw(c, lt) { c.fillStyle = '#07080C'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 1040); c.scale(3.2, 3.2); kierHead(c, lt, { grin: .5 + lt * .12, glare: .8 - lt * .2, look: -.5 }); c.restore(); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(140, 900, 10, 140, 900, 700); g.addColorStop(0, 'rgba(255,200,140,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); NIGHT(c, .4, 540, 980, 700); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
-SC('haslo', { cam: P(1.1, 2.8), draw(c, lt) { toonClose(c, lt, 'kuba', 'fear', Object.assign({ talk: true, look: 1, sweat: true, bg: '#0E1220', scene: (cc, l) => garagesBg(cc, l, {}), n: .35 }, KUBAS)); }, post(c, lt) { band(c, lt, 'HASŁO RODZINNE', .6, 300, '#D7263D'); } });
-SC('cisza', { cam: (lt) => ({ z: 1.2 + lt * .08 }), draw(c, lt) { c.fillStyle = '#07080C'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 1000); c.scale(3.6, 3.6); kierHead(c, lt, { grin: .7 + clamp(lt / 2) * .3, glare: .3, look: 0 }); c.restore(); NIGHT(c, .5, 540, 960, 620); } });
-SC('ucieczka', { cam: (lt) => ({ z: 1.02 + lt * .04, x: Math.sin(lt * 20) * 5 }), draw(c, lt) { entranceFull(c, lt, {}); toon(c, 540 + Math.sin(lt * 3) * 20, 1900, 1.05, Object.assign({ t: lt, expr: 'shock', look: 0, walk: lt * 16 }, KUBAS)); breathPuff(c, 600, 1000, lt); }, post(c, lt) { band(c, lt, 'DO KLATKI · 3. PIĘTRO', .5, 300, '#14161D'); } });
-SC('zamek', { cam: P(1.06, 3), draw(c, lt) { lockClose(c, lt, lt * 1.3); } });
-SC('okno', { cam: (lt) => ({ z: 1.0 + lt * .05 }), draw(c, lt) { oknoBus(c, lt, { fig: clamp((lt - 1.4) / .6) }); }, post(c, lt) { target(c, lt, 620, 1220, 420, 220, 'BUS POD BLOKIEM', .7); } });
-SC('sms', { cam: P(1.05, 3.6), draw(c, lt) { smsScreen(c, lt, [[0, 'Kuba, tu jest ciemno.'], ...(lt > 1.4 ? [[0, 'On mówi, że jesteś\nnastępny.']] : [])], { time: '17:24', typing: lt < 1.4 }); c.fillStyle = '#16171C'; c.fillRect(160, 250, 760, 210); circ(c, 540, 300, 50, '#E8B020'); txt(c, 'O', 540, 304, 50, '#FFFFFF', 900); txt(c, 'Olek ⚽', 540, 390, 34, '#FFFFFF', 900); txt(c, 'ostatnio aktywny 16:41', 540, 432, 24, '#9AA2AB', 700); } });
-SC('puk', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { const sh = [.3, .6, .9].some(k => lt > k && lt < k + .12) ? 8 : 0; c.save(); c.translate(sh, 0); kubaHall(c, lt, { underLight: 1, feet: lt > .2 }); c.restore(); NIGHT(c, .45, 540, 1000, 700); }, post(c, lt) { if (lt > .3) target(c, lt, 540, 900, 520, 1100, 'TO JA, MAMA', .9); } });
-SC('mamatel', { cam: P(1.06, 4.2), draw(c, lt) { mamaCall(c, lt, { work: lt > 1.8, sub: lt > 1.8 ? 'połączono · 00:0' + Math.floor(lt - 1.8) : 'połączenie przychodzące' }); }, post(c, lt) { if (lt > 2.2) band(c, lt, 'MAMA JEST W PRACY', 2.2, 300, '#D7263D'); } });
-SC('wizjer', { cam: (lt) => ({ z: 1.0 + lt * .05 }), draw(c, lt) { wizjerView(c, lt, { dark: .45 }); } });
-SC('oko', { cam: (lt) => ({ z: 1.05 + lt * .04 }), draw(c, lt) { wizjerView(c, lt, { dark: .55, face: lt < .25 ? 0 : clamp((lt - .25) / .15) }); }, post(c, lt) { joltFlash(c, lt, [.28]); } });
+SC('dom', { cam: (lt) => ({ z: 1.02 + lt * .04, x: Math.sin(lt * 20) * 4 }), draw(c, lt) { streetBlock(c, lt, {}); toon(c, 400 + lt * 90, 1820, .75, Object.assign({ t: lt, expr: 'shock', look: 1, walk: lt * 15 }, KUBAS)); breathPuff(c, 440 + lt * 90, 1220, lt); } });
+SC('tel', { cam: P(1.06, 4), draw(c, lt) { mamaCall(c, lt, { work: true, sub: 'połączono · 00:0' + Math.floor(lt) }); }, post(c, lt) { band(c, lt, '18:05', .3, 300, '#14161D'); } });
+SC('puk', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { const sh = [.4, .7, 1.0].some(k => lt > k && lt < k + .12) ? 8 : 0; c.save(); c.translate(sh, 0); kubaHall(c, lt, { underLight: 1, feet: lt > .2 }); c.restore(); NIGHT(c, .5, 540, 1000, 700); }, post(c, lt) { band(c, lt, '23:04', .2, 300, '#14161D'); if (lt > 1.7) target(c, lt, 540, 900, 520, 1100, '„TO JA, MAMA”', 1.7); } });
+SC('haslo2', { cam: P(1.12, 2.8), draw(c, lt) { toonClose(c, lt, 'kuba', 'fear', { kind: 'kuba', home: true, talk: true, look: 1, sweat: true, bg: '#B9A47E', scene: (cc, l) => kubaHall(cc, l, { underLight: 1 }), n: .45 }); } });
+SC('szept', { cam: (lt) => ({ z: 1.08 + lt * .05 }), draw(c, lt) { lockClose(c, lt, 2.1 + lt * .3); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, W, H); }, post(c, lt) { if (lt > .6) band(c, lt, 'HASŁO SIĘ ZGADZA', .7, 300, '#30A46C'); } });
+SC('sms', { cam: P(1.05, 3.8), draw(c, lt) { smsScreen(c, lt, [[0, 'Nadal jestem w pracy.'], ...(lt > 1.2 ? [[0, 'NIE OTWIERAJ NIKOMU.\nJadę.']] : [])], { time: '23:05', typing: lt < 1.2 }); c.fillStyle = '#16171C'; c.fillRect(160, 250, 760, 210); circ(c, 540, 300, 50, '#D98CA8'); txt(c, 'M', 540, 304, 50, '#FFFFFF', 900); txt(c, 'Mama ❤', 540, 390, 34, '#FFFFFF', 900); txt(c, 'Szpital Miejski · teraz', 540, 432, 24, '#9AA2AB', 700); } });
+SC('wizjer', { cam: (lt) => ({ z: 1.0 + lt * .05 }), draw(c, lt) { wizjerView(c, lt, { dark: .55, face: lt < 1.0 ? 0 : clamp((lt - 1.0) / .15) }); }, post(c, lt) { joltFlash(c, lt, [1.02]); } });
+SC('podoknem', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { podOknem(c, lt, { fig: 1 }); c.fillStyle = 'rgba(60,40,20,.18)'; c.fillRect(0, 0, W, H); }, post(c, lt) { band(c, lt, 'POPRZEDNI WIECZÓR', .2, 300, '#14161D'); if (lt > 1.6) target(c, lt, 560, 1150, 300, 760, 'SŁUCHAŁ', 1.6); } });
+SC('klamka', { cam: (lt) => ({ z: 1.08 + lt * .04 }), draw(c, lt) { klamkaClose(c, lt, clamp((lt - .5) / 1.8)); } });
 SC('ciemnosc', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
-SC('epilog', { draw(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; fillRR(c, 110, 620, 860, 640, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 5; rr(c, 110, 620, 860, 640, 20); c.stroke(); txt(c, 'Mówi się, że…', 540, 720, 54, '#E8B13A', 900); ['biały bus wciąż krąży', 'pod szkołami.', 'Bez szyb. Bez tablic.', 'I zawsze zna twoje imię.'].forEach((l, i) => txt(c, l, 540, 840 + i * 84, 46, '#FFFFFF', 800)); c.restore(); } });
+SC('epilog', { draw(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; fillRR(c, 110, 620, 860, 640, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 5; rr(c, 110, 620, 860, 640, 20); c.stroke(); txt(c, 'Mówi się, że…', 540, 720, 54, '#E8B13A', 900); ['biały bus wciąż krąży', 'pod szkołami.', 'Bez szyb. Bez tablic.', 'I zna każde hasło.'].forEach((l, i) => txt(c, l, 540, 840 + i * 84, 46, '#FFFFFF', 800)); c.restore(); } });
 SC('end', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (lt < 2.6) { const a = clamp(lt / .6) * clamp((2.6 - lt) / .4); c.save(); c.globalAlpha = a; c.translate(540, 1000); c.scale(3.2 + lt * .2, 3.2 + lt * .2); kierHead(c, lt, { grin: 1, glare: .15 }); c.restore(); NIGHT(c, .5, 540, 900, 620); } if (lt > 2.6) { const p = eout(clamp((lt - 2.6) / .5)); c.save(); c.globalAlpha = p; txt(c, 'OBSERWUJ,', 540, 820, 80, '#FFD23F', 900); txt(c, 'ŻEBY POZNAĆ', 540, 920, 64, '#FFFFFF', 900); txt(c, 'NASTĘPNĄ LEGENDĘ', 540, 1010, 64, '#FFFFFF', 900); c.restore(); } } });
-EP.cues = (add) => { [[0.1, 'stab'], [4.4, 'hit'], [14.8, 'hit'], [15.2, 'engine'], [21.2, 'jolt'], [22.6, 'notif'], [25.8, 'engine'], [29.4, 'run'], [33.2, 'slide'], [36.65, 'jolt'], [42.8, 'whoosh'], [45.8, 'run'], [49.8, 'lock'], [51.0, 'lock'], [56.3, 'notif'], [57.6, 'notif'], [59.9, 'knock'], [60.2, 'knock'], [60.5, 'knock'], [63.4, 'ring'], [70.85, 'jolt'], [73.85, 'hit']].forEach(([t, k]) => add(t, k)); };
+EP.cues = (add) => { [[0.1, 'stab'], [4.4, 'hit'], [11.8, 'engine'], [18.8, 'engine'], [19.2, 'run'], [22.4, 'hit'], [26.0, 'engine'], [29.6, 'slide'], [36.6, 'jolt'], [38.4, 'slide'], [41.8, 'jolt'], [43.2, 'run'], [46.8, 'ring'], [51.0, 'knock'], [51.3, 'knock'], [51.6, 'knock'], [57.8, 'jolt'], [58.6, 'lock'], [61.0, 'notif'], [62.0, 'notif'], [65.62, 'jolt'], [68.0, 'whoosh'], [73.6, 'whoosh'], [75.6, 'jolt'], [76.05, 'hit']].forEach(([t, k]) => add(t, k)); };

@@ -1,4 +1,4 @@
-const lt=0.5; ulicaSzkola(c, lt, { dark: .45, bus: { x: 560, y: 1500, s: 1.0, lights: true, door: 1, bag: true, eyes: 1, driver: 0 } });
+const lt=0.5; przystanek(c, lt, { van: { x: 600, lights: true, door: 1, eyes: 1, driver: 0 }, dark: .4 });
 c.fillStyle='rgba(0,0,8,.42)'; c.fillRect(0,0,W,H);
 c.save(); c.globalCompositeOperation='lighter'; const rg=c.createRadialGradient(720,860,40,720,860,620); rg.addColorStop(0,'rgba(255,60,60,.25)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
 kierowca(c, 680, 2420, 1.05, lt, { grin: 1, glare: .55, tilt: .05 });
