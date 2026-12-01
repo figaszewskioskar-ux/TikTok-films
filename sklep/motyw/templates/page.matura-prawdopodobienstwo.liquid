@@ -107,37 +107,26 @@ textarea.note { display: block; width: 100%; min-height: 120px; margin-top: 10px
     <h2>1. Reguła mnożenia</h2>
     <p>Jeśli wybór robisz w kilku etapach, <b>mnożysz</b> liczby możliwości z każdego etapu.</p>
     <span class="f">a · b · c · …<small>etap 1 ma a możliwości, etap 2 ma b możliwości…</small></span>
-    <div class="ex"><b>Przykład:</b> ile jest liczb trzycyfrowych?<br>setki: 9 (bez zera) · dziesiątki: 10 · jedności: 10 = <b>900</b></div>
-    <div class="ex"><b>Przykład:</b> ile jest liczb dwucyfrowych o <u>różnych</u> cyfrach?<br>dziesiątki: 9 (1–9) · jedności: 9 (0–9 bez tej użytej) = <b>81</b></div>
-    <div class="ex"><b>Przykład:</b> ile jest liczb trzycyfrowych parzystych?<br>9 · 10 · 5 (ostatnia: 0,2,4,6,8) = <b>450</b></div>
     <p class="hint">Zawsze zaczynaj od miejsca z <b>ograniczeniem</b> (pierwsza cyfra ≠ 0, ostatnia parzysta itd.).</p>
   </div>
   <div class="card">
     <h2>2. Reguła dodawania</h2>
     <p>Jeśli są <b>rozłączne przypadki</b> („albo tak, albo tak”), liczysz każdy osobno i <b>dodajesz</b>.</p>
-    <div class="ex"><b>Przykład:</b> ile liczb dwucyfrowych ma sumę cyfr 5?<br>14, 23, 32, 41, 50 → <b>5</b></div>
-    <div class="ex"><b>Przykład:</b> ile liczb z 1–30 dzieli się przez 3 <u>lub</u> przez 5?<br>przez 3: 10, przez 5: 6, przez 15 (liczone dwa razy): 2 → 10 + 6 − 2 = <b>14</b></div>
   </div>
   <div class="card">
     <h2>3. Silnia i ustawianie w kolejce</h2>
     <span class="f">n! = 1 · 2 · 3 · … · n<small>tyle jest sposobów ustawienia n różnych rzeczy w kolejce (permutacje)</small></span>
     <p>0! = 1, 3! = 6, 4! = 24, 5! = 120, 6! = 720</p>
-    <div class="ex"><b>Przykład:</b> na ile sposobów 5 osób może stanąć w kolejce? 5! = <b>120</b></div>
   </div>
   <div class="card">
     <h2>4. Wybór k z n – kolejność WAŻNA</h2>
     <span class="f">bez powtórzeń: n · (n−1) · … (k czynników)<small>wariacje bez powtórzeń, np. przewodniczący i zastępca, kod z różnych cyfr</small></span>
     <span class="f">z powtórzeniami: n<sup>k</sup><small>np. PIN, rzuty monetą lub kostką</small></span>
-    <div class="ex"><b>Przykład:</b> z 10 osób wybieramy przewodniczącego i zastępcę: 10 · 9 = <b>90</b></div>
-    <div class="ex"><b>Przykład:</b> PIN 4-cyfrowy: 10<sup>4</sup> = <b>10 000</b>; z różnych cyfr: 10·9·8·7 = <b>5040</b></div>
   </div>
   <div class="card">
     <h2>5. Wybór k z n – kolejność NIEWAŻNA</h2>
     <span class="f">C(n, k) = n! / (k! · (n−k)!)<small>symbol Newtona, kombinacje: grupa, delegacja, garść kul</small></span>
     <span class="f">C(n, 2) = n(n−1)/2 &nbsp;&nbsp; C(n, 3) = n(n−1)(n−2)/6</span>
-    <div class="ex"><b>Przykład:</b> z 10 osób wybieramy 2-osobową delegację: 10·9/2 = <b>45</b></div>
-    <div class="ex"><b>Przykład:</b> 6 osób wita się każdy z każdym: C(6,2) = <b>15</b> uścisków</div>
-    <div class="ex"><b>Przykład:</b> przekątne ośmiokąta: 8·5/2 = <b>20</b> (wzór n(n−3)/2)</div>
     <p class="hint">Sprawdzian: „Czy zamiana dwóch wybranych rzeczy miejscami daje coś innego?” Tak → kolejność ważna. Nie → C(n,k).</p>
   </div>
   <div class="card trap">
@@ -164,14 +153,12 @@ textarea.note { display: block; width: 100%; min-height: 120px; margin-top: 10px
   <div class="card">
     <h2>Monety</h2>
     <span class="f">n rzutów monetą: |Ω| = 2<sup>n</sup></span>
-    <div class="ex"><b>3 monety:</b> |Ω| = 8. „Co najmniej jeden orzeł” = 1 − P(same reszki) = 1 − 1/8 = <b>7/8</b></div>
-    <div class="ex"><b>4 monety, dokładnie 2 orły:</b> C(4,2) = 6 wyników, P = 6/16 = <b>3/8</b></div>
   </div>
   <div class="card">
     <h2>Kule z urny</h2>
-    <div class="ex"><b>Urna: 5 białych, 3 czarne.</b> Losujemy jedną: P(czarna) = <b>3/8</b></div>
-    <div class="ex"><b>Dwie kule bez zwracania (po kolei):</b> |Ω| = 8 · 7 = 56, obie białe: 5 · 4 = 20 → P = 20/56 = <b>5/14</b></div>
-    <div class="ex"><b>Dwie kule ze zwracaniem:</b> |Ω| = 8 · 8 = 64, obie białe: 5 · 5 = 25 → P = <b>25/64</b></div>
+    <span class="f">jedna kula: P = liczba dobrych kul / liczba wszystkich kul</span>
+    <span class="f">dwie bez zwracania: |Ω| = n · (n−1)<small>po każdym losowaniu kul jest o jedną mniej</small></span>
+    <span class="f">dwie ze zwracaniem: |Ω| = n · n<small>kula wraca do urny, więc za każdym razem jest ich tyle samo</small></span>
     <p class="hint">Bez zwracania liczba kul maleje po każdym losowaniu, ze zwracaniem zostaje taka sama.</p>
   </div>
   <div class="card">
@@ -179,7 +166,6 @@ textarea.note { display: block; width: 100%; min-height: 120px; margin-top: 10px
     <span class="f">P(A | B) = P(A ∩ B) / P(B)<small>prawdopodobieństwo warunkowe: „wiedząc, że zaszło B”</small></span>
     <span class="f">P(A) = P(B₁)·P(A|B₁) + P(B₂)·P(A|B₂)<small>prawdopodobieństwo całkowite: mnożysz wzdłuż gałęzi drzewka i dodajesz gałęzie</small></span>
     <span class="f">P(k sukcesów w n próbach) = C(n,k) · p<sup>k</sup> · (1−p)<sup>n−k</sup><small>schemat Bernoulliego</small></span>
-    <div class="ex"><b>Przykład:</b> rzut monetą wybiera urnę: I (2B, 3C) lub II (4B, 1C). P(biała) = ½·2/5 + ½·4/5 = <b>3/5</b></div>
   </div>
 </section>
 
