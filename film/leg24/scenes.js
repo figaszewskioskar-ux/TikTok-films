@@ -2393,32 +2393,43 @@ function kartaLalka(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); co
   txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
   txt(c, 'POJAWIA SIĘ: w nocy, w pokoju dziecka', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'NIE ZNOSI: gdy ktoś odwraca się do niej plecami', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
 function rozmowaB(c, lt, kto) { c.fillStyle = '#05060A'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 960); fillRR(c, -360, -640, 720, 1280, 80, '#1A1C22'); fillRR(c, -334, -614, 668, 1228, 60, '#14203A'); circ(c, 0, -360, 110, '#3A4256'); c.save(); c.translate(0, -350); c.scale(.55, .55); toonHead(c, Object.assign({ expr: 'neutral', t: lt }, BABCIA), toonPal(BABCIA)); c.restore(); txt(c, kto, 0, -170, 64, '#FFFFFF', 900); txt(c, 'połączenie · 00:0' + Math.floor(lt), 0, -100, 32, '#9AA2AB', 700); circ(c, 0, 460, 70, '#FF3B30'); c.restore(); for (let k = 0; k < 3; k++) { const ph = (lt * 1.2 + k / 3) % 1; c.save(); c.globalAlpha = 1 - ph; c.strokeStyle = '#FFFFFF'; c.lineWidth = 5; c.beginPath(); c.arc(540, 600, 120 + ph * 120, 0, 7); c.stroke(); c.restore(); } NIGHT(c, .35, 540, 960, 760); }
-// ===================== TEN, KTÓRY ODPISUJE: postać (własny projekt) =====================
-// wysoki, chudy, w podartym ciemnoczerwonym płaszczu z szarym, zmierzwionym futrem; porcelanowa twarz z za szerokim uśmiechem,
-// zlepiona broda jak z waty, puste czarne oczy z białymi punkcikami, długie palce w czarnych rękawiczkach, worek, który się rusza
-function odpisHead(c, t, o = {}) { const gr = o.grin ?? .8;
-  c.fillStyle = '#4A0E14'; c.beginPath(); c.moveTo(-150, 60); c.quadraticCurveTo(-170, -170, 0, -210); c.quadraticCurveTo(170, -170, 150, 60); c.fill(); // kaptur
-  c.fillStyle = '#B8B2A8'; for (let k = 0; k < 14; k++) { const a = Math.PI * (1.05 + k / 13 * .9); c.beginPath(); c.ellipse(Math.cos(a) * 150, Math.sin(a) * 150 - 30, 30, 18, a, 0, 7); c.fill(); } // brudne futro
-  const fg = c.createRadialGradient(-30, -40, 10, 0, 0, 130); fg.addColorStop(0, '#F4F0EA'); fg.addColorStop(.7, '#D8D2C8'); fg.addColorStop(1, '#A8A096'); c.fillStyle = fg; c.beginPath(); c.ellipse(0, -10, 104, 120, 0, 0, 7); c.fill();
-  c.strokeStyle = 'rgba(80,60,50,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-60, -110); c.lineTo(-40, -70); c.lineTo(-58, -40); c.moveTo(70, -90); c.lineTo(52, -60); c.stroke(); // pęknięcia
-  for (const sx of [-1, 1]) { c.save(); c.translate(sx * 40, -30); ell(c, 0, 0, 30, 34, '#050407'); circ(c, sx * -3 + (o.look || 0) * 8, -2, 5, '#F2F2F2'); c.restore(); c.strokeStyle = 'rgba(40,20,20,.5)'; c.lineWidth = 3; c.beginPath(); c.arc(sx * 40, -30, 38, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
-  c.fillStyle = '#C8A090'; c.beginPath(); c.ellipse(0, 6, 14, 10, 0, 0, 7); c.fill(); // czerwonawy nos
-  // uśmiech za szeroki, z zębami
-  const w = 70 + gr * 20; c.save(); c.translate(0, 46); c.fillStyle = '#1A0608'; c.beginPath(); c.moveTo(-w, -6); c.quadraticCurveTo(0, 40 + gr * 16, w, -6); c.quadraticCurveTo(0, 14, -w, -6); c.fill(); c.fillStyle = '#E8E0C8'; for (let k = -6; k <= 6; k++) { const x = k * w / 7, yy = 4 + 8 * (1 - Math.pow(k / 7, 2)); c.beginPath(); c.moveTo(x - 5, yy); c.lineTo(x + 5, yy); c.lineTo(x, yy + 12); c.fill(); } c.restore();
-  // zlepiona broda
-  c.fillStyle = '#D8D4CC'; for (let k = -5; k <= 5; k++) { c.beginPath(); c.moveTo(k * 18 - 12, 76); c.quadraticCurveTo(k * 22, 140 + hash(k + 9) * 40, k * 20 + 6 + Math.sin(t * 1.4 + k) * 4, 190 + hash(k + 3) * 50); c.lineTo(k * 18 + 12, 76); c.fill(); }
-  c.strokeStyle = 'rgba(120,110,100,.5)'; c.lineWidth = 2; for (let k = -5; k <= 5; k++) { c.beginPath(); c.moveTo(k * 18, 90); c.lineTo(k * 20, 180); c.stroke(); } }
-function odpisujacy(c, x, y, s, t, o = {}) { c.save(); c.globalAlpha = o.a ?? 1; c.translate(x, y); c.scale(s, s); ell(c, 0, 0, 140, 20, 'rgba(0,0,0,.4)');
-  for (const sx of [-1, 1]) { fillRR(c, sx * 36 - 16, -700, 32, 700, 12, '#14100E'); c.fillStyle = '#0A0808'; c.beginPath(); c.ellipse(sx * 46, -6, 44, 14, 0, 0, 7); c.fill(); }
-  const g = c.createLinearGradient(0, -1560, 0, -480); g.addColorStop(0, '#5A1018'); g.addColorStop(1, '#2A080C'); c.fillStyle = g; c.beginPath(); c.moveTo(-100, -1500); c.lineTo(100, -1500); c.quadraticCurveTo(170, -1000, 190, -470); for (let k = 0; k <= 10; k++) c.lineTo(190 - k * 38, -470 + (k % 2 ? 50 : 0) + hash(k) * 20); c.quadraticCurveTo(-170, -1000, -100, -1500); c.fill();
-  c.fillStyle = '#9A948A'; fillRR(c, -14, -1500, 28, 1010, 6, '#9A948A'); for (let k = 0; k < 12; k++) { c.fillStyle = '#8A847A'; c.beginPath(); c.ellipse(-190 + k * 36, -470 + (k % 2) * 30, 22, 14, 0, 0, 7); c.fill(); }
-  fillRR(c, -120, -1000, 240, 34, 8, '#0E0A08'); fillRR(c, -20, -1008, 40, 50, 6, '#8A7A4A');
-  // ręce: długie, w czarnych rękawiczkach, jeden trzyma worek
-  for (const sx of [-1, 1]) { c.save(); c.translate(sx * 110, -1460); c.rotate(sx * (.12 - (sx > 0 ? (o.reach || 0) * 1.2 : 0)) + Math.sin(t * .8 + sx) * .02); fillRR(c, -24, 0, 48, 760, 20, '#4A0E14'); fillRR(c, -28, 700, 56, 50, 12, '#9A948A'); c.translate(0, 760); fillRR(c, -26, 0, 52, 60, 14, '#0A0A0C'); for (let f = 0; f < 4; f++) { c.save(); c.translate(-18 + f * 12, 50); c.rotate((f - 1.5) * .08); fillRR(c, -5, 0, 10, 110, 5, '#0A0A0C'); c.restore(); } c.restore(); }
-  if (o.sack !== false) { c.save(); c.translate(-250, -780); const mv = Math.sin(t * 5) * 8; c.fillStyle = '#5A4A34'; c.beginPath(); c.moveTo(-40, -300); c.quadraticCurveTo(-200, 0 + mv, -130, 260); c.quadraticCurveTo(0, 330, 130, 260); c.quadraticCurveTo(200, 0 - mv, 40, -300); c.fill(); c.strokeStyle = 'rgba(30,20,10,.5)'; c.lineWidth = 4; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(-100 + k * 60, -150); c.quadraticCurveTo(-90 + k * 60, 60, -110 + k * 70, 250); c.stroke(); } fillRR(c, -50, -320, 100, 34, 10, '#3A2A1A'); c.restore(); }
-  c.save(); c.translate(0, -1680); c.rotate((o.tilt ?? .1) + Math.sin(t * .6) * .03); c.scale(1.05, 1.05); odpisHead(c, t, o); c.restore();
-  // dzwoneczki
-  for (let k = 0; k < 3; k++) { circ(c, -60 + k * 60, -1010 + 40, 14, '#C8A84A'); circ(c, -60 + k * 60, -1010 + 48, 4, '#3A2A10'); }
+// ===================== TEN, KTÓRY ODPISUJE: wygląda jak prawdziwy Mikołaj =====================
+// czerwona czapka z białym futrem i pomponem, rumiane policzki, wielka biała broda i wąsy, czerwony kubrak z białym futrem,
+// czarny pas ze złotą klamrą, czarne buty, worek. Groza: puste czarne oczy z małymi świecącymi źrenicami i za szeroki uśmiech spod brody.
+function odpisHead(c, t, o = {}) { const gr = o.grin ?? .8, ev = o.eyes !== 'kind';
+  // czapka: czerwona, opadająca na bok, pompon
+  c.fillStyle = '#B8121E'; c.beginPath(); c.moveTo(-118, -70); c.quadraticCurveTo(-110, -230, 20, -250); c.quadraticCurveTo(150, -250, 220, -120 + Math.sin(t * 1.2) * 6); c.lineTo(190, -96); c.quadraticCurveTo(120, -170, 60, -150); c.quadraticCurveTo(110, -110, 118, -70); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.moveTo(20, -250); c.quadraticCurveTo(150, -250, 220, -120); c.lineTo(200, -110); c.quadraticCurveTo(130, -220, 20, -236); c.fill();
+  circ(c, 214, -104 + Math.sin(t * 1.2) * 6, 34, '#F4F2EE');
+  // twarz: rumiana, ale szarawa
+  const fg = c.createRadialGradient(-20, -10, 10, 0, 0, 120); fg.addColorStop(0, '#F2D2C0'); fg.addColorStop(.75, '#D8B0A0'); fg.addColorStop(1, '#B89080'); c.fillStyle = fg; c.beginPath(); c.ellipse(0, -10, 100, 108, 0, 0, 7); c.fill();
+  for (const sx of [-1, 1]) { c.fillStyle = 'rgba(220,90,90,.45)'; c.beginPath(); c.ellipse(sx * 58, 26, 26, 18, 0, 0, 7); c.fill(); }
+  // oczy
+  for (const sx of [-1, 1]) { c.save(); c.translate(sx * 38, -24); if (ev) { ell(c, 0, 0, 24, 22, '#050407'); circ(c, (o.look || 0) * 6, -2, 5, '#F8F0E0'); c.save(); c.globalCompositeOperation = 'lighter'; circ(c, (o.look || 0) * 6, -2, 10, 'rgba(255,200,120,.35)'); c.restore(); } else { c.strokeStyle = '#3A2018'; c.lineWidth = 6; c.beginPath(); c.arc(0, 4, 18, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); } c.restore(); }
+  // krzaczaste białe brwi, opadające do środka
+  c.fillStyle = '#F4F2EE'; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 72, -66); c.quadraticCurveTo(sx * 40, -78, sx * 12, -52); c.quadraticCurveTo(sx * 40, -58, sx * 72, -50); c.fill(); }
+  c.fillStyle = '#D88A80'; c.beginPath(); c.ellipse(0, 10, 18, 15, 0, 0, 7); c.fill(); // okrągły nos
+  // futrzane obszycie czapki
+  c.fillStyle = '#F4F2EE'; fillRR(c, -130, -110, 260, 54, 27, '#F4F2EE'); c.fillStyle = 'rgba(0,0,0,.06)'; for (let k = 0; k < 9; k++) circ(c, -112 + k * 28, -84, 10, 'rgba(0,0,0,.05)');
+  // wielka broda
+  c.fillStyle = '#F4F2EE'; c.beginPath(); c.moveTo(-104, 0); c.quadraticCurveTo(-140, 150, -60, 240); c.quadraticCurveTo(0, 290 + Math.sin(t * 1.3) * 6, 60, 240); c.quadraticCurveTo(140, 150, 104, 0); c.quadraticCurveTo(60, 70, 0, 66); c.quadraticCurveTo(-60, 70, -104, 0); c.fill();
+  c.strokeStyle = 'rgba(160,160,170,.35)'; c.lineWidth = 3; for (let k = -4; k <= 4; k++) { c.beginPath(); c.moveTo(k * 22, 80); c.quadraticCurveTo(k * 28, 170, k * 16, 250); c.stroke(); }
+  // uśmiech: za szeroki, widoczny przez brodę
+  const w = 50 + gr * 26; c.save(); c.translate(0, 70); c.fillStyle = '#2A0608'; c.beginPath(); c.moveTo(-w, -4); c.quadraticCurveTo(0, 30 + gr * 18, w, -4); c.quadraticCurveTo(0, 10, -w, -4); c.fill(); c.fillStyle = '#EDE6D0'; for (let k = -5; k <= 5; k++) { const x = k * w / 6, yy = 2 + 7 * (1 - Math.pow(k / 6, 2)); c.beginPath(); c.moveTo(x - 4, yy); c.lineTo(x + 4, yy); c.lineTo(x, yy + 10); c.fill(); } c.restore();
+  // wąsy
+  for (const sx of [-1, 1]) { c.fillStyle = '#FFFFFF'; c.beginPath(); c.moveTo(0, 40); c.quadraticCurveTo(sx * 50, 24, sx * 96, 50); c.quadraticCurveTo(sx * 60, 66, 0, 56); c.fill(); } }
+function odpisujacy(c, x, y, s, t, o = {}) { c.save(); c.globalAlpha = o.a ?? 1; c.translate(x, y); c.scale(s, s); ell(c, 0, 0, 170, 22, 'rgba(0,0,0,.4)');
+  // nogi i czarne buty z futrem
+  for (const sx of [-1, 1]) { fillRR(c, sx * 62 - 44, -560, 88, 520, 30, '#A8101C'); fillRR(c, sx * 62 - 56, -230, 112, 50, 24, '#F4F2EE'); fillRR(c, sx * 62 - 60, -190, 120, 190, 30, '#0E0C0C'); fillRR(c, sx * 62 - 70, -40, 150, 46, 20, '#0E0C0C'); }
+  // kubrak: szeroki, czerwony, z białym futrem
+  const g = c.createLinearGradient(-200, -1400, 200, -500); g.addColorStop(0, '#C8162A'); g.addColorStop(1, '#7A0A14'); c.fillStyle = g; c.beginPath(); c.moveTo(-150, -1380); c.quadraticCurveTo(-260, -1000, -240, -520); c.lineTo(240, -520); c.quadraticCurveTo(260, -1000, 150, -1380); c.quadraticCurveTo(0, -1430, -150, -1380); c.fill();
+  fillRR(c, -250, -580, 500, 80, 36, '#F4F2EE'); fillRR(c, -26, -1380, 52, 820, 18, '#F4F2EE');
+  fillRR(c, -250, -880, 500, 70, 10, '#0E0C0C'); fillRR(c, -56, -892, 112, 94, 10, '#D8B040'); fillRR(c, -34, -870, 68, 50, 6, '#0E0C0C');
+  // ręce w czarnych rękawiczkach
+  for (const sx of [-1, 1]) { c.save(); c.translate(sx * 190, -1320); c.rotate(sx * (.22 - (sx > 0 ? (o.reach || 0) * 1.3 : 0)) + Math.sin(t * .8 + sx) * .02); fillRR(c, -44, 0, 88, 560, 36, '#B8121E'); fillRR(c, -50, 520, 100, 60, 26, '#F4F2EE'); c.translate(0, 580); fillRR(c, -40, 0, 80, 90, 28, '#0E0C0C'); for (let f = 0; f < 4; f++) { c.save(); c.translate(-28 + f * 19, 76); c.rotate((f - 1.5) * .08); fillRR(c, -8, 0, 16, 70, 8, '#0E0C0C'); c.restore(); } c.restore(); }
+  // worek na plecach, który się rusza
+  if (o.sack !== false) { c.save(); c.translate(-300, -900); const mv = Math.sin(t * 5) * 10; c.fillStyle = '#6A5236'; c.beginPath(); c.moveTo(-40, -360); c.quadraticCurveTo(-230, 0 + mv, -150, 300); c.quadraticCurveTo(0, 380, 150, 300); c.quadraticCurveTo(230, 0 - mv, 40, -360); c.fill(); c.strokeStyle = 'rgba(30,20,10,.5)'; c.lineWidth = 4; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(-110 + k * 66, -180); c.quadraticCurveTo(-100 + k * 66, 60, -120 + k * 76, 290); c.stroke(); } fillRR(c, -56, -380, 112, 40, 12, '#3A2A1A'); c.restore(); }
+  c.save(); c.translate(0, -1560); c.rotate((o.tilt ?? .1) + Math.sin(t * .6) * .03); c.scale(1.3, 1.3); odpisHead(c, t, o); c.restore();
   c.restore(); }
 // ===================== ZIMOWE OSIEDLE DOMKÓW =====================
 // o.box (stara skrzynka przy lesie), o.figure {x,y,s}, o.kid, o.dusk, o.lamp (0..1)
@@ -2518,7 +2529,7 @@ SC('szron', { cam: (lt) => ({ z: 1.0 + lt * .05 }), draw(c, lt) { oknoClose(c, l
 SC('telefon', { cam: P(1.06, 3.4), draw(c, lt) { telClose(c, lt, { clock: '23:41', notif: ['Mikołaj', 'Widzę cię, Kuba.'] }); } });
 SC('noc', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { pokojSwieta(c, lt, { bed: { expr: 'fear', look: 1 }, time: '3:00', dark: .62 }); } });
 SC('latarnia', { cam: (lt) => ({ z: 1.04 + lt * .05 }), draw(c, lt) { ulicaZima(c, lt, { figure: { x: 760, y: 1240, s: .34, sack: true }, dark: .4 }); }, post(c, lt) { target(c, lt, 760, 960, 260, 640, 'POD LATARNIĄ', .9); } });
-SC('twarz', { cam: (lt) => ({ z: 1.15 + lt * .07 }), draw(c, lt) { c.fillStyle = '#05060A'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 900); c.scale(3.4, 3.4); odpisHead(c, lt, { grin: .7 + lt * .1 }); c.restore(); NIGHT(c, .45, 540, 860, 700); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
+SC('twarz', { cam: (lt) => ({ z: 1.15 + lt * .07 }), draw(c, lt) { c.fillStyle = '#05060A'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 1000); c.scale(2.7, 2.7); odpisHead(c, lt, { grin: .7 + lt * .1 }); c.restore(); NIGHT(c, .45, 540, 860, 700); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
 SC('okno', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { pokojSwieta(c, lt, { bed: { expr: 'shock', look: 1 }, open: clamp(lt / 1.2), dark: .55 }); }, post(c, lt) { target(c, lt, 780, 560, 460, 660, 'OTWARTE', 1.0); } });
 SC('prezent', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { prezentClose(c, lt, 0); }, post(c, lt) { target(c, lt, 540, 1120, 720, 520, 'NIE BYŁO GO WIECZOREM', .8); } });
 SC('zdjecie', { cam: (lt) => ({ z: 1.04 + lt * .06 }), draw(c, lt) { telClose(c, lt, { photo: (cc) => { cc.save(); cc.translate(-200, -300); cc.scale(1.4, 1.4); pokojSwieta(cc, lt, { bed: { expr: 'neutral', look: 0, eyes: 'closed' }, dark: .7, lx: 900, ly: 1260 }); cc.restore(); }, time: '03:07' }); }, post(c, lt) { band(c, lt, 'ZDJĘCIE Z MOJEGO POKOJU', .8, 300, '#D7263D'); } });
@@ -2528,5 +2539,5 @@ SC('klamka', { cam: (lt) => ({ z: 1.08 + lt * .04 }), draw(c, lt) { klamkaClose(
 SC('drzwi', { cam: (lt) => ({ z: 1.0 + lt * .06 }), draw(c, lt) { pokojSwieta(c, lt, { bed: { expr: 'shock', look: -1, tears: true }, door: clamp(lt / 1.6) * .5, hand: lt > 1.2, dark: .66, lx: 180, ly: 860 }); }, post(c, lt) { joltFlash(c, lt, [2.6]); } });
 SC('ciemnosc', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
 SC('epilog', { draw(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; fillRR(c, 110, 620, 860, 640, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 5; rr(c, 110, 620, 860, 640, 20); c.stroke(); txt(c, 'Mówi się, że…', 540, 720, 54, '#E8B13A', 900); ['on zawsze odpisuje.', 'I zawsze przychodzi', 'po swoją zapłatę.', 'Nocą przed Mikołajkami.'].forEach((l, i) => txt(c, l, 540, 840 + i * 84, 46, '#FFFFFF', 800)); c.restore(); } });
-SC('end', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (lt < 2.6) { const a = clamp(lt / .6) * clamp((2.6 - lt) / .4); c.save(); c.globalAlpha = a; c.translate(540, 900); c.scale(3.6 + lt * .25, 3.6 + lt * .25); odpisHead(c, lt, { grin: 1 }); c.restore(); NIGHT(c, .5, 540, 900, 620); } if (lt > 2.6) { const p = eout(clamp((lt - 2.6) / .5)); c.save(); c.globalAlpha = p; txt(c, 'OBSERWUJ,', 540, 820, 80, '#FFD23F', 900); txt(c, 'ŻEBY POZNAĆ', 540, 920, 64, '#FFFFFF', 900); txt(c, 'NASTĘPNĄ LEGENDĘ', 540, 1010, 64, '#FFFFFF', 900); c.restore(); } } });
+SC('end', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (lt < 2.6) { const a = clamp(lt / .6) * clamp((2.6 - lt) / .4); c.save(); c.globalAlpha = a; c.translate(540, 980); c.scale(2.6 + lt * .2, 2.6 + lt * .2); odpisHead(c, lt, { grin: 1 }); c.restore(); NIGHT(c, .5, 540, 900, 620); } if (lt > 2.6) { const p = eout(clamp((lt - 2.6) / .5)); c.save(); c.globalAlpha = p; txt(c, 'OBSERWUJ,', 540, 820, 80, '#FFD23F', 900); txt(c, 'ŻEBY POZNAĆ', 540, 920, 64, '#FFFFFF', 900); txt(c, 'NASTĘPNĄ LEGENDĘ', 540, 1010, 64, '#FFFFFF', 900); c.restore(); } } });
 EP.cues = (add) => { [[0.1, 'stab'], [4.4, 'hit'], [15.6, 'paper'], [18.6, 'hit'], [29.4, 'jolt'], [33.6, 'notif'], [36.4, 'hit'], [40.0, 'bells'], [43.65, 'jolt'], [46.8, 'wind'], [50.2, 'hit'], [54.4, 'notif'], [57.8, 'paper'], [62.2, 'knock'], [63.0, 'knock'], [63.8, 'knock'], [65.8, 'handle'], [68.8, 'creak'], [71.2, 'jolt'], [72.45, 'hit']].forEach(([t, k]) => add(t, k)); };
