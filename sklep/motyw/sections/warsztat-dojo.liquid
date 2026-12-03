@@ -1,6 +1,6 @@
 {%- comment -%} Strona sprzedażowa „Warsztat Grozy” – nowy układ (ciemny, limonkowe akcenty). Własna treść i projekt; wszystkie liczby zgodne z zawartością paczki. {%- endcomment -%}
 {%- assign s = section.settings -%}{%- assign pr = s.product -%}
-{%- assign price = s.price_text -%}{%- if pr and pr.price -%}{%- assign price = pr.price | money -%}{%- endif -%}
+{%- assign price = s.price_text -%}{%- if pr and pr.price -%}{%- assign price = pr.price | money_without_trailing_zeros -%}{%- endif -%}
 {%- assign vid = '' -%}{%- if pr -%}{%- assign vid = pr.selected_or_first_available_variant.id -%}{%- endif -%}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
@@ -56,7 +56,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
 #wd .flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#wd .flow span{background:var(--card2);border-radius:999px;padding:6px 12px;font-size:12.5px}#wd .flow span:not(:last-child):after{content:"→";margin-left:8px;color:var(--mut)}
 #wd .revs{display:grid;gap:12px;margin-top:30px}@media(min-width:820px){#wd .revs{grid-template-columns:repeat(3,1fr)}}#wd .rev{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}#wd .rev .st{color:var(--acc);letter-spacing:2px}#wd .rev p{margin:10px 0 12px;font-size:15px}#wd .rev small{color:var(--mut)}
 #wd .price{max-width:560px;margin:30px auto 0;background:linear-gradient(180deg,#18181C,#121215);border:1px solid rgba(212,255,58,.35);border-radius:28px;padding:26px;box-shadow:0 30px 80px rgba(212,255,58,.08)}
-#wd .price .amt{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}#wd .price .amt b{font-size:54px;font-weight:900;letter-spacing:-.04em}#wd .price .amt small{color:var(--mut)}
+#wd .price .amt{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 2px}#wd .price .amt b{white-space:nowrap}#wd .price .amt b{font-size:54px;font-weight:900;letter-spacing:-.04em}#wd .price .amt small{color:var(--mut)}
 #wd .price ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:9px}#wd .price li{display:flex;gap:10px;font-size:15px}#wd .price li:before{content:"✓";color:var(--acc);font-weight:900}
 #wd .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);background:var(--card2);border-radius:14px;padding:12px;margin:14px 0;cursor:pointer}#wd .consent input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:#D4FF3A}#wd .consent b{color:var(--ink)}#wd .consent a{text-decoration:underline}
 #wd .consent.err{outline:2px solid var(--red);animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
