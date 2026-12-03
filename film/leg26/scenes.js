@@ -2772,41 +2772,47 @@ function kartaBus(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); cons
   fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(540, 855); c.scale(.7, .7); c.translate(-540, -960); przystanek(c, lt, { van: { x: 560, lights: true, driver: 1, grin: 1 }, dark: .4 }); c.restore();
   txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
   txt(c, 'POJAWIA SIĘ: pod szkołą po zmroku', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'ZNA: twoje imię i twoje sekrety', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
-// ===================== GRYGLICKI: postać (własny projekt) =====================
-// głowa w (0,0): wyciągnięta blada twarz jak naciągnięta skóra, czarne puste oczodoły z małymi źrenicami, długie usta-szpara z zębami,
-// zamiast nosa dwie szparki, ciemne kudły i spiczaste uszy; o.mouth 0..1 (otwarcie), o.tilt
-function gryHead(c, t, o = {}) { const m = o.mouth ?? .3;
-  // kudły z tyłu i uszy
-  c.fillStyle = '#16141A'; c.beginPath(); c.ellipse(0, -10, 120, 150, 0, 0, 7); c.fill();
-  for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 60, -120); c.lineTo(sx * 118, -250 + Math.sin(t * 2 + sx) * 6); c.lineTo(sx * 104, -100); c.fill(); }
-  for (let k = 0; k < 26; k++) { const a = -Math.PI + k / 25 * Math.PI * 2; c.strokeStyle = '#1E1B22'; c.lineWidth = 6; c.beginPath(); c.moveTo(Math.cos(a) * 110, Math.sin(a) * 140); c.lineTo(Math.cos(a) * (138 + hash(k) * 30), Math.sin(a) * (168 + hash(k + 1) * 30)); c.stroke(); }
-  // twarz: blada, długa, nierówna
-  const fg = c.createLinearGradient(0, -130, 0, 170); fg.addColorStop(0, '#D8D2C8'); fg.addColorStop(.6, '#B8AEA2'); fg.addColorStop(1, '#8A7E74'); c.fillStyle = fg;
-  c.beginPath(); c.moveTo(-74, -110); c.quadraticCurveTo(0, -140, 74, -110); c.quadraticCurveTo(92, 0, 60, 120); c.quadraticCurveTo(0, 190, -60, 120); c.quadraticCurveTo(-92, 0, -74, -110); c.fill();
-  // fałdy jak naciągnięta skóra
-  c.strokeStyle = 'rgba(90,70,60,.4)'; c.lineWidth = 3; for (const [x1, y1, x2, y2] of [[-60, -60, -40, 10], [60, -60, 42, 10], [-50, 60, -20, 130], [50, 60, 22, 130], [-30, -100, 30, -100]]) { c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2 + 10, (y1 + y2) / 2, x2, y2); c.stroke(); }
-  // oczodoły
-  for (const sx of [-1, 1]) { c.fillStyle = '#050407'; c.beginPath(); c.ellipse(sx * 34, -34, 24, 32, sx * .25, 0, 7); c.fill(); circ(c, sx * 34 + (o.look || 0) * 6, -30, 4.5, '#F4EEDC'); c.save(); c.globalCompositeOperation = 'lighter'; circ(c, sx * 34 + (o.look || 0) * 6, -30, 12, 'rgba(255,240,200,.25)'); c.restore(); }
-  // szparki nosa
-  c.fillStyle = '#2A2024'; for (const sx of [-1, 1]) { c.beginPath(); c.ellipse(sx * 8, 26, 3, 9, sx * .2, 0, 7); c.fill(); }
-  // usta: długa szpara od policzka do policzka, otwiera się
-  c.save(); c.translate(0, 74); const w = 62, h = 6 + m * 46; c.fillStyle = '#120608'; c.beginPath(); c.moveTo(-w, -4); c.quadraticCurveTo(0, h + 8, w, -4); c.quadraticCurveTo(0, 6 - m * 4, -w, -4); c.fill();
-  c.save(); c.clip(); c.fillStyle = '#E2D8C0'; for (let k = -8; k <= 8; k++) { const x = k * w / 9; c.beginPath(); c.moveTo(x - 4, -2); c.lineTo(x + 4, -2); c.lineTo(x, 12 + m * 4); c.fill(); c.beginPath(); c.moveTo(x - 4, h + 2); c.lineTo(x + 4, h + 2); c.lineTo(x, h - 10); c.fill(); } c.restore(); c.restore(); }
-// cała postać; y = ziemia; o.crouch (na czworaka), o.reach, o.a
-function gryglicki(c, x, y, s, t, o = {}) { c.save(); c.globalAlpha = o.a ?? 1; c.translate(x, y); c.scale(s, s); ell(c, 0, 0, 170, 22, 'rgba(0,0,0,.45)');
-  const fur = '#1A181E', fur2 = '#24212A';
+// ===================== GRYGLICKI: postać (czarny kaptur, blada ziarnista twarz jak z kserówki) =====================
+// głowa w (0,0): o.mouth 0..1, o.look, o.glitch (drgania VHS)
+function gryHead(c, t, o = {}) { const m = o.mouth ?? .2, gj = o.glitch ? (Math.sin(t * 53) > .7 ? (hash(Math.floor(t * 20)) - .5) * 14 : 0) : 0;
+  c.save(); c.translate(gj, 0);
+  // kaptur: czarny, szeroki, z ciemnym otworem
+  c.fillStyle = '#050506'; c.beginPath(); c.moveTo(-150, 220); c.quadraticCurveTo(-175, -60, -120, -150); c.quadraticCurveTo(0, -250, 120, -150); c.quadraticCurveTo(175, -60, 150, 220); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(90,90,96,.35)'; c.lineWidth = 4; c.beginPath(); c.moveTo(-118, -140); c.quadraticCurveTo(0, -236, 118, -140); c.stroke();
+  // twarz w otworze kaptura
+  c.save(); c.beginPath(); c.ellipse(0, 10, 86, 120, 0, 0, 7); c.clip();
+  c.fillStyle = '#0A0A0C'; c.fillRect(-100, -120, 200, 260);
+  const fg = c.createRadialGradient(-6, 0, 10, 0, 20, 110); fg.addColorStop(0, '#F2F0EA'); fg.addColorStop(.55, '#D8D4CC'); fg.addColorStop(1, 'rgba(60,58,56,0)'); c.fillStyle = fg; c.beginPath(); c.ellipse(0, 18, 78, 104, 0, 0, 7); c.fill();
+  // czoło w cieniu kaptura
+  const sh = c.createLinearGradient(0, -110, 0, -30); sh.addColorStop(0, 'rgba(5,5,6,1)'); sh.addColorStop(1, 'rgba(5,5,6,0)'); c.fillStyle = sh; c.fillRect(-100, -120, 200, 100);
+  // oczodoły: ciemne rozmyte plamy, w środku małe blade punkty
+  for (const sx of [-1, 1]) { const g = c.createRadialGradient(sx * 32, -22, 2, sx * 32, -22, 34); g.addColorStop(0, 'rgba(10,10,12,.95)'); g.addColorStop(.6, 'rgba(30,28,30,.6)'); g.addColorStop(1, 'rgba(30,28,30,0)'); c.fillStyle = g; c.fillRect(sx * 32 - 40, -62, 80, 80); circ(c, sx * 30 + (o.look || 0) * 5, -22, 3, 'rgba(240,236,220,.9)'); }
+  // nos: szara smuga
+  c.fillStyle = 'rgba(70,66,64,.5)'; c.beginPath(); c.moveTo(-4, -8); c.quadraticCurveTo(-14, 30, -10, 40); c.quadraticCurveTo(4, 46, 14, 38); c.quadraticCurveTo(8, 20, 4, -8); c.fill(); c.fillStyle = 'rgba(30,28,30,.7)'; for (const sx of [-1, 1]) { c.beginPath(); c.ellipse(sx * 8, 40, 5, 3, 0, 0, 7); c.fill(); }
+  // usta: cienka ciemna linia, lekki uśmiech, otwiera się w ciemność
+  c.save(); c.translate(0, 66); c.fillStyle = 'rgba(20,16,18,.9)'; c.beginPath(); c.moveTo(-38, -4); c.quadraticCurveTo(0, 10 + m * 34, 38, -4); c.quadraticCurveTo(0, 4 - m * 2, -38, -4); c.fill(); c.fillStyle = 'rgba(220,214,200,.6)'; for (let k = -4; k <= 4; k++) c.fillRect(k * 8 - 2, 0, 4, 3 + m * 3); c.restore();
+  // plamy na brodzie i policzkach (jak z ksero)
+  for (let k = 0; k < 60; k++) { const a = hash(k + 7000) * 6.28, r = 30 + hash(k + 7001) * 70; const x = Math.cos(a) * r * .8, y = 40 + Math.abs(Math.sin(a)) * r * .7; c.fillStyle = `rgba(40,38,40,${.15 + hash(k + 7002) * .45})`; c.beginPath(); c.ellipse(x, y, 2 + hash(k + 7003) * 7, 2 + hash(k + 7004) * 5, hash(k) * 3, 0, 7); c.fill(); }
+  // ziarno kserówki na całej twarzy
+  for (let k = 0; k < 420; k++) { const x = (hash(k + 8000) - .5) * 180, y = (hash(k + 8001) - .5) * 240 + 10; const v = hash(k + 8002 + Math.floor(t * 8) * 3); c.fillStyle = v > .5 ? `rgba(255,255,255,${(v - .5) * .5})` : `rgba(0,0,0,${(.5 - v) * .45})`; c.fillRect(x, y, 2 + hash(k + 8003) * 3, 2); }
+  c.restore();
+  // poświata/ksero: twarde krawędzie
+  c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 6; c.beginPath(); c.ellipse(0, 10, 86, 120, 0, 0, 7); c.stroke();
+  c.restore(); }
+// cała postać w czarnej bluzie z kapturem; y = ziemia; o.crouch (przygarbiony na czworaka), o.reach, o.a
+function gryglicki(c, x, y, s, t, o = {}) { c.save(); c.globalAlpha = o.a ?? 1; c.translate(x, y); c.scale(s, s); ell(c, 0, 0, 170, 22, 'rgba(0,0,0,.5)');
+  const hood = '#08080A', hood2 = '#141418', skin = '#D2CEC6';
+  const hand = (hx, hy, rot) => { c.save(); c.translate(hx, hy); c.rotate(rot); fillRR(c, -26, -10, 52, 56, 18, skin); for (let f = 0; f < 4; f++) { c.save(); c.translate(-20 + f * 13, 40); c.rotate((f - 1.5) * .12); fillRR(c, -5, 0, 10, 70 + (f === 1 || f === 2 ? 14 : 0), 5, skin); c.restore(); } c.restore(); };
   if (o.crouch) {
-    // na czworaka: tułów poziomo, długie przednie łapy
-    c.fillStyle = fur; c.beginPath(); c.ellipse(60, -300, 260, 120, -.15, 0, 7); c.fill();
-    for (const [lx, a] of [[-150, -.2], [-60, .15], [190, -.1], [250, .2]]) { c.save(); c.translate(lx, -300); c.rotate(a + Math.sin(t * 3 + lx) * .03); fillRR(c, -20, 0, 40, 310, 18, fur2); for (let f = 0; f < 3; f++) { c.strokeStyle = '#0A090C'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-10 + f * 10, 300); c.lineTo(-24 + f * 22, 340); c.stroke(); } c.restore(); }
-    c.save(); c.translate(-210, -400); c.rotate(-.25 + (o.tilt || 0)); c.scale(1.05, 1.05); gryHead(c, t, o); c.restore();
+    c.fillStyle = hood; c.beginPath(); c.ellipse(70, -330, 250, 130, -.25, 0, 7); c.fill();
+    for (const [lx, a, sk] of [[-170, -.15, 1], [-70, .2, 1], [210, -.05, 0], [270, .25, 0]]) { c.save(); c.translate(lx, -310); c.rotate(a + Math.sin(t * 3 + lx) * .03); fillRR(c, -26, 0, 52, 290, 22, hood2); c.restore(); if (sk) hand(lx + Math.sin(a) * -290, -30, a * .5); else fillRR(c, lx - 40 + Math.sin(a) * -290, -24, 80, 30, 12, '#0E0E10'); }
+    c.save(); c.translate(-230, -420); c.rotate(-.3 + (o.tilt || 0)); c.scale(.95, .95); gryHead(c, t, o); c.restore();
   } else {
-    // stoi: bardzo wysoki, chudy, przygarbiony
-    for (const sx of [-1, 1]) { fillRR(c, sx * 50 - 22, -620, 44, 600, 20, fur2); c.strokeStyle = '#0A090C'; c.lineWidth = 8; c.lineCap = 'round'; for (let f = 0; f < 3; f++) { c.beginPath(); c.moveTo(sx * 50 - 10 + f * 10, -24); c.lineTo(sx * 50 - 26 + f * 24, 8); c.stroke(); } }
-    c.fillStyle = fur; c.beginPath(); c.moveTo(-110, -1500); c.quadraticCurveTo(-170, -1100, -90, -600); c.lineTo(90, -600); c.quadraticCurveTo(170, -1100, 110, -1500); c.quadraticCurveTo(0, -1560, -110, -1500); c.fill();
-    c.strokeStyle = fur2; c.lineWidth = 5; for (let k = 0; k < 30; k++) { const yy = -1480 + k * 30, xx = (hash(k) - .5) * 200; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + (hash(k + 3) - .5) * 30, yy + 40); c.stroke(); }
-    for (const sx of [-1, 1]) { c.save(); c.translate(sx * 110, -1450); c.rotate(sx * .1 - (sx > 0 ? (o.reach || 0) * 1.1 : 0) + Math.sin(t * .8 + sx) * .03); fillRR(c, -22, 0, 44, 1100, 20, fur2); c.translate(0, 1100); for (let f = 0; f < 4; f++) { c.save(); c.rotate((f - 1.5) * .14); c.strokeStyle = '#0A090C'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 150); c.lineTo(sx * -8, 190); c.stroke(); c.restore(); } c.restore(); }
-    c.save(); c.translate(10, -1640); c.rotate(.18 + (o.tilt || 0) + Math.sin(t * .6) * .04); c.scale(1.1, 1.1); gryHead(c, t, o); c.restore();
+    for (const sx of [-1, 1]) { fillRR(c, sx * 46 - 26, -620, 52, 590, 22, '#101012'); fillRR(c, sx * 46 - 40, -36, 90, 36, 14, '#060607'); }
+    c.fillStyle = hood; c.beginPath(); c.moveTo(-140, -1480); c.quadraticCurveTo(-190, -1100, -150, -600); c.lineTo(150, -600); c.quadraticCurveTo(190, -1100, 140, -1480); c.quadraticCurveTo(0, -1530, -140, -1480); c.fill();
+    fillRR(c, -100, -860, 200, 110, 20, hood2); c.strokeStyle = '#2A2A30'; c.lineWidth = 3; c.beginPath(); c.moveTo(-14, -1470); c.lineTo(-24, -1280); c.moveTo(14, -1470); c.lineTo(24, -1280); c.stroke();
+    for (const sx of [-1, 1]) { c.save(); c.translate(sx * 130, -1440); const rot = sx * .08 - (sx > 0 ? (o.reach || 0) * 1.1 : 0) + Math.sin(t * .8 + sx) * .03; c.rotate(rot); fillRR(c, -30, 0, 60, 880, 26, hood2); hand(0, 870, 0); c.restore(); }
+    c.save(); c.translate(0, -1640); c.rotate(.08 + (o.tilt || 0) + Math.sin(t * .6) * .03); c.scale(1.15, 1.15); gryHead(c, t, o); c.restore();
   }
   c.restore(); }
 // ===================== TARCHOMIN NOCĄ =====================
