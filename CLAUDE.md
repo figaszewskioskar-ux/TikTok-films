@@ -110,3 +110,8 @@
   3. `end` – potwór z bliska wyłania się z ciemności, lektor szepcze ostatnią krótką kwestię (np. „Nie mrugaj.”),
      potem napis „OBSERWUJ, / ŻEBY POZNAĆ / NASTĘPNĄ LEGENDĘ” (żółty + biały).
 - Wzór w kodzie: `film/leg22/scenes.js` (sceny `karta` → `kartaBT`, `ciemnosc`, `epilog`, `end`).
+
+## Głosy lektora na każdym koncie (uwagi użytkownika, 03.12.2026)
+- Ten sam schemat głosów i ustawień na każdym koncie ElevenLabs: `film/GLOSY_LEKTORA.md` (voice_id, model, filtry, tempo).
+- Po zmianie konta: klucz w ustawieniach środowiska „Default” → Network secrets → `api.elevenlabs.io`, potem `python3 film/glosy_konto.py` (sprawdza konto i dodaje brakujące głosy).
+- Lektora nagrywamy tylko na koncie wskazanym przez użytkownika – przed nagraniem sprawdź `user_id`/plan i podaj je użytkownikowi.
