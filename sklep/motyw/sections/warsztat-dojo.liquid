@@ -69,11 +69,12 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
 #wd .top{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;overflow:hidden;font-size:13px;padding:8px 10px}#wd .top .tl b{font-weight:900}
 #wd .wdCd{display:inline-flex;align-items:center;gap:3px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11px}#wd .wdCd i{font-style:normal;display:inline-block;min-width:24px;text-align:center;background:#0C0C0E;color:var(--acc);border-radius:6px;padding:3px 4px;font-size:13px;margin-left:3px}
 #wd .xmas .wdCd i{background:var(--card2)}
+#wd .nav .btn.buyN{background:#FFE600;color:#0C0C0E;border:0;font-weight:900;box-shadow:0 0 0 3px rgba(255,230,0,.25),0 0 22px rgba(255,230,0,.55);animation:bn 2.2s ease-in-out infinite}@keyframes bn{50%{box-shadow:0 0 0 5px rgba(255,230,0,.15),0 0 30px rgba(255,230,0,.8)}}
 @media(max-width:420px){#wd .top{font-size:12px;gap:6px;padding:8px 6px}#wd .wdCd i{min-width:22px;font-size:12px;padding:3px 3px}}
 </style>
 <div id="wd">
   <div class="top" id="wdTop"><span class="tl">🎄 <b>{{ price }}</b> do 24.12 · potem 200 zł</span><span class="wdCd"></span></div>
-  <div class="nav"><div class="w"><a class="logo" href="#"><img class="av" src="{{ 'po-awatar-oczy.png' | asset_url }}" alt="Protokół Ocaleni" width="34" height="34">Warsztat Grozy</a><nav><a href="#wyniki">Wyniki</a><a href="#jak">Jak to działa</a><a href="#program">Program</a><a href="#faq">FAQ</a></nav><a class="btn sm" href="#cena">Kup dostęp</a></div></div>
+  <div class="nav"><div class="w"><a class="logo" href="#"><img class="av" src="{{ 'po-awatar-oczy.png' | asset_url }}" alt="Protokół Ocaleni" width="34" height="34">Warsztat Grozy</a><nav><a href="#wyniki">Wyniki</a><a href="#jak">Jak to działa</a><a href="#program">Program</a><a href="#faq">FAQ</a></nav><a class="btn sm buyN" href="#cena">Kup · {{ price }}</a></div></div>
 
   <div class="hero"><div class="w">
     <span class="k">● Animowane historie grozy na TikToka</span>
