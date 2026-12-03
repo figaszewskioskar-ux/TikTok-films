@@ -1,0 +1,242 @@
+{%- comment -%} Strona sprzedażowa „Warsztat Grozy” – nowy układ (ciemny, limonkowe akcenty). Własna treść i projekt; wszystkie liczby zgodne z zawartością paczki. {%- endcomment -%}
+{%- assign s = section.settings -%}{%- assign pr = s.product -%}
+{%- assign price = s.price_text -%}{%- if pr and pr.price -%}{%- assign price = pr.price | money -%}{%- endif -%}
+{%- assign vid = '' -%}{%- if pr -%}{%- assign vid = pr.selected_or_first_available_variant.id -%}{%- endif -%}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{background:#0C0C0E!important}#MainContent{padding:0!important;margin:0!important;max-width:none!important}
+#wd{--bg:#0C0C0E;--card:#151518;--card2:#1C1C21;--line:rgba(255,255,255,.08);--ink:#F5F5F7;--mut:#9C9CA6;--acc:#D4FF3A;--red:#FF3B47;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#wd *{box-sizing:border-box}#wd a{color:inherit;text-decoration:none}#wd img,#wd video{display:block;max-width:100%}
+#wd .w{max-width:1080px;margin:0 auto;padding:0 18px}
+#wd .top{background:var(--acc);color:#0C0C0E;text-align:center;font-weight:800;font-size:13px;padding:9px 12px;letter-spacing:.01em}
+#wd .top b{background:#0C0C0E;color:var(--acc);border-radius:999px;padding:3px 10px;margin-left:8px;font-family:"JetBrains Mono",monospace;font-size:12px}
+#wd .nav{position:sticky;top:0;z-index:40;background:rgba(12,12,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#wd .nav .w{display:flex;align-items:center;gap:12px;height:60px}#wd .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}#wd .logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--red),#7A0F18);display:grid;place-items:center;font-style:normal;font-size:14px}
+#wd .nav nav{margin-left:auto;display:flex;gap:22px;font-size:14px;color:var(--mut)}@media(max-width:760px){#wd .nav nav{display:none}}
+#wd .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:999px;font-weight:800;font-size:16px;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s;white-space:nowrap}
+#wd .btn.w1{background:#fff;color:#0C0C0E;box-shadow:0 10px 40px rgba(255,255,255,.12)}#wd .btn.w1:hover{transform:translateY(-1px);box-shadow:0 14px 50px rgba(212,255,58,.25)}
+#wd .btn.w1 .pr{font-weight:900}#wd .btn.sm{height:38px;padding:0 16px;font-size:14px;background:var(--card2);color:var(--ink);border:1px solid var(--line)}#wd .nav .btn.sm{margin-left:auto}@media(min-width:761px){#wd .nav .btn.sm{margin-left:0}}
+#wd .btn[aria-disabled=true]{opacity:.5}
+#wd .k{display:inline-flex;align-items:center;gap:8px;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+#wd h1{font-size:clamp(38px,8vw,74px);line-height:1.02;letter-spacing:-.04em;font-weight:900;margin:18px 0 16px}#wd h1 .g{color:var(--mut)}#wd h1 .a{color:var(--acc)}
+#wd h2{font-size:clamp(32px,5.4vw,52px);line-height:1.04;letter-spacing:-.035em;font-weight:900;margin:12px 0 14px}#wd h2 .g{color:var(--mut)}
+#wd p.lead{color:var(--mut);font-size:17px;max-width:58ch;margin:0 auto}#wd .c{text-align:center}
+#wd section{padding:84px 0;border-top:1px solid var(--line)}
+#wd .hero{padding:56px 0 40px;text-align:center;background:radial-gradient(800px 420px at 50% -10%,rgba(212,255,58,.12),transparent 70%)}
+#wd .hero .sub{font-size:19px;color:var(--ink);opacity:.92;margin:0 auto 6px;max-width:44ch}#wd .hero .sub2{color:var(--mut);font-size:15px;margin:0 0 18px}
+#wd .join{display:inline-flex;align-items:center;gap:8px;color:var(--mut);font-size:14px;margin-bottom:18px}#wd .join b{color:var(--ink)}
+#wd .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:22px auto 16px}#wd .stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px}#wd .stats b{display:block;font-size:26px;font-weight:900;letter-spacing:-.02em}#wd .stats small{color:var(--mut);font-size:12px}
+#wd .ticks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:14px;margin:8px 0 12px}#wd .ticks span:before{content:"✓";color:var(--acc);font-weight:900;margin-right:7px}
+#wd .fine{color:var(--mut);font-size:12.5px;max-width:52ch;margin:10px auto 0}#wd .fine a{text-decoration:underline}
+#wd .reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 18px 14px;scrollbar-width:none;max-width:1080px;margin:0 auto}#wd .reel::-webkit-scrollbar{display:none}
+#wd .clip{flex:0 0 190px;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px}#wd .clip video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#000}#wd .clip span{display:inline-flex;align-items:center;gap:6px;margin:8px 4px 2px;font-size:12px;font-weight:700;background:rgba(212,255,58,.12);color:var(--acc);border-radius:999px;padding:4px 10px}
+#wd .case{display:grid;gap:14px}@media(min-width:820px){#wd .case{grid-template-columns:1fr 1fr 1fr}}
+#wd .big{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}#wd .big b{display:block;font-size:clamp(40px,7vw,58px);font-weight:900;letter-spacing:-.04em;line-height:1;color:var(--acc)}#wd .big p{margin:8px 0 0;color:var(--mut);font-size:14px}
+#wd .chan{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin:26px auto 16px;max-width:560px;text-align:left}#wd .chan i{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--red),#2A0A0E);display:grid;place-items:center;font-style:normal;font-size:22px}#wd .chan b{display:block}#wd .chan small{color:var(--mut)}#wd .chan a{margin-left:auto;font-size:13px;color:var(--acc);font-weight:700}
+#wd .top3{display:grid;gap:8px;margin-top:14px}#wd .top3 div{display:flex;justify-content:space-between;gap:10px;background:var(--card2);border-radius:14px;padding:12px 14px;font-size:14px}#wd .top3 b{color:var(--acc);font-variant-numeric:tabular-nums}
+#wd .note{color:var(--mut);font-size:12.5px;font-style:italic;margin-top:14px}
+#wd .cta{margin-top:30px;text-align:center}#wd .cta small{display:block;color:var(--mut);font-size:13px;margin-top:10px}
+#wd .steps{display:grid;gap:12px;margin-top:30px}@media(min-width:820px){#wd .steps{grid-template-columns:repeat(3,1fr)}}
+#wd .step{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;position:relative;overflow:hidden}#wd .step .n{width:38px;height:38px;border-radius:12px;background:var(--acc);color:#0C0C0E;font-weight:900;display:grid;place-items:center}#wd .step .who{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--mut);margin:14px 0 4px}#wd .step h3{margin:0 0 6px;font-size:20px}#wd .step p{margin:0;color:var(--mut);font-size:14.5px}
+#wd .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px}#wd .pills span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--mut)}
+#wd .skills{display:grid;gap:12px;margin-top:30px}@media(min-width:720px){#wd .skills{grid-template-columns:1fr 1fr}}@media(min-width:980px){#wd .skills{grid-template-columns:1fr 1fr 1fr}}
+#wd .skill{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}#wd .skill i{font-style:normal;font-size:22px;width:44px;height:44px;border-radius:14px;background:var(--card2);display:grid;place-items:center;margin-bottom:12px}#wd .skill h3{margin:0 0 6px;font-size:17px}#wd .skill p{margin:0;color:var(--mut);font-size:14px}
+#wd .dash{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;margin-top:30px;display:grid;gap:16px}@media(min-width:860px){#wd .dash{grid-template-columns:1.1fr .9fr}}
+#wd .pdf{background:#F4F2EC;color:#14161B;border-radius:16px;padding:20px;min-height:280px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.4)}#wd .pdf small{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.2em;color:#8A1A20}#wd .pdf h4{font-size:26px;margin:6px 0 4px;letter-spacing:-.02em}#wd .pdf p{color:#4A4E58;font-size:13px;margin:0 0 12px}#wd .pdf ol{margin:0;padding-left:20px;font-size:13px;columns:2;column-gap:18px}#wd .pdf li{margin:3px 0}
+#wd .turn{background:var(--card2);border-radius:16px;padding:16px}#wd .turn .t{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--acc)}#wd .turn ol{margin:10px 0 0;padding-left:20px;font-size:14px}#wd .turn li{margin:6px 0}
+#wd .prompt{background:#0E0E11;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13px;color:#D8D8DE;position:relative}#wd .prompt .t{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.16em;color:var(--mut);display:block;margin-bottom:6px}#wd .copy{position:absolute;right:10px;top:8px;font-size:11px;font-weight:800;border-radius:999px;padding:4px 10px;background:var(--acc);color:#0C0C0E;border:0;cursor:pointer}
+#wd .belts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 18px}#wd .belts span{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px}#wd .belts i{width:12px;height:12px;border-radius:4px;display:inline-block}
+#wd .les{display:grid;gap:8px;max-width:720px;margin:0 auto}#wd .le{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}#wd .le b{font-family:"JetBrains Mono",monospace;color:var(--mut);font-size:13px;width:26px}#wd .le small{display:block;color:var(--mut);font-size:12px}#wd .le i{width:10px;height:36px;border-radius:5px;flex:0 0 10px}
+#wd .les .more{display:none}#wd .les.open .more{display:flex}#wd .showall{display:block;margin:14px auto 0;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer}
+#wd .tools{display:grid;gap:12px;margin-top:30px}@media(min-width:820px){#wd .tools{grid-template-columns:1fr 1fr}}
+#wd .tool{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}#wd .tool h3{margin:12px 0 4px;font-size:18px}#wd .tool p{margin:0;color:var(--mut);font-size:14px}#wd .tool .bn{font-size:44px;font-weight:900;color:var(--acc);line-height:1;letter-spacing:-.03em}
+#wd .row{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13.5px}#wd .row em{font-style:normal;font-size:11px;font-weight:800;color:var(--acc);border:1px solid rgba(212,255,58,.35);border-radius:999px;padding:2px 9px}
+#wd .wave{display:flex;align-items:center;gap:3px;height:28px}#wd .wave span{width:4px;border-radius:2px;background:var(--acc);opacity:.8;animation:wv 1.1s ease-in-out infinite}@keyframes wv{50%{transform:scaleY(.35)}}
+#wd .flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#wd .flow span{background:var(--card2);border-radius:999px;padding:6px 12px;font-size:12.5px}#wd .flow span:not(:last-child):after{content:"→";margin-left:8px;color:var(--mut)}
+#wd .revs{display:grid;gap:12px;margin-top:30px}@media(min-width:820px){#wd .revs{grid-template-columns:repeat(3,1fr)}}#wd .rev{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}#wd .rev .st{color:var(--acc);letter-spacing:2px}#wd .rev p{margin:10px 0 12px;font-size:15px}#wd .rev small{color:var(--mut)}
+#wd .price{max-width:560px;margin:30px auto 0;background:linear-gradient(180deg,#18181C,#121215);border:1px solid rgba(212,255,58,.35);border-radius:28px;padding:26px;box-shadow:0 30px 80px rgba(212,255,58,.08)}
+#wd .price .amt{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}#wd .price .amt b{font-size:54px;font-weight:900;letter-spacing:-.04em}#wd .price .amt small{color:var(--mut)}
+#wd .price ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:9px}#wd .price li{display:flex;gap:10px;font-size:15px}#wd .price li:before{content:"✓";color:var(--acc);font-weight:900}
+#wd .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);background:var(--card2);border-radius:14px;padding:12px;margin:14px 0;cursor:pointer}#wd .consent input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:#D4FF3A}#wd .consent b{color:var(--ink)}#wd .consent a{text-decoration:underline}
+#wd .consent.err{outline:2px solid var(--red);animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#wd .price .btn{width:100%}#wd .secure{text-align:center;color:var(--mut);font-size:12.5px;margin-top:10px}
+#wd .need{display:grid;gap:12px;margin-top:26px}@media(min-width:820px){#wd .need{grid-template-columns:1fr 1fr}}#wd .need div{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}#wd .need h3{margin:0 0 6px;font-size:17px}#wd .need p{margin:0;color:var(--mut);font-size:14px}
+#wd details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin-top:8px}#wd summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;display:flex;justify-content:space-between;gap:10px}#wd summary::-webkit-details-marker{display:none}#wd summary:after{content:"+";color:var(--acc);font-weight:900;font-size:20px;line-height:1}#wd details[open] summary:after{content:"–"}#wd details p{margin:0 0 16px;color:var(--mut);font-size:14.5px}
+#wd .final{text-align:center;background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,255,255,.035) 0 4deg,transparent 4deg 12deg),radial-gradient(600px 300px at 50% 0%,rgba(212,255,58,.1),transparent)}
+#wd footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:13px}#wd footer nav{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+#wd .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}#wd .rv.in{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){#wd .rv{opacity:1;transform:none}#wd .wave span{animation:none}}
+</style>
+<div id="wd">
+  <div class="top">Warsztat Grozy · dostęp od razu po płatności<b>{{ price }}</b></div>
+  <div class="nav"><div class="w"><a class="logo" href="#"><i>👁</i>Warsztat Grozy</a><nav><a href="#wyniki">Wyniki</a><a href="#jak">Jak to działa</a><a href="#program">Program</a><a href="#faq">FAQ</a></nav><a class="btn sm" href="#cena">Kup dostęp</a></div></div>
+
+  <div class="hero"><div class="w">
+    <span class="k">● Animowane historie grozy na TikToka</span>
+    <h1>Rób animowane horrory,<br><span class="g">które oglądają</span> <span class="a">setki tysięcy.</span></h1>
+    <p class="sub">Ty wymyślasz historię. Claude buduje film: postacie, tła, lektora i dźwięk grozy.</p>
+    <p class="sub2">Bez umiejętności rysowania, animacji i montażu.</p>
+    <div class="join">👁 Nasz rekord: <b>940 tys.</b> wyświetleń jednego filmu</div><br>
+    <a class="btn w1 buyjump" href="#cena">Kup Warsztat Grozy <span class="pr">{{ price }}</span></a>
+    <div class="stats"><div><b>12</b><small>rozdziałów</small></div><div><b>5</b><small>dźwięków grozy</small></div><div><b>4</b><small>gotowe prompty</small></div></div>
+    <div class="ticks"><span>Jednorazowa płatność</span><span>Plik od razu po zakupie</span><span>Przykładowy odcinek w paczce</span></div>
+    <p class="fine">Potrzebujesz własnego planu Claude (z Claude Code) i konta ElevenLabs – nie są w cenie. Wyniki nie są gwarantowane. <a href="#przed">Szczegóły →</a></p>
+  </div></div>
+
+  <div class="rv"><p class="c" style="font-weight:700;margin:0 0 10px">Zrobione tą metodą</p>
+  <div class="reel">
+    {%- assign clips = 'po-kurs-bebok.mp4|Bebok · 109 tys. wyświetleń~po-kurs-wolga.mp4|Czarna Wołga~po-kurs-mary.mp4|Krwawa Mary~po-kurs-licho.mp4|Licho~po-kurs-kostucha.mp4|Kostucha~po-kurs-bazyliszek.mp4|Bazyliszek' | split: '~' -%}
+    {%- for cl in clips -%}{%- assign p = cl | split: '|' -%}<div class="clip"><video src="{{ p[0] | asset_url }}" autoplay muted loop playsinline preload="metadata"></video><span>▶ {{ p[1] }}</span></div>{%- endfor -%}
+  </div></div>
+
+  <section id="wyniki"><div class="w c rv">
+    <span class="k">Nasz kanał</span>
+    <h2>Te same filmy.<br><span class="g">Nasze prawdziwe wyniki.</span></h2>
+    <p class="lead">Każdy film na naszym kanale powstał dokładnie tą metodą, którą opisujemy w Warsztacie.</p>
+    <div class="chan"><i>👁</i><div><b>@protokolocaleni</b><small>TikTok · animowane historie grozy</small></div>{%- if s.tiktok != blank -%}<a href="{{ s.tiktok }}" target="_blank" rel="noopener">Zobacz ↗</a>{%- endif -%}</div>
+    <div class="case">
+      <div class="big"><b data-n="940">940</b><span style="font-weight:800"> tys.</span><p>wyświetleń najlepszego filmu („Nie pytaj, kto tam?”)</p></div>
+      <div class="big"><b>102,2</b><span style="font-weight:800"> tys.</span><p>polubień na kanale</p></div>
+      <div class="big"><b>7 000+</b><p>obserwujących</p></div>
+    </div>
+    <div class="top3"><div><span>Nie otwieraj policji</span><b>218 tys.</b></div><div><span>Momo</span><b>154 tys.</b></div><div><span>Nie przytrzymuj drzwi</span><b>135 tys.</b></div><div><span>Klaun z Koszalina</span><b>113 tys.</b></div></div>
+    <p class="note">To nasze wyniki. Nie są typowe ani gwarantowane – zależą od Twojej pracy, treści i zasad platform.</p>
+    <div class="cta"><a class="btn w1 buyjump" href="#cena">Kup Warsztat Grozy <span class="pr">{{ price }}</span></a><small>Jednorazowa płatność · dostęp od razu</small></div>
+  </div></section>
+
+  <section id="jak"><div class="w c rv">
+    <span class="k">Jak to działa</span>
+    <h2>Ty reżyserujesz.<br><span class="g">Claude buduje film.</span></h2>
+    <div class="steps" style="text-align:left">
+      <div class="step"><div class="n">1</div><div class="who">TY</div><h3>Wymyślasz historię</h3><p>Wystarczy pomysł w jednym zdaniu. Dajemy schemat haka, szablon scenariusza w 12 krokach i gotowe prompty.</p></div>
+      <div class="step"><div class="n">2</div><div class="who">CLAUDE CODE</div><h3>Claude buduje film</h3><p>Postacie, dekoracje, kamera, napisy, lektor i dźwięk grozy – w naszym silniku animacji, który dostajesz w paczce.</p></div>
+      <div class="step"><div class="n">3</div><div class="who">TY</div><h3>Sprawdzasz i publikujesz</h3><p>Oglądasz arkusz kadrów, mówisz, co poprawić, i wrzucasz gotowy film 1080×1920 na TikToka, Shorts i Reels.</p></div>
+    </div>
+    <div class="pills"><span>Film 1080×1920 z lektorem</span><span>TikTok · YouTube Shorts · Reels</span><span>Komputer albo telefon (aplikacja Claude)</span></div>
+  </div></section>
+
+  <section><div class="w c rv">
+    <span class="k">Po Warsztacie</span>
+    <h2>Co będziesz umieć.</h2>
+    <p class="lead">Sześć umiejętności, dzięki którym z pustej kartki powstaje film, który ludzie oglądają do końca.</p>
+    <div class="skills" style="text-align:left">
+      <div class="skill"><i>🪝</i><h3>Hak w pierwszej sekundzie</h3><p>Jeden przedmiot z bliska albo twarz stwora – otwarcie, przy którym nikt nie przewija.</p></div>
+      <div class="skill"><i>📜</i><h3>Scenariusz w 12 krokach</h3><p>Kręgosłup legendy: ostrzeżenie, złamany zakaz, eskalacja i zwrot w ostatnich 10 sekundach.</p></div>
+      <div class="skill"><i>👹</i><h3>Postacie i stwory</h3><p>Bohater rozpoznawalny po sylwetce i potwór z jedną przerysowaną cechą – rysowane kodem, bez rysowania ręką.</p></div>
+      <div class="skill"><i>🌙</i><h3>Nocne dekoracje i światło</h3><p>Ciepła lampa w zimnej nocy, mgła, śnieg i winieta jak przez okno. Żadnych pustych teł.</p></div>
+      <div class="skill"><i>🎙️</i><h3>Lektor i dźwięk grozy</h3><p>Głosy w ElevenLabs, filtry stwora i miks: pisk, pomruk, uderzenia i nagła cisza po zwrocie.</p></div>
+      <div class="skill"><i>🚀</i><h3>Publikacja, która działa</h3><p>Miniaturka w strefach TikToka, opis z mini-historią i stały rytm wrzucania.</p></div>
+    </div>
+    <div class="cta"><a class="btn w1 buyjump" href="#cena">Kup Warsztat Grozy <span class="pr">{{ price }}</span></a></div>
+  </div></section>
+
+  <section><div class="w c rv">
+    <span class="k">Zajrzyj do środka</span>
+    <h2>Poradnik, z którego<br><span class="g">robimy każdy film.</span></h2>
+    <div class="dash" style="text-align:left">
+      <div class="pdf"><small>PROTOKÓŁ OCALENI · PORADNIK</small><h4>Warsztat Grozy</h4><p>Od haka w pierwszej sekundzie do gotowego filmu 1080×1920 z lektorem i dźwiękiem grozy. 17 stron.</p>
+        <ol><li>Format grozy</li><li>Scenariusz w 12 krokach</li><li>Lektor i głosy</li><li>Czas pod lektora</li><li>Postacie i stwory</li><li>Dekoracje i światło</li><li>Zegar i celowniki</li><li>Kamera i efekty</li><li>Napisy</li><li>Dźwięk grozy</li><li>Render i eksport</li><li>Publikacja</li></ol></div>
+      <div><div class="turn"><span class="t">TWOJA KOLEJ · ROZDZIAŁ 05</span><ol><li>Opisz stwora jedną przerysowaną cechą</li><li>Poproś Claude o zbliżenie twarzy</li><li>Sprawdź kadr testowy</li><li>Popraw to, co nie straszy</li></ol></div>
+        <div class="prompt"><span class="t">GOTOWY PROMPT</span>„Napisz scenariusz legendy o [STWÓR] według kręgosłupa z rozdziału 2: 34–38 scen po 2,4–3,6 s…”<button class="copy" type="button">Kopiuj</button></div></div>
+    </div>
+  </div></section>
+
+  <section id="program"><div class="w c rv">
+    <span class="k">Program</span>
+    <h2>12 rozdziałów.<br><span class="g">Jedna kompletna metoda.</span></h2>
+    <p class="lead">Cztery etapy w dobrej kolejności – od pomysłu do publikacji. Plus rozbiórka całego odcinka ujęcie po ujęciu.</p>
+    <div class="belts"><span><i style="background:#F4F4F6"></i>Historia · 3</span><span><i style="background:#D4FF3A"></i>Postacie i świat · 3</span><span><i style="background:#5AA8FF"></i>Obraz i dźwięk · 4</span><span><i style="background:#FF3B47"></i>Publikacja · 2</span></div>
+    <div class="les" id="wdLes" style="text-align:left">
+      {%- assign les = '#F4F4F6|Historia|Format: groza, która mogła się zdarzyć~#F4F4F6|Historia|Scenariusz w 12 krokach~#F4F4F6|Historia|Lektor i głosy postaci~#D4FF3A|Postacie i świat|Czas: wszystko pod lektora~#D4FF3A|Postacie i świat|Postacie i stwory~#D4FF3A|Postacie i świat|Dekoracje i światło~#5AA8FF|Obraz i dźwięk|Zegar, napisy na ekranie i celowniki~#5AA8FF|Obraz i dźwięk|Kamera i efekty~#5AA8FF|Obraz i dźwięk|Napisy, które trzymają uwagę~#5AA8FF|Obraz i dźwięk|Dźwięk grozy i miks~#FF3B47|Publikacja|Render i eksport~#FF3B47|Publikacja|Publikacja: miniaturka, opis, rytm~#9C9CA6|Dodatek A|Rozbiórka odcinka „Baba Jaga” – 36 ujęć~#9C9CA6|Dodatek B|Prompty do Claude Code' | split: '~' -%}
+      {%- for l in les -%}{%- assign p = l | split: '|' -%}<div class="le{% if forloop.index > 6 %} more{% endif %}"><i style="background:{{ p[0] }}"></i><b>{% if forloop.index < 13 %}{{ forloop.index | prepend: '0' | slice: -2, 2 }}{% else %}+{% endif %}</b><div>{{ p[2] }}<small>{{ p[1] }}</small></div></div>{%- endfor -%}
+    </div>
+    <button class="showall" type="button" id="wdAll">Pokaż cały program</button>
+  </div></section>
+
+  <section><div class="w c rv">
+    <span class="k">W paczce</span>
+    <h2>Przybornik Warsztatu.<br><span class="g">Wszystko gotowe do użycia.</span></h2>
+    <div class="tools" style="text-align:left">
+      <div class="tool"><div class="bn">4</div><h3>Gotowe prompty do Claude Code</h3><p>Wklejasz, zmieniasz nazwę stwora i lecisz.</p>
+        <div class="row">Napisz scenariusz legendy<em>Prompt 1</em></div><div class="row">Przygotuj postać i kadr testowy<em>Prompt 2</em></div><div class="row">Podgląd bez lektora + arkusz kadrów<em>Prompt 3</em></div><div class="row">Lektor, film, miniaturka i opis<em>Prompt 4</em></div></div>
+      <div class="tool"><div class="bn">5</div><h3>Dźwięków grozy (WAV)</h3><p>Wygenerowane od zera – możesz ich używać w swoich filmach, także zarabiających.</p>
+        <div class="row"><span>tension · hit_low · riser · sting · jolt</span><div class="wave">{%- for i in (1..9) -%}<span style="height:{{ i | times: 7 | modulo: 26 | plus: 6 }}px;animation-delay:-{{ i | times: 0.13 }}s"></span>{%- endfor -%}</div></div></div>
+      <div class="tool"><div class="bn">2</div><h3>Szablony scenariusza</h3><p>Legenda i dylemat – wypełniasz pola i masz gotową listę scen z czasem.</p><div class="flow"><span>Pomysł</span><span>Hak</span><span>Scenariusz</span><span>Lektor</span><span>Film</span><span>Publikacja</span></div></div>
+      <div class="tool"><div class="bn">1</div><h3>Zestaw startowy</h3><p>Nasz silnik animacji, skrypty lektora, dźwięku i renderu oraz cały przykładowy odcinek „Baba Jaga” do podejrzenia i przerobienia.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="w c rv">
+    <span class="k">Opinie kupujących</span>
+    <h2>Co piszą kupujący.</h2>
+    <p class="lead">Opinie przesłane nam przez osoby, które kupiły Warsztat. Wyniki są indywidualne.</p>
+    <div class="revs" style="text-align:left">
+      <div class="rev"><div class="st">★★★★★</div><p>„Super warsztat, stworzyłem film za jego pomocą i ma teraz ponad 150 tys. wyświetleń. Polecam!”</p><small>Konrad · kupujący</small></div>
+      <div class="rev"><div class="st">★★★★★</div><p>„Warsztat godny polecenia, wszystko bardzo dobrze opisane.”</p><small>Maja · kupująca</small></div>
+      <div class="rev"><div class="st">★★★★★</div><p>„Zakup warsztatu to moja najlepsza decyzja. Gotowe schematy do tworzenia filmów na bardzo wysokim poziomie przy zerowym wysiłku.”</p><small>Adam · kupujący</small></div>
+    </div>
+  </div></section>
+
+  <section id="cena"><div class="w c rv">
+    <span class="k">Cena</span>
+    <h2>Jeden Warsztat.<br><span class="g">Płacisz raz.</span></h2>
+    <p class="lead">Bez abonamentu. Pobierasz paczkę i robisz tyle filmów, ile chcesz.</p>
+    <div class="price" style="text-align:left">
+      <span class="k">Warsztat Grozy · poradnik + paczka</span>
+      <div class="amt"><b>{{ price }}</b><small>jednorazowo</small></div>
+      <ul>
+        <li>Poradnik PDF: 12 rozdziałów, 17 stron</li>
+        <li>Rozbiórka odcinka „Baba Jaga” ujęcie po ujęciu</li>
+        <li>4 gotowe prompty do Claude Code</li>
+        <li>2 szablony scenariusza (legenda i dylemat)</li>
+        <li>5 dźwięków grozy do Twoich filmów</li>
+        <li>Zestaw startowy: silnik animacji, skrypty i przykładowy odcinek</li>
+        <li>Pobranie od razu po płatności + link e-mailem</li>
+      </ul>
+      <label class="consent"><input type="checkbox" id="wdOk"><span>Akceptuję <a href="/policies/terms-of-service"><b>regulamin</b></a> i <a href="/policies/refund-policy"><b>zasady zwrotów</b></a>. Proszę o <b>natychmiastowe udostępnienie</b> treści cyfrowej i przyjmuję do wiadomości, że po jej udostępnieniu <b>tracę prawo odstąpienia od umowy</b>.</span></label>
+      {%- if vid != '' -%}<a class="btn w1" id="wdBuy" href="/cart/{{ vid }}:1">Kupuję <span class="pr">{{ price }}</span></a>{%- else -%}<a class="btn w1" id="wdBuy" href="#" aria-disabled="true">Sprzedaż ruszy wkrótce</a>{%- endif -%}
+      <p class="secure">🔒 Bezpieczna płatność w Shopify · BLIK, karta, Apple Pay, Google Pay</p>
+    </div>
+  </div></section>
+
+  <section id="przed"><div class="w c rv">
+    <span class="k">Zanim kupisz</span>
+    <h2>Co musisz mieć,<br><span class="g">żeby nie było niespodzianek.</span></h2>
+    <div class="need" style="text-align:left">
+      <div><h3>💻 Komputer albo telefon</h3><p>Na komputerze (Windows lub Mac) instalujesz Claude Code i darmowe Node.js, Pythona i ffmpeg. Na telefonie pracujesz w aplikacji Claude – Claude Code działa tam w chmurze.</p></div>
+      <div><h3>🤖 Narzędzia AI</h3><p>Potrzebujesz płatnego planu Claude z Claude Code oraz konta ElevenLabs na lektora (darmowy plan na start, przy większej liczbie filmów płatny). Narzędzia nie są w cenie – płacisz bezpośrednio dostawcom.</p></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="w rv" style="max-width:760px">
+    <div class="c"><span class="k">FAQ</span><h2>Pytania.</h2></div>
+    {%- assign faq = 'Czy to aplikacja?|Nie. To paczka do pobrania (ZIP): poradnik, nasz silnik animacji, dźwięki i prompty. Filmy robisz z pomocą Claude Code.~Mogę to robić na telefonie?|Tak. W aplikacji Claude Claude Code działa w chmurze – wgrywasz paczkę i pracujesz z telefonu, niczego nie instalując. Na komputerze też działa.~Czy muszę umieć rysować albo programować?|Nie. Postacie i dekoracje powstają w kodzie, a Claude Code pisze go za Ciebie według poleceń z poradnika. Ty sprawdzasz wynik na arkuszu kadrów.~Skąd biorą się postacie?|Nie z internetu. Postacie, potwory i tła są rysowane kodem w naszym silniku. Opisujesz, kogo chcesz, a Claude Code je tworzy.~Jakich programów potrzebuję?|Na telefonie: tylko aplikacji Claude z Claude Code. Na komputerze: Claude Code oraz darmowych Node.js, Pythona i ffmpeg. W obu przypadkach konta ElevenLabs na lektora i planu Claude.~Jak długie są gotowe filmy?|Nasze legendy mają od 1:54 do 2:28. Poradnik celuje w 110–150 sekund.~Czy mogę używać dźwięków z paczki?|Tak, w swoich filmach, także zarabiających. Nie wolno ich odsprzedawać ani udostępniać paczki dalej.~Czy to jednorazowa płatność?|Tak. Płacisz raz i paczka zostaje u Ciebie na zawsze.~Czy mogę odzyskać pieniądze?|To treść cyfrowa udostępniana od razu. Po udostępnieniu tracisz prawo odstąpienia od umowy (zgoda przy zakupie). Jeśli plik się nie pobiera, napisz do nas – pomożemy.~Jak dostanę dostęp po zapłacie?|Link do pobrania pojawi się zaraz po zapłacie i przyjdzie e-mailem.~Czy gwarantujecie wyświetlenia albo zarobki?|Nie. Uczymy metody, którą robimy własne filmy. Wyniki zależą od Twojej pracy, treści i zasad platform.' | split: '~' -%}
+    {%- for f in faq -%}{%- assign p = f | split: '|' -%}<details><summary>{{ p[0] }}</summary><p>{{ p[1] }}</p></details>{%- endfor -%}
+  </div></section>
+
+  <section class="final"><div class="w rv">
+    <h2>Twoja pierwsza legenda<br><span class="g">może powstać dziś.</span></h2>
+    <p class="lead">Pobierz paczkę, otwórz rozdział 1 i zrób swój pierwszy film.</p>
+    <div class="cta"><a class="btn w1 buyjump" href="#cena">Kup Warsztat Grozy <span class="pr">{{ price }}</span></a><small>Jednorazowa płatność · dostęp od razu</small></div>
+  </div></section>
+
+  <footer><div class="w">© {{ 'now' | date: '%Y' }} Protokół Ocaleni · Warsztat Grozy. Nie jesteśmy powiązani z TikTokiem, Anthropic ani ElevenLabs.
+    <nav><a href="/policies/terms-of-service">Regulamin</a><a href="/policies/refund-policy">Zwroty</a><a href="/policies/privacy-policy">Prywatność</a><a href="/pages/wesprzyj">Wesprzyj</a><a href="/pages/gra">Gra</a></nav></div></footer>
+</div>
+<script>
+(function(){
+ var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12}):null;
+ document.querySelectorAll('#wd .rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
+ var all=document.getElementById('wdAll'),les=document.getElementById('wdLes');if(all&&les)all.addEventListener('click',function(){les.classList.toggle('open');all.textContent=les.classList.contains('open')?'Zwiń program':'Pokaż cały program'});
+ document.querySelectorAll('#wd .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.textContent.replace('GOTOWY PROMPT','').replace('Kopiuj','').trim();try{navigator.clipboard.writeText(t)}catch(e){}b.textContent='Skopiowano'})});
+ var ok=document.getElementById('wdOk'),b=document.getElementById('wdBuy'),row=ok&&ok.closest('.consent');
+ if(b&&ok&&row){b.addEventListener('click',function(e){if(b.getAttribute('aria-disabled')==='true'){e.preventDefault();return}if(!ok.checked){e.preventDefault();row.classList.remove('err');void row.offsetWidth;row.classList.add('err');row.scrollIntoView({behavior:'smooth',block:'center'})}});ok.addEventListener('change',function(){if(ok.checked)row.classList.remove('err')})}
+})();
+</script>
+{% schema %}
+{"name":"Warsztat Grozy 2","settings":[
+ {"type":"product","id":"product","label":"Produkt cyfrowy"},
+ {"type":"text","id":"price_text","label":"Cena (gdy brak produktu)","default":"99,99 zł"},
+ {"type":"url","id":"tiktok","label":"TikTok"}
+],"presets":[{"name":"Warsztat Grozy 2"}]}
+{% endschema %}
