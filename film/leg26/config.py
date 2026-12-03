@@ -11,7 +11,7 @@ VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=
 VGAIN = {'on': 2.2}
 TEMPO = {'lektor': 1.08, 'babcia': 1.03}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = 118
 SQUEEZE = 0.75
 SCENES = [('karta', 0, 4.4), ('babcia', 4.4, 9.0), ('kuba0', 9.0, 11.6), ('nagrywa', 11.6, 15.4), ('ekran', 15.4, 19.0), ('glos', 19.0, 22.6),
@@ -19,27 +19,22 @@ SCENES = [('karta', 0, 4.4), ('babcia', 4.4, 9.0), ('kuba0', 9.0, 11.6), ('nagry
           ('klatki', 43.8, 47.6), ('twarz', 47.6, 50.6), ('noc', 50.6, 53.8), ('puk', 53.8, 57.8), ('idzie', 57.8, 61.0), ('krzyk', 61.0, 63.8),
           ('patrzy', 63.8, 67.2), ('zzadrzwi', 67.2, 70.8), ('cofa', 70.8, 74.4), ('ciemnosc', 74.4, 76.8), ('epilog', 76.8, 82.0), ('end', 82.0, 87.0)]
 SEG = [
-    ['karta', 0.15, '[tense] To jest Gryglicki.'],
-    ['karta', 2.2, '[whispering] Mówi się, że nocą chodzi po Tarchominie. I mówi głosami ludzi, których znasz.'],
-    ['babcia', 0.15, '[serious] Kuba, jak po zmroku ktoś zawoła cię z ciemności moim głosem, nie odpowiadaj.', 'babcia'],
-    ['kuba0', 0.15, '[laughing] Babciu, to tylko trend z TikToka.', 'kuba'],
-    ['nagrywa', 0.15, '[tense] Wieczorem poszedłem nad Wisłę nagrać film. Szukam Gryglickiego.'],
-    ['ekran', 0.15, 'Nagrywałem selfie. Za mną nikogo nie było.'],
-    ['glos', 0.4, '[calm] Kubuś, chodź tu. Mam coś dla ciebie.', 'babcia2'],
-    ['okno', 0.15, '[tense] Ale babcia stała w oknie. Na jedenastym piętrze.'],
-    ['ucieczka', 0.15, '[urgent] Uciekłem do klatki.'],
-    ['klatka', 0.15, '[whispering] Światło na klatce zgasło. Ktoś szedł za mną po schodach.'],
-    ['dom', 0.15, '[tense] Babcia zamknęła drzwi na łańcuch.'],
-    ['komentarz', 0.15, '[whispering] Pod moim filmem był jeden komentarz. Z konta, które nie istnieje.'],
-    ['klatki', 0.15, '[tense] Przewinąłem nagranie. Klatka po klatce.'],
-    ['noc', 0.15, '[whispering] O drugiej w nocy ktoś zapukał.'],
-    ['puk', 0.6, '[pleading] Babciu, otwórz. To ja, Kuba. Zgubiłem klucze.', 'kuba2'],
-    ['idzie', 0.15, '[tense] Babcia wstała i poszła do drzwi.'],
-    ['krzyk', 0.15, '[shouting, scared] Babciu, nie! Ja jestem tutaj!', 'kuba'],
-    ['patrzy', 0.15, '[tense] Babcia spojrzała na mnie. Potem na drzwi.'],
-    ['zzadrzwi', 0.3, '[crying] Babciu, to on jest Gryglickim. Nie wierz mu.', 'kuba2'],
-    ['cofa', 0.15, '[whispering] Babcia powoli się ode mnie odsunęła. I sięgnęła do łańcucha.'],
-    ['epilog', 0.15, 'Mówi się, że Gryglicki wciąż chodzi po Tarchominie. Mówi głosami tych, których kochasz. I czeka, aż ktoś mu otworzy.'],
+    ['karta', 0.15, 'To jest Gryglicki.'],
+    ['karta', 2.2, '[whispering] Mówi głosami ludzi, których znasz.'],
+    ['babcia', 0.15, 'Kuba, jak ktoś zawoła cię moim głosem z ciemności, nie odpowiadaj.', 'babcia'],
+    ['kuba0', 0.15, '[laughing] Babciu, to tylko trend.', 'kuba'],
+    ['nagrywa', 0.15, 'Poszedłem nad Wisłę nagrać film.'],
+    ['glos', 0.4, 'Kubuś, chodź tu.', 'babcia2'],
+    ['okno', 0.15, '[tense] Ale babcia stała w oknie.'],
+    ['klatka', 0.15, '[whispering] Na klatce zgasło światło.'],
+    ['komentarz', 0.15, 'Pod filmem był komentarz. Z konta, które nie istnieje.'],
+    ['klatki', 0.15, 'Przewinąłem nagranie.'],
+    ['noc', 0.15, '[whispering] O drugiej ktoś zapukał.'],
+    ['puk', 0.6, 'Babciu, otwórz. To ja, Kuba.', 'kuba2'],
+    ['krzyk', 0.15, '[shouting] Babciu, nie! Ja jestem tutaj!', 'kuba'],
+    ['zzadrzwi', 0.3, '[crying] Babciu, to on jest Gryglickim.', 'kuba2'],
+    ['cofa', 0.15, '[whispering] Babcia sięgnęła do łańcucha.'],
+    ['epilog', 0.15, 'Mówi się, że Gryglicki wciąż chodzi po Tarchominie i czeka, aż mu otworzysz.'],
     ['end', 0.15, '[whispering, eerie] Który z nas jest prawdziwy?', 'on'],
 ]
 SKIP = ['tik']
