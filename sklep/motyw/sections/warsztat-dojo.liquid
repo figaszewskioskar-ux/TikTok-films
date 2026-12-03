@@ -8,7 +8,7 @@
 body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{background:#0C0C0E!important}#MainContent{padding:0!important;margin:0!important;max-width:none!important}
 #wd{--bg:#0C0C0E;--card:#151518;--card2:#1C1C21;--line:rgba(255,255,255,.08);--ink:#F5F5F7;--mut:#9C9CA6;--acc:#D4FF3A;--red:#FF3B47;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 #wd *{box-sizing:border-box}#wd a{color:inherit;text-decoration:none}#wd img,#wd video{display:block;max-width:100%}
-#wd .w{max-width:1080px;margin:0 auto;padding:0 18px}
+#wd .w{max-width:1080px;margin:0 auto;padding:0 18px}#wd .av{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--acc)}#wd .av2{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--acc);flex:0 0 52px}
 #wd .top{background:var(--acc);color:#0C0C0E;text-align:center;font-weight:800;font-size:13px;padding:9px 12px;letter-spacing:.01em}
 #wd .top b{background:#0C0C0E;color:var(--acc);border-radius:999px;padding:3px 10px;margin-left:8px;font-family:"JetBrains Mono",monospace;font-size:12px}
 #wd .nav{position:sticky;top:0;z-index:40;background:rgba(12,12,14,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -66,10 +66,14 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
 #wd .final{text-align:center;background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,255,255,.035) 0 4deg,transparent 4deg 12deg),radial-gradient(600px 300px at 50% 0%,rgba(212,255,58,.1),transparent)}
 #wd footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:13px}#wd footer nav{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
 #wd .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}#wd .rv.in{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){#wd .rv{opacity:1;transform:none}#wd .wave span{animation:none}}
+#wd .top{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;overflow:hidden;font-size:13px;padding:8px 10px}#wd .top .tl b{font-weight:900}
+#wd .wdCd{display:inline-flex;align-items:center;gap:3px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:11px}#wd .wdCd i{font-style:normal;display:inline-block;min-width:24px;text-align:center;background:#0C0C0E;color:var(--acc);border-radius:6px;padding:3px 4px;font-size:13px;margin-left:3px}
+#wd .xmas .wdCd i{background:var(--card2)}
+@media(max-width:420px){#wd .top{font-size:12px;gap:6px;padding:8px 6px}#wd .wdCd i{min-width:22px;font-size:12px;padding:3px 3px}}
 </style>
 <div id="wd">
-  <div class="top" id="wdTop">🎄 Cena świąteczna {{ price }} do 24 grudnia · od 25.12: 200 zł<b class="wdCd">--:--:--</b></div>
-  <div class="nav"><div class="w"><a class="logo" href="#"><i>👁</i>Warsztat Grozy</a><nav><a href="#wyniki">Wyniki</a><a href="#jak">Jak to działa</a><a href="#program">Program</a><a href="#faq">FAQ</a></nav><a class="btn sm" href="#cena">Kup dostęp</a></div></div>
+  <div class="top" id="wdTop"><span class="tl">🎄 <b>{{ price }}</b> do 24.12 · potem 200 zł</span><span class="wdCd"></span></div>
+  <div class="nav"><div class="w"><a class="logo" href="#"><img class="av" src="{{ 'po-awatar-oczy.png' | asset_url }}" alt="Protokół Ocaleni" width="34" height="34">Warsztat Grozy</a><nav><a href="#wyniki">Wyniki</a><a href="#jak">Jak to działa</a><a href="#program">Program</a><a href="#faq">FAQ</a></nav><a class="btn sm" href="#cena">Kup dostęp</a></div></div>
 
   <div class="hero"><div class="w">
     <span class="k">● Animowane historie grozy na TikToka</span>
@@ -93,7 +97,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
     <span class="k">Nasz kanał</span>
     <h2>Te same filmy.<br><span class="g">Nasze prawdziwe wyniki.</span></h2>
     <p class="lead">Każdy film na naszym kanale powstał dokładnie tą metodą, którą opisujemy w Warsztacie.</p>
-    <div class="chan"><i>👁</i><div><b>@protokolocaleni</b><small>TikTok · animowane historie grozy</small></div>{%- if s.tiktok != blank -%}<a href="{{ s.tiktok }}" target="_blank" rel="noopener">Zobacz ↗</a>{%- endif -%}</div>
+    <div class="chan"><img class="av2" src="{{ 'po-awatar-oczy.png' | asset_url }}" alt="Protokół Ocaleni" width="52" height="52"><div><b>@protokolocaleni</b><small>TikTok · animowane historie grozy</small></div>{%- if s.tiktok != blank -%}<a href="{{ s.tiktok }}" target="_blank" rel="noopener">Zobacz ↗</a>{%- endif -%}</div>
     <div class="case">
       <div class="big"><b>1 mln+</b><p>wyświetleń najlepszego filmu („Nie pytaj, kto tam?”)</p></div>
       <div class="big"><b>102,2</b><span style="font-weight:800"> tys.</span><p>polubień na kanale</p></div>
@@ -183,7 +187,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
     <p class="lead">Bez abonamentu. Pobierasz paczkę i robisz tyle filmów, ile chcesz.</p>
     <div class="price" style="text-align:left">
       <span class="k">Warsztat Grozy · poradnik + paczka</span>
-      <div class="amt"><b>{{ price }}</b><small>jednorazowo</small></div><div class="xmas" id="wdX">🎄 Cena świąteczna do 24 grudnia. Od 25 grudnia: <b>200 zł</b>. Zostało: <b class="wdCd">--:--:--</b></div>
+      <div class="amt"><b>{{ price }}</b><small>jednorazowo</small></div><div class="xmas" id="wdX">🎄 Cena świąteczna do 24 grudnia. Od 25 grudnia: <b>200 zł</b>. Zostało: <span class="wdCd"></span></div>
       <ul>
         <li>Poradnik PDF: 12 rozdziałów, 17 stron</li>
         <li>Rozbiórka odcinka „Baba Jaga” ujęcie po ujęciu</li>
@@ -229,7 +233,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
  document.querySelectorAll('#wd .rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
  var all=document.getElementById('wdAll'),les=document.getElementById('wdLes');if(all&&les)all.addEventListener('click',function(){les.classList.toggle('open');all.textContent=les.classList.contains('open')?'Zwiń program':'Pokaż cały program'});
  document.querySelectorAll('#wd .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.textContent.replace('GOTOWY PROMPT','').replace('Kopiuj','').trim();try{navigator.clipboard.writeText(t)}catch(e){}b.textContent='Skopiowano'})});
- var END=Date.parse("2026-12-24T23:59:59+01:00");function cd(){var e=END-Date.now();if(e<=0){["wdTop","wdX"].forEach(function(i){var x=document.getElementById(i);if(x)x.style.display="none"});return}var s=Math.floor(e/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;var t=(d?d+" d ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0");document.querySelectorAll("#wd .wdCd").forEach(function(el){el.textContent=t})}cd();setInterval(cd,1000);
+ var END=Date.parse("2026-12-24T23:59:59+01:00");function cd(){var e=END-Date.now();if(e<=0){["wdTop","wdX"].forEach(function(i){var x=document.getElementById(i);if(x)x.style.display="none"});return}var s=Math.floor(e/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,P=function(n){return String(n).padStart(2,"0")};var t="<i>"+d+"</i>d<i>"+P(h)+"</i>h<i>"+P(m)+"</i>m<i>"+P(x)+"</i>s";document.querySelectorAll("#wd .wdCd").forEach(function(el){el.innerHTML=t})}cd();setInterval(cd,1000);
  var ok=document.getElementById('wdOk'),b=document.getElementById('wdBuy'),row=ok&&ok.closest('.consent');
  if(b&&ok&&row){b.addEventListener('click',function(e){if(b.getAttribute('aria-disabled')==='true'){e.preventDefault();return}if(!ok.checked){e.preventDefault();row.classList.remove('err');void row.offsetWidth;row.classList.add('err');row.scrollIntoView({behavior:'smooth',block:'center'})}});ok.addEventListener('change',function(){if(ok.checked)row.classList.remove('err')})}
 })();
