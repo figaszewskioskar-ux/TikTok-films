@@ -1,4 +1,4 @@
-const lt=0.5; tarchomin(c, lt, { babcia: true, dark: .4 });
+const lt=0.5; walWisla(c, lt, { dark: .4 });
 c.fillStyle='rgba(0,0,8,.35)'; c.fillRect(0,0,W,H);
 c.save(); c.globalCompositeOperation='lighter'; const rg=c.createRadialGradient(700,900,40,700,900,620); rg.addColorStop(0,'rgba(255,60,60,.22)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
 gryglicki(c, 690, 2620, 1.15, lt, { mouth: .7, tilt: -.05, reach: .2 });

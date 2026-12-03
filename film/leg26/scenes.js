@@ -2837,7 +2837,7 @@ function tarchomin(c, lt, o = {}) { const sky = c.createLinearGradient(0, 0, 0, 
 function selfieTT(c, lt, o = {}) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
   c.save(); c.beginPath(); rr(c, 40, 120, 1000, 1680, 60); c.clip();
   const z = o.zoom || 1; c.save(); c.translate(540, 900); c.scale(z, z); c.translate(-540 - (o.zx || 0), -900 - (o.zy || 0));
-  c.save(); c.translate(0, -200); c.scale(1.2, 1.2); c.translate(-120, 0); tarchomin(c, lt, { dark: .15 }); c.restore();
+  c.save(); c.translate(0, -200); c.scale(1.2, 1.2); c.translate(-120, 0); walWisla(c, lt, { dark: .12 }); c.restore();
   if (o.creature) { c.save(); c.globalAlpha = o.creature; gryglicki(c, 860, 1120, .25, lt, { crouch: true, mouth: .5 }); c.restore(); }
   if (z < 1.5) toon(c, 420, 2500, 2.1, { kind: 'kuba', home: false, t: lt, expr: o.expr || 'smile', talk: !!o.talk, look: 0 });
   c.restore();
@@ -2860,9 +2860,110 @@ function babciaHall(c, lt, o = {}) { kubaHall(c, lt, { underLight: o.under ?? 0,
 // karta postaci
 function kartaGry(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; c.translate(0, (1 - p) * 40);
   txt(c, 'TO JEST…', 540, 220, 56, '#C9CDD2', 900); c.save(); c.shadowColor = '#FF4A3A'; c.shadowBlur = 26; txt(c, 'GRYGLICKI', 540, 330, 110, '#FFFFFF', 900); c.restore(); txt(c, 'legenda z Tarchomina', 540, 418, 30, '#E8B13A', 800);
-  fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(540, 855); c.scale(.7, .7); c.translate(-540, -960); tarchomin(c, lt, { dark: .5, fig: { x: 560, y: 1700, s: .62, mouth: .4 } }); c.restore();
+  fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(540, 855); c.scale(.7, .7); c.translate(-540, -960); walWisla(c, lt, { dark: .45, fig: { x: 560, y: 1760, s: .62, mouth: .4 } }); c.restore();
   txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
   txt(c, 'POJAWIA SIĘ: nocą na Tarchominie', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'UDAJE: głosy tych, których kochasz', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
+// ===================== TARCHOMIN 2.0: bloki z wielkiej płyty, wał, most, podwórko, pokój babci =====================
+// blok z wielkiej płyty: x,y = lewy górny róg, w szerokość, fl pięter; o.pal (kolory pasów ocieplenia), o.seed, o.markWin [kolumna, piętro], o.wave (babcia macha)
+function blokPlyta(c, lt, x, y, w, fl, o = {}) { const seed = o.seed || 0, cw = 66, fh = 58, cols = Math.floor((w - 30) / cw), h = fl * fh + 50; const pal = o.pal || ['#C9C2B0', '#B8B0A0'];
+  fillRR(c, x, y, w, h, 0, pal[0]); for (let r = 0; r < fl; r++) { c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(x, y + 30 + r * fh + fh - 2, w, 2); } for (let q = 0; q <= cols; q++) { c.fillStyle = 'rgba(0,0,0,.06)'; c.fillRect(x + 15 + q * cw - 1, y, 2, h); }
+  if (o.stripe) { c.fillStyle = o.stripe; c.fillRect(x + w * .62, y, w * .14, h); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x + w * .62, y, 6, h); }
+  fillRR(c, x - 6, y - 10, w + 12, 14, 2, '#5A5A60'); if (o.antenna) { c.strokeStyle = '#3A3A40'; c.lineWidth = 3; c.beginPath(); c.moveTo(x + w * .3, y - 10); c.lineTo(x + w * .3, y - 70); c.moveTo(x + w * .3 - 26, y - 50); c.lineTo(x + w * .3 + 26, y - 50); c.moveTo(x + w * .3 - 18, y - 64); c.lineTo(x + w * .3 + 18, y - 64); c.stroke(); }
+  for (let r = 0; r < fl; r++) for (let q = 0; q < cols; q++) { const wx = x + 15 + q * cw + 12, wy = y + 30 + r * fh + 8, hv = hash(seed * 997 + r * 31 + q * 7), lit = hv > .55, isM = o.markWin && o.markWin[0] === q && o.markWin[1] === r;
+    const col = isM ? '#FFD88A' : lit ? (hv > .9 ? '#8FB0E8' : hv > .8 ? '#F2C07A' : '#E8B860') : '#141A28'; fillRR(c, wx, wy, 42, 36, 2, col);
+    if (lit && !isM) { c.fillStyle = ['rgba(160,60,50,.45)', 'rgba(60,90,60,.4)', 'rgba(180,140,60,.35)', 'rgba(255,255,255,.25)'][Math.floor(hv * 40) % 4]; c.fillRect(wx, wy, 10, 36); c.fillRect(wx + 32, wy, 10, 36); if (hv > .9) { c.fillStyle = `rgba(150,190,255,${.15 + .15 * Math.sin(lt * 8 + q + r)})`; c.fillRect(wx, wy, 42, 36); } }
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(wx + 20, wy, 2, 36);
+    if (isM) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(wx + 21, wy + 18, 4, wx + 21, wy + 18, 90); g.addColorStop(0, 'rgba(255,210,140,.55)'); g.addColorStop(1, 'rgba(255,210,140,0)'); c.fillStyle = g; c.fillRect(wx - 90, wy - 90, 220, 220); c.restore(); c.fillStyle = '#4A2A30'; c.beginPath(); c.ellipse(wx + 21, wy + 16, 8, 9, 0, 0, 7); c.fill(); c.fillRect(wx + 11, wy + 25, 20, 11); if (o.wave) { c.save(); c.translate(wx + 31, wy + 24); c.rotate(-.6 + Math.sin(lt * 6) * .5); c.fillRect(0, -16, 5, 16); c.restore(); } }
+    // balkony co druga kolumna
+    if (q % 3 === 1) { const bx = wx - 10, by = wy + 26; fillRR(c, bx, by, 62, 20, 2, o.bal || '#8A8A90'); c.strokeStyle = 'rgba(30,30,36,.6)'; c.lineWidth = 2; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(bx + 4 + k * 11, by); c.lineTo(bx + 4 + k * 11, by + 20); c.stroke(); }
+      const hb = hash(seed * 13 + r * 5 + q); if (hb > .7) { c.fillStyle = '#D8D8DC'; c.beginPath(); c.ellipse(bx + 52, by - 8, 9, 11, -.4, 0, 7); c.fill(); c.strokeStyle = '#9A9AA0'; c.beginPath(); c.moveTo(bx + 52, by - 8); c.lineTo(bx + 60, by - 2); c.stroke(); }
+      else if (hb > .5) { c.strokeStyle = 'rgba(200,200,200,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx + 2, by - 10); c.lineTo(bx + 60, by - 10); c.stroke(); for (let k = 0; k < 4; k++) fillRR(c, bx + 6 + k * 14, by - 10, 10, 14 + (k % 2) * 6, 1, ['#C84A4A', '#4A7AC8', '#E8E0D0', '#5AA05A'][k]); }
+      else if (hb > .38) { c.fillStyle = '#2E6A3A'; c.beginPath(); c.arc(bx + 12, by - 4, 8, 0, 7); c.arc(bx + 24, by - 6, 7, 0, 7); c.fill(); } } }
+  // klatki schodowe: pionowe paski okien i daszki
+  for (let k = 0; k < (o.doors || 2); k++) { const dx = x + w * (k + .5) / (o.doors || 2) - 30; fillRR(c, dx - 10, y + h - 6, 80, 12, 2, '#4A4A50'); fillRR(c, dx, y + h + 6, 60, 70, 2, '#3A4150'); c.fillStyle = 'rgba(232,226,200,.7)'; c.fillRect(dx + 8, y + h + 14, 44, 30); fillRR(c, dx + 66, y + h - 30, 30, 20, 2, '#2F5DA8'); txt(c, String((o.nr || 20) + k * 2), dx + 81, y + h - 20, 12, '#FFFFFF', 900); }
+  return y + h; }
+// most M. Skłodowskiej-Curie (Północny) nocą: x0..x1 na wysokości y, oświetlony, tramwaj
+function mostPolnocny(c, lt, y, o = {}) { c.fillStyle = '#121620'; c.fillRect(0, y, W, 26); c.fillStyle = '#1C2230'; c.fillRect(0, y + 26, W, 10);
+  for (let k = 0; k < 9; k++) { const px = k * 140 - 20; fillRR(c, px, y + 36, 20, 120, 2, '#0E121A'); }
+  c.strokeStyle = '#2A3248'; c.lineWidth = 6; for (let k = 0; k < 7; k++) { const ax = k * 180 - 40; c.beginPath(); c.moveTo(ax, y); c.quadraticCurveTo(ax + 90, y - 54, ax + 180, y); c.stroke(); }
+  for (let k = 0; k < 16; k++) { const lx = k * 72; c.fillStyle = '#2A3040'; c.fillRect(lx, y - 40, 3, 40); circ(c, lx + 2, y - 40, 4, '#FFE2A8'); c.save(); c.globalCompositeOperation = 'lighter'; circ(c, lx + 2, y - 40, 14, 'rgba(255,220,150,.25)'); c.restore(); }
+  if (o.tram !== false) { const tx = ((lt * 90) % (W + 600)) - 300; fillRR(c, tx, y - 34, 260, 32, 6, '#E8C020'); fillRR(c, tx, y - 14, 260, 8, 0, '#C8302F'); for (let k = 0; k < 7; k++) fillRR(c, tx + 12 + k * 35, y - 30, 26, 12, 2, '#FFF0C0'); c.strokeStyle = '#3A3A40'; c.lineWidth = 2; c.beginPath(); c.moveTo(tx + 120, y - 34); c.lineTo(tx + 140, y - 52); c.stroke(); } }
+// wał nad Wisłą: rzeka z odbiciami, most, bloki za wałem, ścieżka, latarnie z ćmami, mgła, krzaki
+// o.eyes, o.face, o.fig, o.kid, o.dark, o.flick
+function walWisla(c, lt, o = {}) { const sky = c.createLinearGradient(0, 0, 0, 900); sky.addColorStop(0, '#03050C'); sky.addColorStop(.7, '#141C34'); sky.addColorStop(1, '#2A2A44'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  for (let k = 0; k < 70; k++) circ(c, hash(k + 900) * W, hash(k + 901) * 380, 1.2 + hash(k + 902), 'rgba(255,255,255,.55)'); circ(c, 180, 170, 46, '#EDE8D0'); c.save(); c.globalCompositeOperation = 'lighter'; circ(c, 180, 170, 110, 'rgba(230,230,210,.08)'); c.restore();
+  // bloki Tarchomina na drugim planie
+  blokPlyta(c, lt, 520, 260, 330, 11, { seed: 3, pal: ['#3A4058', '#323850'], stripe: 'rgba(120,80,110,.35)', antenna: true, doors: 0 });
+  blokPlyta(c, lt, 820, 180, 300, 12, { seed: 5, pal: ['#424A62', '#3A4058'], stripe: 'rgba(80,120,110,.35)', doors: 0 });
+  blokPlyta(c, lt, -60, 340, 320, 10, { seed: 8, pal: ['#3E4560', '#363C54'], doors: 0 });
+  // las nadwiślański
+  for (let k = 0; k < 30; k++) { const tx = k * 40 - 20, th = 60 + hash(k + 33) * 50; c.fillStyle = '#0A0E14'; c.beginPath(); c.arc(tx, 900 - th * .4, th * .6, 0, 7); c.fill(); }
+  // rzeka
+  const rv = c.createLinearGradient(0, 900, 0, 1080); rv.addColorStop(0, '#0C1220'); rv.addColorStop(1, '#141C2E'); c.fillStyle = rv; c.fillRect(0, 900, W, 180);
+  mostPolnocny(c, lt, 880, {});
+  for (let k = 0; k < 16; k++) { const lx = k * 72; for (let j = 0; j < 5; j++) { const yy = 930 + j * 26, wv = Math.sin(lt * 2 + k + j) * 8; c.fillStyle = `rgba(255,220,150,${.22 - j * .04})`; c.fillRect(lx - 8 + wv, yy, 20 - j * 2, 3); } }
+  // mgła nad rzeką
+  for (let k = 0; k < 6; k++) { const fx = ((k * 260 + lt * 18) % (W + 400)) - 200; const g = c.createRadialGradient(fx, 1060, 10, fx, 1060, 260); g.addColorStop(0, 'rgba(180,190,210,.16)'); g.addColorStop(1, 'rgba(180,190,210,0)'); c.fillStyle = g; c.fillRect(fx - 260, 900, 520, 320); }
+  // wał (trawiasty nasyp) i ścieżka na koronie
+  const gr = c.createLinearGradient(0, 1080, 0, 1920); gr.addColorStop(0, '#1C2A1C'); gr.addColorStop(1, '#0C140C'); c.fillStyle = gr; c.beginPath(); c.moveTo(0, 1120); c.quadraticCurveTo(540, 1060, W, 1120); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  for (let k = 0; k < 140; k++) { const gx = hash(k + 400) * W, gy = 1140 + hash(k + 401) * 760, sw = Math.sin(lt * 1.6 + k) * 4; c.strokeStyle = `rgba(${60 + hash(k) * 40},${90 + hash(k + 1) * 50},60,.5)`; c.lineWidth = 2; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + sw, gy - 14 - hash(k + 2) * 14); c.stroke(); }
+  c.fillStyle = '#4A4A50'; c.beginPath(); c.moveTo(500, 1100); c.lineTo(600, 1100); c.lineTo(860, H); c.lineTo(250, H); c.fill(); c.fillStyle = 'rgba(0,0,0,.2)'; for (let k = 0; k < 12; k++) c.fillRect(540 - 40 - k * 25, 1140 + k * 66, 80 + k * 50, 3);
+  // ławka, kosz, tablica „WAŁ – ZAKAZ WJAZDU”
+  fillRR(c, 760, 1290, 150, 14, 3, '#5A3D26'); fillRR(c, 760, 1260, 150, 12, 3, '#5A3D26'); fillRR(c, 770, 1304, 8, 34, 2, '#2A2D36'); fillRR(c, 892, 1304, 8, 34, 2, '#2A2D36'); fillRR(c, 930, 1280, 40, 60, 6, '#2A5A3A');
+  c.fillStyle = '#5A5E66'; c.fillRect(430, 1060, 6, 90); fillRR(c, 390, 1030, 90, 40, 4, '#E8E4DA'); txt(c, 'WAŁ', 435, 1044, 14, '#C8202F', 900); txt(c, 'zakaz wjazdu', 435, 1060, 10, '#14161B', 800);
+  // latarnie z ćmami
+  for (const [lx, ly, h] of [[700, 1000, 300], [960, 1100, 420]]) { c.fillStyle = '#1E2330'; c.fillRect(lx, ly, 10, h); fillRR(c, lx - 30, ly - 8, 70, 16, 8, '#2E3446'); const fl = o.flick && lx === 960 ? (Math.sin(lt * 37) > .2 ? 1 : .15) : 1; c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(lx + 5, ly, 6, lx, ly + h * .8, h * 1.1); lg.addColorStop(0, `rgba(255,214,140,${.5 * fl})`); lg.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = lg; c.beginPath(); c.moveTo(lx - 10, ly); c.lineTo(lx + 20, ly); c.lineTo(lx + h * .7, ly + h + 80); c.lineTo(lx - h * .7, ly + h + 80); c.fill(); for (let m = 0; m < 6; m++) { const a = lt * (3 + m) + m; circ(c, lx + 5 + Math.cos(a) * (14 + m * 4), ly + 10 + Math.sin(a * 1.3) * (10 + m * 2), 2, `rgba(255,240,200,${.7 * fl})`); } c.restore(); }
+  // krzaki po lewej
+  for (let k = 0; k < 8; k++) { const bx = -40 + k * 62, by = 1230 + hash(k + 80) * 90, r = 90 + hash(k + 81) * 60; c.fillStyle = k % 2 ? '#0A120A' : '#0E170D'; c.beginPath(); c.arc(bx, by, r, 0, 7); c.fill(); for (let j = 0; j < 8; j++) { c.fillStyle = 'rgba(60,90,50,.25)'; c.beginPath(); c.arc(bx + (hash(k * 9 + j) - .5) * r * 1.4, by + (hash(k * 9 + j + 1) - .7) * r, 12, 0, 7); c.fill(); } }
+  if (o.eyes) { const a = o.eyes; for (const sx of [-1, 1]) { circ(c, 220 + sx * 22, 1250, 6, `rgba(255,245,220,${a})`); c.save(); c.globalCompositeOperation = 'lighter'; circ(c, 220 + sx * 22, 1250, 18, `rgba(255,240,200,${a * .3})`); c.restore(); } }
+  if (o.face) { c.save(); c.globalAlpha = o.face; c.translate(210, 1290); c.scale(.55, .55); gryHead(c, lt, { mouth: .2 }); c.restore(); for (let k = 0; k < 4; k++) { c.fillStyle = '#0A120A'; c.beginPath(); c.arc(130 + k * 60, 1420, 80, 0, 7); c.fill(); } }
+  if (o.fig) gryglicki(c, o.fig.x, o.fig.y, o.fig.s, lt, o.fig);
+  if (o.kid) toon(c, o.kid.x, o.kid.y, o.kid.s, Object.assign({ t: lt }, o.kid.o));
+  NIGHT(c, o.dark ?? .3, 960, 1200, 700); }
+// podwórko między blokami: blok babci (12 pięter) z oknem, trzepak, plac zabaw, ławki, altana śmietnikowa, sklep osiedlowy, auta
+// o.wave, o.mark, o.kid, o.fig, o.dark, o.swing
+function podworko(c, lt, o = {}) { const sky = c.createLinearGradient(0, 0, 0, 600); sky.addColorStop(0, '#03050C'); sky.addColorStop(1, '#141C34'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  for (let k = 0; k < 40; k++) circ(c, hash(k + 500) * W, hash(k + 501) * 120, 1.2, 'rgba(255,255,255,.5)');
+  const by = blokPlyta(c, lt, 40, 40, 1000, 18, { seed: 11, pal: ['#B8B4A6', '#A8A496'], stripe: 'rgba(200,120,90,.5)', bal: '#7A8A9A', antenna: true, markWin: [9, 7], wave: o.wave, nr: 22, doors: 3 });
+  // ziemia: chodnik, trawnik, piaskownica
+  c.fillStyle = '#2A2E36'; c.fillRect(0, by + 76, W, H); c.fillStyle = '#1C2A1C'; c.fillRect(0, by + 160, W, H); c.fillStyle = '#4A4A50'; c.fillRect(0, by + 76, W, 84);
+  const gy = by + 160;
+  // trzepak
+  c.strokeStyle = '#6A7080'; c.lineWidth = 10; c.beginPath(); c.moveTo(80, gy + 300); c.lineTo(80, gy + 120); c.lineTo(340, gy + 120); c.lineTo(340, gy + 300); c.moveTo(80, gy + 170); c.lineTo(340, gy + 170); c.stroke();
+  // huśtawka
+  c.strokeStyle = '#5A6070'; c.lineWidth = 8; c.beginPath(); c.moveTo(430, gy + 320); c.lineTo(500, gy + 120); c.lineTo(570, gy + 320); c.moveTo(500, gy + 120); c.lineTo(660, gy + 120); c.moveTo(590, gy + 320); c.lineTo(660, gy + 120); c.lineTo(730, gy + 320); c.stroke(); const sa = (o.swing ?? 1) * Math.sin(lt * 2.4) * .35; c.save(); c.translate(580, gy + 120); c.rotate(sa); c.strokeStyle = '#9AA0A8'; c.lineWidth = 3; c.beginPath(); c.moveTo(-26, 0); c.lineTo(-26, 150); c.moveTo(26, 0); c.lineTo(26, 150); c.stroke(); fillRR(c, -34, 148, 68, 12, 3, '#C83A3A'); c.restore();
+  // ławka i latarnia
+  fillRR(c, 780, gy + 240, 180, 16, 3, '#5A3D26'); fillRR(c, 780, gy + 206, 180, 14, 3, '#5A3D26'); c.fillStyle = '#1E2330'; c.fillRect(1000, gy - 60, 12, 380); fillRR(c, 960, gy - 70, 90, 18, 8, '#2E3446'); c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(1006, gy - 50, 6, 990, gy + 280, 420); lg.addColorStop(0, 'rgba(255,214,140,.5)'); lg.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = lg; c.fillRect(500, gy - 100, 600, 600); c.restore();
+  // sklep osiedlowy w parterze (szyld)
+  fillRR(c, 700, by + 6, 300, 60, 4, '#1F7A3A'); txt(c, 'SKLEP 24H', 850, by + 37, 30, '#FFFFFF', 900); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(60,200,110,.18)'; c.fillRect(680, by - 20, 340, 140); c.restore();
+  // auta
+  for (const [ax, col] of [[140, '#5A2A2A'], [520, '#2A3A5A']]) { fillRR(c, ax, by + 90, 240, 70, 24, col); fillRR(c, ax + 40, by + 60, 150, 44, 18, shade(col, -.1)); fillRR(c, ax + 50, by + 66, 60, 32, 6, '#121826'); fillRR(c, ax + 120, by + 66, 60, 32, 6, '#121826'); circ(c, ax + 50, by + 160, 22, '#0A0C12'); circ(c, ax + 190, by + 160, 22, '#0A0C12'); }
+  if (o.fig) gryglicki(c, o.fig.x, o.fig.y, o.fig.s, lt, o.fig);
+  if (o.kid) toon(c, o.kid.x, o.kid.y, o.kid.s, Object.assign({ t: lt }, o.kid.o));
+  NIGHT(c, o.dark ?? .28, 1000, gy + 100, 700); }
+// pokój babci (PRL): meblościanka z kryształami i telewizorem, wersalka (Kuba śpi), dywan we wzór, lampa z abażurem, zegar, makatka, firanki, okno na blok
+// o.bed {expr, look}, o.time [h,m], o.lamp, o.door (uchylone drzwi do przedpokoju 0..1)
+function pokojBabci(c, lt, o = {}) { c.fillStyle = '#D9C7A4'; c.fillRect(0, 0, W, 1400); for (let x = 0; x < W; x += 60) for (let y = 0; y < 1400; y += 60) { c.fillStyle = 'rgba(150,100,60,.10)'; c.beginPath(); c.arc(x + 30, y + 30, 10, 0, 7); c.fill(); c.fillStyle = 'rgba(150,100,60,.06)'; c.fillRect(x + 28, y, 4, 60); }
+  // okno z firanką i blokiem naprzeciwko
+  c.save(); c.beginPath(); c.rect(640, 180, 360, 460); c.clip(); c.fillStyle = '#0A1020'; c.fillRect(640, 180, 360, 460); blokPlyta(c, lt, 600, 230, 460, 8, { seed: 21, pal: ['#2A3046', '#232A3E'], doors: 0 }); c.restore();
+  c.strokeStyle = '#F2EEE4'; c.lineWidth = 16; c.strokeRect(640, 180, 360, 460); c.beginPath(); c.moveTo(820, 180); c.lineTo(820, 640); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.4)'; for (let k = 0; k < 13; k++) { c.beginPath(); c.moveTo(640 + k * 28, 170); c.quadraticCurveTo(654 + k * 28, 300, 668 + k * 28, 170); c.fill(); } for (const sx of [580, 990]) fillRR(c, sx, 150, 70, 540, 8, '#7A3A3A');
+  fillRR(c, 620, 660, 400, 60, 6, '#E8E4DA'); for (let k = 0; k < 8; k++) fillRR(c, 630 + k * 48, 672, 36, 40, 4, '#D6D1C2'); // kaloryfer
+  // meblościanka
+  fillRR(c, 20, 200, 520, 1180, 6, '#6A4428'); for (let k = 0; k < 3; k++) { fillRR(c, 40 + k * 168, 220, 156, 320, 4, '#7A5030'); }
+  fillRR(c, 40, 560, 492, 250, 4, '#2A1E16'); c.fillStyle = 'rgba(200,230,255,.12)'; c.fillRect(40, 560, 492, 250); for (let k = 0; k < 6; k++) { c.fillStyle = 'rgba(220,240,255,.55)'; c.beginPath(); c.moveTo(80 + k * 72, 780); c.lineTo(100 + k * 72, 700); c.lineTo(120 + k * 72, 780); c.fill(); } fillRR(c, 300, 600, 160, 110, 8, '#1A1A1E'); fillRR(c, 312, 610, 136, 90, 6, '#20283A');
+  fillRR(c, 40, 830, 492, 530, 4, '#7A5030'); for (let k = 0; k < 3; k++) fillRR(c, 260, 900 + k * 150, 50, 10, 4, '#C9A15A');
+  // zegar ścienny i makatka
+  wallClock(c, 620, 110, 46, ...(o.time || [2, 0]));
+  fillRR(c, 700, 760, 300, 200, 6, '#7A2A3A'); c.strokeStyle = '#E8C060'; c.lineWidth = 3; rr(c, 712, 772, 276, 176, 4); c.stroke(); txt(c, '❦', 850, 862, 70, '#E8C060', 900);
+  // wersalka i dywan
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 8; q++) { c.fillStyle = (r + q) % 2 ? '#8A2A2A' : '#6A1E22'; c.beginPath(); c.moveTo(80 + q * 120 + 60, 1440 + r * 110); c.lineTo(80 + q * 120 + 120, 1440 + r * 110 + 55); c.lineTo(80 + q * 120 + 60, 1440 + r * 110 + 110); c.lineTo(80 + q * 120, 1440 + r * 110 + 55); c.fill(); }
+  c.fillStyle = '#5A3A26'; c.fillRect(0, 1400, W, 40);
+  fillRR(c, 560, 1000, 500, 120, 30, '#5A6A3A'); fillRR(c, 560, 1100, 500, 220, 24, '#6A7A44'); for (let k = 0; k < 6; k++) { c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(580 + k * 80, 1110, 6, 200); }
+  if (o.bed) { fillRR(c, 600, 1060, 160, 90, 40, '#F2EEE4'); c.save(); c.translate(680, 1080); c.scale(.42, .42); toonHead(c, Object.assign({ kind: 'kuba', t: lt }, o.bed), toonPal({ kind: 'kuba' })); c.restore(); fillRR(c, 700, 1110, 360, 150, 30, '#B84A5A'); }
+  // lampa z abażurem
+  c.fillStyle = '#2A2D36'; c.fillRect(538, 0, 4, 120); c.fillStyle = o.lamp ? '#F2C07A' : '#8A6A4A'; c.beginPath(); c.moveTo(470, 180); c.lineTo(610, 180); c.lineTo(580, 120); c.lineTo(500, 120); c.fill();
+  NIGHT(c, o.dark ?? .55, 820, 400, 600); }
 // ===================== GRYGLICKI: sceny =====================
 const KUBAS = { kind: 'kuba', home: false }, KUBAH = { kind: 'kuba', home: true }, BAB = { kind: 'babcia' };
 const TSK = {'karta':{start:0,end:4.4},'babcia':{start:4.4,end:9.0},'kuba0':{start:9.0,end:11.6},'nagrywa':{start:11.6,end:15.4},'ekran':{start:15.4,end:19.0},'glos':{start:19.0,end:22.6},'okno':{start:22.6,end:26.4},'krzaki':{start:26.4,end:29.6},'ucieczka':{start:29.6,end:33.0},'klatka':{start:33.0,end:36.4},'dom':{start:36.4,end:40.0},'komentarz':{start:40.0,end:43.8},'klatki':{start:43.8,end:47.6},'twarz':{start:47.6,end:50.6},'noc':{start:50.6,end:53.8},'puk':{start:53.8,end:57.8},'idzie':{start:57.8,end:61.0},'krzyk':{start:61.0,end:63.8},'patrzy':{start:63.8,end:67.2},'zzadrzwi':{start:67.2,end:70.8},'cofa':{start:70.8,end:74.4},'ciemnosc':{start:74.4,end:76.8},'epilog':{start:76.8,end:82.0},'end':{start:82.0,end:87.0}};
@@ -2870,18 +2971,18 @@ let _lt = 0; const SC = (name, o) => { const d = o.draw; if (d) o.draw = (c, lt)
 SC('karta', { draw(c, lt) { kartaGry(c, lt); } });
 SC('babcia', { cam: P(1.08, 4.6), draw(c, lt) { toonClose(c, lt, 'babcia', 'neutral', { kind: 'babcia', talk: true, look: 1, bg: '#E6D6B4', scene: (cc, l) => kuchniaBlok(cc, l, { clock: [17, 40] }), n: .15 }); } });
 SC('kuba0', { cam: P(1.1, 2.6), draw(c, lt) { toonClose(c, lt, 'kuba', 'smile', { kind: 'kuba', home: true, talk: true, look: -1, arms: 'phone', bg: '#E6D6B4', scene: (cc, l) => kuchniaBlok(cc, l, { clock: [17, 41] }), n: .15 }); } });
-SC('nagrywa', { cam: (lt) => ({ z: 1.02 + lt * .03 }), draw(c, lt) { tarchomin(c, lt, { kid: { x: 560, y: 1780, s: .8, o: Object.assign({ expr: 'smile', arms: 'phone', walk: lt * 5, look: 0 }, KUBAS) }, dark: .3 }); }, post(c, lt) { band(c, lt, 'TARCHOMIN · 21:40', .4, 300, '#14161D'); } });
+SC('nagrywa', { cam: (lt) => ({ z: 1.02 + lt * .03 }), draw(c, lt) { walWisla(c, lt, { kid: { x: 560, y: 1780, s: .8, o: Object.assign({ expr: 'smile', arms: 'phone', walk: lt * 5, look: 0 }, KUBAS) }, dark: .3 }); }, post(c, lt) { band(c, lt, 'TARCHOMIN · 21:40', .4, 300, '#14161D'); } });
 SC('ekran', { cam: (lt) => ({ z: 1.0 + lt * .02 }), draw(c, lt) { selfieTT(c, lt, { talk: true, expr: 'smile' }); } });
-SC('glos', { cam: (lt) => ({ z: 1.0 + lt * .05, x: -lt * 20 }), draw(c, lt) { tarchomin(c, lt, { eyes: clamp((lt - 1.4) / .8) * .8, kid: { x: 600, y: 1780, s: .8, o: Object.assign({ expr: 'fear', arms: 'phone', look: -1 }, KUBAS) }, dark: .4 }); }, post(c, lt) { if (lt > .4) target(c, lt, 220, 1250, 300, 220, '„KUBUŚ, CHODŹ TU”', .4); } });
-SC('okno', { draw(c, lt) { const e = eout(clamp(lt / 2)); shot(c, 540 + (986 - 540) * e, 960 + (814 - 960) * e, 1 + e * 2.2, (cc) => tarchomin(cc, lt, { babcia: true, babciaMark: lt > 1.6, dark: .3 })); } });
-SC('krzaki', { draw(c, lt) { shot(c, 230, 1240, 2.4 + lt * .15, (cc) => tarchomin(cc, lt, { face: clamp((lt - .2) / .2), eyes: 0, dark: .2 })); }, post(c, lt) { joltFlash(c, lt, [.22]); } });
-SC('ucieczka', { cam: (lt) => ({ z: 1.02 + lt * .04, x: Math.sin(lt * 20) * 5 }), draw(c, lt) { entranceFull(c, lt, {}); toon(c, 540 + Math.sin(lt * 3) * 20, 1900, 1.05, Object.assign({ t: lt, expr: 'shock', look: 0, walk: lt * 16 }, KUBAS)); breathPuff(c, 600, 1000, lt); } });
+SC('glos', { cam: (lt) => ({ z: 1.0 + lt * .05, x: -lt * 20 }), draw(c, lt) { walWisla(c, lt, { eyes: clamp((lt - 1.4) / .8) * .8, kid: { x: 600, y: 1780, s: .8, o: Object.assign({ expr: 'fear', arms: 'phone', look: -1 }, KUBAS) }, dark: .4 }); }, post(c, lt) { if (lt > .4) target(c, lt, 220, 1250, 300, 220, '„KUBUŚ, CHODŹ TU”', .4); } });
+SC('okno', { draw(c, lt) { const e = eout(clamp(lt / 2)); shot(c, 540 + (682 - 540) * e, 960 + (502 - 960) * e, 1 + e * 1.8, (cc) => podworko(cc, lt, { wave: true, kid: { x: 540, y: 1880, s: .9, o: Object.assign({ expr: 'shock', look: 0, lookY: -1, arms: 'phone' }, KUBAS) } })); }, post(c, lt) { if (lt > 1.8) target(c, lt, 540, 960, 300, 260, 'BABCIA W OKNIE', 1.8); } });
+SC('krzaki', { draw(c, lt) { shot(c, 230, 1240, 2.4 + lt * .15, (cc) => walWisla(cc, lt, { face: clamp((lt - .2) / .2), eyes: 0, dark: .2 })); }, post(c, lt) { joltFlash(c, lt, [.22]); } });
+SC('ucieczka', { cam: (lt) => ({ z: 1.02 + lt * .05, x: Math.sin(lt * 20) * 5 }), draw(c, lt) { podworko(c, lt, { swing: 1.4, kid: { x: 200 + lt * 150, y: 1880, s: .78, o: Object.assign({ expr: 'shock', look: 1, walk: lt * 16 }, KUBAS) } }); breathPuff(c, 360 + lt * 120, 1000, lt); }, post(c, lt) { band(c, lt, 'KLATKA 24', .4, 300, '#14161D'); } });
 SC('klatka', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { stairFull(c, lt, 4, { lightOff: lt > .6, flick: lt < .6 }); c.fillStyle = `rgba(0,0,0,${lt > .6 ? .55 : .2})`; c.fillRect(0, 0, W, H); if (lt > 1.4) { c.save(); c.globalAlpha = clamp((lt - 1.4) / 1) * .8; gryglicki(c, 330, 1560, .8, lt, { crouch: true, mouth: .3, tilt: .2 }); c.restore(); } flashCone(c, 760, 1900, -1.9, .4); } });
 SC('dom', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { babciaHall(c, lt, { babcia: { x: 680, o: { expr: 'fear', arms: 'reach', look: -1 } }, kid: { x: 280, o: { expr: 'shock', look: 1 } }, dark: .35 }); } });
 SC('komentarz', { cam: P(1.04, 3.8), draw(c, lt) { ttComments(c, lt, { pop: clamp((lt - .4) / .3), profile: lt > 2.2 }); } });
 SC('klatki', { cam: (lt) => ({ z: 1.0 }), draw(c, lt) { const k = clamp((lt - .6) / 2.4); selfieTT(c, lt, { rec: false, scrub: .2 + k * .7, zoom: 1 + eout(k) * 2.2, zx: eout(k) * 320, zy: eout(k) * 220, creature: clamp((lt - 1.6) / .8), expr: 'smile' }); }, post(c, lt) { if (lt > 2.6) target(c, lt, 760, 760, 380, 320, 'ZA MOIMI PLECAMI', 2.6); } });
 SC('twarz', { cam: (lt) => ({ z: 1.1 + lt * .08 }), draw(c, lt) { c.fillStyle = '#050407'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 980); c.scale(3.2, 3.2); gryHead(c, lt, { mouth: clamp(lt / 2.4) }); c.restore(); NIGHT(c, .45, 540, 900, 700); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
-SC('noc', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { pokojKam(c, lt, { bed: { expr: 'fear', look: 1 }, time: '2:00', lamp: 0, led: .3 }); c.fillStyle = 'rgba(0,0,10,.35)'; c.fillRect(0, 0, W, H); }, post(c, lt) { band(c, lt, '02:00', .2, 300, '#14161D'); } });
+SC('noc', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { pokojBabci(c, lt, { bed: { expr: 'fear', look: 1 }, time: [2, 0] }); }, post(c, lt) { band(c, lt, '02:00', .2, 300, '#14161D'); } });
 SC('puk', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { const sh = [.3, .6, .9].some(k => lt > k && lt < k + .12) ? 8 : 0; c.save(); c.translate(sh, 0); babciaHall(c, lt, { under: 1, lamp: false, dark: .55 }); c.restore(); }, post(c, lt) { if (lt > .6) target(c, lt, 540, 900, 520, 1100, '„TO JA, KUBA”', .6); } });
 SC('idzie', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { babciaHall(c, lt, { lamp: false, under: 1, babcia: { x: 260 + lt * 110, s: .95, o: { expr: 'neutral', look: 1, walk: lt * 4 } }, dark: .5 }); } });
 SC('krzyk', { cam: P(1.12, 2.8), draw(c, lt) { toonClose(c, lt, 'kuba', 'shock', { kind: 'kuba', home: true, talk: true, look: 1, tears: true, arms: 'up', bg: '#B9A47E', scene: (cc, l) => kubaHall(cc, l, { underLight: 1 }), n: .5 }); } });
