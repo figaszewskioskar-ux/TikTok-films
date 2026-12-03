@@ -60,7 +60,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
 #wd .price ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:9px}#wd .price li{display:flex;gap:10px;font-size:15px}#wd .price li:before{content:"✓";color:var(--acc);font-weight:900}
 #wd .consent{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);background:var(--card2);border-radius:14px;padding:12px;margin:14px 0;cursor:pointer}#wd .consent input{width:20px;height:20px;flex:0 0 20px;margin-top:1px;accent-color:#D4FF3A}#wd .consent b{color:var(--ink)}#wd .consent a{text-decoration:underline}
 #wd .consent.err{outline:2px solid var(--red);animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#wd .price .btn{width:100%}#wd .secure{text-align:center;color:var(--mut);font-size:12.5px;margin-top:10px}
+#wd .xmas{background:rgba(212,255,58,.1);border:1px solid rgba(212,255,58,.3);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:8px}#wd .xmas b{color:var(--acc);font-variant-numeric:tabular-nums}#wd .price .btn{width:100%}#wd .secure{text-align:center;color:var(--mut);font-size:12.5px;margin-top:10px}
 #wd .need{display:grid;gap:12px;margin-top:26px}@media(min-width:820px){#wd .need{grid-template-columns:1fr 1fr}}#wd .need div{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}#wd .need h3{margin:0 0 6px;font-size:17px}#wd .need p{margin:0;color:var(--mut);font-size:14px}
 #wd details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 16px;margin-top:8px}#wd summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;display:flex;justify-content:space-between;gap:10px}#wd summary::-webkit-details-marker{display:none}#wd summary:after{content:"+";color:var(--acc);font-weight:900;font-size:20px;line-height:1}#wd details[open] summary:after{content:"–"}#wd details p{margin:0 0 16px;color:var(--mut);font-size:14.5px}
 #wd .final{text-align:center;background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,255,255,.035) 0 4deg,transparent 4deg 12deg),radial-gradient(600px 300px at 50% 0%,rgba(212,255,58,.1),transparent)}
@@ -68,7 +68,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
 #wd .rv{opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}#wd .rv.in{opacity:1;transform:none}@media(prefers-reduced-motion:reduce){#wd .rv{opacity:1;transform:none}#wd .wave span{animation:none}}
 </style>
 <div id="wd">
-  <div class="top">Warsztat Grozy · dostęp od razu po płatności<b>{{ price }}</b></div>
+  <div class="top" id="wdTop">🎄 Cena świąteczna {{ price }} do 24 grudnia · od 25.12: 200 zł<b class="wdCd">--:--:--</b></div>
   <div class="nav"><div class="w"><a class="logo" href="#"><i>👁</i>Warsztat Grozy</a><nav><a href="#wyniki">Wyniki</a><a href="#jak">Jak to działa</a><a href="#program">Program</a><a href="#faq">FAQ</a></nav><a class="btn sm" href="#cena">Kup dostęp</a></div></div>
 
   <div class="hero"><div class="w">
@@ -76,7 +76,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
     <h1>Rób animowane horrory,<br><span class="g">które oglądają</span> <span class="a">setki tysięcy.</span></h1>
     <p class="sub">Ty wymyślasz historię. Claude buduje film: postacie, tła, lektora i dźwięk grozy.</p>
     <p class="sub2">Bez umiejętności rysowania, animacji i montażu.</p>
-    <div class="join">👁 Nasz rekord: <b>940 tys.</b> wyświetleń jednego filmu</div><br>
+    <div class="join">👁 Nasz rekord: <b>1 mln+</b> wyświetleń jednego filmu</div><br>
     <a class="btn w1 buyjump" href="#cena">Kup Warsztat Grozy <span class="pr">{{ price }}</span></a>
     <div class="stats"><div><b>12</b><small>rozdziałów</small></div><div><b>5</b><small>dźwięków grozy</small></div><div><b>4</b><small>gotowe prompty</small></div></div>
     <div class="ticks"><span>Jednorazowa płatność</span><span>Plik od razu po zakupie</span><span>Przykładowy odcinek w paczce</span></div>
@@ -95,9 +95,9 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
     <p class="lead">Każdy film na naszym kanale powstał dokładnie tą metodą, którą opisujemy w Warsztacie.</p>
     <div class="chan"><i>👁</i><div><b>@protokolocaleni</b><small>TikTok · animowane historie grozy</small></div>{%- if s.tiktok != blank -%}<a href="{{ s.tiktok }}" target="_blank" rel="noopener">Zobacz ↗</a>{%- endif -%}</div>
     <div class="case">
-      <div class="big"><b data-n="940">940</b><span style="font-weight:800"> tys.</span><p>wyświetleń najlepszego filmu („Nie pytaj, kto tam?”)</p></div>
+      <div class="big"><b>1 mln+</b><p>wyświetleń najlepszego filmu („Nie pytaj, kto tam?”)</p></div>
       <div class="big"><b>102,2</b><span style="font-weight:800"> tys.</span><p>polubień na kanale</p></div>
-      <div class="big"><b>7 000+</b><p>obserwujących</p></div>
+      <div class="big"><b>8 000+</b><p>obserwujących</p></div>
     </div>
     <div class="top3"><div><span>Nie otwieraj policji</span><b>218 tys.</b></div><div><span>Momo</span><b>154 tys.</b></div><div><span>Nie przytrzymuj drzwi</span><b>135 tys.</b></div><div><span>Klaun z Koszalina</span><b>113 tys.</b></div></div>
     <p class="note">To nasze wyniki. Nie są typowe ani gwarantowane – zależą od Twojej pracy, treści i zasad platform.</p>
@@ -183,7 +183,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
     <p class="lead">Bez abonamentu. Pobierasz paczkę i robisz tyle filmów, ile chcesz.</p>
     <div class="price" style="text-align:left">
       <span class="k">Warsztat Grozy · poradnik + paczka</span>
-      <div class="amt"><b>{{ price }}</b><small>jednorazowo</small></div>
+      <div class="amt"><b>{{ price }}</b><small>jednorazowo</small></div><div class="xmas" id="wdX">🎄 Cena świąteczna do 24 grudnia. Od 25 grudnia: <b>200 zł</b>. Zostało: <b class="wdCd">--:--:--</b></div>
       <ul>
         <li>Poradnik PDF: 12 rozdziałów, 17 stron</li>
         <li>Rozbiórka odcinka „Baba Jaga” ujęcie po ujęciu</li>
@@ -229,7 +229,7 @@ body>header.po-head,body>footer.po-foot,#b94-witaj{display:none!important}body{b
  document.querySelectorAll('#wd .rv').forEach(function(el){io?io.observe(el):el.classList.add('in')});
  var all=document.getElementById('wdAll'),les=document.getElementById('wdLes');if(all&&les)all.addEventListener('click',function(){les.classList.toggle('open');all.textContent=les.classList.contains('open')?'Zwiń program':'Pokaż cały program'});
  document.querySelectorAll('#wd .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.textContent.replace('GOTOWY PROMPT','').replace('Kopiuj','').trim();try{navigator.clipboard.writeText(t)}catch(e){}b.textContent='Skopiowano'})});
- var ok=document.getElementById('wdOk'),b=document.getElementById('wdBuy'),row=ok&&ok.closest('.consent');
+ var END=Date.parse("2026-12-24T23:59:59+01:00");function cd(){var e=END-Date.now();if(e<=0){["wdTop","wdX"].forEach(function(i){var x=document.getElementById(i);if(x)x.style.display="none"});return}var s=Math.floor(e/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;var t=(d?d+" d ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0");document.querySelectorAll(",b=document.getElementById('wdBuy'),row=ok&&ok.closest('.consent');
  if(b&&ok&&row){b.addEventListener('click',function(e){if(b.getAttribute('aria-disabled')==='true'){e.preventDefault();return}if(!ok.checked){e.preventDefault();row.classList.remove('err');void row.offsetWidth;row.classList.add('err');row.scrollIntoView({behavior:'smooth',block:'center'})}});ok.addEventListener('change',function(){if(ok.checked)row.classList.remove('err')})}
 })();
 </script>
