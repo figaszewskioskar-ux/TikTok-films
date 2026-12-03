@@ -11,7 +11,7 @@ NIGHT(c,.25,600,1000,800);
 // ramka VHS
 c.fillStyle='rgba(0,0,0,.18)'; for(let y=0;y<H;y+=6) c.fillRect(0,y,W,2);
 circ(c,110,262,16,'#FF2A35'); txt(c,'REC',140,264,38,'#FFFFFF',900,'left'); txt(c,'TARCHOMIN · 03:00',900,264,30,'#FFFFFF',800,'right');
-c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=6; for(const [x,y,dx,dy] of [[70,220,1,1],[1010,220,-1,1],[70,1660,1,-1],[1010,1660,-1,-1]]){ c.beginPath(); c.moveTo(x,y+dy*60); c.lineTo(x,y); c.lineTo(x+dx*60,y); c.stroke(); }
+c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=6; for(const [x,y,dx,dy] of [[70,220,1,1],[1010,220,-1,1],[70,1540,1,-1],[1010,1540,-1,-1]]){ c.beginPath(); c.moveTo(x,y+dy*60); c.lineTo(x,y); c.lineTo(x+dx*60,y); c.stroke(); }
 // dymek
 c.save(); c.translate(700,1330); c.rotate(.03); fillRR(c,-210,-56,420,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-10,-52); c.lineTo(30,-120); c.lineTo(50,-52); c.fill(); txt(c,'TO JA, KUBA…',0,6,46,'#D7263D',900); c.restore();
 // tytuł
