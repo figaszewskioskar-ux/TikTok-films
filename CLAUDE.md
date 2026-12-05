@@ -115,3 +115,8 @@
 - Ten sam schemat głosów i ustawień na każdym koncie ElevenLabs: `film/GLOSY_LEKTORA.md` (voice_id, model, filtry, tempo).
 - Po zmianie konta: klucz w ustawieniach środowiska „Default” → Network secrets → `api.elevenlabs.io`, potem `python3 film/glosy_konto.py` (sprawdza konto i dodaje brakujące głosy).
 - Lektora nagrywamy tylko na koncie wskazanym przez użytkownika – przed nagraniem sprawdź `user_id`/plan i podaj je użytkownikowi.
+
+## Wtrącenie „Chcesz robić takie filmy? Sprawdź BIO” (uwagi użytkownika, 05.12.2026)
+- Od 05.12.2026 każdy nowy film ma w środku krótkie, szybkie wtrącenie: żółty pasek u góry „Chcesz robić takie filmy? / Sprawdź BIO” ze strzałką (ok. 2,6 s, wjazd z whoosh).
+- Robi to silnik (`bioPlug` w `film/engine.js`) automatycznie w ok. 45% filmu. `EP.bioAt` = czas w starej osi (gdy domyślny moment wypada na ważnej scenie), `EP.bioY` = wysokość, `EP.bio = false` wyłącza (np. reklamy sklepu).
+- Przy sprawdzaniu kadrów upewnij się, że pasek nie zasłania twarzy, napisów ani ważnego rekwizytu.
