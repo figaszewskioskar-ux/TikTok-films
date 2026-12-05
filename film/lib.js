@@ -1,7 +1,8 @@
 // Silnik BLOK 94: narzędzia, napisy, postacie, tła. Odcinki dokładają sceny w <odc>/scenes.js.
 // Cała animacja rysowana na canvasie 1080×1920. renderFrame(t) rysuje klatkę dla czasu t (sekundy).
 'use strict';
-const W = 1080, H = 1920, FPS = 30;
+const LAND = !!window.LAND; // 16:9 (YouTube): <odc>/format.js ustawia window.LAND = true
+const W = LAND ? 1920 : 1080, H = LAND ? 1080 : 1920, FPS = 30;
 let DUR = 60;
 const FONT = 'Inter';
 

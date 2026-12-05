@@ -28,7 +28,7 @@ function makeGrain() {
   }
 }
 function overlays(c, t, frame) {
-  const g = c.createRadialGradient(540, 960, 520, 540, 960, 1250);
+  const g = LAND ? c.createRadialGradient(W / 2, H / 2, 420, W / 2, H / 2, 1150) : c.createRadialGradient(540, 960, 520, 540, 960, 1250);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${EPC.vignette ?? .6})`);
   c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.drawImage(grain[frame % 4], 0, 0, W, H);
@@ -73,15 +73,15 @@ function bioPlug(c, t) { const lt = t - BIO_T; if (lt < 0 || lt > BIO_D) return;
   c.strokeStyle = 'rgba(255,230,0,.5)'; c.lineWidth = 5; for (let k = 0; k < 3; k++) { const ly = y - 18 + k * 18; c.beginPath(); c.moveTo(20 - 60 - (lt * 900) % 40, ly); c.lineTo(52, ly); c.stroke(); }
   c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; fillRR(c, 64, y - 40, 690, 80, 40, '#FFE600'); c.shadowColor = 'transparent';
   circ(c, 106, y, 30, '#14161B'); txt(c, '🎬', 106, y + 2, 32, '#FFFFFF', 900);
-  txt(c, 'Chcesz takie filmy?', 150, y + 2, 32, '#14161B', 900, 'left'); txt(c, 'BIO', 590, y + 2, 34, '#D7263D', 900, 'left');
-  const b = Math.sin(lt * 16) * 5; c.fillStyle = '#D7263D'; c.beginPath(); c.moveTo(712, y - 22 + b); c.lineTo(692, y + b); c.lineTo(704, y + b); c.lineTo(704, y + 22 + b); c.lineTo(720, y + 22 + b); c.lineTo(720, y + b); c.lineTo(732, y + b); c.closePath(); c.fill();
+  txt(c, 'Chcesz takie filmy?', 150, y + 2, 32, '#14161B', 900, 'left'); txt(c, EPC.bioWord || 'BIO', 590, y + 2, 34, '#D7263D', 900, 'left');
+  const b = Math.sin(lt * 16) * 5; if (EPC.bioArrow !== false) { c.fillStyle = '#D7263D'; c.beginPath(); c.moveTo(712, y - 22 + b); c.lineTo(692, y + b); c.lineTo(704, y + b); c.lineTo(704, y + 22 + b); c.lineTo(720, y + 22 + b); c.lineTo(720, y + b); c.lineTo(732, y + b); c.closePath(); c.fill(); }
   c.restore(); }
 function captions(c, t) { const C = CAPS.filter(x => t >= x.a && t < x.b).pop(); if (!C) return;
   const hl = (EPC.hl || []).map(w => w.toLowerCase()); const norm = w => w.toLowerCase().replace(/[^a-ząćęłńóśźż0-9]/g, '');
   let hi = C.words.findIndex(w => hl.includes(norm(w))); const red = hi >= 0; if (!red) { let best = -1; C.words.forEach((w, i) => { if (norm(w).length >= 5 && (best < 0 || norm(w).length > norm(C.words[best]).length)) best = i; }); hi = best; }
   const words = C.words.map(w => w.toUpperCase()); if (C.q) { if (C.first) words[0] = '„' + words[0]; if (C.last) words[words.length - 1] += '”'; }
   const sz = EPC.capSize || 82, y = EPC.capY || 1560; c.save(); font(c, sz, 900); const sp = c.measureText(' ').width; const ws = words.map(w => c.measureText(w).width); let tw = ws.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
-  const k = Math.min(1, 960 / tw); const p = clamp((t - C.a) / .12), s = (0.85 + 0.15 * back(p)) * k; c.translate(540, y); c.scale(s, s); let x = -tw / 2;
+  const k = Math.min(1, (W - 120) / tw); const p = clamp((t - C.a) / .12), s = (0.85 + 0.15 * back(p)) * k; c.translate(W / 2, y); c.scale(s, s); let x = -tw / 2;
   c.lineJoin = 'round'; c.textBaseline = 'middle'; c.textAlign = 'left';
   if (C.q && EPC.labels && EPC.labels[C.who]) { c.save(); font(c, 30, 800); c.textAlign = 'center'; c.fillStyle = '#FF4A4A'; c.fillText('— ' + EPC.labels[C.who] + ' —', tw / 2 - tw / 2, -78); c.restore(); }
   words.forEach((w, i) => { c.lineWidth = 14; c.strokeStyle = 'rgba(0,0,0,.9)'; c.strokeText(w, x, 0); c.fillStyle = i === hi ? (red ? (EPC.capRed || '#FF3B47') : (EPC.capHi || '#FFD23F')) : '#FFFFFF'; c.fillText(w, x, 0); x += ws[i] + sp; });
@@ -94,7 +94,7 @@ function hudCoz(c, t) { const sc = S.find(s => t >= s.start && t < s.end) || S[S
   if (tm) { const [lab, sec, urgent] = tm; const m = Math.floor(sec / 60), ss = Math.floor(sec % 60); const bl = urgent && Math.floor(t * 4) % 2; fillRR(c, 790, 130, 250, 100, 12, 'rgba(8,8,12,.92)'); c.strokeStyle = bl ? '#FF3B30' : 'rgba(255,60,60,.6)'; c.lineWidth = bl ? 6 : 3; rr(c, 790, 130, 250, 100, 12); c.stroke(); txt(c, lab, 915, 152, 20, '#FF8A8A', 900); lcd(`${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, 915, 198, 50); } }
 
 // ---------- render ----------
-const cv = document.getElementById('cv');
+const cv = document.getElementById('cv'); if (cv.width !== W) { cv.width = W; cv.height = H; }
 const ctx = cv.getContext('2d');
 let loopFrame = null;
 function drawAt(c, t, frame) {

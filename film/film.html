@@ -4,7 +4,7 @@
 <script>
 // ładuje po kolei: oś czasu odcinka, silnik, sceny odcinka, render  (film.html?ep=odc2)
 const ep = new URLSearchParams(location.search).get('ep') || 'odc1';
-const list = [ep + '/timeline.js', 'lib.js', ep + '/scenes.js', 'engine.js'];
+const list = [ep + '/format.js', ep + '/timeline.js', 'lib.js', ep + '/scenes.js', 'engine.js'];
 (function next(i) {
   if (i >= list.length) return;
   const s = document.createElement('script'); s.src = list[i];
