@@ -59,7 +59,7 @@ AUDIO = dict(
     heartbeat=([0, 46.0, 52.8, 59.4, 70.0, 85.6, 91.2, 104.6], [-90, -12, -6, -4, -90, -8, -90, -90]),
 )
 REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -3)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -6)], 'steps': [('stairs', -6)], 'stepsup': [('stairsup', -5)],
-           'bells': [('bells', -5)], 'bell': [('bell1', -3)], 'bell2': [('bell1', -7)], 'chain': [('chain', -5)], 'knock': [('knock', -2)], 'handle': [('handle', -4)],
+           'bells': [('bells', -5)], 'bellsq': [('bells', -19)], 'bell': [('bell1', -3)], 'bell2': [('bell1', -7)], 'chain': [('chain', -5)], 'knock': [('knock', -2)], 'handle': [('handle', -4)],
            'ceiling': [('ceiling', -4)], 'creak': [('creak', -5)], 'wind': [('wind', -8)]}
 EXTRA = [(0.1, 'hit_low', -4), (4.6, 'hit_low', -9), (12.0, 'hit_low', -6), (20.2, 'hit_low', -3), (23.8, 'hit_low', -2), (28.3, 'hit_low', 0), (28.3, 'sting', -4),
          (30.8, 'hit_low', -5), (34.0, 'hit_low', -3), (37.6, 'hit_low', -2), (42.4, 'hit_low', -3), (46.0, 'hit_low', -1), (50.0, 'hit_low', -2), (56.0, 'hit_low', -3),
