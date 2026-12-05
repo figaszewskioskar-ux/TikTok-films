@@ -1,7 +1,7 @@
 // LEGENDY GROZY · MOMO 2: GRA — wersja YouTube 16:9 (1920×1080), film kinowy ok. 8 min. Blok Kuby, klatka, winda, piwnica, blok naprzeciwko. Złoczyńca: Momo.
 window.EP = {
   badge: '', loop: false, vignette: 1.0,
-  hud: 'none', captions: true, cut: 'flash', capY: 960, capSize: 62, bioWord: 'OPIS ↓', bioArrow: false, bioY: 90,
+  bioAt: null, hud: 'none', captions: true, cut: 'flash', capY: 960, capSize: 62, bioWord: 'OPIS ↓', bioArrow: false, bioY: 90,
   hl: ['momo', 'kuba', 'kuby', 'opiekun', 'zadanie', 'telefon', 'numer', 'zdjęcia', 'zdjęć', 'piwnicy', 'piwnica', 'maska', 'maski', 'winda', 'okno', 'drzwi', '4:20', 'zagramy', 'grać', 'kolej'],
   hideHud: () => true,
   cues(add) { },
@@ -3819,8 +3819,8 @@ function pusteL(c, lt, o = {}) { c.fillStyle = '#4A4A40'; c.fillRect(0, 0, W, 86
   if (o.beams) for (const [sx, sy, tx, ty] of o.beams) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(tx, ty, 10, tx, ty, 320); g.addColorStop(0, 'rgba(255,245,220,.45)'); g.addColorStop(1, 'rgba(255,245,220,0)'); c.fillStyle = g; c.fillRect(tx - 320, ty - 320, 640, 640); c.fillStyle = 'rgba(255,245,220,.06)'; c.beginPath(); c.moveTo(sx, sy); c.lineTo(tx - 200, ty); c.lineTo(tx + 200, ty); c.fill(); c.restore(); } }
 // ---------- karty i plansze 16:9 ----------
 function titleL(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
-  if (lt < 2.6) { const a = clamp(lt / .6) * clamp((2.6 - lt) / .5); c.save(); c.globalAlpha = a; txt(c, 'PROTOKÓŁ OCALENI', CX, 500, 50, '#C9CDD2', 800); txt(c, 'przedstawia', CX, 570, 32, '#8A8E96', 700); c.restore(); return; }
-  const l = lt - 2.6, p = eout(clamp(l / .8)); staticNoise(c, lt, .25 * (1 - p) + .06);
+  if (lt < 4.6) { const a = clamp(lt / .6) * clamp((4.6 - lt) / .5); c.save(); c.globalAlpha = a; txt(c, 'PROTOKÓŁ OCALENI', CX, 380, 50, '#C9CDD2', 800); txt(c, 'przedstawia', CX, 450, 32, '#8A8E96', 700); siteScreen(c, CX - 260, 520, 520, 300, lt); txt(c, 'protokolocaleni.online · link w opisie ↓', CX, 880, 34, '#FFD23F', 900); c.restore(); return; }
+  const l = lt - 4.6, p = eout(clamp(l / .8)); staticNoise(c, lt, .25 * (1 - p) + .06);
   c.save(); c.globalAlpha = p; c.translate(CX - 120, 470); const gl = (Math.floor(lt * 12) % 7 === 0) ? 16 : 0; c.save(); c.globalCompositeOperation = 'lighter'; txt(c, 'MOMO', -gl, 0, 250, 'rgba(255,40,60,.7)', 900); txt(c, 'MOMO', gl, 0, 250, 'rgba(60,200,255,.5)', 900); c.restore(); txt(c, 'MOMO', 0, 0, 250, '#F2F2EE', 900); c.restore();
   if (l > .7) { const q = eout(clamp((l - .7) / .5)); c.save(); c.globalAlpha = q; c.shadowColor = '#FF2A35'; c.shadowBlur = 40; txt(c, '2', CX + 420, 470, 280 - (1 - q) * 60, '#D7263D', 900); c.restore(); }
   if (l > 1.4) { const q = clamp((l - 1.4) / .8); c.save(); c.globalAlpha = q; txt(c, 'G   R   A', CX, 700, 70, '#FFFFFF', 900); c.fillStyle = '#D7263D'; c.fillRect(CX - 220 * q, 750, 440 * q, 6); c.restore(); }
@@ -3842,7 +3842,7 @@ function shake(c, a) { c.translate((Math.random() - .5) * a, (Math.random() - .5
 const BANDY = 150;
 // ===================== MOMO 2 · 16:9: lista scen (te same nazwy i czasy co w pionie) =====================
 const SCN = [
-  ['zimny1', 6], ['zimny2', 5], ['tytul', 7.5],
+  ['zimny1', 6], ['zimny2', 5], ['tytul', 9.5],
   ['akt1', 3.2], ['autokar', 7], ['busKuba', 6], ['tylna', 7], ['tylna2', 6], ['busKuba2', 4.5],
   ['parking', 7], ['ewa', 6.5], ['telStary', 6], ['mama1', 7], ['nowyTel', 5], ['blokNoc', 6], ['pokoj', 8],
   ['okno1', 6], ['okno2', 7], ['okno3', 4.5], ['kubaOkno', 5], ['spi', 6], ['zegar1', 4], ['sms1', 8],
@@ -3851,10 +3851,10 @@ const SCN = [
   ['winda1', 7], ['winda2', 6.5], ['slady', 7], ['sms2', 7], ['nieGasi', 5], ['prad', 7], ['ciemno', 4],
   ['tataLatarka', 6.5], ['schodyDol', 6.5], ['piwnica1', 9], ['piwnica2', 7.5], ['piwnica3', 6.5], ['bezp', 8], ['galeria', 8.5],
   ['ostatnie', 7], ['odwrot', 5], ['uciekaja', 6],
-  ['akt3', 3.2], ['kat', 7.5], ['split', 7.5], ['naprzeciw', 6.5], ['puste1', 7.5], ['sciana', 8.5], ['stol', 8],
+  ['akt3', 5], ['kat', 7.5], ['split', 7.5], ['naprzeciw', 6.5], ['puste1', 7.5], ['sciana', 8.5], ['stol', 8],
   ['bartek', 6], ['bartek2', 8], ['rozlacz', 4.5], ['noc2', 6.5], ['spia', 7], ['zegar3', 4], ['kuchniaTel', 7.5], ['wyslana', 7.5],
   ['wstaje', 6.5], ['okno4', 7.5], ['przedpokoj', 9], ['twarz', 6.5],
-  ['ciemnosc', 2.5], ['epilog', 11], ['end', 6.5],
+  ['ciemnosc', 2.5], ['epilog', 11], ['end', 6.5], ['outro', 7],
 ];
 const TSK = {}; { let t = 0; for (const [n, d] of SCN) { TSK[n] = { start: +t.toFixed(2), end: +(t + d).toFixed(2) }; t += d; } }
 let _lt = 0; const SC = (name, o) => { const d = o.draw; if (d) o.draw = (c, lt) => { _lt = lt; d(c, lt); }; return scene(Object.assign({ name }, TSK[name], o)); };
@@ -3918,7 +3918,7 @@ SC('ostatnie', { cam: Z(1.0, 1.08, 7), draw(c, lt) { photoUIL(c, lt, (cc, l) => 
 SC('odwrot', { draw(c, lt) { const sw = eout(clamp(lt / .6)); piwnicaL(c, lt, { fig: lt > 1.4 && lt < 2.1 ? 1 : 0 }); flashlight(c, CX, H + 40, CX + (1 - sw) * 900, 520, 300, .92); }, post(c, lt) { joltFlash(c, lt, [1.4]); barsL(c); } });
 SC('uciekaja', { draw(c, lt) { c.save(); shake(c, 14); klatkaL(c, lt, { dark: 1, people: [Object.assign({ x: 760 + lt * 120, y: 1000 - lt * 80, s: .5, expr: 'shock', look: 1, walk: lt * 7 }, K), Object.assign({ x: 600 + lt * 120, y: 1070 - lt * 80, s: .56, expr: 'fear', look: 1, walk: lt * 7 }, TATA)] }); flashlight(c, 700 + lt * 120, 760 - lt * 80, 1200 + Math.sin(lt * 9) * 200, 500, 360, .78); c.restore(); } });
 // ---------- AKT III ----------
-SC('akt3', { draw(c, lt) { actL(c, lt, 'III', 'KTO TO?'); } });
+SC('akt3', { draw(c, lt) { if (lt < 2.2) { c.fillStyle = '#050507'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .3)) * clamp((2.2 - lt) / .3); c.save(); c.globalAlpha = p; siteScreen(c, CX - 300, 230, 600, 340, lt); txt(c, 'Chcesz zrobić taki film?', CX, 680, 56, '#FFFFFF', 900); txt(c, 'Warsztat Grozy · link w opisie ↓', CX, 760, 44, '#FFD23F', 900); c.restore(); barsL(c, 90); } else actL(c, lt - 2.2, 'III', 'KTO TO?'); } });
 SC('kat', { cam: Z(1.0, 1.08, 7.5), draw(c, lt) { planks(c, 0, 0, W, H, '#5A4228'); polaroidL(c, 760, 500, 620, -.04, (cc, l) => pokojL(cc, l, { lamp: 1 }), lt); if (lt > 2.4) { c.save(); c.strokeStyle = '#D7263D'; c.lineWidth = 8; c.setLineDash([24, 16]); const p = clamp((lt - 2.4) / 1.2); c.beginPath(); c.moveTo(760, 480); c.lineTo(760 + 820 * p, 480 - 300 * p); c.stroke(); c.restore(); } night(c, .25, [{ x: 760, y: 500, r: 800, a: .9 }]); }, post(c, lt) { if (lt > 3.8) band(c, lt, 'ROBIONE Z BLOKU NAPRZECIWKO', 3.8, 820, '#D7263D'); } });
 SC('split', { draw(c, lt) { const fl = lt > 3 && lt < 3.25 ? 1 : (lt > 5 && lt < 5.2 ? 1 : 0); c.save(); c.beginPath(); c.rect(0, 0, 957, H); c.clip(); c.translate(480, 540); c.scale(1.6, 1.6); c.translate(-480, -560); osiedle(c, lt, { mark: 1 }); c.restore(); c.save(); c.beginPath(); c.rect(963, 0, 957, H); c.clip(); c.translate(1440, 540); c.scale(1.8, 1.8); c.translate(-1450, -420); osiedle(c, lt, { mark: 1, right: { lit: .05 }, flash: [3, 3, fl] }); c.restore(); c.fillStyle = '#000'; c.fillRect(957, 0, 6, H); }, post(c, lt) { txt(c, 'OKNO KUBY', 480, 140, 40, '#FFD23F', 900); txt(c, 'NAPRZECIWKO', 1440, 140, 40, '#FF3B47', 900); joltFlash(c, lt, [3]); } });
 SC('naprzeciw', { cam: DRIFT(1.0, .015), draw(c, lt) { osiedle(c, lt, { mark: 1, police: [1450, 1010, .55], policeOn: 1 }); }, post(c, lt) { band(c, lt, 'BLOK NAPRZECIWKO · 4 PIĘTRO', .4, BANDY, '#14161D'); } });
@@ -3940,6 +3940,7 @@ SC('twarz', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); const 
 // ---------- ZAKOŃCZENIE ----------
 SC('ciemnosc', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
 SC('epilog', { draw(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; fillRR(c, 460, 110, 1000, 760, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 5; rr(c, 460, 110, 1000, 760, 20); c.stroke(); txt(c, 'Mówi się, że…', CX, 200, 56, '#E8B13A', 900); ['Momo była tylko', 'oszustwem z internetu.', 'Ale ludzie, którzy', 'piszą nocą do dzieci,', 'są prawdziwi.', 'Nie odpisuj. Rób zrzuty.', 'Powiedz dorosłym.'].forEach((l, i) => { if (lt > .5 + i * .9) txt(c, l, CX, 300 + i * 78, 46, i > 4 ? '#FFD27A' : '#FFFFFF', 800); }); c.restore(); } });
+SC('outro', { draw(c, lt) { c.fillStyle = '#07080C'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; siteScreen(c, 260, 260, 640, 380, lt); txt(c, 'Chcesz zrobić', 1380, 330, 64, '#FFFFFF', 900); txt(c, 'własny horror?', 1380, 410, 64, '#FFFFFF', 900); fillRR(c, 1080, 470, 600, 90, 45, '#FFD23F'); txt(c, 'WARSZTAT GROZY', 1380, 517, 46, '#14161B', 900); txt(c, 'protokolocaleni.online', 1380, 610, 40, '#FFD23F', 800); txt(c, 'link w opisie ↓', 1380, 670, 36, '#C9CDD2', 800); c.restore(); if (lt > 4.5) { const q = Math.sin(lt * 6) > 0; txt(c, '👍  SUBSKRYBUJ', CX, 860, 44, q ? '#FFFFFF' : '#FF3B47', 900); } } });
 SC('end', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (lt < 3.2) { const a = clamp(lt / .6) * clamp((3.2 - lt) / .4); c.save(); c.globalAlpha = a; c.translate(CX, 560); c.scale(1.7 + lt * .15, 1.7 + lt * .15); momoHead(c, lt, { open: .7, glow: true }); c.restore(); NL(c, .5, CX, 520, 620); } if (lt > 3.2) { const p = eout(clamp((lt - 3.2) / .5)); c.save(); c.globalAlpha = p; txt(c, 'SUBSKRYBUJ,', CX, 400, 96, '#FFD23F', 900); txt(c, 'ŻEBY POZNAĆ', CX, 510, 72, '#FFFFFF', 900); txt(c, 'NASTĘPNĄ LEGENDĘ', CX, 600, 72, '#FFFFFF', 900); c.restore(); } } });
 
 EP.cues = (add) => { const T = (n, d = 0) => TSK[n].start + d;
@@ -3952,3 +3953,5 @@ EP.cues = (add) => { const T = (n, d = 0) => TSK[n].start + d;
    [T('ostatnie', 2.4), 'stab'], [T('odwrot', 1.4), 'jolt'], [T('uciekaja', .1), 'run'], [T('split', 3), 'jolt'], [T('naprzeciw', .2), 'siren'], [T('puste1', .2), 'creak'], [T('stol', 4.8), 'hit'],
    [T('bartek', .1), 'ring'], [T('rozlacz', .1), 'hangup'], [T('zegar3', 1.6), 'tik'], [T('kuchniaTel', 1.5), 'vib'], [T('wyslana', 1.2), 'send'], [T('okno4', 3), 'hit'], [T('przedpokoj', 4), 'creak'],
    [T('twarz', 5.6), 'jolt'], [T('ciemnosc', .05), 'hit']].forEach(([t, k]) => add(+t.toFixed(2), k)); };
+
+EP.bioAt = TSK.akt3.start + 2.4;

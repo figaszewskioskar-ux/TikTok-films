@@ -14,7 +14,7 @@ VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=
 VGAIN = {'momo': 2.2, 'bartek': 1.3}
 TEMPO = {'lektor': 1.05}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = None
 SQUEEZE = 0.75
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
@@ -88,6 +88,9 @@ SEG = [
     ['twarz', 2.8, '[whispering, eerie] Zagramy?', 'momo'],
     ['epilog', 0.4, 'Mówi się, że Momo była tylko oszustwem z internetu. Ale ludzie, którzy piszą nocą do dzieci, są prawdziwi. Nie odpisuj. Rób zrzuty. Powiedz dorosłym.'],
     ['end', 0.5, '[whispering, eerie] Odpiszesz… mi?', 'momo'],
+    ['tytul', 0.4, 'Zanim zaczniemy: chcesz robić takie filmy? Wszystko znajdziesz na stronie Protokół Ocaleni kropka online. Link masz w opisie.'],
+    ['akt3', 0.2, 'Szybko: Warsztat Grozy, link w opisie. A teraz… wracamy.'],
+    ['outro', 0.4, 'Chcesz zrobić własny horror? Wejdź na Protokół Ocaleni kropka online. Warsztat Grozy, link w opisie. Do zobaczenia.'],
 ]
 SKIP = []
 # dźwięk grozy: spokojniej w akcie I, narasta w II (piwnica), szczyt w końcówce III
@@ -108,7 +111,7 @@ REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -4)], 'jolt': [('jolt', -2)]
            'buzz': [('buzz', -6)], 'poweroff': [('poweroff', -3)], 'click': [('tap', -6)], 'creak': [('creak', -5)], 'vib': [('vibrate', -4)], 'run': [('run', -4)],
            'ring': [('ring', -6)], 'hangup': [('send', -8)], 'send': [('send', -4)], 'wind': [('wind', -8)]}
 _H = [n for n, a, b in SCENES]
-EXTRA = [(0.1, 'hit_low', -4)] + [(T(n), 'hit_low', -8) for n in _H[1:] if n not in ('ciemnosc', 'epilog', 'end')]
+EXTRA = [(0.1, 'hit_low', -4)] + [(T(n), 'hit_low', -8) for n in _H[1:] if n not in ('ciemnosc', 'epilog', 'end', 'outro')]
 EXTRA += [(T('tytul', 2.6), 'sting', -4), (T('okno3', .25), 'sting', -4), (T('sms2', 2.4), 'sting', -5), (T('odwrot', 1.4), 'hit_low', 0), (T('odwrot', 1.4), 'sting', -2),
           (T('ostatnie', 2.4), 'hit_low', -2), (T('stol', 4.8), 'sting', -6), (T('bartek2', 5.6), 'hit_low', -2), (T('wyslana', 5.1), 'hit_low', -2),
           (T('twarz', 1.6), 'riser', -5), (T('twarz', 5.6), 'hit_low', 0), (T('twarz', 5.6), 'sting', 0), (T('ciemnosc', .05), 'hit_low', 0), (T('end'), 'hit_low', -3)]
