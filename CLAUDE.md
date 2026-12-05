@@ -116,7 +116,9 @@
 - Po zmianie konta: klucz w ustawieniach środowiska „Default” → Network secrets → `api.elevenlabs.io`, potem `python3 film/glosy_konto.py` (sprawdza konto i dodaje brakujące głosy).
 - Lektora nagrywamy tylko na koncie wskazanym przez użytkownika – przed nagraniem sprawdź `user_id`/plan i podaj je użytkownikowi.
 
-## Wtrącenie „Chcesz robić takie filmy? Sprawdź BIO” (uwagi użytkownika, 05.12.2026)
-- Od 05.12.2026 każdy nowy film ma w środku krótkie, szybkie wtrącenie: żółty pasek u góry „Chcesz robić takie filmy? / Sprawdź BIO” ze strzałką (ok. 2,6 s, wjazd z whoosh).
-- Robi to silnik (`bioPlug` w `film/engine.js`) automatycznie w ok. 45% filmu. `EP.bioAt` = czas w starej osi (gdy domyślny moment wypada na ważnej scenie), `EP.bioY` = wysokość, `EP.bio = false` wyłącza (np. reklamy sklepu).
+## Wtrącenie „Chcesz takie filmy? BIO” i strona w scenerii (uwagi użytkownika, 05.12.2026)
+- Każdy nowy film ma w środku szybkie wtrącenie: mały żółty pasek u góry „🎬 Chcesz takie filmy? BIO ↑” (ok. 1,8 s, wjazd z whoosh). **Nie zatrzymuje akcji** – historia i lektor lecą dalej.
+- Na razie **bez lektora** (sama ikonka/pasek). Kwestia lektora tylko, gdy użytkownik o nią poprosi.
+- Robi to silnik (`bioPlug` w `film/engine.js`) automatycznie w ok. 45% filmu. `EP.bioAt` = czas w starej osi, `EP.bioY` = wysokość, `EP.bio = false` wyłącza (np. reklamy sklepu).
+- **Przemycaj naszą stronę w scenerii:** gdy w scenie jest telefon, laptop albo telewizor, na ekranie pokaż `siteScreen(c, x, y, w, h)` z `film/lib.js` (protokolocaleni.online, Warsztat Grozy, przycisk KUP; cena sama zmienia się po 24.12). Subtelnie, nie zamiast fabuły.
 - Przy sprawdzaniu kadrów upewnij się, że pasek nie zasłania twarzy, napisów ani ważnego rekwizytu.

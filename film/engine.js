@@ -66,16 +66,15 @@ const CAPS = (() => { const out = []; for (const L of (window.LINES || [])) { co
   chunks.forEach((ch, i) => { const d = L.dur * (ch.join(' ').length + 2) / tot; out.push({ a: tt, b: tt + d + (i === chunks.length - 1 ? .25 : 0), words: ch, q, who: L.who, first: i === 0, last: i === chunks.length - 1 }); tt += d; }); }
   return out; })();
 // ---------- wtrącenie „Chcesz robić takie filmy? Sprawdź BIO” (domyślnie w ok. 45% filmu; EP.bio = false wyłącza, EP.bioAt = czas w starej osi) ----------
-const BIO_RAW = EPC.bioAt ?? +(S[S.length - 1].oEnd * .45).toFixed(2), BIO_T = G(BIO_RAW), BIO_D = 2.6;
+const BIO_RAW = EPC.bioAt ?? +(S[S.length - 1].oEnd * .45).toFixed(2), BIO_T = G(BIO_RAW), BIO_D = 1.8;
 function bioPlug(c, t) { const lt = t - BIO_T; if (lt < 0 || lt > BIO_D) return;
-  const inP = eout(clamp(lt / .18)), outP = clamp((lt - (BIO_D - .2)) / .2), x = (1 - inP) * -1100 + outP * 1100, y = EPC.bioY ?? 300;
+  const inP = eout(clamp(lt / .14)), outP = clamp((lt - (BIO_D - .16)) / .16), x = (1 - inP) * -1000 + outP * 1000, y = EPC.bioY ?? 270;
   c.save(); c.translate(x, 0);
-  c.strokeStyle = 'rgba(255,230,0,.55)'; c.lineWidth = 6; for (let k = 0; k < 5; k++) { const ly = y - 40 + k * 22, len = 80 + (k % 2) * 60; c.beginPath(); c.moveTo(40 - len - (lt * 900) % 60, ly); c.lineTo(40 - 10, ly); c.stroke(); }
-  c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 24; fillRR(c, 60, y - 62, 860, 124, 28, '#FFE600'); c.shadowColor = 'transparent';
-  fillRR(c, 76, y - 46, 92, 92, 22, '#14161B'); txt(c, '🎬', 122, y + 2, 50, '#FFFFFF', 900);
-  txt(c, 'Chcesz robić takie filmy?', 194, y - 16, 40, '#14161B', 900, 'left');
-  txt(c, 'Sprawdź BIO', 194, y + 32, 40, '#D7263D', 900, 'left');
-  const b = Math.sin(lt * 14) * 8; c.fillStyle = '#14161B'; c.beginPath(); c.moveTo(860, y - 44 + b); c.lineTo(830, y - 14 + b); c.lineTo(848, y - 14 + b); c.lineTo(848, y + 26 + b); c.lineTo(872, y + 26 + b); c.lineTo(872, y - 14 + b); c.lineTo(890, y - 14 + b); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,230,0,.5)'; c.lineWidth = 5; for (let k = 0; k < 3; k++) { const ly = y - 18 + k * 18; c.beginPath(); c.moveTo(20 - 60 - (lt * 900) % 40, ly); c.lineTo(52, ly); c.stroke(); }
+  c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 18; fillRR(c, 64, y - 40, 690, 80, 40, '#FFE600'); c.shadowColor = 'transparent';
+  circ(c, 106, y, 30, '#14161B'); txt(c, '🎬', 106, y + 2, 32, '#FFFFFF', 900);
+  txt(c, 'Chcesz takie filmy?', 150, y + 2, 32, '#14161B', 900, 'left'); txt(c, 'BIO', 590, y + 2, 34, '#D7263D', 900, 'left');
+  const b = Math.sin(lt * 16) * 5; c.fillStyle = '#D7263D'; c.beginPath(); c.moveTo(712, y - 22 + b); c.lineTo(692, y + b); c.lineTo(704, y + b); c.lineTo(704, y + 22 + b); c.lineTo(720, y + 22 + b); c.lineTo(720, y + b); c.lineTo(732, y + b); c.closePath(); c.fill();
   c.restore(); }
 function captions(c, t) { const C = CAPS.filter(x => t >= x.a && t < x.b).pop(); if (!C) return;
   const hl = (EPC.hl || []).map(w => w.toLowerCase()); const norm = w => w.toLowerCase().replace(/[^a-ząćęłńóśźż0-9]/g, '');

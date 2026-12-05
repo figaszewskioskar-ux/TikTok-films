@@ -833,3 +833,12 @@ function joltFlash(c, lt, times) {
 }
 // szybkie przejścia: najazd kamery w scenie (push) i błysk/szarpnięcie na cięciu
 function push(z0 = 1, z1 = 1.08, dur = 3, x = 0, y = 0) { return (lt) => { const k = clamp(lt / dur); const e = k * k * (3 - 2 * k); const kick = lt < .18 ? (1 - lt / .18) : 0; return { z: z0 + (z1 - z0) * e + kick * .06, x: x * e + Math.sin(lt * 90) * kick * 14, y: y * e }; }; }
+// ekran z naszą stroną (do przemycenia w scenerii: telefon, laptop, telewizor). Rysuje w prostokącie x,y,w,h.
+function siteScreen(c, x, y, w, h, lt = 0) { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); const k = w / 400;
+  c.fillStyle = '#0B0C10'; c.fillRect(x, y, w, h);
+  c.fillStyle = '#FFE600'; c.fillRect(x, y, w, 22 * k); const xm = Date.now() < Date.parse('2026-12-25T00:00:00+01:00'), pr = xm ? '99 zł' : '200 zł'; txt(c, xm ? '🎄 99 zł do 24.12' : 'Warsztat Grozy · link w bio', x + w / 2, y + 12 * k, 12 * k, '#14161B', 900);
+  fillRR(c, x + 10 * k, y + 30 * k, w - 20 * k, 22 * k, 11 * k, '#1E2028'); txt(c, '🔒 protokolocaleni.online', x + w / 2, y + 42 * k, 12 * k, '#C9CDD2', 800);
+  txt(c, 'WARSZTAT', x + w / 2, y + 90 * k, 34 * k, '#FFFFFF', 900); txt(c, 'GROZY', x + w / 2, y + 126 * k, 34 * k, '#D7263D', 900);
+  txt(c, 'zrób swój horror z AI', x + w / 2, y + 156 * k, 14 * k, '#C9CDD2', 700);
+  fillRR(c, x + w / 2 - 80 * k, y + 176 * k, 160 * k, 34 * k, 17 * k, '#FFE600'); txt(c, 'KUP · ' + pr, x + w / 2, y + 194 * k, 15 * k, '#14161B', 900);
+  c.restore(); }
