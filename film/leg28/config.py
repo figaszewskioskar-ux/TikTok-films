@@ -11,7 +11,7 @@ VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=
 VGAIN = {'on': 2.3, 'falsz': 1.4}
 TEMPO = {'lektor': 1.08}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = 118
 SQUEEZE = 0.75
 SCENES = [('karta', 0, 4.6), ('babcia', 4.6, 9.4), ('kuba0', 9.4, 12.0), ('wioska', 12.0, 16.0), ('poddasze', 16.0, 20.2), ('dzwonki', 20.2, 23.8),
