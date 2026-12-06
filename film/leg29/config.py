@@ -1,67 +1,73 @@
-"""LEGENDY GROZY · KRAMPUS — chata babci pod Tatrami, noc przed Mikołajkami: izba z piecem kaflowym, poddasze, sień, wioska z kapliczką. Złoczyńca: Krampus (własny wygląd)."""
+"""LEGENDY GROZY · BORUTA — zamek w Łęczycy, lochy, Łódź zimą (Piotrkowska, tramwaj, kamienica, podwórko-studnia). Złoczyńca: Boruta (własny wygląd)."""
+import os, re
 VOICE = 'eodmrbuYw8DsHyDR5b6f'  # Victor
 MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.4, 'similarity_boost': 0.85}
 V3 = {'stability': 0.5, 'similarity_boost': 0.8}
-VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'babcia': ('6qkrzTbAj75WW5U8X5mB', 'eleven_v3', V3),
-          'falsz': ('6qkrzTbAj75WW5U8X5mB', 'eleven_v3', V3), 'on': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3)}
+VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3),
+          'tata': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3), 'prz': ('eodmrbuYw8DsHyDR5b6f', 'eleven_v3', V3), 'bor': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3)}
 VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08',
-           'falsz': 'asetrate=48000*0.94,aresample=48000,atempo=1.04,lowpass=f=2600,highpass=f=200,aecho=0.6:0.5:90:0.3',
-           'on': 'asetrate=48000*0.86,aresample=48000,atempo=1.1,highpass=f=90,acompressor=threshold=-24dB:ratio=3,aecho=0.6:0.4:60:0.22'}
-VGAIN = {'on': 2.3, 'falsz': 1.4}
+           'bor': 'asetrate=48000*0.86,aresample=48000,atempo=1.1,highpass=f=90,acompressor=threshold=-24dB:ratio=3,aecho=0.6:0.4:60:0.22'}
+VGAIN = {'bor': 2.3}
 TEMPO = {'lektor': 1.08}
 MAXK = 1.6
-PREVIEW_NO_VOICE = False
-TARGET = 118
-SQUEEZE = 0.75
-SCENES = [('karta', 0, 4.6), ('babcia', 4.6, 9.4), ('kuba0', 9.4, 12.0), ('wioska', 12.0, 16.0), ('poddasze', 16.0, 20.2), ('dzwonki', 20.2, 23.8),
-          ('las', 23.8, 27.4), ('kapliczka', 27.4, 30.8), ('schody', 30.8, 34.0), ('sien', 34.0, 37.6), ('glos', 37.6, 42.4), ('split', 42.4, 46.0),
-          ('szybka', 46.0, 50.0), ('klamka', 50.0, 52.8), ('ucieczka', 52.8, 56.0), ('dach', 56.0, 59.4), ('okno', 59.4, 64.2), ('szept', 64.2, 67.4),
-          ('cisza', 67.4, 70.0), ('rano', 70.0, 72.8), ('babcia2', 72.8, 76.0), ('slady', 76.0, 81.4), ('but', 81.4, 85.6), ('zwrot', 85.6, 91.2),
-          ('ciemnosc', 91.2, 93.6), ('epilog', 93.6, 99.6), ('end', 99.6, 104.6)]
+PREVIEW_NO_VOICE = True
+TARGET = None
+SQUEEZE = 1.0
+_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
+SCENES, _t = [], 0.0
+for _n, _d in re.findall(r"\['(\w+)', ([\d.]+)\]", re.search(r'const SCN = \[(.*?)\];', _src, re.S).group(1)):
+    SCENES.append((_n, round(_t, 2), round(_t + float(_d), 2))); _t += float(_d)
+ST = {n: a for n, a, b in SCENES}
+END = SCENES[-1][2]
+T = lambda n, d=0: round(ST[n] + d, 2)
+# narracja (nagrywamy dopiero po akceptacji obrazu)
 SEG = [
-    ['karta', 0.15, '[tense] To jest Krampus.'],
-    ['karta', 1.6, '[whispering] Mówi się, że w noc przed Mikołajkami chodzi od domu do domu. I zabiera niegrzeczne dzieci.'],
-    ['babcia', 0.15, 'Kuba, jak w nocy usłyszysz dzwonki, nie wyglądaj przez okno. I nikomu nie otwieraj.', 'babcia'],
-    ['kuba0', 0.15, '[laughing] Babciu, to bajka dla małych dzieci.', 'kuba'],
-    ['wioska', 0.15, 'Na Mikołajki pojechałem do babci. Do małej wioski pod Tatrami.'],
-    ['poddasze', 0.15, '[whispering] W nocy nie mogłem zasnąć. Buty zostawiłem na parapecie. Na prezent.'],
-    ['dzwonki', 0.15, '[tense] Wtedy usłyszałem dzwonki. Daleko. Od strony lasu.'],
-    ['las', 0.15, '[tense, slow] Na skraju lasu coś stało. Wysokie. Z rogami.'],
-    ['kapliczka', 0.15, '[whispering] Mrugnąłem. I było już przy kapliczce. Bliżej.'],
-    ['schody', 0.15, '[tense] Na dole ktoś zapukał. Trzy razy.'],
-    ['sien', 0.15, '[whispering] Zszedłem do sieni. Babcia mówiła, żeby nie otwierać.'],
-    ['glos', 0.3, 'Kuba, otwórz. To ja, babcia. Zamknęłam się na dworze.', 'falsz'],
-    ['split', 0.15, '[whispering] Ale babcia spała na górze. Słyszałem, jak chrapie.'],
-    ['szybka', 0.15, '[tense, slow] Przez szybkę zobaczyłem worek. Wielki. I coś się w nim ruszało.'],
-    ['klamka', 0.15, '[whispering] Klamka zaczęła się powoli ruszać.'],
-    ['ucieczka', 0.15, '[urgent] Uciekłem na górę i schowałem się pod pierzyną.'],
-    ['dach', 0.15, '[whispering] Dzwonki były teraz nad moją głową. Na dachu.'],
-    ['okno', 0.15, '[tense, slow] Spojrzałem w okno. Z dachu, do góry nogami, patrzyła na mnie twarz z rogami.'],
-    ['szept', 0.5, '[whispering, eerie] Byłeś niegrzeczny, Kuba.', 'on'],
-    ['cisza', 0.15, '[whispering] Nie ruszałem się do rana.'],
-    ['rano', 0.15, 'Rano babcia smażyła racuchy.'],
-    ['babcia2', 0.15, 'Kuba, czemu w nocy otworzyłeś drzwi?', 'babcia'],
-    ['slady', 0.15, '[tense, slow] W sieni leżał śnieg. A po schodach, prosto do mojego pokoju, szły ślady kopyt.'],
-    ['but', 0.15, '[whispering] W moim bucie nie było prezentu. Była rózga. I mały, czarny dzwonek.'],
-    ['zwrot', 0.3, '[whispering, tense] Dzwonek zadzwonił sam. A spod mojego łóżka… odpowiedział drugi.'],
-    ['epilog', 0.15, 'Mówi się, że Krampus nie odchodzi po Mikołajkach. Zostawia dzwonek niegrzecznym dzieciom. A gdy zadzwoni sam… jest już w domu.'],
-    ['end', 0.3, '[whispering, eerie] Słyszysz dzwonki?', 'on'],
+    ['karta', 0.15, '[tense] To jest Boruta.'],
+    ['karta', 1.5, '[whispering] Najsłynniejszy polski diabeł. Mówi się, że mieszka w lochach zamku w Łęczycy i pilnuje skarbu.'],
+    ['zamek', 0.15, 'Przed Mikołajkami pojechaliśmy z klasą na wycieczkę. Do zamku w Łęczycy, czterdzieści kilometrów od Łodzi.'],
+    ['przewodnik', 0.3, 'Niczego tu nie dotykajcie!', 'prz'],
+    ['lochy', 0.15, '[whispering] Zeszliśmy do lochów. Zimno, ciemno, czerwona cegła.'],
+    ['szczelina', 0.15, '[whispering] W szczelinie muru coś błyszczało. Stara, złota moneta.'],
+    ['kieszen', 0.15, '[whispering] Nikt nie patrzył. Schowałem ją do kieszeni.'],
+    ['cien', 0.3, '[tense, slow] A wtedy w ciemności ktoś się zaśmiał.'],
+    ['piotrkowska', 0.15, 'Wieczorem wracałem tramwajem przez Piotrkowską. Wszędzie świąteczne światełka.'],
+    ['tramwaj', 0.15, '[tense] Naprzeciwko mnie stanął elegancki pan. W staroświeckim stroju. Z piórem przy czapce.'],
+    ['odbicie', 0.15, '[whispering, tense] Spojrzałem w szybę. Jego odbicie miało rogi.'],
+    ['pusto', 0.15, '[whispering] Mrugnąłem. Nikogo nie było. Tylko sadza. I ślady kopyt.'],
+    ['kamienica', 0.15, 'Mieszkamy w starej kamienicy na Księżym Młynie.'],
+    ['salon', 0.15, 'W domu było ciepło. Ubieraliśmy choinkę.', ],
+    ['moneta', 0.15, '[whispering] Wyjąłem monetę z kieszeni. Była gorąca.'],
+    ['lodowka', 0.15, '[tense, slow] Na moim liście do Mikołaja ktoś dopisał: Dukat za duszę. Umowa stoi.'],
+    ['noc', 0.15, '[whispering] W nocy nie mogłem zasnąć.'],
+    ['podworko', 0.15, '[tense] Na podwórku gasły okna. Jedno po drugim. A pod latarnią ktoś stał.'],
+    ['klatka', 0.15, '[whispering, tense] Potem usłyszałem kopyta. Na schodach. Coraz bliżej.'],
+    ['drzwi', 1.8, '[whispering, eerie] Kuba… oddaj, co moje.', 'bor'],
+    ['okno', 0.15, '[urgent] Otworzyłem okno i wyrzuciłem monetę w śnieg.'],
+    ['cisza', 0.15, '[whispering] Zrobiło się cicho.'],
+    ['rano', 0.15, 'Rano były Mikołajki. Mama dała mi prezent. Od Mikołaja.'],
+    ['prezent', 0.15, '[tense, slow] W środku leżała ta sama moneta. I kartka: Odsetki odbiorę w Wigilię.'],
+    ['zwrot', 0.3, '[whispering, tense] W bombce na choince zobaczyłem odbicie pokoju. Za mną ktoś stał.'],
+    ['epilog', 0.15, 'Mówi się, że Boruta wciąż pilnuje skarbu w lochach zamku w Łęczycy. A kto weźmie choć jedną monetę… zostaje jego dłużnikiem.'],
+    ['end', 0.6, '[whispering, eerie] Oddaj, co moje.', 'bor'],
 ]
-SKIP = ['tik']
+SKIP = []
+_A, _B = T('piotrkowska'), T('noc')
 AUDIO = dict(
-    bed=([0, 104.6], [-34, -34]),
-    loops={'groza': ([0, .2, 12.0, 20.2, 34.0, 46.0, 56.0, 67.4, 70.0, 81.4, 91.2, 104.6], [-60, -10, -26, -14, -10, -6, -4, -20, -30, -8, -16, -40]),
-           'tension': ([0, 12.0, 20.2, 37.6, 50.0, 59.4, 67.4, 70.0, 85.6, 91.2, 104.6], [-18, -26, -14, -10, -6, -4, -10, -26, -5, -24, -40]),
-           'drone': ([0, 16.0, 34.0, 50.0, 59.4, 70.0, 85.6, 99.6], [-40, -24, -12, -6, -4, -30, -6, -30]),
-           'wind': ([0, 12.0, 16.0, 70.0, 76.0, 81.4, 104.6], [-40, -16, -30, -40, -18, -40, -60]),
-           'roomtone': ([0, 104.6], [-34, -34])},
-    heartbeat=([0, 46.0, 52.8, 59.4, 70.0, 85.6, 91.2, 104.6], [-90, -12, -6, -4, -90, -8, -90, -90]),
+    bed=([0, END], [-34, -34]),
+    loops={'groza': ([0, .2, T('zamek'), T('lochy'), T('cien'), _A, T('odbicie'), T('salon'), T('lodowka'), _B, T('drzwi'), T('cisza'), T('rano'), T('zwrot'), T('ciemnosc'), END], [-60, -10, -24, -14, -8, -24, -10, -30, -14, -12, -6, -30, -28, -6, -30, -40]),
+           'tension': ([0, T('zamek'), T('lochy'), T('cien'), _A, T('odbicie'), T('salon'), T('lodowka'), _B, T('podworko'), T('drzwi'), T('cisza'), T('rano'), T('prezent'), T('zwrot', 3), T('ciemnosc'), END],
+                       [-18, -22, -16, -9, -22, -10, -28, -14, -14, -9, -6, -24, -26, -12, -5, -24, -40]),
+           'drone': ([0, T('lochy'), T('cien'), _A, T('lodowka'), _B, T('drzwi'), T('rano'), T('zwrot'), T('end')], [-40, -22, -10, -30, -16, -12, -5, -34, -6, -30]),
+           'wind': ([0, T('zamek'), T('lochy'), _A, T('salon'), T('okno'), T('cisza'), END], [-40, -16, -30, -24, -40, -14, -40, -60]),
+           'roomtone': ([0, END], [-34, -34])},
+    heartbeat=([0, T('lodowka'), T('klatka'), T('drzwi'), T('cisza'), T('rano'), T('zwrot'), T('ciemnosc'), END], [-90, -14, -8, -4, -6, -90, -8, -90, -90]),
 )
-REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -3)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -6)], 'steps': [('stairs', -6)], 'stepsup': [('stairsup', -5)],
-           'bells': [('bells', -5)], 'bellsq': [('bells', -19)], 'bell': [('bell1', -3)], 'bell2': [('bell1', -7)], 'chain': [('chain', -5)], 'knock': [('knock', -2)], 'handle': [('handle', -4)],
-           'ceiling': [('ceiling', -4)], 'creak': [('creak', -5)], 'wind': [('wind', -8)]}
-EXTRA = [(0.1, 'hit_low', -4), (4.6, 'hit_low', -9), (12.0, 'hit_low', -6), (20.2, 'hit_low', -3), (23.8, 'hit_low', -2), (28.3, 'hit_low', 0), (28.3, 'sting', -4),
-         (30.8, 'hit_low', -5), (34.0, 'hit_low', -3), (37.6, 'hit_low', -2), (42.4, 'hit_low', -3), (46.0, 'hit_low', -1), (50.0, 'hit_low', -2), (56.0, 'hit_low', -3),
-         (59.4, 'hit_low', -2), (61.2, 'hit_low', 0), (61.2, 'sting', -3), (64.7, 'hit_low', 0), (67.4, 'hit_low', -4), (72.8, 'hit_low', -6), (76.0, 'hit_low', -2),
-         (81.4, 'hit_low', -3), (86.5, 'riser', -5), (90.5, 'hit_low', 0), (90.5, 'sting', 0), (91.25, 'hit_low', 0), (99.6, 'hit_low', -2)]
+REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -4)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -6)], 'steps': [('stairs', -6)], 'wind': [('wind', -8)],
+           'coin': [('keys', -8)], 'laugh': [('breath', -4)], 'tram': [('elev_doors', -16)], 'syk': [('syk', -8)], 'pisze': [('scrape', -10)], 'click': [('tap', -6)],
+           'hoof': [('knock', -10)], 'knock': [('knock', -2)], 'window': [('creak', -5)], 'paper': [('paper', -5)]}
+_H = [n for n, a, b in SCENES]
+EXTRA = [(0.1, 'hit_low', -4)] + [(T(n), 'hit_low', -8) for n in _H[1:] if n not in ('ciemnosc', 'epilog', 'end', 'cisza')]
+EXTRA += [(T('cien', 1.8), 'hit_low', -1), (T('cien', 1.8), 'sting', -4), (T('odbicie', 1.6), 'hit_low', -1), (T('lodowka', 3.4), 'sting', -5), (T('podworko', 2.8), 'hit_low', 0),
+          (T('wizjer', .3), 'hit_low', 0), (T('wizjer', .3), 'sting', -3), (T('prezent', 1.9), 'hit_low', -2), (T('zwrot', .6), 'riser', -5), (T('zwrot', 4.6), 'hit_low', 0), (T('zwrot', 4.6), 'sting', 0),
+          (T('ciemnosc', .05), 'hit_low', 0), (T('end'), 'hit_low', -3)]

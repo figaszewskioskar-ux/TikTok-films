@@ -1,8 +1,8 @@
-// LEGENDY GROZY · KRAMPUS — chata babci pod Tatrami: izba z piecem kaflowym, poddasze, sień, wioska z kapliczką. Złoczyńca: Krampus (własny wygląd).
+// LEGENDY GROZY · BORUTA — zamek w Łęczycy, lochy, Łódź zimą (Piotrkowska, tramwaj, kamienica, podwórko-studnia). Złoczyńca: Boruta (własny wygląd).
 window.EP = {
   badge: '', loop: false, vignette: 1.0,
   hud: 'none', captions: true, cut: 'flash', capY: 1600,
-  hl: ['krampus', 'krampusa', 'dzwonki', 'dzwonek', 'babcia', 'babci', 'kuba', 'rogami', 'worek', 'kopyt', 'drzwi', 'okno', 'niegrzeczny', 'niegrzeczne', 'rózga', 'łóżka'],
+  hl: ['boruta', 'boruty', 'dukat', 'moneta', 'monetę', 'łęczycy', 'łódź', 'lochach', 'kuba', 'kopyt', 'drzwi', 'okno', 'umowa', 'duszę', 'wigilię', 'skarb'],
   hideHud: () => true,
   cues(add) { },
 };
@@ -3454,41 +3454,6 @@ function kartaKramp(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); co
 // fale dźwięku dzwonków
 function bellWaves(c, lt, x, y, a = 1) { c.save(); c.strokeStyle = `rgba(255,214,120,${.7 * a})`; c.lineWidth = 5; for (let k = 0; k < 3; k++) { const p = (lt * 1.2 + k / 3) % 1; c.globalAlpha = 1 - p; c.beginPath(); c.arc(x, y, 30 + p * 140, -1.2, 1.2); c.stroke(); c.beginPath(); c.arc(x, y, 30 + p * 140, 1.94, 4.34); c.stroke(); } c.restore(); txt(c, '♪', x + Math.sin(lt * 4) * 20, y - 60 - (lt * 40) % 80, 44, `rgba(255,214,120,${a})`, 900); }
 
-// ===================== KRAMPUS: sceny =====================
-const BABCIA = { kind: 'babcia' }, KUBAH = { kind: 'kuba', home: true };
-const TSK = {'karta':{start:0,end:4.6},'babcia':{start:4.6,end:9.4},'kuba0':{start:9.4,end:12.0},'wioska':{start:12.0,end:16.0},'poddasze':{start:16.0,end:20.2},'dzwonki':{start:20.2,end:23.8},'las':{start:23.8,end:27.4},'kapliczka':{start:27.4,end:30.8},'schody':{start:30.8,end:34.0},'sien':{start:34.0,end:37.6},'glos':{start:37.6,end:42.4},'split':{start:42.4,end:46.0},'szybka':{start:46.0,end:50.0},'klamka':{start:50.0,end:52.8},'ucieczka':{start:52.8,end:56.0},'dach':{start:56.0,end:59.4},'okno':{start:59.4,end:64.2},'szept':{start:64.2,end:67.4},'cisza':{start:67.4,end:70.0},'rano':{start:70.0,end:72.8},'babcia2':{start:72.8,end:76.0},'slady':{start:76.0,end:81.4},'but':{start:81.4,end:85.6},'zwrot':{start:85.6,end:91.2},'ciemnosc':{start:91.2,end:93.6},'epilog':{start:93.6,end:99.6},'end':{start:99.6,end:104.6}};
-let _lt = 0; const SC = (name, o) => { const d = o.draw; if (d) o.draw = (c, lt) => { _lt = lt; d(c, lt); }; return scene(Object.assign({ name }, TSK[name], o)); };
-const WIN_LAS = (fig, fig2) => (cc, l) => { cc.save(); cc.translate(PWX, PWY); cc.scale(PWW / W, PWW / W); cc.translate(-(540 - W / 2 + 0), -760); wioska(cc, l, { fig, fig2 }); cc.restore(); };
-SC('karta', { draw(c, lt) { kartaKramp(c, lt); } });
-SC('babcia', { cam: P(1.08, 4.8), draw(c, lt) { toonClose(c, lt, 'babcia', 'neutral', Object.assign({}, BABCIA, { talk: true, look: 1, bg: '#3A2414', scene: (cc, l) => izba(cc, l, { time: '9:05' }), n: .25 })); } });
-SC('kuba0', { cam: P(1.1, 2.6), draw(c, lt) { toonClose(c, lt, 'kuba', 'smile', Object.assign({ talk: true, look: -1, arms: 'phone', bg: '#3A2414', scene: (cc, l) => izba(cc, l, { time: '9:06' }), n: .25 }, KUBAH)); } });
-SC('wioska', { cam: (lt) => ({ z: 1.02 + lt * .03 }), draw(c, lt) { wioska(c, lt, {}); }, post(c, lt) { band(c, lt, '5 GRUDNIA · NOC PRZED MIKOŁAJKAMI', .3, 300, '#14161D'); } });
-SC('poddasze', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { poddasze(c, lt, { kuba: { expr: 'neutral', look: -1 } }); }, post(c, lt) { if (lt > 1.6) target(c, lt, PWX + 115, PWY + PWH - 30, 240, 110, 'BUTY NA PREZENT', 1.6); } });
-SC('dzwonki', { draw(c, lt) { const e = eout(clamp(lt / 2.4)); shot(c, 540 + (PWX + PWW / 2 - 540) * e, 960 + (PWY + PWH / 2 - 960) * e, 1 + e * 1.6, (cc) => poddasze(cc, lt, { kuba: { expr: 'fear', look: -1 } })); bellWaves(c, lt, 540, 640, clamp((lt - .6) / .5)); }, post(c, lt) { band(c, lt, '02:47', .2, 300, '#14161D'); } });
-SC('las', { cam: (lt) => ({ z: 1.0 + lt * .05 }), draw(c, lt) { shot(c, 620, 1000, 2.2 + lt * .1, (cc) => wioska(cc, lt, { fig: { x: 620, y: 1050, s: .075, head: { open: .3, tongue: 0 } } })); c.fillStyle = 'rgba(0,0,0,0)'; }, post(c, lt) { if (lt > 1.2) target(c, lt, 540, 880, 220, 320, 'COŚ STOI', 1.2); } });
-SC('kapliczka', { draw(c, lt) { const z = 2.2 + clamp(lt / 1.2) * .6; shot(c, 520, 1150, z, (cc) => wioska(cc, lt, { fig2: lt > .9 ? { x: 470, y: 1310, s: .13, head: { open: .5, tongue: .6 } } : null })); }, post(c, lt) { joltFlash(c, lt, [.9]); if (lt > 1.3) target(c, lt, 420, 980, 300, 480, 'BLIŻEJ', 1.3); } });
-SC('schody', { draw(c, lt) { schody(c, lt, { p: lt / 3.2 }); } });
-SC('sien', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { sien(c, lt, { knock: lt < 1.5 ? clamp(1 - Math.abs(((lt * 2) % 1) - .2) * 3) : 0 }); toon(c, 900, 1520, .5, { kind: 'kuba', home: true, t: lt, expr: 'fear', look: -1 }); } });
-SC('glos', { cam: (lt) => ({ z: 1.05 + lt * .05, y: -80 }), draw(c, lt) { sien(c, lt, { out: (cc, l) => outsideK(cc, l, .55), feet: true }); }, post(c, lt) { if (lt > .8) target(c, lt, 540, 560, 230, 230, 'TO NIE BABCIA', .8); } });
-SC('split', { draw(c, lt) { c.save(); c.beginPath(); c.rect(0, 0, W, 958); c.clip(); c.translate(0, -480); shot(c, 820, 1180, 1.4, (cc) => { poddasze(cc, lt, { kuba: false, dark: .35 }); cc.save(); cc.translate(840, 1150); cc.scale(.36, .36); toonHead(cc, { kind: 'babcia', expr: 'neutral', eyes: 'closed', t: lt }, toonPal({ kind: 'babcia' })); cc.restore(); }); const zp = (lt * .6) % 1; c.globalAlpha = 1 - zp; txt(c, 'Z z z', 700 + zp * 60, 760 - zp * 100, 54, '#E8E4DA', 900); c.globalAlpha = 1; c.restore();
-  c.save(); c.beginPath(); c.rect(0, 962, W, 958); c.clip(); c.translate(0, 481); shot(c, 560, 800, 1.0, (cc) => sien(cc, lt, { out: (c2, l) => outsideK(c2, l, .55) })); c.restore(); fillRR(c, 0, 954, W, 12, 0, '#FFFFFF'); }, post(c, lt) { band(c, lt, 'BABCIA ŚPI NA GÓRZE', .3, 320, '#14161D'); } });
-SC('szybka', { draw(c, lt) { shot(c, DSX + DSW / 2, DSY + DSH / 2, 3.6 + lt * .08, (cc) => sien(cc, lt, { out: (c2, l) => outsideK(c2, l, 1, { sack: true }) })); }, post(c, lt) { if (lt > 1.4) target(c, lt, 700, 1060, 300, 300, 'COŚ SIĘ RUSZA', 1.4); } });
-SC('klamka', { draw(c, lt) { shot(c, 640, 960, 2.2, (cc) => sien(cc, lt, { handle: clamp((lt - .4) / 1.8), chain: clamp((lt - 1.4) / 1) })); }, post(c, lt) { if (lt > .6) target(c, lt, 470, 960, 440, 320, 'KLAMKA', .6); } });
-SC('ucieczka', { draw(c, lt) { schody(c, lt, { p: 1 - lt / 2.6, up: true }); } });
-SC('dach', { draw(c, lt) { shot(c, 540, 700, 1.25, (cc) => poddasze(cc, lt, { kuba: { expr: 'fear', look: 0, hide: .6 }, dust: 1, shake: .6 })); bellWaves(c, lt, 540, 330, 1); } });
-SC('okno', { draw(c, lt) { oknoClose(c, lt, { hang: clamp((lt - .5) / 1.6) }); }, post(c, lt) { if (lt > 2.4) target(c, lt, 560, 760, 420, 420, 'DO GÓRY NOGAMI', 2.4); } });
-SC('szept', { cam: (lt) => ({ z: 1.0 + lt * .06 }), draw(c, lt) { shot(c, 560, 700, 1.7, (cc) => oknoClose(cc, lt, { hang: 1, open: .9, tongue: 1, fog: .08 + .1 * Math.sin(lt * 2) })); }, post(c, lt) { joltFlash(c, lt, [.5]); } });
-SC('cisza', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); const p = .5 + .5 * Math.sin(lt * 7); c.save(); c.globalAlpha = .25 * p; txt(c, '♥', 540, 960, 90, '#8A1A20', 900); c.restore(); } });
-SC('rano', { cam: (lt) => ({ z: 1.0 + lt * .03 }), draw(c, lt) { izba(c, lt, { day: true, pan: true, time: '8:10', babcia: { x: 260, y: 1480, look: -1 } }); }, post(c, lt) { band(c, lt, '6 GRUDNIA · RANO', .3, 300, '#14161D'); } });
-SC('babcia2', { cam: P(1.08, 3.2), draw(c, lt) { toonClose(c, lt, 'babcia', 'fear', Object.assign({}, BABCIA, { talk: true, look: -1, bg: '#C8B090', scene: (cc, l) => izba(cc, l, { day: true, pan: true, time: '8:12' }), n: .05 })); } });
-SC('slady', { draw(c, lt) { if (lt < 2.6) { planks(c, 0, 1300, W, 620, '#6A4428'); c.save(); c.translate(0, -240); sien(c, lt, { day: true, open: 1, prints: true }); c.restore(); } else { schody(c, lt, { day: true, prints: true }); } }, post(c, lt) { if (lt > .8 && lt < 2.6) target(c, lt, 660, 1270, 380, 220, 'KOPYTA', .8); if (lt > 3.2) target(c, lt, 700, 700, 380, 400, 'DO MOJEGO POKOJU', 3.2); } });
-SC('but', { cam: (lt) => ({ z: 1.0 + lt * .04 }), draw(c, lt) { butClose(c, lt, {}); }, post(c, lt) { if (lt > 1.0) target(c, lt, 470, 820, 260, 420, 'RÓZGA', 1.0); if (lt > 2.4) target(c, lt, 720, 1190, 200, 200, 'DZWONEK', 2.4); } });
-SC('zwrot', { draw(c, lt) { const e = clamp((lt - 2.2) / 2.4); shot(c, 540 + 160 * e, 1300 + 140 * e, 1.2 + e * 1.0, (cc) => poddasze(cc, lt, { day: true, kuba: false, bell: lt > .4 ? 1 : 0, bell2: clamp((lt - 2.0) / .4), hand: clamp((lt - 3.6) / 1.4) })); c.fillStyle = `rgba(0,0,0,${.25 + e * .3})`; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [4.9]); } });
-SC('ciemnosc', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
-SC('epilog', { draw(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; fillRR(c, 110, 600, 860, 700, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 5; rr(c, 110, 600, 860, 700, 20); c.stroke(); txt(c, 'Mówi się, że…', 540, 700, 54, '#E8B13A', 900); ['Krampus nie odchodzi', 'po Mikołajkach.', 'Zostawia dzwonek', 'niegrzecznym dzieciom.', 'A gdy zadzwoni sam…', 'jest już w domu.'].forEach((l, i) => txt(c, l, 540, 800 + i * 74, 44, i > 3 ? '#FFD27A' : '#FFFFFF', 800)); c.restore(); } });
-SC('end', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (lt < 2.8) { const a = clamp(lt / .6) * clamp((2.8 - lt) / .4); c.save(); c.globalAlpha = a; c.translate(540, 980); c.scale(2.4 + lt * .2, 2.4 + lt * .2); krampusHead(c, lt, { open: .8, tongue: 1, glow: 1 }); c.restore(); NIGHT(c, .5, 540, 900, 620); } if (lt > 2.8) { const p = eout(clamp((lt - 2.8) / .5)); c.save(); c.globalAlpha = p; txt(c, 'OBSERWUJ,', 540, 820, 80, '#FFD23F', 900); txt(c, 'ŻEBY POZNAĆ', 540, 920, 64, '#FFFFFF', 900); txt(c, 'NASTĘPNĄ LEGENDĘ', 540, 1010, 64, '#FFFFFF', 900); c.restore(); } } });
-EP.cues = (add) => { [[0.1, 'stab'], [4.6, 'hit'], [12.2, 'whoosh'], [20.6, 'bells'], [23.9, 'bells'], [28.3, 'jolt'], [28.3, 'chain'], [31.0, 'steps'], [34.1, 'knock'], [38.0, 'chain'], [46.2, 'chain'], [50.4, 'handle'], [51.4, 'chain'], [52.9, 'stepsup'], [56.1, 'ceiling'], [56.2, 'bellsq'], [59.6, 'creak'], [64.7, 'jolt'], [76.1, 'wind'], [86.0, 'bell'], [87.6, 'bell2'], [90.5, 'jolt'], [91.25, 'hit']].forEach(([t, k]) => add(t, k)); };
-
 // ================= BORUTA (własny wygląd: szlachcic-diabeł z Łęczycy) =================
 // dukat: złota moneta; s = promień/60
 function dukat(c, x, y, s = 1, t = 0, glow = 1) { c.save(); c.translate(x, y); c.scale(s, s);
@@ -3595,3 +3560,301 @@ function boruta(c, x, y, s, t, o = {}) { c.save(); c.globalAlpha = o.a ?? 1; c.t
   // głowa
   c.save(); c.translate(0, -1770 + breath * .5); c.scale(1.05, 1.05); borutaHead(c, t, Object.assign({}, o.head || {})); c.restore();
   c.restore(); }
+
+// ================= ŚWIĄTECZNE UBRANIA =================
+// o.xmas: sweter świąteczny (zygzaki, śnieżynki, renifer na piersi u Kuby), o.santa: czapka Mikołaja, o.antlers: opaska z rogami renifera
+const _toonX = toon, _toonHeadX = toonHead;
+function santaHat(c, t) { c.save(); c.translate(0, -118); const sw = Math.sin(t * 1.6) * 10;
+  c.fillStyle = '#C8202E'; c.beginPath(); c.moveTo(-150, 0); c.quadraticCurveTo(-110, -190, 40, -230); c.quadraticCurveTo(150 + sw, -230, 190 + sw, -120); c.quadraticCurveTo(110, -170, 150, 0); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.moveTo(40, -230); c.quadraticCurveTo(150 + sw, -230, 190 + sw, -120); c.quadraticCurveTo(120, -180, 60, -200); c.fill();
+  fillRR(c, -166, -30, 332, 66, 33, '#F4F1EA'); for (let k = 0; k < 14; k++) circ(c, -150 + k * 23, -30 + hash(k + 70) * 66, 6, 'rgba(210,205,195,.8)');
+  circ(c, 190 + sw, -116, 34, '#F4F1EA'); circ(c, 182 + sw, -124, 10, 'rgba(255,255,255,.9)'); c.restore(); }
+function antlers(c) { c.save(); c.translate(0, -130); c.strokeStyle = '#3A2A20'; c.lineWidth = 12; c.beginPath(); c.arc(0, 60, 160, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
+  for (const sx of [-1, 1]) { c.save(); c.translate(sx * 96, -40); c.scale(sx, 1); c.strokeStyle = '#A8743A'; c.lineCap = 'round'; c.lineWidth = 18; c.beginPath(); c.moveTo(0, 0); c.lineTo(30, -110); c.stroke(); c.lineWidth = 13; c.beginPath(); c.moveTo(14, -50); c.lineTo(60, -76); c.moveTo(24, -88); c.lineTo(-8, -130); c.stroke(); c.restore(); }
+  c.restore(); }
+toonHead = function (c, o, P) { _toonHeadX(c, o, P); if (o.antlers) antlers(c); if (o.santa) santaHat(c, o.t || 0); };
+toon = function (c, x, y, s, o = {}) { _toonX(c, x, y, s, o); if (!o.xmas) return; const kd = o.kind, t = o.t || 0, br = 1 + Math.sin(t * 2.4) * .008;
+  c.save(); c.translate(x, y); c.scale(s, s * br); if (kd === 'zosia') c.scale(.78, .78); const bob = o.walk != null ? Math.abs(Math.cos(o.walk)) * 10 : Math.sin(t * 2.2) * 3; c.translate(0, -bob);
+  const ty = -640, bw = kd === 'mama' || kd === 'zosia' || kd === 'babcia' ? 210 : 175;
+  c.beginPath(); c.moveTo(-130, ty); c.quadraticCurveTo(-178, ty + 8, -178, ty + 90); c.lineTo(-bw, -230); c.quadraticCurveTo(0, -205, bw, -230); c.lineTo(178, ty + 90); c.quadraticCurveTo(178, ty + 8, 130, ty); c.closePath(); c.save(); c.clip();
+  const wcol = '#F4F1EA'; for (const yy of [ty + 70, ty + 330]) { c.fillStyle = wcol; c.fillRect(-220, yy, 440, 12); c.beginPath(); for (let k = 0; k <= 16; k++) c.lineTo(-220 + k * 28, yy + 12 + (k % 2 ? 22 : 0)); c.lineTo(220, yy + 12); c.fill(); }
+  for (let k = 0; k < 6; k++) { const sx = -150 + k * 60, sy = ty + 400 + (k % 2) * 40; c.strokeStyle = wcol; c.lineWidth = 4; for (let a = 0; a < 3; a++) { c.beginPath(); c.moveTo(sx - 14 * Math.cos(a * 1.05), sy - 14 * Math.sin(a * 1.05)); c.lineTo(sx + 14 * Math.cos(a * 1.05), sy + 14 * Math.sin(a * 1.05)); c.stroke(); } }
+  if (o.xmas === 'renifer') { c.save(); c.translate(0, ty + 205); c.strokeStyle = '#8A5A2A'; c.lineWidth = 9; c.lineCap = 'round'; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 30, -40); c.lineTo(sx * 60, -100); c.moveTo(sx * 46, -70); c.lineTo(sx * 80, -76); c.stroke(); }
+    ell(c, 0, 0, 52, 62, '#8A5A2A'); ell(c, 0, 26, 30, 24, '#C8A070'); circ(c, -18, -12, 7, '#14161B'); circ(c, 18, -12, 7, '#14161B'); circ(c, 0, 40, 15, '#E8202E'); circ(c, -4, 36, 4, 'rgba(255,255,255,.8)'); c.restore(); }
+  else { for (let k = 0; k < 3; k++) { const tx = -90 + k * 90, tyy = ty + 230; c.fillStyle = wcol; c.beginPath(); c.moveTo(tx, tyy - 50); c.lineTo(tx + 34, tyy + 30); c.lineTo(tx - 34, tyy + 30); c.fill(); } }
+  c.restore(); c.restore(); };
+const KUBAX = { kind: 'kuba', home: true, cloth: '#C8202E', xmas: 'renifer' }, OLAX = { kind: 'zosia', cloth: '#2E7A4A', xmas: 1, antlers: true }, MAMAX = { kind: 'mama', cloth: '#7A1A2E', xmas: 1 }, TATAX = { kind: 'wujek', cloth: '#1E3A6A', xmas: 1, knit: false };
+const KUBAOUT = { kind: 'kuba', home: false, cloth: '#2E4A7A', santa: true };
+
+// ================= TŁA: ŁĘCZYCA =================
+function duskSky(c, y0, y1, o = {}) { const g = c.createLinearGradient(0, y0, 0, y1); if (o.day) { g.addColorStop(0, '#8AA6C8'); g.addColorStop(1, '#E8D8C8'); } else { g.addColorStop(0, '#0A1022'); g.addColorStop(.6, '#2A2A4A'); g.addColorStop(1, '#6A4A5A'); } c.fillStyle = g; c.fillRect(0, y0, W, y1 - y0); }
+function brickBlock(c, x, y, w, h, o = {}) { bricks(c, x, y, w, h); if (o.snowTop) { c.fillStyle = '#EEF2F8'; c.beginPath(); c.moveTo(x - 6, y + 6); for (let k = 0; k <= 10; k++) c.lineTo(x + k * w / 10, y - 8 - hash(k + x) * 10); c.lineTo(x + w + 6, y + 6); c.closePath(); c.fill(); } c.fillStyle = `rgba(10,14,30,${o.shade ?? .25})`; c.fillRect(x, y, w, h); }
+function battlements(c, x, y, w, n) { const mw = w / (n * 2 - 1); for (let k = 0; k < n; k++) { brickBlock(c, x + k * mw * 2, y - 60, mw, 64, { snowTop: 1 }); } }
+function zamek(c, lt, o = {}) { const day = o.day ?? 1; duskSky(c, 0, 1300, { day: 0 });
+  // księżyc i chmury
+  circ(c, 820, 230, 60, '#F4EEDC'); c.save(); c.globalCompositeOperation = 'lighter'; const mg = c.createRadialGradient(820, 230, 40, 820, 230, 260); mg.addColorStop(0, 'rgba(255,240,200,.25)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = mg; c.fillRect(560, 0, 520, 500); c.restore();
+  for (let k = 0; k < 4; k++) { c.fillStyle = 'rgba(40,40,70,.5)'; ell(c, (k * 330 + lt * 12) % 1400 - 160, 140 + k * 70, 220, 40, 'rgba(40,40,70,.45)'); }
+  // wieża (kwadratowa, ceglana, z hełmem)
+  brickBlock(c, 140, 420, 300, 900, { shade: .35 }); c.fillStyle = '#2A1A16'; c.beginPath(); c.moveTo(120, 430); c.lineTo(290, 250); c.lineTo(460, 430); c.closePath(); c.fill(); c.fillStyle = '#EEF2F8'; c.beginPath(); c.moveTo(150, 430); c.lineTo(290, 280); c.lineTo(310, 300); c.lineTo(190, 430); c.fill();
+  for (const [wx, wy] of [[250, 560], [250, 760], [330, 960]]) { fillRR(c, wx, wy, 44, 80, 20, '#0A0A12'); if (o.lit) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,190,90,.6)'; fillRR(c, wx + 4, wy + 8, 36, 68, 18, 'rgba(255,190,90,.55)'); c.restore(); } }
+  // mury z blankami i brama
+  brickBlock(c, 0, 900, W, 420, { shade: .3 }); battlements(c, 440, 900, 640, 6); battlements(c, -20, 900, 160, 2);
+  c.fillStyle = '#0A0806'; c.beginPath(); c.moveTo(560, 1320); c.lineTo(560, 1120); c.arc(680, 1120, 120, Math.PI, 0); c.lineTo(800, 1320); c.closePath(); c.fill();
+  c.save(); c.globalCompositeOperation = 'lighter'; const gg = c.createRadialGradient(680, 1260, 10, 680, 1260, 220); gg.addColorStop(0, 'rgba(255,170,70,.5)'); gg.addColorStop(1, 'rgba(255,120,40,0)'); c.fillStyle = gg; c.fillRect(440, 1040, 480, 300); c.restore();
+  c.strokeStyle = '#2A2420'; c.lineWidth = 8; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(580 + k * 40, 1020 + Math.abs(k - 2.5) * 16); c.lineTo(580 + k * 40, 1110); c.stroke(); }
+  // tablica
+  fillRR(c, 840, 1150, 200, 90, 6, '#1E3A2A'); txt(c, 'ZAMEK', 940, 1188, 26, '#F4F1EA', 900); txt(c, 'KRÓLEWSKI', 940, 1222, 22, '#F4F1EA', 800);
+  // śnieg, drzewa, latarnie
+  c.fillStyle = '#DDE4EE'; c.fillRect(0, 1320, W, 600); c.fillStyle = 'rgba(120,140,180,.35)'; c.beginPath(); c.moveTo(560, 1320); c.lineTo(800, 1320); c.lineTo(1000, 1920); c.lineTo(360, 1920); c.fill();
+  for (const [tx, th] of [[60, 380], [990, 420]]) { c.strokeStyle = '#1A1410'; c.lineWidth = 16; c.beginPath(); c.moveTo(tx, 1340); c.lineTo(tx, 1340 - th); c.stroke(); c.lineWidth = 6; for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(tx, 1340 - th * .4 - k * 40); c.lineTo(tx + (k % 2 ? 70 : -70), 1340 - th * .6 - k * 46); c.stroke(); } }
+  // autokar szkolny
+  if (o.bus) { c.save(); c.translate(780, 1560); fillRR(c, -260, -260, 520, 230, 30, '#E8C23A'); for (let k = 0; k < 5; k++) fillRR(c, -230 + k * 92, -230, 76, 80, 10, '#2A3A54'); fillRR(c, -270, -40, 540, 24, 8, '#3A3A40'); txt(c, 'WYCIECZKA', 0, -110, 34, '#14161B', 900); circ(c, -160, -20, 44, '#14161B'); circ(c, 160, -20, 44, '#14161B'); circ(c, -160, -20, 18, '#8A8E96'); circ(c, 160, -20, 18, '#8A8E96'); fillRR(c, 230, -140, 30, 30, 6, '#FFF2B0'); c.restore(); }
+  if (o.kids) for (let k = 0; k < 5; k++) { const kx = 160 + k * 90 + Math.sin(lt * 2 + k) * 4; toon(c, kx, 1640 + (k % 2) * 30, .2, { kind: 'kuba', home: false, cloth: ['#D7263D', '#2E7A4A', '#3E6FB0', '#E8B13A', '#7A3AA8'][k], hair: ['#2A1A10', '#C8902A', '#5A3A20', '#1A1A1A', '#8A4A2A'][k], t: lt + k, walk: lt * 4 + k, santa: k === 2 }); }
+  snowfall(c, lt, 80, .8); NIGHT(c, .35, 680, 1200, 700); }
+// lochy: ceglane sklepienia w perspektywie, lampy, uczniowie; o.eyes (oczy w głębi), o.crack (szczelina świeci), o.kids, o.kuba
+function lochy(c, lt, o = {}) { c.fillStyle = '#0A0806'; c.fillRect(0, 0, W, H);
+  const vx = 540, vy = 860; for (let k = 6; k >= 0; k--) { const s = Math.pow(.72, k), w = 1000 * s, h = 1500 * s, x = vx - w / 2, y = vy - h * .55;
+    c.save(); c.beginPath(); c.moveTo(x, y + h); c.lineTo(x, y + w / 2); c.arc(vx, y + w / 2, w / 2, Math.PI, 0); c.lineTo(x + w, y + h); c.lineTo(x + w + 80 * s, y + h); c.lineTo(x + w + 80 * s, y + w / 2 - 40 * s); c.arc(vx, y + w / 2, w / 2 + 80 * s, 0, Math.PI, true); c.lineTo(x - 80 * s, y + h); c.closePath(); c.clip(); bricks(c, x - 90 * s, y - 60 * s, w + 180 * s, h + 80 * s); c.fillStyle = `rgba(0,0,0,${.2 + k * .1})`; c.fillRect(0, 0, W, H); c.restore(); }
+  // podłoga z kamieni
+  c.fillStyle = '#2A2420'; c.beginPath(); c.moveTo(40, 1920); c.lineTo(500, 1000); c.lineTo(580, 1000); c.lineTo(1040, 1920); c.fill(); for (let k = 0; k < 40; k++) { const u = hash(k + 50), v = hash(k + 51); const py = 1000 + v * v * 920, half = 40 + (py - 1000) * .55; ell(c, 540 + (u - .5) * 2 * half, py, 20 + v * 40, 8 + v * 14, 'rgba(70,60,50,.6)'); }
+  // lampy na ścianach
+  const lamps = [[150, 900, 1], [930, 900, 1], [370, 820, .55], [710, 820, .55]]; for (const [lx, ly, s] of lamps) { fillRR(c, lx - 18 * s, ly - 30 * s, 36 * s, 56 * s, 6, '#2A2420'); circ(c, lx, ly, 14 * s, '#FFD27A'); }
+  if (o.crack) { c.save(); c.globalCompositeOperation = 'lighter'; const cg = c.createRadialGradient(860, 1180, 4, 860, 1180, 120); cg.addColorStop(0, `rgba(255,200,60,${.6 + .3 * Math.sin(lt * 4)})`); cg.addColorStop(1, 'rgba(255,150,20,0)'); c.fillStyle = cg; c.fillRect(700, 1040, 320, 300); c.restore(); }
+  if (o.kids) for (let k = 0; k < 4; k++) toon(c, 420 + k * 70, 1180 - k * 8, .16, { kind: 'kuba', home: false, cloth: ['#D7263D', '#2E7A4A', '#E8B13A', '#7A3AA8'][k], hair: ['#2A1A10', '#C8902A', '#1A1A1A', '#8A4A2A'][k], t: lt + k, walk: lt * 3 + k, look: -1 });
+  if (o.guide) toon(c, 330, 1250, .22, { kind: 'sasiad', cloth: '#2E4A3A', t: lt, arms: 'point', talk: true });
+  if (o.kuba) toon(c, o.kuba.x ?? 760, o.kuba.y ?? 1620, o.kuba.s ?? .42, Object.assign({}, KUBAOUT, { t: lt, look: 1 }, o.kuba));
+  if (o.eyes) { const a = clamp(o.eyes); c.save(); c.globalAlpha = a; c.translate(540, 760); c.scale(.22, .22); borutaHead(c, lt, { grin: .9, glow: 1.4, hat: true }); c.restore(); }
+  night(c, o.dark ?? .55, lamps.map(([x, y, s]) => ({ x, y, r: 380 * s, a: .9 })).concat(o.crack ? [{ x: 860, y: 1180, r: 220, a: .9 }] : []).concat(o.kuba ? [{ x: o.kuba.x ?? 760, y: 1300, r: 520, a: .6 }] : [])); }
+// zbliżenie szczeliny w murze z dukatem; o.hand 0..1 (dłoń sięga), o.gone
+function szczelina(c, lt, o = {}) { bricks(c, 0, 0, W, H); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#050302'; c.beginPath(); c.moveTo(380, 760); c.lineTo(520, 820); c.lineTo(700, 790); c.lineTo(760, 900); c.lineTo(640, 1010); c.lineTo(450, 990); c.lineTo(340, 900); c.closePath(); c.fill();
+  if (!o.gone) dukat(c, 560, 900, 1.3, lt, 1);
+  if (o.hand) { const h = eout(clamp(o.hand)); c.save(); c.translate(1150 - h * 480, 1300 - h * 330); c.rotate(-.6); fillRR(c, 0, -60, 520, 130, 60, '#2E4A7A'); circ(c, 0, 0, 80, '#F1C9A5'); for (let k = 0; k < 4; k++) fillRR(c, -120, -60 + k * 34, 110, 30, 15, '#F1C9A5'); c.restore(); }
+  night(c, .5, [{ x: 560, y: 900, r: 420, a: .95 }]); }
+
+// ================= TŁA: ŁÓDŹ =================
+function kamienicaFacade(c, x, y, w, h, o = {}) { const col = o.col || '#B89A7A'; fillRR(c, x, y, w, h, 0, col); c.fillStyle = 'rgba(0,0,0,.08)'; for (let k = 0; k < h; k += 60) c.fillRect(x, y + k, w, 2);
+  fillRR(c, x - 10, y - 30, w + 20, 34, 4, shade(col, -.25)); for (let k = 0; k < Math.floor(w / 40); k++) fillRR(c, x + 10 + k * 40, y - 60, 20, 30, 4, shade(col, -.15));
+  const cols = Math.max(2, Math.floor(w / 140)), rows = Math.max(2, Math.floor(h / 230)); for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const wx = x + 30 + q * (w - 60) / cols + ((w - 60) / cols - 70) / 2, wy = y + 50 + r * (h - 80) / rows; const lit = hash(r * 13 + q * 7 + (o.seed || 0)) > (o.dark ?? .35);
+    fillRR(c, wx - 10, wy - 16, 90, 20, 4, shade(col, -.2)); fillRR(c, wx, wy, 70, 130, 4, lit ? '#FFD890' : '#1A2030'); c.fillStyle = shade(col, -.35); c.fillRect(wx + 33, wy, 4, 130); c.fillRect(wx, wy + 50, 70, 4);
+    if (lit && hash(r + q * 3 + (o.seed || 0)) > .6) { for (let k = 0; k < 6; k++) circ(c, wx + 6 + k * 12, wy + 8 + Math.sin(k) * 3, 4, ['#FF4A4A', '#4AD04A', '#FFD24A', '#4AA0FF'][k % 4]); }
+    if (r > 0 && q % 2 === 0 && o.balcony !== false) { fillRR(c, wx - 20, wy + 136, 110, 14, 2, shade(col, -.3)); c.strokeStyle = '#1A1A1E'; c.lineWidth = 3; for (let k = 0; k < 8; k++) { c.beginPath(); c.moveTo(wx - 16 + k * 14, wy + 100); c.lineTo(wx - 16 + k * 14, wy + 136); c.stroke(); } c.fillStyle = '#EEF2F8'; c.fillRect(wx - 20, wy + 132, 110, 6); } } }
+function lightString(c, x1, y1, x2, y2, sag, lt, seed = 0) { c.strokeStyle = '#1A1A1E'; c.lineWidth = 2; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + sag, x2, y2); c.stroke();
+  for (let k = 1; k < 20; k++) { const u = k / 20, x = (1 - u) * (1 - u) * x1 + 2 * u * (1 - u) * (x1 + x2) / 2 + u * u * x2, y = (1 - u) * (1 - u) * y1 + 2 * u * (1 - u) * ((y1 + y2) / 2 + sag) + u * u * y2; const on = .6 + .4 * Math.sin(lt * 3 + k + seed);
+    c.save(); c.globalCompositeOperation = 'lighter'; const col = ['255,210,120', '255,120,120', '140,220,255'][(k + seed) % 3]; const g = c.createRadialGradient(x, y + 6, 1, x, y + 6, 22); g.addColorStop(0, `rgba(${col},${on})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - 22, y - 16, 44, 44); c.restore(); circ(c, x, y + 6, 5, `rgba(${col},1)`); } }
+function tram(c, x, y, s, lt, o = {}) { c.save(); c.translate(x, y); c.scale(s, s); fillRR(c, -420, -330, 840, 300, 40, '#F2E8C8'); fillRR(c, -420, -120, 840, 70, 0, '#E8B13A'); fillRR(c, -430, -60, 860, 30, 10, '#3A3A40');
+  for (let k = 0; k < 6; k++) { fillRR(c, -380 + k * 128, -300, 110, 150, 10, '#1A2A3A'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,230,160,.35)'; c.fillRect(-376 + k * 128, -296, 102, 142); c.restore(); }
+  fillRR(c, -60, -360, 120, 30, 6, '#1A1A1E'); fillRR(c, 340, -300, 60, 40, 6, '#14161B'); txt(c, o.nr || '10', 370, -272, 26, '#FFB020', 900); c.strokeStyle = '#2A2A30'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, -360); c.lineTo(-80, -520); c.lineTo(200, -560); c.stroke();
+  for (const wx of [-280, 280]) { circ(c, wx, -20, 36, '#14161B'); } c.restore(); }
+function piotrkowska(c, lt, o = {}) { duskSky(c, 0, 900, {}); 
+  // kamienice w perspektywie po obu stronach
+  for (let k = 5; k >= 0; k--) { const s = Math.pow(.72, k), fw = 440 * s, fh = 1100 * s, base = 1500 - (1 - s) * 560;
+    kamienicaFacade(c, 540 - 70 - fw - (1 - s) * 10 - 470 * s + 70, base - fh, fw, fh, { col: ['#B89A7A', '#C8A888', '#A88A6A', '#D0B898', '#B0907A', '#C09878'][k], seed: k * 3, dark: .25 });
+    kamienicaFacade(c, 540 + 70 + (470 * s - 70) - 0, base - fh, fw, fh, { col: ['#C8B090', '#A8886A', '#D0B898', '#B89A7A', '#C0A080', '#A89070'][k], seed: k * 5 + 1, dark: .25 }); }
+  // girlandy świateł nad ulicą
+  for (let k = 0; k < 5; k++) { const s = Math.pow(.78, k), y = 560 + (1 - s) * 260; lightString(c, 540 - 520 * s, y, 540 + 520 * s, y, 90 * s, lt, k); }
+  // ulica, tory, śnieg
+  c.fillStyle = '#3A3E48'; c.beginPath(); c.moveTo(0, 1920); c.lineTo(470, 1060); c.lineTo(610, 1060); c.lineTo(W, 1920); c.fill(); c.fillStyle = '#DDE4EE'; c.beginPath(); c.moveTo(0, 1920); c.lineTo(0, 1500); c.lineTo(470, 1060); c.lineTo(500, 1060); c.lineTo(180, 1920); c.fill(); c.beginPath(); c.moveTo(W, 1920); c.lineTo(W, 1500); c.lineTo(610, 1060); c.lineTo(580, 1060); c.lineTo(900, 1920); c.fill();
+  c.strokeStyle = 'rgba(200,210,230,.5)'; c.lineWidth = 4; for (const d of [-60, 60]) { c.beginPath(); c.moveTo(540 + d * .2, 1060); c.lineTo(540 + d * 4, 1920); c.stroke(); }
+  // choinka w głębi
+  c.save(); c.translate(540, 1050); for (let k = 0; k < 4; k++) { c.fillStyle = '#1E4A2E'; c.beginPath(); c.moveTo(0, -260 + k * 50); c.lineTo(80 + k * 18, -150 + k * 60); c.lineTo(-80 - k * 18, -150 + k * 60); c.fill(); } for (let k = 0; k < 22; k++) circ(c, (hash(k + 5) - .5) * 160, -220 + hash(k + 6) * 220, 5, ['#FFD24A', '#FF5A5A', '#8AD0FF'][k % 3]); txt(c, '★', 0, -270, 40, '#FFD24A', 900); c.restore();
+  // latarnie
+  for (const [lx, ls] of [[120, 1], [960, 1], [330, .6], [750, .6]]) { c.strokeStyle = '#14161B'; c.lineWidth = 12 * ls; c.beginPath(); c.moveTo(lx, 1700 - (1 - ls) * 500); c.lineTo(lx, 1100 - (1 - ls) * 300); c.stroke(); circ(c, lx, 1090 - (1 - ls) * 300, 22 * ls, '#FFE0A0'); }
+  // przechodnie
+  for (let k = 0; k < 6; k++) { const px = (k * 190 + lt * (k % 2 ? 30 : -24) + 1200) % 1200 - 60, py = 1700 + (k % 3) * 40; toon(c, px, py, .17, { kind: k % 2 ? 'sasiad' : 'mama', cloth: ['#3A3A4A', '#7A2A2A', '#2A4A6A'][k % 3], t: lt + k, walk: lt * 4 + k, santa: k === 4 }); }
+  if (o.tram) tram(c, 540 + (1 - clamp(o.tram)) * 900 - 300, 1560, .9, lt, {});
+  snowfall(c, lt, 90, .8); night(c, .45, [{ x: 540, y: 700, r: 700, a: .7 }, { x: 120, y: 1100, r: 300, a: .8 }, { x: 960, y: 1100, r: 300, a: .8 }, { x: 540, y: 1000, r: 260, a: .8 }]); }
+// wnętrze tramwaju; o.boruta (siedzi naprzeciwko), o.soot (sadza na siedzeniu), o.kuba
+function tramIn(c, lt, o = {}) { c.fillStyle = '#C8C4B8'; c.fillRect(0, 0, W, H); fillRR(c, 0, 0, W, 180, 0, '#E8E4DA'); for (const lx of [200, 540, 880]) { fillRR(c, lx - 90, 60, 180, 40, 14, '#FFFBEA'); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(lx, 80, 10, lx, 80, 260); g.addColorStop(0, 'rgba(255,250,220,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(lx - 260, 0, 520, 360); c.restore(); }
+  // okna z przesuwającymi się światłami
+  for (const [wx, ww] of [[0, 300], [780, 300]]) { c.save(); c.beginPath(); c.rect(wx, 240, ww, 620); c.clip(); c.fillStyle = '#0A1222'; c.fillRect(wx, 240, ww, 620); for (let k = 0; k < 14; k++) { const px = wx + ((hash(k + 20) * 900 - lt * 260 * (wx ? -1 : 1)) % 900 + 900) % 900 - 300; circ(c, px, 300 + hash(k + 21) * 500, 6 + hash(k) * 10, ['rgba(255,210,120,.9)', 'rgba(255,110,110,.9)', 'rgba(140,220,255,.9)'][k % 3]); } c.restore(); fillRR(c, wx, 230, ww, 14, 0, '#3A3A40'); fillRR(c, wx, 856, ww, 14, 0, '#3A3A40'); }
+  // drążki
+  for (const px of [300, 780]) { c.fillStyle = '#E8B13A'; c.fillRect(px - 10, 180, 20, 1500); }
+  c.fillStyle = '#5A5A62'; c.fillRect(0, 1640, W, 280); for (let k = 0; k < 8; k++) c.fillRect(0, 1650 + k * 34, W, 3);
+  // siedzenia
+  for (const [sx, flip] of [[150, 1], [930, -1]]) { fillRR(c, sx - 140, 980, 280, 330, 30, '#2E4A7A'); fillRR(c, sx - 150, 1280, 300, 110, 24, '#3E5A8A'); for (let k = 0; k < 6; k++) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(sx - 120 + k * 44, 1000, 8, 280); } }
+  if (o.kuba) toon(c, 230, 1880, .56, Object.assign({}, KUBAOUT, { t: lt, look: 1 }, o.kuba));
+  if (o.boruta) { c.save(); c.globalAlpha = clamp(o.boruta); boruta(c, 900, 1620, .52, lt, { head: { grin: o.grin ?? .2, look: -1 } }); c.restore(); }
+  if (o.soot) { c.fillStyle = 'rgba(10,8,6,.75)'; ell(c, 930, 1300, 120, 30, 'rgba(10,8,6,.7)'); for (let k = 0; k < 14; k++) circ(c, 860 + hash(k) * 150, 1240 + hash(k + 1) * 60, 6 + hash(k + 2) * 8, 'rgba(10,8,6,.7)'); for (const [hx, hy] of [[860, 1720], [990, 1760], [900, 1840]]) { ell(c, hx - 10, hy, 12, 20, 'rgba(10,8,6,.7)'); ell(c, hx + 10, hy, 12, 20, 'rgba(10,8,6,.7)'); } }
+  c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(0, 0, W, H); }
+// zbliżenie szyby tramwaju z odbiciem; o.ref (0..1 odbicie Boruty), o.kuba (twarz Kuby w odbiciu)
+function tramSzyba(c, lt, o = {}) { c.fillStyle = '#0A1222'; c.fillRect(0, 0, W, H); for (let k = 0; k < 26; k++) { const px = ((hash(k + 20) * 1600 + lt * 420) % 1600) - 260; const py = 300 + hash(k + 21) * 1300; c.save(); c.globalCompositeOperation = 'lighter'; const col = ['255,210,120', '255,110,110', '140,220,255'][k % 3]; const g = c.createLinearGradient(px - 120, 0, px + 20, 0); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},.9)`); c.fillStyle = g; fillRR(c, px - 120, py, 140, 14 + hash(k) * 12, 8, g); c.restore(); }
+  for (let k = 0; k < 6; k++) kamienicaFacade(c, ((k * 420 + lt * 300) % 2520) - 420, 1250, 380, 700, { seed: k, dark: .3, balcony: false });
+  if (o.kuba) { c.save(); c.globalAlpha = .4; c.translate(330, 980); c.scale(1.3, 1.3); toonHead(c, Object.assign({}, KUBAOUT, { t: lt, expr: o.kexpr || 'neutral', look: 1 }), toonPal(KUBAOUT)); c.restore(); }
+  if (o.ref) { c.save(); c.globalAlpha = .55 * clamp(o.ref); c.translate(760, 900); c.scale(1.05, 1.05); borutaHead(c, lt, { grin: o.grin ?? .7, glow: 1.2, look: -1 }); c.restore(); }
+  c.fillStyle = 'rgba(180,210,255,.08)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(300, 0); c.lineTo(0, 700); c.fill(); fillRR(c, 0, 0, W, 60, 0, '#3A3A40'); fillRR(c, 0, 1860, W, 60, 0, '#3A3A40'); c.fillStyle = 'rgba(255,255,255,.1)'; for (let k = 0; k < 12; k++) circ(c, hash(k + 70) * W, hash(k + 71) * H, 3 + hash(k) * 6, 'rgba(255,255,255,.15)'); }
+// kamienica z zewnątrz (noc, śnieg, brama, lampki); o.win (okno Kuby świeci)
+function kamienicaNoc(c, lt, o = {}) { duskSky(c, 0, 900, {}); kamienicaFacade(c, -40, 300, 1160, 1300, { col: '#A88A6A', seed: 11, dark: .3 });
+  c.fillStyle = '#1A1210'; c.beginPath(); c.moveTo(420, 1600); c.lineTo(420, 1380); c.arc(540, 1380, 120, Math.PI, 0); c.lineTo(660, 1600); c.fill(); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,190,100,.25)'; c.fillRect(440, 1300, 200, 300); c.restore();
+  fillRR(c, 700, 1450, 180, 60, 6, '#E8E4DA'); txt(c, 'ul. Księży Młyn', 790, 1488, 22, '#1E3A6A', 900);
+  c.fillStyle = '#DDE4EE'; c.fillRect(0, 1600, W, 320); spruce(c, 140, 1620, 380, '#1E3A2A', '#EEF2F8'); for (let k = 0; k < 14; k++) circ(c, 70 + hash(k + 3) * 140, 1320 + hash(k + 4) * 280, 6, ['#FFD24A', '#FF5A5A', '#8AD0FF'][k % 3]);
+  c.strokeStyle = '#14161B'; c.lineWidth = 12; c.beginPath(); c.moveTo(940, 1660); c.lineTo(940, 1200); c.stroke(); circ(c, 940, 1190, 24, '#FFE0A0');
+  snowfall(c, lt, 80, .8); night(c, .4, [{ x: 940, y: 1250, r: 360, a: .85 }, { x: 540, y: 1460, r: 260, a: .8 }, { x: 540, y: 600, r: 900, a: .35 }]); }
+// salon w kamienicy: piec kaflowy, choinka, wysokie okno, meblościanka, dywan, TV ze stroną; o.day, o.fam (rodzina), o.presents
+function choinka(c, x, y, s, lt, o = {}) { c.save(); c.translate(x, y); c.scale(s, s); fillRR(c, -40, -40, 80, 60, 10, '#5A3A22'); fillRR(c, -70, 0, 140, 40, 8, '#8A2A2A');
+  for (let k = 0; k < 5; k++) { const w = 330 - k * 58, yy = -80 - k * 150; c.fillStyle = k % 2 ? '#1E5A34' : '#1A4A2C'; c.beginPath(); c.moveTo(0, yy - 230); c.quadraticCurveTo(w * .4, yy - 80, w, yy); c.quadraticCurveTo(0, yy + 30, -w, yy); c.quadraticCurveTo(-w * .4, yy - 80, 0, yy - 230); c.fill(); }
+  c.strokeStyle = '#E8C060'; c.lineWidth = 6; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(-250 + k * 50, -120 - k * 150); c.quadraticCurveTo(0, -60 - k * 150, 250 - k * 50, -170 - k * 150); c.stroke(); }
+  for (let k = 0; k < 18; k++) { const yy = -140 - hash(k + 11) * 640, half = 300 * (1 - (-yy - 80) / 900), bx = (hash(k + 12) - .5) * 1.6 * half; circ(c, bx, yy, 22, ['#D7263D', '#E8B13A', '#3E6FB0', '#C0C8D0'][k % 4]); circ(c, bx - 7, yy - 7, 6, 'rgba(255,255,255,.7)'); }
+  for (let k = 0; k < 40; k++) { const yy = -120 - hash(k + 31) * 700, half = 300 * (1 - (-yy - 80) / 900), bx = (hash(k + 32) - .5) * 1.8 * half; const on = o.blink ? (Math.sin(lt * o.blink + k) > 0 ? 1 : .2) : .7 + .3 * Math.sin(lt * 2 + k); c.save(); c.globalCompositeOperation = 'lighter'; const col = ['255,210,120', '255,110,110', '140,220,255', '160,255,160'][k % 4]; const g = c.createRadialGradient(bx, yy, 1, bx, yy, 26); g.addColorStop(0, `rgba(${col},${on})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(bx - 26, yy - 26, 52, 52); c.restore(); }
+  c.save(); c.translate(0, -1000); c.fillStyle = '#FFD24A'; c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 26 : 62; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.fill(); c.restore();
+  if (o.presents) for (const [px, pw, ph, col] of [[-200, 140, 110, '#D7263D'], [-40, 120, 90, '#3E6FB0'], [130, 160, 120, '#2E7A4A']]) { fillRR(c, px, 40 - ph, pw, ph, 6, col); c.fillStyle = '#E8C060'; c.fillRect(px + pw / 2 - 8, 40 - ph, 16, ph); c.fillRect(px, 40 - ph / 2 - 8, pw, 16); }
+  c.restore(); }
+function piecKaflowy(c, x, y, w, h) { fillRR(c, x, y, w, h, 6, '#E8E4D8'); for (let r = 0; r < h / 80; r++) for (let q = 0; q < w / 80; q++) { fillRR(c, x + 6 + q * 80, y + 6 + r * 80, 70, 70, 6, (r + q) % 2 ? '#DCD6C6' : '#E8E2D2'); c.strokeStyle = 'rgba(46,90,74,.5)'; c.lineWidth = 3; c.beginPath(); c.arc(x + 41 + q * 80, y + 41 + r * 80, 18, 0, 7); c.stroke(); } fillRR(c, x - 16, y - 30, w + 32, 34, 6, '#C8C0AE'); fillRR(c, x + w / 2 - 60, y + h - 200, 120, 90, 6, '#3A3A40'); }
+function salon(c, lt, o = {}) { const day = o.day; c.fillStyle = day ? '#E8D8B8' : '#C8A878'; c.fillRect(0, 0, W, 1500); c.fillStyle = 'rgba(120,60,40,.1)'; for (let k = 0; k < 14; k++) for (let r = 0; r < 18; r++) if ((k + r) % 2) txt(c, '❦', 40 + k * 80, 60 + r * 84, 26, 'rgba(120,60,40,.12)', 400);
+  // sztukateria
+  fillRR(c, 0, 0, W, 60, 0, '#F2EAD8'); fillRR(c, 0, 60, W, 12, 0, '#D8CCB0');
+  // wysokie okno
+  fillRR(c, 380, 180, 360, 760, 6, '#F2EEE4'); const g = c.createLinearGradient(0, 200, 0, 920); if (day) { g.addColorStop(0, '#B8CCE4'); g.addColorStop(1, '#F2F4F8'); } else { g.addColorStop(0, '#0A1022'); g.addColorStop(1, '#2A2A4A'); } c.fillStyle = g; c.fillRect(400, 200, 320, 720); c.save(); c.beginPath(); c.rect(400, 200, 320, 720); c.clip(); kamienicaFacade(c, 380, 520, 400, 700, { col: '#8A7A6A', seed: 21, dark: day ? 2 : .3, balcony: false }); snowfallBox(c, lt, 400, 200, 320, 720, 26); c.restore(); c.fillStyle = '#F2EEE4'; c.fillRect(554, 200, 12, 720); c.fillRect(400, 520, 320, 12);
+  lightString(c, 400, 210, 720, 210, 40, lt, 2); fillRR(c, 360, 930, 400, 30, 4, '#F2EEE4');
+  for (const sx of [330, 740]) { c.fillStyle = '#8A2A3A'; c.beginPath(); c.moveTo(sx, 160); c.quadraticCurveTo(sx + (sx < 500 ? 40 : -40), 600, sx + (sx < 500 ? -10 : 10), 980); c.lineTo(sx + (sx < 500 ? 60 : -60), 980); c.quadraticCurveTo(sx + (sx < 500 ? 80 : -80), 560, sx + (sx < 500 ? 60 : -60), 160); c.fill(); }
+  // piec kaflowy z lewej
+  piecKaflowy(c, 30, 520, 260, 980);
+  // meblościanka z TV po prawej
+  fillRR(c, 790, 420, 290, 1080, 6, '#6A4428'); for (let k = 0; k < 3; k++) fillRR(c, 806, 440 + k * 200, 258, 180, 4, k === 1 ? '#3A2418' : '#5A3820'); fillRR(c, 820, 880, 230, 150, 6, '#14161B'); siteScreen(c, 830, 890, 210, 130, lt);
+  for (let k = 0; k < 6; k++) fillRR(c, 820 + k * 38, 470, 28, 120 - (k % 3) * 20, 3, ['#8A2A2A', '#2A4A6A', '#C8A040', '#3A6A3A'][k % 4]); circ(c, 930, 700, 40, '#E8E0C8'); circ(c, 930, 700, 34, '#C8C0A8');
+  // kalendarz adwentowy
+  fillRR(c, 820, 1080, 230, 160, 6, '#8A1A2A'); for (let k = 0; k < 12; k++) fillRR(c, 832 + (k % 4) * 54, 1092 + Math.floor(k / 4) * 48, 46, 40, 4, k < 6 ? '#E8C060' : '#C8303E'); 
+  // podłoga, dywan
+  c.fillStyle = day ? '#9A6A40' : '#7A5232'; c.fillRect(0, 1500, W, 420); for (let k = 0; k < 24; k++) { c.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.05)'; c.fillRect(k * 46, 1500, 4, 420); }
+  c.save(); c.translate(540, 1720); c.scale(1, .32); circ(c, 0, 0, 480, '#8A1E2A'); circ(c, 0, 0, 420, '#C8A060'); circ(c, 0, 0, 360, '#8A1E2A'); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; circ(c, Math.cos(a) * 250, Math.sin(a) * 250, 30, '#E8D8B0'); } c.restore();
+  choinka(c, 560, 1560, .62, lt, { presents: o.presents, blink: o.blink });
+  if (o.fam) { toon(c, 300, 1800, .42, Object.assign({}, MAMAX, { t: lt, look: 1, arms: o.fam.mamaArms || 'down', talk: o.fam.talk === 'mama' })); toon(c, 820, 1830, .42, Object.assign({}, TATAX, { t: lt, look: -1, santa: true, arms: 'up', talk: o.fam.talk === 'tata' })); toon(c, 680, 1880, .32, Object.assign({}, OLAX, { t: lt, look: -1, expr: o.fam.ola || 'smile' })); if (o.fam.kuba !== false) toon(c, 180, 1880, .4, Object.assign({}, KUBAX, { t: lt, look: 1, expr: o.fam.kuba || 'smile', arms: o.fam.kubaArms })); }
+  if (!day) night(c, o.dark ?? .3, [{ x: 560, y: 1200, r: 600, a: .9 }, { x: 160, y: 1000, r: 400, a: .5 }, { x: 930, y: 950, r: 220, a: .7 }]); }
+// lodówka z listem do Mikołaja; o.dop 0..1 (dopisek pojawia się)
+function lodowka(c, lt, o = {}) { c.fillStyle = '#E8DCC0'; c.fillRect(0, 0, W, H); for (let r = 0; r < 20; r++) for (let q = 0; q < 12; q++) fillRR(c, q * 92 + (r % 2) * 46, r * 100, 88, 96, 4, (r + q) % 3 ? '#F2EEE4' : '#E8E0D0');
+  fillRR(c, 120, 80, 840, 1840, 40, '#F4F4F2'); c.fillStyle = 'rgba(0,0,0,.06)'; c.fillRect(900, 80, 60, 1840); fillRR(c, 880, 300, 30, 400, 12, '#C8CCD2');
+  // magnesy
+  for (const [mx, my, col, t] of [[220, 180, '#D7263D', '★'], [760, 220, '#2E7A4A', '❄'], [250, 1500, '#E8B13A', '♥'], [780, 1560, '#3E6FB0', 'Ł']]) { circ(c, mx, my, 40, col); txt(c, t, mx, my + 2, 40, '#FFFFFF', 900); }
+  // rysunek dziecka
+  c.save(); c.translate(640, 1380); c.rotate(.06); fillRR(c, -150, -120, 300, 240, 4, '#FFFFFF'); circ(c, 0, -30, 40, '#FFD24A'); for (let k = 0; k < 3; k++) toon(c, -80 + k * 80, 100, .12, { kind: k === 1 ? 'mama' : 'kuba', t: 0 }); c.restore();
+  // list
+  c.save(); c.translate(500, 760); c.rotate(-.03); fillRR(c, -330, -460, 660, 920, 6, '#FFFDF4'); c.strokeStyle = 'rgba(80,120,200,.3)'; c.lineWidth = 2; for (let k = 0; k < 18; k++) { c.beginPath(); c.moveTo(-300, -380 + k * 48); c.lineTo(300, -380 + k * 48); c.stroke(); }
+  c.font = 'italic 700 40px "Comic Sans MS", cursive'; c.textAlign = 'left'; c.fillStyle = '#2A4A9A'; ['Kochany Mikołaju!', 'Byłem grzeczny.', 'Proszę o:', '– nowy telefon', '– klocki dla Oli', 'Kuba'].forEach((l, i) => c.fillText(l, -280, -330 + i * 72 + (i === 5 ? 60 : 0)));
+  const d = clamp(o.dop || 0); if (d > 0) { c.save(); c.globalAlpha = 1; c.font = 'italic 800 46px Georgia, serif'; c.fillStyle = '#7A0A0A'; const lines = ['Dukat za duszę.', 'Umowa stoi.', '– B.']; let n = Math.floor(d * 32); lines.forEach((l, i) => { const k = Math.max(0, Math.min(l.length, n)); n -= l.length; c.fillText(l.slice(0, k), -280, 200 + i * 76); }); c.restore(); }
+  dukat(c, -250, -470, .55, lt, 0); c.restore(); }
+// pokój Kuby nocą, okno na podwórko-studnię
+function pokojKuby(c, lt, o = {}) { c.fillStyle = '#2E3A5A'; c.fillRect(0, 0, W, 1500); fillRR(c, 0, 0, W, 50, 0, '#3A4668');
+  fillRR(c, 560, 220, 420, 700, 6, '#E8E4DA'); c.save(); c.beginPath(); c.rect(580, 240, 380, 660); c.clip(); podworko(c, lt, { mini: true, off: o.off, bor: o.bor }); c.restore(); c.fillStyle = '#E8E4DA'; c.fillRect(764, 240, 12, 660);
+  // plakat, półka, biurko z lampką
+  fillRR(c, 120, 260, 280, 380, 4, '#14161D'); tram(c, 260, 470, .28, lt, {}); txt(c, 'ŁÓDŹ', 260, 340, 64, '#FFD24A', 900);
+  fillRR(c, 80, 900, 420, 30, 4, '#6A4428'); for (let k = 0; k < 7; k++) fillRR(c, 100 + k * 50, 790 + (k % 2) * 20, 36, 110 - (k % 2) * 20, 3, ['#3E6FB0', '#D7263D', '#E8B13A', '#2E7A4A'][k % 4]);
+  // łóżko
+  fillRR(c, 40, 1180, 640, 300, 30, '#5A3A22'); fillRR(c, 60, 1120, 600, 220, 40, '#3E6FB0'); fillRR(c, 80, 1090, 200, 110, 40, '#F2EEE4');
+  if (o.kuba) { c.save(); c.translate(200, 1130); c.scale(.42, .42); toonHead(c, Object.assign({}, KUBAX, { t: lt, expr: o.kuba, look: 1 }), toonPal(KUBAX)); c.restore(); }
+  // zegar
+  fillRR(c, 820, 1100, 200, 90, 14, '#14161B'); txt(c, o.time || '23:59', 920, 1148, 48, '#FF3B47', 900);
+  c.fillStyle = '#5A4A3A'; c.fillRect(0, 1500, W, 420); night(c, .55, [{ x: 770, y: 560, r: 420, a: .6 }, { x: 920, y: 1150, r: 160, a: .7 }]); }
+// podwórko-studnia: cztery ściany okien w perspektywie, latarnia, Boruta; o.off 0..1 (gasną okna), o.bor 0..1
+function podworko(c, lt, o = {}) { c.fillStyle = '#0A0E1A'; c.fillRect(0, 0, W, H); const off = clamp(o.off || 0);
+  const walls = [[[0, 0], [300, 400], [300, 1500], [0, 1920]], [[W, 0], [780, 400], [780, 1500], [W, 1920]]];
+  for (const pts of walls) { c.save(); c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.clip(); bricks(c, 0, 0, W, H); c.fillStyle = 'rgba(10,12,24,.45)'; c.fillRect(0, 0, W, H); c.restore(); }
+  bricks(c, 300, 400, 480, 1100); c.fillStyle = 'rgba(10,12,24,.4)'; c.fillRect(300, 400, 480, 1100);
+  let idx = 0; const win = (x, y, w, h) => { const on = hash(idx * 7 + 3) > .25 && hash(idx * 3 + 1) > off; idx++; fillRR(c, x, y, w, h, 3, on ? '#FFD890' : '#141826'); if (on) { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,200,120,.25)'; c.fillRect(x - 10, y - 10, w + 20, h + 20); c.restore(); } };
+  for (let r = 0; r < 4; r++) for (let q = 0; q < 3; q++) win(340 + q * 150, 450 + r * 250, 80, 140);
+  for (let r = 0; r < 5; r++) for (const side of [-1, 1]) for (let q = 0; q < 2; q++) { const u = (q + .5) / 2.2, x = side < 0 ? 30 + u * 240 : 1050 - u * 240 - 60, y0 = 40 * (1 - u) + 420 * u + r * (360 - u * 100) * (1 - u * .1); win(x, y0, 60 - u * 10, 160 - u * 50); }
+  // podwórko: śnieg, trzepak, latarnia
+  c.fillStyle = '#C8D0DC'; c.beginPath(); c.moveTo(0, 1920); c.lineTo(300, 1500); c.lineTo(780, 1500); c.lineTo(W, 1920); c.fill();
+  c.strokeStyle = '#2A2E38'; c.lineWidth = 10; c.beginPath(); c.moveTo(380, 1640); c.lineTo(380, 1500); c.lineTo(600, 1500); c.lineTo(600, 1640); c.stroke();
+  c.strokeStyle = '#14161B'; c.lineWidth = 12; c.beginPath(); c.moveTo(700, 1760); c.lineTo(700, 1420); c.stroke(); circ(c, 700, 1410, 22, '#FFE0A0');
+  if (o.bor) { c.save(); c.globalAlpha = clamp(o.bor); boruta(c, 700, 1790, .18, lt, { head: { grin: .8, look: 0 } }); c.restore(); }
+  if (o.coinFall != null) { const p = clamp(o.coinFall); dukat(c, 560 + p * 40, 600 + p * p * 1150, .5, lt, 1); }
+  if (!o.mini) snowfall(c, lt, 70, .7); night(c, .35 + off * .3, [{ x: 700, y: 1500, r: 380, a: .9 }]); }
+// klatka schodowa w kamienicy: drewniana poręcz, lamperia, kafle, okno; o.shadow 0..1 (cień z rogami), o.prints
+function klatkaK(c, lt, o = {}) { c.fillStyle = '#D8CCA8'; c.fillRect(0, 0, W, H); fillRR(c, 0, 900, W, 1020, 0, '#2E5A4A'); fillRR(c, 0, 890, W, 14, 0, '#1E3A30');
+  // okno na półpiętrze
+  fillRR(c, 380, 160, 320, 520, 6, '#E8E4DA'); c.fillStyle = '#0A1022'; c.fillRect(400, 180, 280, 480); snowfallBox(c, lt, 400, 180, 280, 480, 14); c.fillStyle = '#E8E4DA'; c.fillRect(534, 180, 12, 480);
+  // schody w górę z poręczą
+  for (let k = 0; k < 10; k++) { const sx = 60 + k * 90, sy = 1820 - k * 80; fillRR(c, sx, sy, 300, 26, 2, '#8A7A6A'); fillRR(c, sx, sy + 26, 300, 54, 2, '#6A5A4A'); }
+  c.strokeStyle = '#4A2E1A'; c.lineWidth = 22; c.lineCap = 'round'; c.beginPath(); c.moveTo(120, 1660); c.lineTo(1000, 900); c.stroke(); c.lineWidth = 8; for (let k = 0; k < 10; k++) { const bx = 160 + k * 88, by = 1625 - k * 76; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx, by + 120); c.stroke(); }
+  // lampa
+  c.strokeStyle = '#1A1A1A'; c.lineWidth = 3; c.beginPath(); c.moveTo(860, 0); c.lineTo(860, 300); c.stroke(); fillRR(c, 820, 300, 80, 60, 20, '#E8E4DA'); const fl = o.flicker ? (Math.sin(lt * 37) > .3 ? 1 : .3) : 1; circ(c, 860, 350, 18, `rgba(255,230,160,${fl})`);
+  // drzwi mieszkania z numerem
+  fillRR(c, 40, 700, 280, 560, 6, '#5A3A22'); fillRR(c, 60, 720, 240, 520, 4, '#6A4428'); circ(c, 270, 1000, 12, '#C8A040'); fillRR(c, 150, 770, 60, 40, 4, '#C8A040'); txt(c, '7', 180, 792, 30, '#3A2414', 900);
+  if (o.prints) for (let k = 0; k < 6; k++) { const px = 380 + k * 100, py = 1760 - k * 80; ell(c, px - 10, py, 12, 18, 'rgba(20,14,10,.7)'); ell(c, px + 10, py, 12, 18, 'rgba(20,14,10,.7)'); }
+  if (o.shadow) { c.save(); c.globalAlpha = .7 * clamp(o.shadow); c.fillStyle = '#0A0806'; c.translate(700 - clamp(o.shadow) * 200, 760); c.scale(1.4, 1.4); c.beginPath(); c.ellipse(0, 0, 90, 110, 0, 0, 7); c.fill(); for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 50, -80); c.quadraticCurveTo(sx * 120, -150, sx * 110, -230); c.quadraticCurveTo(sx * 90, -150, sx * 30, -100); c.fill(); } c.beginPath(); c.moveTo(-100, 80); c.lineTo(-200, 600); c.lineTo(200, 600); c.lineTo(100, 80); c.fill(); c.restore(); }
+  night(c, o.dark ?? .4, [{ x: 860, y: 360, r: 520 * fl, a: .85 }, { x: 540, y: 420, r: 300, a: .4 }]); }
+// przedpokój od środka: drzwi z wizjerem i łańcuchem, wieszak z kurtkami i czapką Mikołaja; o.knock, o.bub
+function przedpokojK(c, lt, o = {}) { const kn = o.knock ? Math.sin(lt * 60) * o.knock * 5 : 0; c.fillStyle = '#B89A7A'; c.fillRect(0, 0, W, H); for (let k = 0; k < 30; k++) c.fillStyle = 'rgba(0,0,0,.03)';
+  c.fillStyle = '#7A5232'; c.fillRect(0, 1560, W, 360);
+  fillRR(c, 290, 330, 500, 1240, 6, '#3A2414'); c.save(); c.translate(kn, 0); fillRR(c, 310, 350, 460, 1210, 4, '#6A4428'); for (const [py, ph] of [[400, 460], [900, 600]]) { c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 6; rr(c, 360, py, 360, ph, 6); c.stroke(); }
+  circ(c, 540, 640, 16, '#C8A040'); circ(c, 540, 640, 7, '#14161B'); fillRR(c, 680, 960, 60, 140, 10, '#C8A040'); fillRR(c, 620, 1010, 110, 24, 10, '#D8B050'); kChain(c, 700, 860, 800, 870, 20, lt); c.restore();
+  // wieszak
+  fillRR(c, 860, 400, 180, 26, 4, '#5A3A22'); for (const [hx, col] of [[890, '#2E4A7A'], [960, '#7A1A2E'], [1020, '#3A3A40']]) { c.fillStyle = col; c.beginPath(); c.moveTo(hx, 426); c.quadraticCurveTo(hx - 50, 520, hx - 40, 860); c.lineTo(hx + 40, 860); c.quadraticCurveTo(hx + 50, 520, hx, 426); c.fill(); }
+  c.save(); c.translate(150, 520); c.scale(.4, .4); santaHat(c, lt); c.restore(); fillRR(c, 80, 560, 140, 20, 4, '#5A3A22');
+  // buty i wycieraczka
+  for (const [bx, col] of [[120, '#14161B'], [210, '#7A2A2A'], [880, '#3A2A20']]) { c.fillStyle = col; c.beginPath(); c.ellipse(bx, 1640, 50, 20, 0, 0, 7); c.fill(); }
+  c.save(); c.globalCompositeOperation = 'lighter'; const ug = c.createLinearGradient(0, 1560, 0, 1700); ug.addColorStop(0, 'rgba(255,220,150,.5)'); ug.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = ug; c.fillRect(310, 1560, 460, 140); c.restore();
+  if (o.feet) { c.fillStyle = 'rgba(0,0,0,.85)'; for (const fx of [450, 620]) fillRR(c, fx, 1560, 70, 24, 6, 'rgba(0,0,0,.85)'); }
+  if (o.kuba) toon(c, o.kuba.x ?? 900, 1860, .55, Object.assign({}, KUBAX, { t: lt, look: -1 }, o.kuba));
+  night(c, o.dark ?? .5, [{ x: 540, y: 1600, r: 420, a: .7 }, { x: 540, y: 640, r: 160, a: .5 }]); }
+// widok przez wizjer: rybie oko z Borutą
+function wizjerB(c, lt, o = {}) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.arc(540, 960, 470, 0, 7); c.clip(); c.translate(540, 960); c.scale(1.1, 1.1); c.translate(-540, -960); klatkaK(c, lt, { dark: .35, flicker: 1 });
+  const k = clamp(o.k ?? 1); c.save(); c.translate(540, 1000 - (1 - k) * 100); c.scale(1.4 + k * .9, 1.4 + k * .9); borutaHead(c, lt, { grin: o.grin ?? .8, glow: 1.4, look: 0 }); c.restore(); c.restore();
+  const vg = c.createRadialGradient(540, 960, 200, 540, 960, 480); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.95)'); c.fillStyle = vg; c.fillRect(0, 0, W, H); c.strokeStyle = '#1A1A1A'; c.lineWidth = 30; c.beginPath(); c.arc(540, 960, 480, 0, 7); c.stroke(); }
+// prezent: pudełko z dukatem i kartką; o.open 0..1
+function prezentClose(c, lt, o = {}) { c.fillStyle = '#7A5232'; c.fillRect(0, 0, W, H); for (let k = 0; k < 24; k++) { c.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.05)'; c.fillRect(k * 46, 0, 4, H); }
+  const op = eout(clamp(o.open || 0)); fillRR(c, 190, 900, 700, 560, 14, '#D7263D'); c.fillStyle = '#E8C060'; c.fillRect(510, 900, 60, 560); fillRR(c, 210, 920, 660, 120, 10, 'rgba(0,0,0,.2)');
+  if (op > .3) { fillRR(c, 240, 940, 600, 300, 6, '#F2EAD8'); dukat(c, 420, 1060, 1.3, lt, 1); c.save(); c.translate(680, 1080); c.rotate(.05); fillRR(c, -140, -110, 280, 220, 4, '#FFFDF4'); c.font = 'italic 800 34px Georgia, serif'; c.textAlign = 'center'; c.fillStyle = '#7A0A0A'; c.fillText('Odsetki', 0, -40); c.fillText('odbiorę', 0, 6); c.fillText('w Wigilię.', 0, 52); c.restore(); }
+  c.save(); c.translate(190 - op * 120, 820 - op * 500); c.rotate(-op * .7); fillRR(c, 0, 0, 720, 120, 14, '#C01E30'); c.fillStyle = '#E8C060'; c.fillRect(330, 0, 60, 120); c.beginPath(); c.ellipse(320, -10, 90, 50, -.3, 0, 7); c.ellipse(400, -10, 90, 50, .3, 0, 7); c.fill(); c.restore();
+  if (op < .3) { fillRR(c, 380, 1300, 320, 90, 8, '#FFFDF4'); txt(c, 'Od Mikołaja', 540, 1348, 36, '#7A0A0A', 900); }
+  const g = c.createRadialGradient(540, 1100, 100, 540, 1100, 900); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+// bombka: zbliżenie z odbiciem pokoju (Kuba i Boruta za nim)
+function bombka(c, lt, o = {}) { c.fillStyle = '#0E2A1A'; c.fillRect(0, 0, W, H); for (let k = 0; k < 40; k++) { c.strokeStyle = '#1E5A34'; c.lineWidth = 10; c.beginPath(); const x = hash(k + 3) * W, y = hash(k + 4) * H; c.moveTo(x, y); c.lineTo(x + 120, y + 60); c.stroke(); }
+  for (let k = 0; k < 18; k++) { const x = hash(k + 13) * W, y = hash(k + 14) * H; c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, 2, x, y, 60); g.addColorStop(0, 'rgba(255,210,120,.8)'); g.addColorStop(1, 'rgba(255,210,120,0)'); c.fillStyle = g; c.fillRect(x - 60, y - 60, 120, 120); c.restore(); }
+  fillRR(c, 500, 380, 80, 70, 10, '#C8A040'); c.strokeStyle = '#C8A040'; c.lineWidth = 6; c.beginPath(); c.arc(540, 360, 26, Math.PI, 0); c.stroke();
+  c.save(); c.beginPath(); c.arc(540, 900, 460, 0, 7); c.clip(); const bg = c.createRadialGradient(400, 760, 40, 540, 900, 480); bg.addColorStop(0, '#E8506A'); bg.addColorStop(.5, '#B01A30'); bg.addColorStop(1, '#3A0610'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  // odbicie: zniekształcony pokój
+  c.save(); c.globalAlpha = .55; c.translate(540, 900); c.scale(.55, .55); c.translate(-540, -1000); salon(c, lt, { dark: .2 }); c.restore();
+  c.save(); c.globalAlpha = .8; c.translate(480, 1060); c.scale(.5, .5); toonHead(c, Object.assign({}, KUBAX, { t: lt, expr: 'fear', look: 0 }), toonPal(KUBAX)); c.restore();
+  const b = clamp(o.bor || 0); if (b > 0) { c.save(); c.globalAlpha = .85 * b; c.translate(690, 820); c.scale(.46 + b * .1, .46 + b * .1); borutaHead(c, lt, { grin: 1, glow: 1.6 }); c.restore(); }
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(380, 720, 90, 160, -.6, 0, 7); c.fill(); c.restore(); }
+// karta postaci
+function kartaBor(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; c.translate(0, (1 - p) * 40);
+  txt(c, 'TO JEST…', 540, 220, 56, '#C9CDD2', 900); c.save(); c.shadowColor = '#FF4A3A'; c.shadowBlur = 26; txt(c, 'BORUTA', 540, 330, 120, '#FFFFFF', 900); c.restore(); txt(c, 'diabeł z zamku w Łęczycy', 540, 418, 32, '#E8B13A', 800);
+  fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(540, 900); c.scale(.7, .7); c.translate(-540, -960); zamek(c, lt, { lit: 1 }); c.restore();
+  c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); boruta(c, 560, 1900, .62, lt, { head: { grin: .55 } }); c.restore();
+  txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
+  txt(c, 'GDZIE MIESZKA: lochy zamku', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'CZEGO NIE ZNOSI: gdy ktoś rusza jego skarb', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
+
+// ===================== BORUTA: sceny =====================
+const SCN = [['karta', 4.6], ['zamek', 4.5], ['przewodnik', 4.4], ['lochy', 4.5], ['szczelina', 4.0], ['kieszen', 3.6], ['cien', 3.2],
+  ['piotrkowska', 5.0], ['tramwaj', 4.6], ['odbicie', 4.2], ['pusto', 3.6], ['kamienica', 4.0], ['salon', 5.0], ['moneta', 4.0], ['lodowka', 4.8], ['kubaStrach', 3.0],
+  ['noc', 4.4], ['podworko', 5.2], ['klatka', 4.6], ['drzwi', 4.6], ['wizjer', 3.6], ['okno', 4.2], ['cisza', 2.4], ['rano', 4.0], ['prezent', 4.4], ['zwrot', 5.0],
+  ['ciemnosc', 2.4], ['epilog', 7.6], ['end', 6.0]];
+const TSK = {}; { let t = 0; for (const [n, d] of SCN) { TSK[n] = { start: +t.toFixed(2), end: +(t + d).toFixed(2) }; t += d; } }
+let _lt = 0; const SC = (name, o) => { const d = o.draw; if (d) o.draw = (c, lt) => { _lt = lt; d(c, lt); }; return scene(Object.assign({ name }, TSK[name], o)); };
+const Zm = (a, b) => (lt) => ({ z: a + lt * b });
+SC('karta', { draw(c, lt) { kartaBor(c, lt); } });
+SC('zamek', { cam: Zm(1.0, .02), draw(c, lt) { zamek(c, lt, { bus: 1, kids: 1, lit: 1 }); }, post(c, lt) { band(c, lt, '5 GRUDNIA · ZAMEK W ŁĘCZYCY', .3, 300, '#14161D'); band(c, lt, '40 KM OD ŁODZI', 1.2, 380, '#D7263D'); } });
+SC('przewodnik', { cam: P(1.06, 4.4), draw(c, lt) { toonClose(c, lt, 'wujek', 'neutral', { kind: 'wujek', cloth: '#2E4A3A', hair: '#8A8A8A', talk: true, look: 1, bg: '#140E0A', scene: (cc, l) => lochy(cc, l, { dark: .5 }), n: .35, t: lt }); }, bubbles: [sayAt(.4, 4.2, 'Niczego tu nie dotykajcie!', 'prz', 540, 560, 0, 0)] });
+SC('lochy', { cam: Zm(1.0, .025), draw(c, lt) { lochy(c, lt, { kids: 1, guide: 1, crack: 1, kuba: { x: 280, y: 1720, s: .42, look: 1, expr: 'neutral' } }); }, post(c, lt) { band(c, lt, 'LOCHY POD ZAMKIEM', .3, 300, '#14161D'); if (lt > 2.2) target(c, lt, 860, 1180, 200, 200, 'COŚ ŚWIECI', 2.2); } });
+SC('szczelina', { cam: Zm(1.0, .04), draw(c, lt) { szczelina(c, lt, { hand: (lt - 1.6) / 1.6 }); }, post(c, lt) { if (lt > .4) target(c, lt, 560, 900, 260, 260, 'DUKAT', .4); } });
+SC('kieszen', { cam: P(1.1, 3.6), draw(c, lt) { toonClose(c, lt, 'kuba', 'smile', Object.assign({}, KUBAOUT, { look: -1, arms: 'hold', bg: '#140E0A', scene: (cc, l) => lochy(cc, l, { dark: .6 }), n: .3, t: lt })); }, post(c, lt) { if (lt > .8) { c.save(); c.translate(540, 1600); dukat(c, 0, 0, .9, lt, 1); c.restore(); } } });
+SC('cien', { draw(c, lt) { shot(c, 540, 820, 1.6 + lt * .12, (cc) => lochy(cc, lt, { dark: .8, eyes: clamp((lt - .6) / 1.2) })); }, post(c, lt) { joltFlash(c, lt, [1.8]); } });
+SC('piotrkowska', { cam: Zm(1.0, .03), draw(c, lt) { piotrkowska(c, lt, { tram: lt / 4.5 }); }, post(c, lt) { band(c, lt, 'ŁÓDŹ · PIOTRKOWSKA · 17:40', .3, 260, '#14161D'); } });
+SC('tramwaj', { cam: Zm(1.0, .02), draw(c, lt) { tramIn(c, lt, { kuba: { expr: lt > 2.6 ? 'fear' : 'neutral' }, boruta: clamp(lt / .6), grin: lt > 2.6 ? .7 : .15 }); }, post(c, lt) { if (lt > 1.6) target(c, lt, 900, 900, 380, 420, 'KTO TO?', 1.6); } });
+SC('odbicie', { cam: Zm(1.02, .05), draw(c, lt) { tramSzyba(c, lt, { kuba: 1, kexpr: 'fear', ref: clamp((lt - .6) / 1.0), grin: .9 }); }, post(c, lt) { if (lt > 2.0) target(c, lt, 760, 760, 420, 260, 'ROGI', 2.0); joltFlash(c, lt, [1.6]); } });
+SC('pusto', { cam: Zm(1.0, .03), draw(c, lt) { tramIn(c, lt, { kuba: { expr: 'fear' }, soot: 1 }); }, post(c, lt) { if (lt > .8) target(c, lt, 930, 1290, 320, 160, 'SADZA', .8); if (lt > 2.0) target(c, lt, 930, 1640, 300, 200, 'KOPYTA', 2.0); } });
+SC('kamienica', { cam: Zm(1.0, .03), draw(c, lt) { kamienicaNoc(c, lt, {}); }, post(c, lt) { band(c, lt, 'DOM · STARA KAMIENICA', .3, 260, '#14161D'); } });
+SC('salon', { cam: Zm(1.0, .025), draw(c, lt) { salon(c, lt, { fam: { talk: lt < 2.5 ? 'tata' : 'mama', kuba: 'smile' } }); }, bubbles: [sayAt(.4, 2.4, 'Kto zawiesi gwiazdę?', 'tata', 820, 1300, -60, 0), sayAt(2.6, 4.8, 'Kuba, chodź do nas!', 'mama', 300, 1300, 60, 0)] });
+SC('moneta', { cam: P(1.08, 4), draw(c, lt) { c.fillStyle = '#3A2418'; c.fillRect(0, 0, W, H); c.save(); c.translate(540, 1100); c.scale(2.6, 2.6); circ(c, 0, 90, 120, '#F1C9A5'); for (let k = 0; k < 4; k++) fillRR(c, -110 + k * 58, -40, 46, 120, 23, '#F1C9A5'); c.restore(); dukat(c, 540, 1000, 2.2, lt, 1.3); for (let k = 0; k < 6; k++) { const p = (lt * .6 + k / 6) % 1; c.save(); c.globalAlpha = (1 - p) * .5; circ(c, 480 + k * 24 + Math.sin(lt * 3 + k) * 20, 820 - p * 400, 26 + p * 30, '#E8E4DA'); c.restore(); } night(c, .35, [{ x: 540, y: 1000, r: 520, a: .9 }]); }, post(c, lt) { if (lt > 1.0) target(c, lt, 540, 1000, 340, 340, 'GORĄCA', 1.0); } });
+SC('lodowka', { cam: Zm(1.0, .03), draw(c, lt) { lodowka(c, lt, { dop: (lt - 1.2) / 2.8 }); }, post(c, lt) { if (lt > 3.4) target(c, lt, 500, 1040, 560, 260, 'TO NIE MOJE PISMO', 3.4); } });
+SC('kubaStrach', { cam: P(1.12, 3), draw(c, lt) { toonClose(c, lt, 'kuba', 'fear', Object.assign({}, KUBAX, { look: 0, bg: '#3A2418', scene: (cc, l) => salon(cc, l, { dark: .5 }), n: .3, t: lt })); } });
+SC('noc', { cam: Zm(1.0, .03), draw(c, lt) { pokojKuby(c, lt, { kuba: 'neutral', time: '23:59' }); }, post(c, lt) { band(c, lt, 'NOC', .3, 200, '#14161D'); } });
+SC('podworko', { draw(c, lt) { podworko(c, lt, { off: (lt - .4) / 2.6, bor: clamp((lt - 2.8) / .6) }); }, post(c, lt) { if (lt > 3.4) target(c, lt, 700, 1600, 220, 400, 'POD LATARNIĄ', 3.4); joltFlash(c, lt, [2.8]); } });
+SC('klatka', { cam: Zm(1.0, .03), draw(c, lt) { klatkaK(c, lt, { shadow: clamp((lt - .8) / 2.6), flicker: 1, prints: lt > 2.4 }); }, post(c, lt) { if (lt > 3.0) target(c, lt, 600, 1700, 520, 260, 'KOPYTA', 3.0); } });
+SC('drzwi', { cam: Zm(1.0, .03), draw(c, lt) { przedpokojK(c, lt, { knock: lt < 1.6 ? clamp(1 - Math.abs(((lt * 2) % 1) - .2) * 3) : 0, feet: lt > 1.2, kuba: { expr: 'fear', x: 900 } }); }, bubbles: [sayAt(1.8, 4.5, 'Kuba… oddaj, co moje.', 'bor', 540, 700, 0, 0)] });
+SC('wizjer', { draw(c, lt) { wizjerB(c, lt, { k: clamp(lt / 2.4), grin: .6 + clamp(lt / 3) * .4 }); }, post(c, lt) { joltFlash(c, lt, [.3]); } });
+SC('okno', { draw(c, lt) { podworko(c, lt, { off: 1, coinFall: clamp((lt - .6) / 1.8), bor: 0 }); }, post(c, lt) { band(c, lt, 'WYRZUCIŁEM MONETĘ', .3, 260, '#14161D'); } });
+SC('cisza', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); const p = .5 + .5 * Math.sin(lt * 7); c.save(); c.globalAlpha = .25 * p; txt(c, '♥', 540, 960, 90, '#8A1A20', 900); c.restore(); } });
+SC('rano', { cam: Zm(1.0, .025), draw(c, lt) { salon(c, lt, { day: true, presents: true, fam: { talk: 'mama', kuba: 'smile', ola: 'smile' } }); }, post(c, lt) { band(c, lt, '6 GRUDNIA · MIKOŁAJKI', .3, 260, '#D7263D'); }, bubbles: [sayAt(1.0, 3.8, 'Kuba, prezent od Mikołaja!', 'mama', 300, 1300, 60, 0)] });
+SC('prezent', { cam: Zm(1.0, .04), draw(c, lt) { prezentClose(c, lt, { open: (lt - .6) / 1.2 }); }, post(c, lt) { if (lt > 2.0) target(c, lt, 420, 1060, 260, 260, 'TEN SAM DUKAT', 2.0); joltFlash(c, lt, [1.9]); } });
+SC('zwrot', { draw(c, lt) { bombka(c, lt, { bor: clamp((lt - 1.6) / 1.6) }); c.fillStyle = `rgba(0,0,0,${clamp((lt - 3.4) / 1.4) * .5})`; c.fillRect(0, 0, W, H); }, post(c, lt) { if (lt > 2.4) target(c, lt, 690, 820, 340, 340, 'ZA TOBĄ', 2.4); joltFlash(c, lt, [4.6]); } });
+SC('ciemnosc', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
+SC('epilog', { draw(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; fillRR(c, 110, 600, 860, 700, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 5; rr(c, 110, 600, 860, 700, 20); c.stroke(); txt(c, 'Mówi się, że…', 540, 700, 54, '#E8B13A', 900); ['Boruta wciąż pilnuje', 'skarbu w lochach', 'zamku w Łęczycy.', 'Kto weźmie choć', 'jedną monetę…', 'zostaje jego dłużnikiem.'].forEach((l, i) => { if (lt > .5 + i * .8) txt(c, l, 540, 800 + i * 74, 44, i > 2 ? '#FFD27A' : '#FFFFFF', 800); }); c.restore(); } });
+SC('end', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (lt < 3.0) { const a = clamp(lt / .6) * clamp((3.0 - lt) / .4); c.save(); c.globalAlpha = a; c.translate(540, 980); c.scale(2.3 + lt * .2, 2.3 + lt * .2); borutaHead(c, lt, { grin: .6 + lt * .15, glow: 1.4 }); c.restore(); NIGHT(c, .5, 540, 900, 620); } if (lt > 3.0) { const p = eout(clamp((lt - 3.0) / .5)); c.save(); c.globalAlpha = p; txt(c, 'OBSERWUJ,', 540, 820, 80, '#FFD23F', 900); txt(c, 'ŻEBY POZNAĆ', 540, 920, 64, '#FFFFFF', 900); txt(c, 'NASTĘPNĄ LEGENDĘ', 540, 1010, 64, '#FFFFFF', 900); c.restore(); } }, bubbles: [sayAt(.6, 2.8, 'Oddaj, co moje.', 'bor', 540, 1500, 0, 0)] });
+EP.cues = (add) => { const T = (n, d = 0) => TSK[n].start + d;
+  [[0.1, 'stab'], [T('zamek', .2), 'wind'], [T('lochy', .2), 'steps'], [T('lochy', 2.2), 'hit'], [T('szczelina', .4), 'coin'], [T('kieszen', .8), 'coin'], [T('cien', .6), 'laugh'], [T('cien', 1.8), 'jolt'],
+   [T('piotrkowska', .3), 'tram'], [T('tramwaj', .2), 'tram'], [T('odbicie', 1.6), 'jolt'], [T('pusto', .2), 'hit'], [T('moneta', .4), 'syk'], [T('lodowka', 1.2), 'pisze'], [T('lodowka', 3.4), 'hit'],
+   [T('podworko', .4), 'click'], [T('podworko', 1.4), 'click'], [T('podworko', 2.8), 'jolt'], [T('klatka', .3), 'hoof'], [T('klatka', 1.6), 'hoof'], [T('drzwi', .1), 'knock'], [T('wizjer', .3), 'jolt'],
+   [T('okno', .4), 'window'], [T('prezent', .6), 'paper'], [T('prezent', 1.9), 'hit'], [T('zwrot', 2.4), 'stab'], [T('zwrot', 4.6), 'jolt'], [T('ciemnosc', .05), 'hit']].forEach(([t, k]) => add(+t.toFixed(2), k)); };
