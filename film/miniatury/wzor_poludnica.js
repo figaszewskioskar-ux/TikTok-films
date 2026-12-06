@@ -1,0 +1,11 @@
+const lt=0.6; poleZboza(c, lt, { hy: 900, still: 1 });
+c.fillStyle='rgba(20,10,0,.45)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; let rg=c.createRadialGradient(640,820,40,640,820,700); rg.addColorStop(0,'rgba(255,240,170,.30)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+c.save(); c.translate(640, 1000); c.rotate(.04); c.scale(1.8, 1.8); poludnicaHead(c, lt, { smile: .9, glow: 1.3, look: -1 }); c.restore();
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,'#2E8AC8'); c.save(); c.beginPath(); rr(c,-250,110,500,470,150); c.clip(); c.strokeStyle='rgba(0,0,0,.3)'; c.lineWidth=6; c.beginPath(); c.moveTo(0,130); c.lineTo(0,600); c.stroke(); c.restore(); c.fillStyle='#EDEDE8'; c.beginPath(); c.moveTo(-84,110); c.lineTo(0,205); c.lineTo(84,110); c.fill(); c.scale(1.2,1.2); toonHead(c,{kind:'kuba',expr:'shock',t:.3,look:1,tears:true},toonPal({kind:'kuba'})); c.restore();
+for(let k=0;k<14;k++) klos(c,40+k*80,1900,2.2,Math.sin(k)*.2);
+NIGHT(c,.15,560,1000,900);
+c.save(); c.translate(690,1440); c.rotate(.03); fillRR(c,-240,-56,480,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(0,-52); c.lineTo(40,-120); c.lineTo(60,-52); c.fill(); txt(c,'ZGADNIJ ZAGADKĘ…',0,6,38,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-400,-88,800,176,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'POŁUDNICA',0,8,112,'#FFFFFF',900); c.restore();
