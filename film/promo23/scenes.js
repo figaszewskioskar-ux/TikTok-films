@@ -1,8 +1,8 @@
 // STORY: Warsztat Grozy – krótka zachęta (ok. 15 s): hak z Południcą, nasze potwory, paczka, cena 99 zł do 24.12 (od 25.12: 200 zł), KUP. Rysunki z silnika legend.
 window.EP = {
   badge: '', loop: false, vignette: 1.0,
-  hud: 'none', captions: false, cut: 'flash', capY: 1600, bio: false,
-  hl: ['boruta', 'boruty', 'dukat', 'moneta', 'monetę', 'łęczycy', 'łódź', 'lochach', 'kuba', 'kopyt', 'drzwi', 'okno', 'umowa', 'duszę', 'wigilię', 'skarb'],
+  hud: 'none', captions: true, cut: 'flash', capY: 1660, bio: false,
+  hl: ['horror', 'warsztacie', 'grozy', 'dziewięćdziesiąt', 'dziewięć', 'dwieście', 'bio', 'boruta', 'boruty', 'dukat', 'moneta', 'monetę', 'łęczycy', 'łódź', 'lochach', 'kuba', 'kopyt', 'drzwi', 'okno', 'umowa', 'duszę', 'wigilię', 'skarb'],
   hideHud: () => true,
   cues(add) { },
 };

@@ -5,7 +5,7 @@ MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.45, 'similarity_boost': 0.85}
 VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.06'}
 TEMPO = {'lektor': 1.06}
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = None
 SQUEEZE = 1.0
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
@@ -13,7 +13,12 @@ SCENES, _t = [], 0.0
 for _n, _d in re.findall(r"\['(\w+)', ([\d.]+)\]", re.search(r'const SCN = \[(.*?)\];', _src, re.S).group(1)):
     SCENES.append((_n, round(_t, 2), round(_t + float(_d), 2))); _t += float(_d)
 END = SCENES[-1][2]
-SEG = []
+SEG = [
+    ['hak', 0.2, '[whispering] Taki horror… zrobisz sam.'],
+    ['potwory', 0.1, '[tense] Postacie. Dekoracje. Nocny strach. I zwrot akcji.'],
+    ['paczka', 0.1, '[confident] Wszystko jest w Warsztacie Grozy. Poradnik, silnik animacji, dźwięki i gotowe prompty.'],
+    ['cena', 0.1, '[excited] Do dwudziestego czwartego grudnia tylko dziewięćdziesiąt dziewięć złotych. Od świąt dwieście. Link w bio.'],
+]
 SKIP = []
 AUDIO = dict(bed=([0, END], [-30, -30]),
              loops={'tension': ([0, 3.0, 3.2, 11.0, END], [-20, -8, -18, -24, -40]), 'drone': ([0, 3.0, 3.2, 11.0, END], [-30, -10, -22, -26, -40]), 'roomtone': ([0, END], [-42, -42])})
