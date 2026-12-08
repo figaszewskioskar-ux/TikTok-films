@@ -4066,23 +4066,71 @@ function teke(c, x, y, s, t, o = {}) { c.save(); c.globalAlpha = o.a ?? 1; c.tra
   c.save(); c.translate(0, -620 + Math.abs(cr) * 12); tekeHead(c, t, Object.assign({ noBack: true }, o.head || {})); c.restore();
   c.restore(); }
 
-function przystanekNoc(c, lt, o = {}) { const sky = c.createLinearGradient(0, 0, 0, 900); sky.addColorStop(0, '#05070E'); sky.addColorStop(1, '#1A2238'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
-  for (let k = 0; k < 6; k++) { const bx = k * 190 - 20, bh = 380 + hash(k) * 260; fillRR(c, bx, 860 - bh, 180, bh, 2, '#141A28'); for (let r = 0; r < bh / 60 - 1; r++) for (let q = 0; q < 3; q++) if (hash(k * 31 + r * 7 + q) > .72) fillRR(c, bx + 20 + q * 54, 880 - bh + r * 60, 34, 34, 2, hash(r + q + k) > .5 ? '#F2C66A' : '#8AB4E8'); }
-  c.fillStyle = '#20242E'; c.fillRect(0, 860, W, H - 860);
-  // tory w perspektywie
-  c.strokeStyle = '#6A7080'; c.lineWidth = 6; for (const [a, b] of [[480, 120], [600, 960], [450, -60], [630, 1140]]) { c.beginPath(); c.moveTo(a, 860); c.lineTo(b, H); c.stroke(); }
-  for (let k = 0; k < 14; k++) { const u = (k / 14) ** 1.8, y = 870 + u * 1050, half = 90 + u * 560; fillRR(c, 540 - half, y, half * 2, 6 + u * 16, 2, '#3A3226'); }
-  if (o.scratch) { c.strokeStyle = 'rgba(200,200,210,.5)'; c.lineWidth = 3; for (let k = 0; k < 10; k++) { c.beginPath(); c.moveTo(380 + k * 34, 1500 + hash(k) * 60); c.lineTo(400 + k * 34, 1700 + hash(k + 2) * 80); c.stroke(); } }
-  // latarnia
-  fillRR(c, 900, 420, 14, 860, 4, '#2A2E36'); fillRR(c, 860, 410, 90, 22, 8, '#2A2E36'); c.save(); c.globalCompositeOperation = 'lighter'; const lg = c.createRadialGradient(905, 440, 10, 905, 900, 600); lg.addColorStop(0, `rgba(255,200,120,${o.lamp ?? .45})`); lg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = lg; c.beginPath(); c.moveTo(870, 430); c.lineTo(600, 1400); c.lineTo(1100, 1400); c.lineTo(940, 430); c.fill(); c.restore();
-  // wiata przystanku z tablicą
-  fillRR(c, 40, 760, 330, 24, 4, '#3A4050'); fillRR(c, 50, 784, 10, 560, 2, '#3A4050'); fillRR(c, 350, 784, 10, 560, 2, '#3A4050'); c.fillStyle = 'rgba(140,170,200,.15)'; c.fillRect(60, 790, 290, 420);
-  fillRR(c, 80, 820, 250, 120, 10, '#0A0A0C'); txt(c, '8  ▸ PĘTLA', 160, 856, 26, '#FFB020', 900, 'left'); txt(c, o.mins || '3 min', 205, 904, 34, '#FFB020', 900);
-  fillRR(c, 90, 1250, 240, 20, 6, '#5A4A3A');
-  if (o.snow !== false) snowfall(c, lt, 60, .6);
-  if (o.kuba) toon(c, o.kuba.x ?? 220, o.kuba.y ?? 1500, o.kuba.s ?? .42, Object.assign({}, KUBAW, { t: lt }, o.kuba));
-  if (o.teke) teke(c, o.teke.x ?? 540, o.teke.y ?? 1500, o.teke.s ?? .5, lt, o.teke);
-  night(c, .25 + (o.dark || 0) * .6, [{ x: 905, y: 900, r: 500 * (o.lamp ?? .45) / .45, a: .7 }]);
+// przystanek tramwajowy nocą, widok z boku: kamienice z cegły, trakcja, tory w jezdni, peron z wiatą
+const PRZ = { lamps: [[300, 1010, .55], [820, 1010, .55], [610, 1440, 1], [1010, 1440, 1]], tr1: 1196, tr2: 1318 };
+function kamienica(c, x, y0, w, col, seed, lt) { const top = y0; fillRR(c, x, top, w, 1060 - top, 0, col);
+  // cegła
+  c.fillStyle = 'rgba(0,0,0,.12)'; for (let r = 0; r * 18 < 1060 - top; r++) for (let q = 0; q < w / 36; q++) if (hash(seed + r * 13 + q) > .55) c.fillRect(x + q * 36 + (r % 2) * 18, top + r * 18, 32, 2);
+  fillRR(c, x - 10, top - 18, w + 20, 26, 2, shade(col, .15)); fillRR(c, x - 10, top - 18, w + 20, 8, 2, 'rgba(235,240,255,.85)');
+  const cols = Math.floor(w / 92), rows = Math.floor((960 - top) / 120);
+  for (let r = 0; r < rows; r++) { const yy = top + 50 + r * 120; fillRR(c, x - 4, yy + 96, w + 8, 8, 1, shade(col, .12)); c.fillStyle = 'rgba(235,240,255,.75)'; c.fillRect(x - 4, yy + 94, w + 8, 3);
+    for (let q = 0; q < cols; q++) { const wx = x + 22 + q * (w - 30) / cols, ww = 50, h = 74, hv = hash(seed * 7 + r * 11 + q), lit = hv > .55, tv = hv > .5 && hv <= .55;
+      fillRR(c, wx - 5, yy - 5, ww + 10, h + 10, 3, shade(col, .25)); fillRR(c, wx, yy, ww, h, 2, lit ? (hv > .8 ? '#FFD98A' : '#F0B860') : tv ? `rgba(110,150,255,${.6 + .3 * Math.sin(lt * 9 + q)})` : '#0C1220');
+      if (lit) { c.fillStyle = 'rgba(160,60,40,.55)'; c.fillRect(wx, yy, 12, h); c.fillRect(wx + ww - 12, yy, 12, h); if (hv > .9) { c.fillStyle = 'rgba(40,20,10,.7)'; c.beginPath(); c.ellipse(wx + 26, yy + 50, 10, 24, 0, 0, 7); c.fill(); circ(c, wx + 26, yy + 22, 9, 'rgba(40,20,10,.7)'); } }
+      c.fillStyle = shade(col, .25); c.fillRect(wx + ww / 2 - 2, yy, 4, h); c.fillRect(wx, yy + 26, ww, 4);
+      if (hash(seed + r * 3 + q * 5) > .86 && r < rows - 1) { fillRR(c, wx - 14, yy + h + 4, ww + 28, 8, 2, '#2A2A30'); c.strokeStyle = '#2A2A30'; c.lineWidth = 3; for (let k = 0; k < 7; k++) { c.beginPath(); c.moveTo(wx - 12 + k * 13, yy + h + 4); c.lineTo(wx - 12 + k * 13, yy + h - 26); c.stroke(); } fillRR(c, wx - 14, yy + h - 30, ww + 28, 5, 2, '#2A2A30'); }
+    } }
+  fillRR(c, x + w - 14, top, 8, 1060 - top, 3, '#3A3E46'); }
+function przystanekNoc(c, lt, o = {}) { const L = o.lamps || PRZ.lamps.map((l) => l[2] * (o.lamp ?? .45) / .45);
+  const sky = c.createLinearGradient(0, 0, 0, 1000); sky.addColorStop(0, '#04060C'); sky.addColorStop(1, '#1C2440'); c.fillStyle = sky; c.fillRect(0, 0, W, 1100);
+  for (let k = 0; k < 40; k++) circ(c, hash(k + 70) * W, hash(k + 90) * 420, 1.4, `rgba(255,255,255,${.3 + .3 * Math.sin(lt * 2 + k)})`);
+  const mg = c.createRadialGradient(860, 150, 10, 860, 150, 160); mg.addColorStop(0, 'rgba(220,230,255,.35)'); mg.addColorStop(1, 'rgba(220,230,255,0)'); c.fillStyle = mg; c.fillRect(680, 0, 360, 320); circ(c, 860, 150, 46, '#E8ECF4'); circ(c, 876, 140, 40, 'rgba(28,36,64,.35)');
+  // fabryczny komin w tle (Łódź)
+  fillRR(c, 600, 160, 60, 300, 4, '#3A2520'); fillRR(c, 590, 150, 80, 22, 4, '#4A2E26'); for (let k = 0; k < 6; k++) { c.fillStyle = `rgba(120,130,150,${.12 - k * .015})`; c.beginPath(); c.ellipse(640 + k * 40 + Math.sin(lt + k) * 8, 120 - k * 26, 40 + k * 10, 20 + k * 5, 0, 0, 7); c.fill(); }
+  kamienica(c, -20, 360, 380, '#5A3026', 3, lt); kamienica(c, 370, 470, 330, '#4A4C58', 11, lt); kamienica(c, 710, 330, 390, '#6A3A2A', 23, lt);
+  // parter: sklepy
+  fillRR(c, 40, 900, 220, 150, 6, '#0E1016'); fillRR(c, 48, 908, 204, 134, 4, 'rgba(255,220,150,.35)'); c.save(); c.shadowColor = '#40FF90'; c.shadowBlur = 16; txt(c, 'SKLEP 24h', 150, 880, 30, '#7CFFB0', 900); c.restore();
+  fillRR(c, 800, 920, 190, 130, 6, '#0E1016'); c.save(); c.shadowColor = '#40FF60'; c.shadowBlur = 20; fillRR(c, 870, 846, 44, 14, 2, '#5CFF7A'); fillRR(c, 885, 831, 14, 44, 2, '#5CFF7A'); c.restore(); txt(c, 'APTEKA', 895, 905, 24, '#BFEFC8', 900);
+  // drugi chodnik, drzewa, auta
+  c.fillStyle = '#3A3E48'; c.fillRect(0, 1050, W, 40); c.fillStyle = 'rgba(235,240,255,.7)'; c.fillRect(0, 1046, W, 6);
+  for (const tx of [470, 1050]) { c.strokeStyle = '#1A1512'; c.lineCap = 'round'; c.lineWidth = 16; c.beginPath(); c.moveTo(tx, 1060); c.lineTo(tx, 800); c.stroke(); c.lineWidth = 6; for (let k = 0; k < 7; k++) { const a = -1.57 + (hash(k + tx) - .5) * 1.8, l = 80 + hash(k + 3) * 90, sy = 820 + k * 24; c.beginPath(); c.moveTo(tx, sy); c.lineTo(tx + Math.cos(a) * l, sy + Math.sin(a) * l); c.stroke(); circ(c, tx + Math.cos(a) * l, sy + Math.sin(a) * l, 5, 'rgba(235,240,255,.8)'); } }
+  for (const [cx, col] of [[150, '#3A4A6A'], [660, '#6A2A2A']]) { fillRR(c, cx - 110, 1010, 220, 48, 14, col); fillRR(c, cx - 70, 976, 130, 42, 14, shade(col, -.2)); fillRR(c, cx - 62, 982, 54, 30, 6, '#121826'); fillRR(c, cx + 2, 982, 50, 30, 6, '#121826'); fillRR(c, cx - 72, 970, 134, 10, 5, 'rgba(240,244,255,.9)'); circ(c, cx - 70, 1058, 18, '#0A0A0C'); circ(c, cx + 70, 1058, 18, '#0A0A0C'); fillRR(c, cx + 96, 1022, 14, 10, 3, '#C04030'); }
+  // dalekie latarnie
+  for (let i = 0; i < 2; i++) { const [lx, ly] = PRZ.lamps[i]; fillRR(c, lx - 5, ly - 300, 10, 300, 3, '#22252C'); fillRR(c, lx - 30, ly - 312, 44, 14, 5, '#22252C'); circ(c, lx - 22, ly - 298, 9, L[i] > .05 ? '#FFE2A0' : '#2A2A30'); }
+  // jezdnia z torami
+  c.fillStyle = '#23262E'; c.fillRect(0, 1090, W, 360); c.fillStyle = 'rgba(255,255,255,.035)'; for (let r = 0; r < 18; r++) for (let q = 0; q < 30; q++) if (hash(r * 31 + q) > .4) fillRR(c, q * 38 + (r % 2) * 19, 1095 + r * 20, 32, 14, 4, 'rgba(255,255,255,.035)');
+  for (const [ty, sp, th] of [[PRZ.tr1, 30, 5], [PRZ.tr2, 44, 7]]) { fillRR(c, 0, ty - sp - 14, W, sp + 30, 0, 'rgba(10,10,14,.35)'); for (const ry of [ty - sp, ty]) { c.fillStyle = '#0A0A0E'; c.fillRect(0, ry + th, W, 4); c.fillStyle = '#9AA2B2'; c.fillRect(0, ry, W, th); c.fillStyle = 'rgba(255,230,180,.35)'; c.fillRect(0, ry, W, 2); } }
+  c.fillStyle = 'rgba(235,240,255,.55)'; for (let k = 0; k < 16; k++) ell(c, hash(k + 5) * W, 1100 + hash(k + 8) * 330, 30 + hash(k) * 40, 5, 'rgba(235,240,255,.35)');
+  if (o.scratch) { c.strokeStyle = 'rgba(220,220,230,.6)'; c.lineWidth = 3; for (let k = 0; k < 12; k++) { c.beginPath(); c.moveTo(380 + k * 40, PRZ.tr2 + 6); c.lineTo(400 + k * 40, PRZ.tr2 + 60 + hash(k) * 40); c.stroke(); } }
+  // trakcja
+  for (const px of [330, 1040]) { fillRR(c, px - 8, 620, 16, 830, 3, '#2E3238'); fillRR(c, px - 8, 650, 120 * (px < 500 ? 1 : -1) + 8, 8, 2, '#2E3238'); }
+  c.strokeStyle = 'rgba(30,32,38,.95)'; c.lineWidth = 3; for (const wy of [655, 700]) { c.beginPath(); c.moveTo(0, wy); c.quadraticCurveTo(540, wy + 30, W, wy); c.stroke(); }
+  if (o.teke && !o.teke.front) teke(c, o.teke.x ?? 540, o.teke.y ?? PRZ.tr2, o.teke.s ?? .3, lt, o.teke);
+  // peron
+  c.fillStyle = '#8A8C90'; c.fillRect(0, 1440, W, 30); c.fillStyle = '#E8C020'; c.fillRect(0, 1470, W, 22); c.fillStyle = 'rgba(0,0,0,.25)'; for (let k = 0; k < 40; k++) circ(c, k * 28 + 14, 1481, 4, 'rgba(0,0,0,.25)');
+  c.fillStyle = '#4A4C52'; c.fillRect(0, 1492, W, 430); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 3; for (let r = 0; r < 9; r++) { c.beginPath(); c.moveTo(0, 1540 + r * 50); c.lineTo(W, 1540 + r * 50); c.stroke(); } for (let q = 0; q < 14; q++) { c.beginPath(); c.moveTo(q * 90, 1492); c.lineTo(q * 90 - 40, H); c.stroke(); }
+  for (let k = 0; k < 9; k++) ell(c, hash(k + 40) * W, 1520 + hash(k + 41) * 380, 50 + hash(k) * 60, 9, 'rgba(235,240,255,.55)');
+  for (let k = 0; k < 8; k++) ell(c, 560 + k * 46, 1820 - k * 36 + (k % 2) * 16, 9, 15, 'rgba(20,22,28,.45)'); // ślady butów w śniegu
+  // wiata
+  fillRR(c, 20, 1150, 540, 30, 4, '#2E3440'); fillRR(c, 20, 1146, 540, 8, 3, 'rgba(240,244,255,.9)'); for (const px of [30, 540]) fillRR(c, px, 1180, 14, 590, 3, '#2E3440');
+  c.fillStyle = 'rgba(150,180,210,.14)'; c.fillRect(44, 1180, 496, 470); c.strokeStyle = 'rgba(200,220,240,.25)'; c.lineWidth = 3; c.strokeRect(44, 1180, 496, 470); c.beginPath(); c.moveTo(100, 1200); c.lineTo(160, 1300); c.moveTo(380, 1220); c.lineTo(430, 1300); c.stroke();
+  // citylight z naszą stroną
+  fillRR(c, 52, 1300, 170, 300, 8, '#14161D'); siteScreen(c, 60, 1308, 154, 284, lt); c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(60, 1308, 154, 284);
+  // tablica LED pod daszkiem
+  fillRR(c, 250, 1186, 270, 96, 8, '#0A0A0C'); fillRR(c, 258, 1194, 254, 80, 4, '#050506'); txt(c, '8  ▸ PĘTLA', 270, 1222, 24, '#FFB020', 900, 'left'); txt(c, o.mins || '3 min', 386, 1262, 30, (o.mins || '').includes('∞') ? '#FF4A30' : '#FFB020', 900);
+  // ławka, kosz, słupek przystanku
+  fillRR(c, 250, 1600, 270, 18, 6, '#6A4A30'); fillRR(c, 250, 1560, 270, 14, 6, '#6A4A30'); fillRR(c, 270, 1618, 10, 60, 2, '#2E3440'); fillRR(c, 490, 1618, 10, 60, 2, '#2E3440'); fillRR(c, 250, 1594, 270, 8, 3, 'rgba(240,244,255,.85)');
+  fillRR(c, 930, 1600, 64, 100, 10, '#2C4A3A'); fillRR(c, 924, 1592, 76, 14, 6, '#1E3428'); fillRR(c, 924, 1588, 76, 6, 3, 'rgba(240,244,255,.85)');
+  fillRR(c, 752, 1180, 10, 560, 3, '#9A9EA6'); fillRR(c, 710, 1170, 94, 94, 8, '#F2F2F2'); fillRR(c, 718, 1178, 78, 78, 6, '#1F8A4C'); txt(c, 'Z', 757, 1232, 56, '#F2F2F2', 900); fillRR(c, 716, 1272, 82, 120, 4, '#F2F2EE'); for (let k = 0; k < 7; k++) fillRR(c, 724, 1284 + k * 14, 66 - hash(k) * 20, 5, 2, '#5A5E66');
+  // latarnie na peronie
+  for (let i = 2; i < 4; i++) { const [lx, ly] = PRZ.lamps[i], on = L[i]; fillRR(c, lx - 9, ly - 720, 18, 760, 4, '#25282E'); fillRR(c, lx - 9, ly - 730, 90, 14, 6, '#25282E'); fillRR(c, lx + 50, ly - 724, 60, 24, 10, '#25282E'); ell(c, lx + 80, ly - 698, 26, 7, on > .05 ? '#FFE6A8' : '#2A2C32');
+    if (on > .02) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(0, ly - 700, 0, ly + 300); g.addColorStop(0, `rgba(255,200,120,${.32 * on})`); g.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(lx + 56, ly - 698); c.lineTo(lx - 180, ly + 340); c.lineTo(lx + 340, ly + 340); c.lineTo(lx + 104, ly - 698); c.fill(); c.restore(); } }
+  if (o.snow !== false) snowfall(c, lt, 70, .65);
+  if (o.kuba) toon(c, o.kuba.x ?? 400, o.kuba.y ?? 1760, o.kuba.s ?? .42, Object.assign({}, KUBAW, { t: lt }, o.kuba));
+  if (o.teke && o.teke.front) teke(c, o.teke.x ?? 540, o.teke.y ?? 1600, o.teke.s ?? .5, lt, o.teke);
+  const lights = PRZ.lamps.map(([lx, ly], i) => ({ x: lx + (i > 1 ? 80 : -22), y: i > 1 ? ly - 200 : ly - 240, r: (i > 1 ? 620 : 300) * clamp(L[i]), a: .75 })).filter((l) => l.r > 5);
+  lights.push({ x: 150, y: 960, r: 180, a: .5 }, { x: 890, y: 960, r: 170, a: .5 }, { x: 137, y: 1450, r: 200, a: .4 }, { x: 385, y: 1234, r: 160, a: .4 });
+  night(c, .3 + (o.dark || 0) * .55, lights);
 }
 const KUBAW = { kind: 'kuba', home: false, hat: '#C8202E' };
 function phoneBig(c, lt, fn, o = {}) { c.save(); c.translate(540, o.y || 1000); c.rotate(o.rot ?? -.04); circ(c, -150, 400, 170, '#F1C9A5'); fillRR(c, -240, -460, 480, 920, 54, '#0E0F12'); fillRR(c, -222, -442, 444, 884, 42, '#0B0C10'); c.save(); c.beginPath(); rr(c, -222, -442, 444, 884, 42); c.clip(); fn(c); c.restore(); fillRR(c, -60, -430, 120, 28, 14, '#0E0F12'); for (let k = 0; k < 4; k++) fillRR(c, 210, 80 + k * 64, 64, 50, 25, '#F1C9A5'); c.restore(); }
@@ -4111,7 +4159,7 @@ function oknoNaPrzystanek(c, lt, o = {}) { c.save(); c.translate(540, 980); c.sc
   night(c, .35, [{ x: 540, y: 900, r: 700, a: .7 }]); }
 function kartaTeke(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; c.translate(0, (1 - p) * 40);
   txt(c, 'TO JEST…', 540, 220, 56, '#C9CDD2', 900); c.save(); c.shadowColor = '#7AA0FF'; c.shadowBlur = 26; txt(c, 'TEKE TEKE', 540, 330, 116, '#FFFFFF', 900); c.restore(); txt(c, 'legenda z torów', 540, 418, 32, '#E8B13A', 800);
-  fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(160, 480); c.scale(760 / 1080, 750 / 1080); przystanekNoc(c, lt, { teke: { x: 540, y: 1250, s: .9, head: { grin: .7 } }, snow: true }); c.restore();
+  fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(160, 480); c.scale(760 / 1080, 750 / 1080); c.translate(0, -720); przystanekNoc(c, lt, { teke: { x: 600, y: PRZ.tr2, s: .62, head: { grin: .7 } }, snow: true }); c.restore();
   txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
   txt(c, 'POJAWIA SIĘ: nocą na torach', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'CZEGO NIE ZNOSI: gdy ktoś czeka sam', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
 function tekeTxt(c, lt, t0, x, y, size = 80, rot = -.05) { if (lt < t0) return; const p = eout(clamp((lt - t0) / .2)); c.save(); c.globalAlpha = p * (.75 + .25 * Math.sin(lt * 14)); c.translate(x + Math.sin(lt * 40) * 3, y); c.rotate(rot); c.font = `italic 900 ${size}px Inter, sans-serif`; c.textAlign = 'center'; c.lineWidth = 10; c.strokeStyle = '#000'; c.strokeText('teke… teke…', 0, 0); c.fillStyle = '#D8E0EC'; c.fillText('teke… teke…', 0, 0); c.restore(); }
@@ -4124,21 +4172,21 @@ const TSK = {}; { let t = 0; for (const [n, d] of SCN) { TSK[n] = { start: +t.to
 const SC = (name, o) => scene(Object.assign({ name }, TSK[name], o));
 const Zm = (a, b) => (lt) => ({ z: a + lt * b });
 SC('karta', { draw(c, lt) { kartaTeke(c, lt); } });
-SC('trening', { cam: Zm(1.0, .02), draw(c, lt) { przystanekNoc(c, lt, { kuba: { x: 120 + lt * 40, y: 1720, s: .5, walk: lt * 4, expr: 'neutral', look: 1 } }); }, post(c, lt) { band(c, lt, 'ŁÓDŹ · PO TRENINGU', .3, 300, '#14161D'); band(c, lt, '22:51', 1.2, 380, '#D7263D'); } });
+SC('trening', { cam: Zm(1.0, .02), draw(c, lt) { przystanekNoc(c, lt, { kuba: { x: 80 + lt * 75, y: 1790, s: .5, walk: lt * 4, expr: 'neutral', look: 1 } }); }, post(c, lt) { band(c, lt, 'ŁÓDŹ · PO TRENINGU', .3, 300, '#14161D'); band(c, lt, '22:51', 1.2, 380, '#D7263D'); } });
 SC('sms', { cam: P(1.04, 4), draw(c, lt) { c.save(); c.globalAlpha = .5; przystanekNoc(c, lt, {}); c.restore(); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H); phoneBig(c, lt, (cc) => smsScreen(cc, lt)); }, post(c, lt) { if (lt > 1.0 && lt < 2.2) target(c, lt, 520, 790, 420, 200, 'MAMA', 1.0); } });
-SC('przystanek', { cam: Zm(1.0, .03), draw(c, lt) { przystanekNoc(c, lt, { kuba: { x: 220, y: 1440, s: .42, expr: 'neutral', look: 1, arms: 'phone' } }); }, post(c, lt) { band(c, lt, 'OSTATNI TRAMWAJ', .3, 300, '#14161D'); if (lt > 1.8) target(c, lt, 205, 880, 280, 150, '3 MIN', 1.8); } });
+SC('przystanek', { cam: Zm(1.0, .03), draw(c, lt) { przystanekNoc(c, lt, { kuba: { x: 420, y: 1790, s: .46, expr: 'neutral', look: 1, arms: 'phone' } }); }, post(c, lt) { band(c, lt, 'OSTATNI TRAMWAJ', .3, 300, '#14161D'); if (lt > 1.8) target(c, lt, 385, 1234, 300, 120, '3 MIN', 1.8); } });
 SC('tablica', { cam: P(1.05, 3.6), draw(c, lt) { const m = lt < 1.0 ? '3 min' : lt < 1.8 ? '4 min' : lt < 2.5 ? '7 min' : '∞'; tablicaClose(c, lt, m, { red: lt > 2.5 }); }, post(c, lt) { if (lt > 2.6) target(c, lt, 540, 1000, 500, 220, 'ROŚNIE', 2.6); joltFlash(c, lt, [2.5]); } });
 SC('dzwiek', { cam: P(1.1, 4), draw(c, lt) { toonClose(c, lt, 'kuba', 'fear', Object.assign({}, KUBAW, { look: Math.sin(lt * 1.5), bg: '#0A0E1A', scene: (cc, l) => przystanekNoc(cc, l, {}), n: .3, t: lt })); }, post(c, lt) { tekeTxt(c, lt, 1.0, 540, 1580, 76); } });
 SC('telefon', { cam: P(1.04, 3.6), draw(c, lt) { c.save(); c.globalAlpha = .5; przystanekNoc(c, lt, {}); c.restore(); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H); phoneBig(c, lt, (cc) => callScreen(cc, lt)); }, post(c, lt) { if (lt > 2.0) target(c, lt, 520, 990, 440, 160, 'BRAK ZASIĘGU', 2.0); } });
-SC('tory', { cam: Zm(1.0, .06), draw(c, lt) { przystanekNoc(c, lt, { teke: { x: 540, y: 980, s: .08 + lt * .015, crawl: lt * 5 } }); }, post(c, lt) { tekeTxt(c, lt, .6, 540, 1580, 64); if (lt > 2.2) target(c, lt, 540, 920, 160, 160, 'NA TORACH', 2.2); } });
-SC('latarnie', { draw(c, lt) { const off = clamp(lt / 3.6); przystanekNoc(c, lt, { lamp: .45 * (1 - off), dark: off * .5, teke: { x: 540, y: 1100 + lt * 40, s: .16 + lt * .05, crawl: lt * 6 } }); }, post(c, lt) { joltFlash(c, lt, [1.2, 2.4, 3.6]); tekeTxt(c, lt, .2, 540, 1640, 64); } });
-SC('blisko', { cam: Zm(1.0, .05), draw(c, lt) { przystanekNoc(c, lt, { lamp: .6, teke: { x: 540, y: 1700 + lt * 30, s: .5 + lt * .06, crawl: lt * 8, speed: 1, head: { grin: .9, twitch: 1 } } }); }, post(c, lt) { joltFlash(c, lt, [.1]); } });
+SC('tory', { cam: Zm(1.0, .06), draw(c, lt) { przystanekNoc(c, lt, { teke: { x: 1040 - lt * 55, y: PRZ.tr1, s: .2, crawl: lt * 5 } }); }, post(c, lt) { tekeTxt(c, lt, .6, 540, 1620, 64); if (lt > 2.2) target(c, lt, 1040 - lt * 55, PRZ.tr1 - 60, 200, 170, 'NA TORACH', 2.2); } });
+SC('latarnie', { draw(c, lt) { const on = (t0) => lt < t0 ? 1 : 0; const off = clamp(lt / 3.6); przystanekNoc(c, lt, { lamps: [on(3.6) * .55, on(2.4) * .55, on(1.2) * 0 + on(3.6) * 1, on(1.2)], dark: off * .5, teke: { x: 1000 - lt * 90, y: PRZ.tr2, s: .32, crawl: lt * 6 } }); }, post(c, lt) { joltFlash(c, lt, [1.2, 2.4, 3.6]); tekeTxt(c, lt, .2, 540, 1640, 64); } });
+SC('blisko', { cam: Zm(1.0, .05), draw(c, lt) { przystanekNoc(c, lt, { lamps: [0, 0, 1, 0], dark: .4, teke: { front: true, x: 700 - lt * 40, y: 1720 + lt * 20, s: .6 + lt * .07, crawl: lt * 8, speed: 1, head: { grin: .9, twitch: 1 } } }); }, post(c, lt) { joltFlash(c, lt, [.1]); } });
 SC('twarz', { draw(c, lt) { c.fillStyle = '#05060A'; c.fillRect(0, 0, W, H); c.save(); c.translate(540 + Math.sin(lt * 50) * 6, 960); c.scale(2.6 + lt * .2, 2.6 + lt * .2); tekeHead(c, lt, { open: clamp((lt - .4) / .4), twitch: 1 }); c.restore(); NIGHT(c, .35, 540, 900, 700); }, post(c, lt) { joltFlash(c, lt, [.4]); } });
-SC('ucieczka', { draw(c, lt) { const p = clamp(lt / 3.6); przystanekNoc(c, lt, { lamp: .2, dark: .3, kuba: { x: 400 + p * 200, y: 1500 + p * 400, s: .4 + p * .25, walk: lt * 12, expr: 'shock', look: 0 }, teke: { x: 540, y: 1150, s: .2, crawl: lt * 9, speed: .6 } }); }, post(c, lt) { band(c, lt, 'UCIEKAŁEM DO DOMU', .3, 300, '#14161D'); } });
+SC('ucieczka', { draw(c, lt) { const p = clamp(lt / 3.6); przystanekNoc(c, lt, { lamps: [0, 0, .5, 0], dark: .35, kuba: { x: 640 - p * 760, y: 1800, s: .5, walk: lt * 12, expr: 'shock', look: -1 }, teke: { x: 1120 - p * 520, y: PRZ.tr2, s: .34, crawl: lt * 9, speed: .6 } }); }, post(c, lt) { band(c, lt, 'UCIEKAŁEM DO DOMU', .3, 300, '#14161D'); } });
 SC('klatka', { cam: Zm(1.0, .03), draw(c, lt) { klatkaK(c, lt, { flicker: 1, dark: .5 }); toon(c, 300 + lt * 120, 1700 - lt * 110, .45, Object.assign({}, KUBAW, { t: lt, walk: lt * 12, expr: 'fear', look: 1 })); }, post(c, lt) { band(c, lt, 'KLATKA · 3. PIĘTRO', .3, 1700, '#14161D'); } });
 SC('drzwi', { cam: Zm(1.0, .03), draw(c, lt) { przedpokojK(c, lt, { kuba: { expr: 'fear', x: 860 } }); }, post(c, lt) { band(c, lt, 'ZAMKNĄŁEM NA ŁAŃCUCH', .4, 300, '#14161D'); if (lt > 1.6) target(c, lt, 750, 870, 220, 160, 'ŁAŃCUCH', 1.6); } });
 SC('ulga', { cam: P(1.1, 3.4), draw(c, lt) { toonClose(c, lt, 'kuba', lt < 1.6 ? 'fear' : 'tired', Object.assign({}, KUBAX, { look: 0, bg: '#3A2418', scene: (cc, l) => przedpokojK(cc, l, {}), n: .35, t: lt })); } });
-SC('okno', { cam: Zm(1.0, .03), draw(c, lt) { oknoNaPrzystanek(c, lt, { slap: lt > 2.6 ? clamp((lt - 2.6) / .15) : 0 }); }, post(c, lt) { if (lt > .8 && lt < 2.6) target(c, lt, 230, 880, 230, 120, '∞ MIN', .8); joltFlash(c, lt, [2.6]); } });
+SC('okno', { cam: Zm(1.0, .03), draw(c, lt) { oknoNaPrzystanek(c, lt, { slap: lt > 2.6 ? clamp((lt - 2.6) / .15) : 0 }); }, post(c, lt) { if (lt > .8 && lt < 2.6) target(c, lt, 413, 1205, 260, 110, '∞ MIN', .8); joltFlash(c, lt, [2.6]); } });
 SC('cisza', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); const p = .5 + .5 * Math.sin(lt * 7); c.save(); c.globalAlpha = .25 * p; txt(c, '♥', 540, 960, 90, '#8A1A20', 900); c.restore(); } });
 SC('slady', { cam: Zm(1.0, .04), draw(c, lt) { przedpokojK(c, lt, { dark: .6 }); const n = Math.floor(clamp(lt / 2.4) * 8); const pts = []; for (let k = 0; k < n; k++) pts.push([330 + k * 90, 1880 - k * 34 + (k % 2) * 30, 1.3 + (k % 2) * .4, .9]); handprints(c, pts); }, post(c, lt) { if (lt > 2.6) target(c, lt, 640, 1760, 560, 220, 'ŚLADY DŁONI', 2.6); } });
 SC('pokoj', { cam: Zm(1.0, .03), draw(c, lt) { pokojKuby(c, lt, { kuba: 'fear', time: '00:03', off: 1 }); handprints(c, [[620, 1640, 1.5, .8], [520, 1600, 1.9, .8], [420, 1560, 1.5, .8]], clamp(lt / .8)); }, post(c, lt) { tekeTxt(c, lt, 1.4, 540, 1460, 64, 0); if (lt > 2.4) target(c, lt, 360, 1420, 600, 140, 'POD ŁÓŻKIEM', 2.4); } });
