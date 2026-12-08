@@ -1,8 +1,8 @@
-// LEGENDY GROZY · BORUTA — zamek w Łęczycy, lochy, Łódź zimą (Piotrkowska, tramwaj, kamienica, podwórko-studnia). Złoczyńca: Boruta (własny wygląd).
+// LEGENDY GROZY · TEKE TEKE — Łódź nocą: przystanek tramwajowy, tory, klatka, mieszkanie Kuby. Złoczyńca: Teke Teke (własny wygląd).
 window.EP = {
   badge: '', loop: false, vignette: 1.0,
   hud: 'none', captions: true, cut: 'flash', capY: 1600,
-  hl: ['boruta', 'boruty', 'dukat', 'moneta', 'monetę', 'łęczycy', 'łódź', 'lochach', 'kuba', 'kopyt', 'drzwi', 'okno', 'umowa', 'duszę', 'wigilię', 'skarb'],
+  hl: ['teke', 'tramwaj', 'tory', 'torach', 'mama', 'kuba', 'łódź', 'łóżkiem', 'dłoni', 'przystanku', 'czekałam'],
   hideHud: () => true,
   cues(add) { },
 };
@@ -4080,8 +4080,74 @@ function przystanekNoc(c, lt, o = {}) { const sky = c.createLinearGradient(0, 0,
   fillRR(c, 80, 820, 250, 120, 10, '#0A0A0C'); txt(c, '8  ▸ PĘTLA', 160, 856, 26, '#FFB020', 900, 'left'); txt(c, o.mins || '3 min', 205, 904, 34, '#FFB020', 900);
   fillRR(c, 90, 1250, 240, 20, 6, '#5A4A3A');
   if (o.snow !== false) snowfall(c, lt, 60, .6);
+  if (o.kuba) toon(c, o.kuba.x ?? 220, o.kuba.y ?? 1500, o.kuba.s ?? .42, Object.assign({}, KUBAW, { t: lt }, o.kuba));
   if (o.teke) teke(c, o.teke.x ?? 540, o.teke.y ?? 1500, o.teke.s ?? .5, lt, o.teke);
-  night(c, .25, [{ x: 905, y: 900, r: 500, a: .7 }]);
+  night(c, .25 + (o.dark || 0) * .6, [{ x: 905, y: 900, r: 500 * (o.lamp ?? .45) / .45, a: .7 }]);
 }
-// (tymczasowo: jedna scena podglądu, dopóki nie ma scenariusza)
-scene({ name: 'podglad', start: 0, end: 5, draw(c, lt) { przystanekNoc(c, lt, { teke: { x: 540, y: 1640, s: .7 } }); } });
+const KUBAW = { kind: 'kuba', home: false, hat: '#C8202E' };
+function phoneBig(c, lt, fn, o = {}) { c.save(); c.translate(540, o.y || 1000); c.rotate(o.rot ?? -.04); circ(c, -150, 400, 170, '#F1C9A5'); fillRR(c, -240, -460, 480, 920, 54, '#0E0F12'); fillRR(c, -222, -442, 444, 884, 42, '#0B0C10'); c.save(); c.beginPath(); rr(c, -222, -442, 444, 884, 42); c.clip(); fn(c); c.restore(); fillRR(c, -60, -430, 120, 28, 14, '#0E0F12'); for (let k = 0; k < 4; k++) fillRR(c, 210, 80 + k * 64, 64, 50, 25, '#F1C9A5'); c.restore(); }
+function bubbleChat(c, x, y, w, text, me, a = 1) { c.save(); c.globalAlpha *= a; c.font = '700 30px Inter, sans-serif'; const lines = []; let cur = ''; for (const wd of text.split(' ')) { if (c.measureText(cur + ' ' + wd).width > w - 40 && cur) { lines.push(cur); cur = wd; } else cur = cur ? cur + ' ' + wd : wd; } lines.push(cur); const h = 30 + lines.length * 40; fillRR(c, me ? x - w : x, y, w, h, 24, me ? '#2F7BF6' : '#2A2C34'); lines.forEach((l, i) => txt(c, l, (me ? x - w : x) + 22, y + 36 + i * 40, 30, '#FFFFFF', 700, 'left')); c.restore(); return h; }
+function smsScreen(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(-222, -442, 444, 884); fillRR(c, -222, -442, 444, 110, 0, '#16181E'); circ(c, -150, -380, 28, '#D98CA8'); txt(c, 'M', -150, -378, 28, '#FFFFFF', 900); txt(c, 'Mama', -100, -380, 32, '#FFFFFF', 900, 'left');
+  let y = -290; if (lt > .3) y += bubbleChat(c, -200, y, 360, 'Nie czekaj sam na ostatni tramwaj. Zadzwoń, przyjadę po ciebie.', false, clamp((lt - .3) / .3)) + 20;
+  if (lt > 2.2) { const typed = 'Dam radę 👍'.slice(0, Math.floor((lt - 2.2) * 8)); bubbleChat(c, 200, y, 260, typed || ' ', true, 1); }
+  txt(c, '22:51', 0, 400, 24, '#6A6E78', 700); }
+function callScreen(c, lt) { const g = c.createLinearGradient(0, -442, 0, 442); g.addColorStop(0, '#1A2030'); g.addColorStop(1, '#0A0C12'); c.fillStyle = g; c.fillRect(-222, -442, 444, 884); circ(c, 0, -220, 80, '#D98CA8'); txt(c, 'M', 0, -216, 80, '#FFFFFF', 900); txt(c, 'Mama', 0, -90, 48, '#FFFFFF', 900);
+  if (lt < 1.8) txt(c, 'łączenie' + '.'.repeat(1 + Math.floor(lt * 3) % 3), 0, -30, 30, '#9AA0AA', 700); else { fillRR(c, -200, -60, 400, 110, 20, 'rgba(215,38,61,.2)'); txt(c, 'Abonent czasowo', 0, -24, 30, '#FF6A70', 800); txt(c, 'niedostępny', 0, 16, 30, '#FF6A70', 800); }
+  circ(c, 0, 300, 56, '#D7263D'); txt(c, '✆', 0, 304, 50, '#FFFFFF', 900); }
+function tablicaClose(c, lt, mins, o = {}) { c.fillStyle = '#05070E'; c.fillRect(0, 0, W, H); snowfall(c, lt, 50, .6); fillRR(c, 90, 620, 900, 560, 30, '#2A2E36'); fillRR(c, 120, 650, 840, 500, 20, '#050506');
+  for (let r = 0; r < 25; r++) for (let k = 0; k < 42; k++) circ(c, 140 + k * 19.6, 670 + r * 19.6, 3, 'rgba(255,176,32,.05)');
+  c.save(); c.shadowColor = '#FFB020'; c.shadowBlur = 20; txt(c, '8', 220, 780, 110, '#FFB020', 900); txt(c, '▸ PĘTLA', 580, 780, 90, '#FFB020', 900); c.shadowColor = o.red ? '#FF3020' : '#FFB020'; txt(c, mins, 540, 1000, 170, o.red ? '#FF3A30' : '#FFB020', 900); c.restore();
+  night(c, .2, [{ x: 540, y: 900, r: 700, a: .9 }]); }
+function handprints(c, pts, a = 1) { c.save(); c.globalAlpha = a; for (const [x, y, r, s] of pts) { c.save(); c.translate(x, y); c.rotate(r); c.scale(s, s * .55); c.fillStyle = 'rgba(30,26,24,.75)'; c.beginPath(); c.ellipse(0, 0, 26, 30, 0, 0, 7); c.fill(); for (let k = 0; k < 4; k++) { c.save(); c.rotate(-.5 + k * .33); fillRR(c, -6, -80, 12, 52, 6, 'rgba(30,26,24,.75)'); c.restore(); } c.save(); c.rotate(1.2); fillRR(c, -6, -60, 12, 36, 6, 'rgba(30,26,24,.75)'); c.restore(); c.restore(); } c.restore(); }
+function podLozkiem(c, lt, o = {}) { c.fillStyle = '#05060A'; c.fillRect(0, 0, W, H); fillRR(c, 0, 0, W, 760, 0, '#2A3A6A'); fillRR(c, 0, 720, W, 70, 0, '#5A3A22'); c.fillStyle = '#3E6FB0'; for (let k = 0; k < 18; k++) { c.beginPath(); c.moveTo(k * 64, 760); c.quadraticCurveTo(k * 64 + 32, 820 + (k % 2) * 20, k * 64 + 64, 760); c.fill(); }
+  fillRR(c, 0, 1300, W, 620, 0, '#4A3A2E'); for (let k = 0; k < 9; k++) fillRR(c, 0, 1320 + k * 70, W, 4, 0, 'rgba(0,0,0,.25)');
+  const e = clamp(o.eyes || 0); if (e > 0) { c.save(); c.globalAlpha = e; c.translate(540, 1080); c.scale(1.15, 1.15); c.rotate(.15); tekeHead(c, lt, { grin: o.grin ?? .9, noBack: false }); c.restore(); }
+  const hd = clamp(o.hand || 0); if (hd > 0) { c.save(); c.translate(820, 1300 + (1 - hd) * 60); c.rotate(-.3); fillRR(c, -20, -200 * hd, 40, 220 * hd, 18, '#B4BCC6'); fillRR(c, -44, 0, 88, 54, 22, '#B4BCC6'); for (let k = 0; k < 4; k++) { fillRR(c, -34 + k * 22, 40, 13, 70, 6, '#B4BCC6'); c.fillStyle = '#20242C'; c.beginPath(); c.moveTo(-34 + k * 22, 104); c.lineTo(-27 + k * 22, 126); c.lineTo(-21 + k * 22, 104); c.fill(); } c.restore(); }
+  night(c, .5, [{ x: 540, y: 1100, r: 600, a: .5 }]); }
+function oknoNaPrzystanek(c, lt, o = {}) { c.save(); c.translate(540, 980); c.scale(.82, .82); c.translate(-540, -960); przystanekNoc(c, lt, { mins: o.mins || '∞ min', lamp: .3, snow: true }); c.restore(); c.fillStyle = 'rgba(160,190,220,.08)'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#E8E4DA'; c.fillRect(0, 0, W, 120); c.fillRect(0, 1780, W, 140); c.fillRect(0, 0, 90, H); c.fillRect(990, 0, 90, H); c.fillRect(530, 0, 20, H); c.fillRect(0, 900, W, 20);
+  for (const sx of [0, 1]) { c.fillStyle = 'rgba(200,60,60,.85)'; c.beginPath(); c.moveTo(sx * 1080, 0); c.quadraticCurveTo(sx ? 900 : 180, 900, sx * 1080, 1920); c.lineTo(sx ? 1080 : 0, 1920); c.fill(); }
+  if (o.slap) { handprints(c, [[760, 600, -.2, 1.6 * clamp(o.slap)]], clamp(o.slap)); }
+  night(c, .35, [{ x: 540, y: 900, r: 700, a: .7 }]); }
+function kartaTeke(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; c.translate(0, (1 - p) * 40);
+  txt(c, 'TO JEST…', 540, 220, 56, '#C9CDD2', 900); c.save(); c.shadowColor = '#7AA0FF'; c.shadowBlur = 26; txt(c, 'TEKE TEKE', 540, 330, 116, '#FFFFFF', 900); c.restore(); txt(c, 'legenda z torów', 540, 418, 32, '#E8B13A', 800);
+  fillRR(c, 150, 470, 780, 770, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 6; rr(c, 150, 470, 780, 770, 20); c.stroke(); c.save(); c.beginPath(); rr(c, 160, 480, 760, 750, 16); c.clip(); c.translate(160, 480); c.scale(760 / 1080, 750 / 1080); przystanekNoc(c, lt, { teke: { x: 540, y: 1250, s: .9, head: { grin: .7 } }, snow: true }); c.restore();
+  txt(c, 'POZIOM ZAGROŻENIA', 540, 1300, 34, '#C9CDD2', 900); for (let k = 0; k < 5; k++) { const on = lt > .6 + k * .2; fillRR(c, 300 + k * 100, 1336, 84, 40, 8, on ? '#D7263D' : '#2A2D36'); }
+  txt(c, 'POJAWIA SIĘ: nocą na torach', 540, 1430, 30, '#FFFFFF', 800); txt(c, 'CZEGO NIE ZNOSI: gdy ktoś czeka sam', 540, 1478, 30, '#FFFFFF', 800); c.restore(); }
+function tekeTxt(c, lt, t0, x, y, size = 80, rot = -.05) { if (lt < t0) return; const p = eout(clamp((lt - t0) / .2)); c.save(); c.globalAlpha = p * (.75 + .25 * Math.sin(lt * 14)); c.translate(x + Math.sin(lt * 40) * 3, y); c.rotate(rot); c.font = `italic 900 ${size}px Inter, sans-serif`; c.textAlign = 'center'; c.lineWidth = 10; c.strokeStyle = '#000'; c.strokeText('teke… teke…', 0, 0); c.fillStyle = '#D8E0EC'; c.fillText('teke… teke…', 0, 0); c.restore(); }
+
+// ===================== TEKE TEKE: sceny =====================
+const SCN = [['karta', 4.6], ['trening', 4.2], ['sms', 4.0], ['przystanek', 4.4], ['tablica', 3.6], ['dzwiek', 4.0], ['telefon', 3.6], ['tory', 4.4], ['latarnie', 4.4], ['blisko', 4.0],
+  ['twarz', 3.6], ['ucieczka', 4.0], ['klatka', 4.4], ['drzwi', 4.0], ['ulga', 3.4], ['okno', 4.0], ['cisza', 2.6], ['slady', 4.4], ['pokoj', 4.4], ['zwrot', 5.0],
+  ['ciemnosc', 2.4], ['epilog', 7.6], ['end', 6.0]];
+const TSK = {}; { let t = 0; for (const [n, d] of SCN) { TSK[n] = { start: +t.toFixed(2), end: +(t + d).toFixed(2) }; t += d; } }
+const SC = (name, o) => scene(Object.assign({ name }, TSK[name], o));
+const Zm = (a, b) => (lt) => ({ z: a + lt * b });
+SC('karta', { draw(c, lt) { kartaTeke(c, lt); } });
+SC('trening', { cam: Zm(1.0, .02), draw(c, lt) { przystanekNoc(c, lt, { kuba: { x: 120 + lt * 40, y: 1720, s: .5, walk: lt * 4, expr: 'neutral', look: 1 } }); }, post(c, lt) { band(c, lt, 'ŁÓDŹ · PO TRENINGU', .3, 300, '#14161D'); band(c, lt, '22:51', 1.2, 380, '#D7263D'); } });
+SC('sms', { cam: P(1.04, 4), draw(c, lt) { c.save(); c.globalAlpha = .5; przystanekNoc(c, lt, {}); c.restore(); c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(0, 0, W, H); phoneBig(c, lt, (cc) => smsScreen(cc, lt)); }, post(c, lt) { if (lt > 1.0 && lt < 2.2) target(c, lt, 520, 790, 420, 200, 'MAMA', 1.0); } });
+SC('przystanek', { cam: Zm(1.0, .03), draw(c, lt) { przystanekNoc(c, lt, { kuba: { x: 220, y: 1440, s: .42, expr: 'neutral', look: 1, arms: 'phone' } }); }, post(c, lt) { band(c, lt, 'OSTATNI TRAMWAJ', .3, 300, '#14161D'); if (lt > 1.8) target(c, lt, 205, 880, 280, 150, '3 MIN', 1.8); } });
+SC('tablica', { cam: P(1.05, 3.6), draw(c, lt) { const m = lt < 1.0 ? '3 min' : lt < 1.8 ? '4 min' : lt < 2.5 ? '7 min' : '∞'; tablicaClose(c, lt, m, { red: lt > 2.5 }); }, post(c, lt) { if (lt > 2.6) target(c, lt, 540, 1000, 500, 220, 'ROŚNIE', 2.6); joltFlash(c, lt, [2.5]); } });
+SC('dzwiek', { cam: P(1.1, 4), draw(c, lt) { toonClose(c, lt, 'kuba', 'fear', Object.assign({}, KUBAW, { look: Math.sin(lt * 1.5), bg: '#0A0E1A', scene: (cc, l) => przystanekNoc(cc, l, {}), n: .3, t: lt })); }, post(c, lt) { tekeTxt(c, lt, 1.0, 540, 1580, 76); } });
+SC('telefon', { cam: P(1.04, 3.6), draw(c, lt) { c.save(); c.globalAlpha = .5; przystanekNoc(c, lt, {}); c.restore(); c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H); phoneBig(c, lt, (cc) => callScreen(cc, lt)); }, post(c, lt) { if (lt > 2.0) target(c, lt, 520, 990, 440, 160, 'BRAK ZASIĘGU', 2.0); } });
+SC('tory', { cam: Zm(1.0, .06), draw(c, lt) { przystanekNoc(c, lt, { teke: { x: 540, y: 980, s: .08 + lt * .015, crawl: lt * 5 } }); }, post(c, lt) { tekeTxt(c, lt, .6, 540, 1580, 64); if (lt > 2.2) target(c, lt, 540, 920, 160, 160, 'NA TORACH', 2.2); } });
+SC('latarnie', { draw(c, lt) { const off = clamp(lt / 3.6); przystanekNoc(c, lt, { lamp: .45 * (1 - off), dark: off * .5, teke: { x: 540, y: 1100 + lt * 40, s: .16 + lt * .05, crawl: lt * 6 } }); }, post(c, lt) { joltFlash(c, lt, [1.2, 2.4, 3.6]); tekeTxt(c, lt, .2, 540, 1640, 64); } });
+SC('blisko', { cam: Zm(1.0, .05), draw(c, lt) { przystanekNoc(c, lt, { lamp: .6, teke: { x: 540, y: 1700 + lt * 30, s: .5 + lt * .06, crawl: lt * 8, speed: 1, head: { grin: .9, twitch: 1 } } }); }, post(c, lt) { joltFlash(c, lt, [.1]); } });
+SC('twarz', { draw(c, lt) { c.fillStyle = '#05060A'; c.fillRect(0, 0, W, H); c.save(); c.translate(540 + Math.sin(lt * 50) * 6, 960); c.scale(2.6 + lt * .2, 2.6 + lt * .2); tekeHead(c, lt, { open: clamp((lt - .4) / .4), twitch: 1 }); c.restore(); NIGHT(c, .35, 540, 900, 700); }, post(c, lt) { joltFlash(c, lt, [.4]); } });
+SC('ucieczka', { draw(c, lt) { const p = clamp(lt / 3.6); przystanekNoc(c, lt, { lamp: .2, dark: .3, kuba: { x: 400 + p * 200, y: 1500 + p * 400, s: .4 + p * .25, walk: lt * 12, expr: 'shock', look: 0 }, teke: { x: 540, y: 1150, s: .2, crawl: lt * 9, speed: .6 } }); }, post(c, lt) { band(c, lt, 'UCIEKAŁEM DO DOMU', .3, 300, '#14161D'); } });
+SC('klatka', { cam: Zm(1.0, .03), draw(c, lt) { klatkaK(c, lt, { flicker: 1, dark: .5 }); toon(c, 300 + lt * 120, 1700 - lt * 110, .45, Object.assign({}, KUBAW, { t: lt, walk: lt * 12, expr: 'fear', look: 1 })); }, post(c, lt) { band(c, lt, 'KLATKA · 3. PIĘTRO', .3, 1700, '#14161D'); } });
+SC('drzwi', { cam: Zm(1.0, .03), draw(c, lt) { przedpokojK(c, lt, { kuba: { expr: 'fear', x: 860 } }); }, post(c, lt) { band(c, lt, 'ZAMKNĄŁEM NA ŁAŃCUCH', .4, 300, '#14161D'); if (lt > 1.6) target(c, lt, 750, 870, 220, 160, 'ŁAŃCUCH', 1.6); } });
+SC('ulga', { cam: P(1.1, 3.4), draw(c, lt) { toonClose(c, lt, 'kuba', lt < 1.6 ? 'fear' : 'tired', Object.assign({}, KUBAX, { look: 0, bg: '#3A2418', scene: (cc, l) => przedpokojK(cc, l, {}), n: .35, t: lt })); } });
+SC('okno', { cam: Zm(1.0, .03), draw(c, lt) { oknoNaPrzystanek(c, lt, { slap: lt > 2.6 ? clamp((lt - 2.6) / .15) : 0 }); }, post(c, lt) { if (lt > .8 && lt < 2.6) target(c, lt, 230, 880, 230, 120, '∞ MIN', .8); joltFlash(c, lt, [2.6]); } });
+SC('cisza', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); const p = .5 + .5 * Math.sin(lt * 7); c.save(); c.globalAlpha = .25 * p; txt(c, '♥', 540, 960, 90, '#8A1A20', 900); c.restore(); } });
+SC('slady', { cam: Zm(1.0, .04), draw(c, lt) { przedpokojK(c, lt, { dark: .6 }); const n = Math.floor(clamp(lt / 2.4) * 8); const pts = []; for (let k = 0; k < n; k++) pts.push([330 + k * 90, 1880 - k * 34 + (k % 2) * 30, 1.3 + (k % 2) * .4, .9]); handprints(c, pts); }, post(c, lt) { if (lt > 2.6) target(c, lt, 640, 1760, 560, 220, 'ŚLADY DŁONI', 2.6); } });
+SC('pokoj', { cam: Zm(1.0, .03), draw(c, lt) { pokojKuby(c, lt, { kuba: 'fear', time: '00:03', off: 1 }); handprints(c, [[620, 1640, 1.5, .8], [520, 1600, 1.9, .8], [420, 1560, 1.5, .8]], clamp(lt / .8)); }, post(c, lt) { tekeTxt(c, lt, 1.4, 540, 1460, 64, 0); if (lt > 2.4) target(c, lt, 360, 1420, 600, 140, 'POD ŁÓŻKIEM', 2.4); } });
+SC('zwrot', { draw(c, lt) { podLozkiem(c, lt, { eyes: clamp((lt - .6) / 1.0), hand: clamp((lt - 2.6) / .5), grin: .6 + clamp(lt / 4) * .4 }); c.fillStyle = `rgba(0,0,0,${clamp((lt - 4.0) / 1.0) * .6})`; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [2.6, 4.7]); }, bubbles: [sayAt(1.6, 4.4, 'Czekałam na ciebie, Kuba.', 'tek', 540, 520, 0, 0)] });
+SC('ciemnosc', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); }, post(c, lt) { joltFlash(c, lt, [.05]); } });
+SC('epilog', { draw(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); const p = eout(clamp(lt / .5)); c.save(); c.globalAlpha = p; fillRR(c, 110, 600, 860, 700, 20, '#14161D'); c.strokeStyle = '#E8B13A'; c.lineWidth = 5; rr(c, 110, 600, 860, 700, 20); c.stroke(); txt(c, 'Mówi się, że…', 540, 700, 54, '#E8B13A', 900); ['Teke Teke czeka nocą', 'przy torach tramwajowych.', 'Kto stoi sam na przystanku', 'i usłyszy: teke, teke…', 'ten nie zdąży', 'na ostatni tramwaj.'].forEach((l, i) => { if (lt > .5 + i * .8) txt(c, l, 540, 800 + i * 74, 44, i > 2 ? '#FFD27A' : '#FFFFFF', 800); }); c.restore(); } });
+SC('end', { draw(c, lt) { c.fillStyle = '#000'; c.fillRect(0, 0, W, H); if (lt < 3.0) { const a = clamp(lt / .6) * clamp((3.0 - lt) / .4); c.save(); c.globalAlpha = a; c.translate(540, 940); c.scale(2.4 + lt * .2, 2.4 + lt * .2); tekeHead(c, lt, { grin: .6 + lt * .15 }); c.restore(); NIGHT(c, .5, 540, 900, 620); } if (lt > 3.0) { const p = eout(clamp((lt - 3.0) / .5)); c.save(); c.globalAlpha = p; txt(c, 'OBSERWUJ,', 540, 820, 80, '#FFD23F', 900); txt(c, 'ŻEBY POZNAĆ', 540, 920, 64, '#FFFFFF', 900); txt(c, 'NASTĘPNĄ LEGENDĘ', 540, 1010, 64, '#FFFFFF', 900); c.restore(); } }, bubbles: [sayAt(.6, 2.8, 'Teke… teke…', 'tek', 540, 1560, 0, 0)] });
+EP.cues = (add) => { const T = (n, d = 0) => TSK[n].start + d;
+  [[0.1, 'stab'], [T('trening', .2), 'wind'], [T('sms', .3), 'click'], [T('sms', 2.4), 'click'], [T('tablica', 1.0), 'click'], [T('tablica', 1.8), 'click'], [T('tablica', 2.5), 'hit'], [T('dzwiek', 1.0), 'knock'], [T('dzwiek', 1.6), 'knock'], [T('dzwiek', 2.2), 'knock'],
+   [T('telefon', 2.0), 'hit'], [T('tory', .6), 'knock'], [T('tory', 1.2), 'knock'], [T('latarnie', 1.2), 'jolt'], [T('latarnie', 2.4), 'jolt'], [T('latarnie', 3.6), 'jolt'], [T('blisko', .1), 'stab'], [T('twarz', .4), 'jolt'],
+   [T('ucieczka', .1), 'steps'], [T('klatka', .1), 'steps'], [T('drzwi', .3), 'window'], [T('okno', 2.6), 'stab'], [T('slady', 2.6), 'hit'], [T('pokoj', 1.4), 'knock'], [T('pokoj', 2.0), 'knock'], [T('zwrot', 2.6), 'jolt'], [T('zwrot', 4.7), 'stab'], [T('ciemnosc', .05), 'hit']].forEach(([t, k]) => add(+t.toFixed(2), k)); };
+EP.bioAt = TSK['klatka'].start + .4; EP.bioY = 520;
