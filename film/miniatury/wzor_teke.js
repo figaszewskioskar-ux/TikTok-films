@@ -1,0 +1,10 @@
+const lt=0.6; przystanekNoc(c, lt, { lamps: [.55, 0, 1, 0], dark: .3 });
+c.fillStyle='rgba(5,8,20,.45)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; let rg=c.createRadialGradient(660,900,40,660,900,650); rg.addColorStop(0,'rgba(150,180,255,.22)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+teke(c, 640, 1700, .95, lt, { head: { grin: 1, twitch: 0 }, crawl: .8 });
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,'#3F6B34'); c.save(); c.beginPath(); rr(c,-250,110,500,470,150); c.clip(); c.strokeStyle='rgba(220,220,220,.6)'; c.lineWidth=8; c.beginPath(); c.moveTo(0,130); c.lineTo(0,600); c.stroke(); c.restore(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAW,{expr:'shock',t:.3,look:1,tears:true}),toonPal({kind:'kuba'})); c.restore();
+NIGHT(c,.12,560,1000,900);
+c.save(); c.translate(700,1470); c.rotate(.03); fillRR(c,-230,-56,460,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(0,-52); c.lineTo(40,-120); c.lineTo(60,-52); c.fill(); txt(c,'TEKE… TEKE…',0,6,44,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-400,-88,800,176,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'TEKE TEKE',0,8,120,'#FFFFFF',900); c.restore();
