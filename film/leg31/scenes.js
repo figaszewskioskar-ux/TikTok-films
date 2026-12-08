@@ -4117,8 +4117,8 @@ function kartaTeke(c, lt) { c.fillStyle = '#0B0C10'; c.fillRect(0, 0, W, H); con
 function tekeTxt(c, lt, t0, x, y, size = 80, rot = -.05) { if (lt < t0) return; const p = eout(clamp((lt - t0) / .2)); c.save(); c.globalAlpha = p * (.75 + .25 * Math.sin(lt * 14)); c.translate(x + Math.sin(lt * 40) * 3, y); c.rotate(rot); c.font = `italic 900 ${size}px Inter, sans-serif`; c.textAlign = 'center'; c.lineWidth = 10; c.strokeStyle = '#000'; c.strokeText('teke… teke…', 0, 0); c.fillStyle = '#D8E0EC'; c.fillText('teke… teke…', 0, 0); c.restore(); }
 
 // ===================== TEKE TEKE: sceny =====================
-const SCN = [['karta', 4.6], ['trening', 4.2], ['sms', 4.0], ['przystanek', 4.4], ['tablica', 3.6], ['dzwiek', 4.0], ['telefon', 3.6], ['tory', 4.4], ['latarnie', 4.4], ['blisko', 4.0],
-  ['twarz', 3.6], ['ucieczka', 4.0], ['klatka', 4.4], ['drzwi', 4.0], ['ulga', 3.4], ['okno', 4.0], ['cisza', 2.6], ['slady', 4.4], ['pokoj', 4.4], ['zwrot', 5.0],
+const SCN = [['karta', 4.6], ['trening', 4.2], ['sms', 4.0], ['przystanek', 5.0], ['tablica', 3.6], ['dzwiek', 4.6], ['telefon', 3.6], ['tory', 5.0], ['latarnie', 5.2], ['blisko', 4.0],
+  ['twarz', 3.6], ['ucieczka', 4.6], ['klatka', 4.8], ['drzwi', 4.0], ['ulga', 3.4], ['okno', 4.6], ['cisza', 2.6], ['slady', 5.0], ['pokoj', 5.0], ['zwrot', 5.0],
   ['ciemnosc', 2.4], ['epilog', 7.6], ['end', 6.0]];
 const TSK = {}; { let t = 0; for (const [n, d] of SCN) { TSK[n] = { start: +t.toFixed(2), end: +(t + d).toFixed(2) }; t += d; } }
 const SC = (name, o) => scene(Object.assign({ name }, TSK[name], o));
