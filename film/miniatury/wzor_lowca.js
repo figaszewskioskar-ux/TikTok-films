@@ -1,0 +1,10 @@
+const lt=0.6; ulicaLodz(c, lt, { karetka: { x: 640, y: 1500, s: .9 }, karawan: { x: 760, y: 1300, s: .6 }, maluch: false, dark: .3 });
+c.fillStyle='rgba(5,8,20,.45)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; let rg=c.createRadialGradient(680,900,40,680,900,650); rg.addColorStop(0,'rgba(80,130,255,.25)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+ratownik(c, 700, 900 + 1030*1.35, 1.35, lt, { syringe: 1, glint: 1 });
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,'#C8202E'); c.save(); c.beginPath(); rr(c,-250,110,500,470,150); c.clip(); c.fillStyle='#F2EEE4'; for(let k=0;k<10;k++){c.beginPath(); c.moveTo(-250+k*56,200); c.lineTo(-222+k*56,170); c.lineTo(-194+k*56,200); c.fill();} c.restore(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAX,{expr:'shock',t:.3,look:1,tears:true}),toonPal({kind:'kuba',home:true})); c.restore();
+NIGHT(c,.12,560,1000,900);
+c.save(); c.translate(690,1470); c.rotate(.03); fillRR(c,-260,-56,520,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(0,-52); c.lineTo(40,-120); c.lineTo(60,-52); c.fill(); txt(c,'SPOKOJNIE, SYNKU…',0,6,40,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-400,-88,800,176,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'ŁOWCA SKÓR',0,8,112,'#FFFFFF',900); c.restore();

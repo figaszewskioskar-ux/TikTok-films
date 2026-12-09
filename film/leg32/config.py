@@ -4,14 +4,13 @@ VOICE = 'eodmrbuYw8DsHyDR5b6f'  # Victor
 MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.4, 'similarity_boost': 0.85}
 V3 = {'stability': 0.5, 'similarity_boost': 0.8}
-VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3),
-          'dz': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'rat': ('eodmrbuYw8DsHyDR5b6f', 'eleven_v3', V3), 'zak': ('eodmrbuYw8DsHyDR5b6f', 'eleven_v3', V3)}
+VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'dz': ('pqHfZKP75CvOlQylNhV4', 'eleven_v3', V3), 'rat': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3), 'zak': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3)}
 VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08',
-           'zak': 'asetrate=48000*0.9,aresample=48000,atempo=1.08,highpass=f=120,acompressor=threshold=-24dB:ratio=3,aecho=0.6:0.5:80:0.3'}
-VGAIN = {'zak': 2.0}
-TEMPO = {'lektor': 1.08}
+           'zak': 'highpass=f=300,lowpass=f=3400,acompressor=threshold=-24dB:ratio=3,aecho=0.5:0.4:60:0.2', 'rat': 'asetrate=48000*0.95,aresample=48000,atempo=1.03'}
+VGAIN = {'zak': 1.6}
+TEMPO = {'lektor': 1.08, 'dz': 0.98}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = None
 SQUEEZE = 1.0
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
