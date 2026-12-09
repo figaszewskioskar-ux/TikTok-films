@@ -122,3 +122,7 @@
 - Robi to silnik (`bioPlug` w `film/engine.js`) automatycznie w ok. 45% filmu. `EP.bioAt` = czas w starej osi, `EP.bioY` = wysokość, `EP.bio = false` wyłącza (np. reklamy sklepu).
 - **Przemycaj naszą stronę w scenerii:** gdy w scenie jest telefon, laptop albo telewizor, na ekranie pokaż `siteScreen(c, x, y, w, h)` z `film/lib.js` (protokolocaleni.online, Warsztat Grozy, przycisk KUP; cena sama zmienia się po 24.12). Subtelnie, nie zamiast fabuły.
 - Przy sprawdzaniu kadrów upewnij się, że pasek nie zasłania twarzy, napisów ani ważnego rekwizytu.
+
+## Bez dymków nad postaciami (uwagi użytkownika, 09.12.2026)
+- W filmach **nie dajemy dymków z tekstem nad postaciami** (`bubbles: [sayAt(...)]`). Kwestie postaci słychać w lektorze i widać w napisach na dole.
+- Wyjątek: miniaturki (biały dymek z czerwonym tekstem zostaje wg schematu miniaturek).
