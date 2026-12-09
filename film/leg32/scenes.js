@@ -4189,12 +4189,48 @@ function karawan(c, x, y, s, lt, o = {}) { c.save(); c.translate(x, y); c.scale(
   fillRR(c, 412, -110, 22, 24, 6, o.lights ? '#FFE6A8' : '#3A3A30');
   if (o.driver) { c.save(); c.translate(270, -190); c.scale(.28, .28); toonHead(c, { kind: 'zly', expr: 'grin', t: lt, look: -1 }, toonPal({ kind: 'zly' })); c.restore(); }
   c.restore(); }
-const RAT = { kind: 'zly', cloth: '#C8302A', expr: 'grin' };
-function ratownik(c, x, y, s, lt, o = {}) { toon(c, x, y, s, Object.assign({}, RAT, { t: lt }, o)); c.save(); c.translate(x, y); c.scale(s, s);
-  fillRR(c, -150, -420, 300, 22, 4, 'rgba(230,235,200,.9)'); fillRR(c, -150, -330, 300, 22, 4, 'rgba(230,235,200,.9)'); txt(c, 'RATOWNIK', 0, -365, 34, '#FFFFFF', 900);
-  if (o.syringe) { c.save(); c.translate(o.syringe[0], o.syringe[1]); c.rotate(.35); c.scale(.7, .7); fillRR(c, -10, -90, 20, 110, 4, 'rgba(230,240,255,.85)'); fillRR(c, -4, -150, 8, 60, 2, '#8A8E96'); fillRR(c, -22, -160, 44, 10, 3, '#8A8E96'); c.fillRect(-1, 20, 2, 50); c.fillStyle = '#F2C020'; c.fillRect(-8, -50, 16, 60); c.restore(); }
-  c.restore(); }
-function ratownikHead(c, lt, o = {}) { toonHead(c, Object.assign({ kind: 'zly', expr: 'grin', t: lt }, o), toonPal({ kind: 'zly' })); }
+// ratownik – własny rysunek (stopy w 0,0; wysokość ok. 1250 j.)
+function ratHead(c, lt, o = {}) { const t = lt, ex = o.expr || 'grin';
+  // włosy z tyłu i boki
+  fillRR(c, -160, -190, 320, 230, 110, '#3A3430');
+  toonHead(c, { kind: 'zly', expr: ex, t, look: o.look || 0, talk: o.talk, noBlink: o.noBlink }, Object.assign({}, toonPal({ kind: 'zly' }), { skin: '#E2C2A4' }));
+  // fryzura: krótko, zakola, siwe skronie
+  c.fillStyle = '#3A3430'; c.beginPath(); c.moveTo(-150, -60); c.quadraticCurveTo(-170, -200, -40, -190); c.quadraticCurveTo(-10, -150, 20, -176); c.quadraticCurveTo(150, -210, 152, -60); c.quadraticCurveTo(130, -150, 60, -150); c.quadraticCurveTo(0, -130, -40, -150); c.quadraticCurveTo(-120, -150, -150, -60); c.fill();
+  c.fillStyle = 'rgba(200,200,200,.6)'; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 150, -60); c.quadraticCurveTo(sx * 156, -110, sx * 140, -130); c.lineTo(sx * 132, -60); c.fill(); }
+  // okulary w cienkiej oprawce z odblaskiem
+  c.strokeStyle = '#1A1A1E'; c.lineWidth = 5; for (const sx of [-1, 1]) { c.beginPath(); rr(c, sx * 60 - 46, -42, 92, 72, 18); c.stroke(); } c.beginPath(); c.moveTo(-14, -14); c.quadraticCurveTo(0, -24, 14, -14); c.stroke();
+  const gl = o.glint ?? (.5 + .5 * Math.sin(t * 1.3)); c.fillStyle = `rgba(200,230,255,${.18 + .5 * gl})`; for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 60 - 30, -36); c.lineTo(sx * 60 - 6, -36); c.lineTo(sx * 60 - 34, 20); c.lineTo(sx * 60 - 42, 6); c.fill(); }
+  // maseczka zsunięta pod brodę
+  if (o.mask !== false) { c.fillStyle = '#8FC6D8'; c.beginPath(); c.moveTo(-110, 150); c.quadraticCurveTo(0, 210, 110, 150); c.lineTo(100, 186); c.quadraticCurveTo(0, 236, -100, 186); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-100, 168); c.quadraticCurveTo(0, 214, 100, 168); c.stroke(); }
+}
+function ratownik(c, x, y, s, lt, o = {}) { c.save(); c.translate(x, y); c.scale(s * (o.flip ? -1 : 1), s); const t = lt, br = Math.sin(t * 2) * 4, wk = o.walk != null ? Math.sin(o.walk) : 0;
+  ell(c, 0, 0, 200, 24, 'rgba(0,0,0,.4)');
+  // nogi: granatowe spodnie z odblaskiem, czarne buty
+  for (const sx of [-1, 1]) { c.save(); c.translate(sx * 66, -380); c.rotate(sx * wk * .12); fillRR(c, -58, 0, 116, 350, 30, '#1E2A44'); fillRR(c, -58, 220, 116, 26, 4, '#C8CCB4'); fillRR(c, -58, 226, 116, 8, 2, 'rgba(255,255,255,.7)'); fillRR(c, -64, 330, 150 * (sx > 0 ? 1 : 1), 60, 26, '#0E0F12'); fillRR(c, -60, 374, 146, 14, 6, '#2A2C30'); c.restore(); }
+  // tułów: czerwona kurtka
+  c.save(); c.translate(0, 90 + br); c.scale(1.14, 1); fillRR(c, -190, -930, 380, 500, 70, '#C42A26'); fillRR(c, -190, -560, 380, 120, 40, '#A82220');
+  // odblaski (pas poziomy + szelki)
+  fillRR(c, -190, -640, 380, 40, 4, '#C8CCB4'); fillRR(c, -190, -628, 380, 12, 2, 'rgba(255,255,255,.8)'); txt(c, 'RATOWNIK MEDYCZNY', 0, -611, 26, '#8A1A1A', 900); for (const sx of [-1, 1]) { fillRR(c, sx * 110 - 20, -920, 40, 290, 4, '#C8CCB4'); fillRR(c, sx * 110 - 6, -920, 12, 290, 2, 'rgba(255,255,255,.8)'); }
+  // zamek, kołnierz, naszywki
+  c.strokeStyle = '#6A1414'; c.lineWidth = 6; c.beginPath(); c.moveTo(0, -900); c.lineTo(0, -440); c.stroke(); for (let k = 0; k < 20; k++) fillRR(c, -6, -890 + k * 22, 12, 6, 2, '#8A1A1A');
+  for (const sx of [-1, 1]) { c.fillStyle = '#A82220'; c.beginPath(); c.moveTo(sx * 4, -930); c.lineTo(sx * 120, -950); c.lineTo(sx * 80, -860); c.fill(); }
+  
+  fillRR(c, 70, -820, 46, 46, 6, '#F2F2EE'); fillRR(c, 87, -814, 12, 34, 2, '#2A60C8'); fillRR(c, 76, -803, 34, 12, 2, '#2A60C8');
+  // identyfikator na smyczy
+  c.strokeStyle = '#2A60C8'; c.lineWidth = 6; c.beginPath(); c.moveTo(-60, -920); c.quadraticCurveTo(-40, -780, -20, -720); c.stroke(); fillRR(c, -60, -722, 80, 106, 8, '#F2F2EE'); fillRR(c, -50, -712, 32, 40, 3, '#9AA2AE'); fillRR(c, -12, -708, 24, 6, 2, '#5A5E66'); fillRR(c, -12, -696, 24, 6, 2, '#5A5E66'); fillRR(c, -50, -660, 60, 8, 2, '#5A5E66'); fillRR(c, -50, -644, 46, 8, 2, '#5A5E66');
+  // radiotelefon na piersi
+  fillRR(c, 96, -770, 50, 96, 10, '#15161A'); fillRR(c, 112, -810, 10, 44, 4, '#15161A'); circ(c, 140, -756, 6, Math.floor(t * 3) % 2 ? '#40FF60' : '#1A5A2A'); for (let k = 0; k < 4; k++) fillRR(c, 104, -740 + k * 12, 34, 4, 2, '#3A3C44');
+  // stetoskop na szyi
+  c.strokeStyle = '#1A1A1E'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(-90, -935); c.quadraticCurveTo(-120, -820, -60, -800); c.moveTo(90, -935); c.quadraticCurveTo(110, -850, 50, -880); c.stroke(); circ(c, -60, -800, 18, '#B4B8C0'); circ(c, -60, -800, 10, '#6A6E78');
+  // ręce: rękawy z odblaskiem, niebieskie rękawiczki
+  const handR = o.syringe ? [190, -560] : [206, -470], handL = o.bag ? [-210, -470] : [-206, -470];
+  for (const [sx, hx, hy] of [[-1, ...handL], [1, ...handR]]) { c.strokeStyle = '#C42A26'; c.lineWidth = 100; c.beginPath(); c.moveTo(sx * 170, -880); c.quadraticCurveTo(sx * 230, -700, hx, hy - 30); c.stroke(); c.strokeStyle = '#C8CCB4'; c.lineWidth = 102; c.save(); c.setLineDash([24, 400]); c.lineDashOffset = -260; c.beginPath(); c.moveTo(sx * 170, -880); c.quadraticCurveTo(sx * 230, -700, hx, hy - 30); c.stroke(); c.restore(); circ(c, hx, hy, 50, '#7FB2E6'); fillRR(c, hx - 52, hy - 46, 104, 24, 8, '#6A9ED4'); for (let k = 0; k < 3; k++) fillRR(c, hx - 30 + k * 22, hy + 30, 16, 34, 8, '#7FB2E6'); }
+  c.lineCap = 'butt';
+  if (o.syringe) { c.save(); c.translate(handR[0] + 10, handR[1] - 20); c.rotate(-.25); fillRR(c, -14, -170, 28, 150, 5, 'rgba(230,240,255,.9)'); c.fillStyle = 'rgba(240,200,60,.9)'; c.fillRect(-10, -120, 20, 96); for (let k = 0; k < 6; k++) c.fillRect(-14, -160 + k * 22, 10, 3); fillRR(c, -5, -240, 10, 80, 2, '#8A8E96'); fillRR(c, -26, -250, 52, 14, 4, '#8A8E96'); c.fillStyle = '#C8CCD2'; c.fillRect(-1.5, -24, 3, 80); c.restore(); }
+  if (o.bag) { fillRR(c, -330, -470, 220, 160, 20, '#E06A1A'); fillRR(c, -330, -470, 220, 30, 10, '#B4520E'); fillRR(c, -244, -440, 48, 48, 6, '#F2F2EE'); fillRR(c, -228, -432, 16, 32, 2, '#D7263D'); fillRR(c, -236, -424, 32, 16, 2, '#D7263D'); c.strokeStyle = '#3A2A1A'; c.lineWidth = 10; c.beginPath(); c.moveTo(-290, -470); c.quadraticCurveTo(-220, -540, -150, -470); c.stroke(); }
+  // szyja i głowa
+  c.scale(1 / 1.14, 1); fillRR(c, -56, -990, 112, 80, 20, '#D8B698'); c.save(); c.translate(0, -1120); c.scale(.92, .92); c.rotate((o.tilt || 0) + Math.sin(t * .9) * .02); ratHead(c, t, o); c.restore();
+  c.restore(); c.restore(); }
 const SCN = [['test', 4]];
 const TSK = {}; { let t = 0; for (const [n, d] of SCN) { TSK[n] = { start: +t.toFixed(2), end: +(t + d).toFixed(2) }; t += d; } }
 const SC = (name, o) => scene(Object.assign({ name }, TSK[name], o));
