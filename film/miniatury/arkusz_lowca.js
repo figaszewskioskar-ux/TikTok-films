@@ -1,0 +1,20 @@
+const t=.7;
+c.fillStyle='#07080C'; c.fillRect(0,0,W,H);
+txt(c,'ŁOWCA SKÓR',540,90,84,'#FFFFFF',900); txt(c,'projekt postaci · LEGENDY GROZY',540,150,30,'#E8B13A',800);
+c.save(); c.beginPath(); rr(c,30,200,600,1500,24); c.clip(); c.save(); c.translate(30,200); c.scale(600/1080,1500/1920);
+ const sky=c.createLinearGradient(0,0,0,1200); sky.addColorStop(0,'#04060C'); sky.addColorStop(1,'#1C2440'); c.fillStyle=sky; c.fillRect(0,0,W,H);
+ kamienica(c,-20,300,560,'#5A3026',3,t); kamienica(c,540,380,560,'#4A4C58',11,t);
+ c.fillStyle='#2A2D34'; c.fillRect(0,1060,W,H); c.fillStyle='rgba(235,240,255,.7)'; c.fillRect(0,1056,W,8);
+ karetka(c,560,1500,.95,t,{});
+ ratownik(c,560,1860,.7,t,{syringe:[150,-170]});
+ snowfall(c,t,60,.6); night(c,.35,[{x:560,y:1150,r:600,a:.6}]);
+c.restore(); c.restore();
+c.strokeStyle='#E8B13A'; c.lineWidth=3; rr(c,30,200,600,1500,24); c.stroke();
+txt(c,'przyjeżdża szybciej, niż ktoś zadzwonił',330,1680,24,'#C9CDD2',800);
+function pan(y,h,title,fn){ c.save(); c.beginPath(); rr(c,660,y,390,h,20); c.clip(); const g=c.createRadialGradient(855,y+h/2,10,855,y+h/2,h); g.addColorStop(0,'#1E2230'); g.addColorStop(1,'#08080C'); c.fillStyle=g; c.fillRect(660,y,390,h); fn(); c.restore(); c.strokeStyle='#E8B13A'; c.lineWidth=3; rr(c,660,y,390,h,20); c.stroke(); fillRR(c,660,y+h-46,390,46,0,'rgba(0,0,0,.7)'); txt(c,title,855,y+h-14,26,'#FFFFFF',900); }
+pan(200,380,'TWARZ – „spokojnie, synku”',()=>{ c.save(); c.translate(855,370); c.scale(.95,.95); ratownikHead(c,t,{expr:'grin',look:0}); c.restore(); });
+pan(600,380,'TELEFON – „mam jednego”',()=>{ c.save(); c.translate(855,770); c.scale(.85,.85); ratownikHead(c,t,{expr:'smile',look:1,talk:1}); c.restore(); fillRR(c,965,700,50,96,10,'#14161D'); fillRR(c,970,706,40,84,6,'#2A60C8'); });
+pan(1000,380,'KARAWAN JUŻ CZEKA',()=>{ c.fillStyle='#10131C'; c.fillRect(660,1000,390,380); karawan(c,855,1290,.4,t,{driver:true}); });
+pan(1400,300,'REKWIZYTY',()=>{ c.save(); c.translate(730,1560); c.rotate(-.5); fillRR(c,-10,-90,20,110,4,'rgba(230,240,255,.85)'); fillRR(c,-4,-150,8,60,2,'#8A8E96'); c.fillStyle='#F2C020'; c.fillRect(-8,-50,16,60); c.restore(); fillRR(c,840,1450,180,120,10,'#F2EEE4'); txt(c,'DYŻUR',930,1490,26,'#14161D',900); txt(c,'02:13',930,1540,40,'#D7263D',900); txt(c,'strzykawka',730,1660,22,'#E8E4DA',800); txt(c,'karta wyjazdu',930,1660,22,'#E8E4DA',800); });
+txt(c,'Czerwony kombinezon z odblaskami · uprzejmy uśmiech · zimne oczy',540,1770,24,'#E8E4DA',700);
+txt(c,'Fikcyjna postać – legenda inspirowana głośną aferą z Łodzi.',540,1815,26,'#E8B13A',800);
