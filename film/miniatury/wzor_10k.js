@@ -1,0 +1,13 @@
+const lt=0.6; lasZima(c, lt, { dark: .35, birches: [[60, 50],[1000,56]], fog: true, snow: true });
+c.fillStyle='rgba(5,8,16,.55)'; c.fillRect(0,0,W,H);
+c.save(); c.globalAlpha=.55; leszy(c, 820, 2150, .75, lt, { head: { grin: .8, glow: 1 } }); c.restore();
+c.save(); c.translate(540,330); c.rotate(-.02); fillRR(c,-330,-44,660,88,44,'#FFD23F'); txt(c,'OGŁOSZENIE',0,4,46,'#14161B',900); c.restore();
+txt(c,'GDY BĘDZIE NAS',540,500,62,'#FFFFFF',900);
+c.save(); c.shadowColor='#FF2A35'; c.shadowBlur=40; txt(c,'10 000',540,650,190,'#FFFFFF',900); c.restore();
+txt(c,'OBSERWUJĄCYCH',540,790,62,'#FFFFFF',900);
+c.save(); c.translate(540,1000); c.rotate(-.05); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-300,-120,600,240,28,'#D7263D'); c.restore();
+c.save(); c.translate(540,1000); c.rotate(-.05); txt(c,'-50%',0,10,190,'#FFFFFF',900); c.restore();
+txt(c,'NA WARSZTAT GROZY',540,1210,64,'#FFD23F',900);
+txt(c,'naucz się robić takie filmy jak ten',540,1290,36,'#FFFFFF',800);
+fillRR(c,190,1370,700,110,55,'#FFFFFF'); txt(c,'🎬 Kliknij OBSERWUJ',540,1426,50,'#14161B',900);
+txt(c,'Link do warsztatu w BIO ↑',540,1540,40,'#C9CDD2',800);
