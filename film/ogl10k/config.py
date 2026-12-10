@@ -23,10 +23,10 @@ SEG = []
 SKIP = []
 AUDIO = dict(
     bed=([0, END], [-34, -34]),
-    loops={'tension': ([0, T('licznik'), T('rabat'), T('cta'), END], [-14, -12, -9, -12, -40]),
+    loops={'tension': ([0, T('licznik'), T('rabat'), T('cta'), END], [-12, -10, -7, -9, -40]),
            'drone': ([0, END], [-18, -30]),
            'wind': ([0, END], [-22, -40])},
-    heartbeat=([0, T('licznik'), T('cta', 4.2), END], [-10, -8, -90, -90]),
+    heartbeat=([0, T('licznik'), T('rabat'), T('cta', 4.2), END], [-8, -6, -6, -90, -90]),
 )
 REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -4)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -6)]}
-EXTRA = [(0.3, 'hit_low', 0), (0.3, 'sting', -6), (T('licznik', 2.7), 'hit_low', -2), (T('rabat', .2), 'hit_low', 0), (T('rabat', .2), 'sting', -4), (T('cta', 3.0), 'riser', -8), (T('cta', 4.3), 'hit_low', -2)]
+EXTRA = [(T('rabat', 2.4), 'elev_ding', -2), (T('rabat', 2.4), 'hit_low', -1), (T('rabat', 1.8), 'hit_low', -6), (T('licznik', .5), 'riser', -6), (T('cta', .1), 'hit_low', -4), (T('cta', 4.3), 'sting', -2), (0.3, 'hit_low', 0), (0.3, 'sting', -6), (T('licznik', 2.7), 'hit_low', -2), (T('rabat', .2), 'hit_low', 0), (T('rabat', .2), 'sting', -4), (T('cta', 3.0), 'riser', -8), (T('cta', 4.3), 'hit_low', -2)]
