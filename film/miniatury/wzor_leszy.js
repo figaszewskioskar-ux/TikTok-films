@@ -1,0 +1,10 @@
+const lt=0.6; lasZima(c, lt, { dark: .3, birches: [[60, 50]], fog: true, snow: true });
+c.fillStyle='rgba(5,10,20,.35)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; let rg=c.createRadialGradient(660,900,40,660,900,600); rg.addColorStop(0,'rgba(120,220,80,.22)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+leszy(c, 660, 2350, 1.0, lt, { reach: .4, head: { grin: .8, glow: 1 } });
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,'#2E6A3A'); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAW,{expr:'shock',t:.3,look:1,tears:true}),toonPal({kind:'kuba',home:false})); c.restore();
+NIGHT(c,.12,560,1000,900);
+c.save(); c.translate(690,1470); c.rotate(.03); fillRR(c,-250,-56,500,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(0,-52); c.lineTo(40,-120); c.lineTo(60,-52); c.fill(); txt(c,'KUBA, TUTAJ…',0,6,44,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-320,-88,640,176,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'LESZY',0,8,120,'#FFFFFF',900); c.restore();
