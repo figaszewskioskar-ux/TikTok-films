@@ -1,0 +1,11 @@
+const lt=0.6; streamRoom(c, lt, { dark: .25, fig: 0 });
+c.fillStyle='rgba(5,8,20,.45)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; let rg=c.createRadialGradient(700,900,40,700,900,650); rg.addColorStop(0,'rgba(80,130,255,.25)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+c.save(); c.translate(680,980); c.scale(1.35,1.35); strangerHead(c, lt, { grin: .95 }); c.restore();
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,'#2A2E3A'); c.save(); c.beginPath(); rr(c,-250,110,500,470,150); c.clip(); c.fillStyle='#3A3E4A'; for(let k=0;k<6;k++) c.fillRect(-250,150+k*70,500,30); c.restore(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAH,{expr:'shock',t:.3,look:1,tears:true}),toonPal(KUBAH)); c.restore();
+NIGHT(c,.12,560,1000,900);
+fillRR(c, 90, 250, 200, 60, 12, '#E8243A'); txt(c, '● NA ŻYWO', 190, 281, 30, '#FFFFFF', 900);
+c.save(); c.translate(690,1490); c.rotate(.03); fillRR(c,-230,-56,460,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(0,-52); c.lineTo(40,-120); c.lineTo(60,-52); c.fill(); txt(c,'WIDZĘ CIĘ…',0,6,48,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,540); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-420,-100,840,200,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,540); c.rotate(-.04); txt(c,'NIEZNAJOMY',0,-28,92,'#FFFFFF',900); txt(c,'Z KAMERKI',0,58,64,'#FFFFFF',900); c.restore();
