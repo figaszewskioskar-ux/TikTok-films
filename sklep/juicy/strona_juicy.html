@@ -1,10 +1,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{sessionStorage.setItem('b94-witaj-3','1')}catch(e){}</script>
 <style>
 /* --- tylko ta strona: wyłączamy wygląd BLOK 94 --- */
 html,html body{background:#f6efec!important;color:#262329!important}
-html body .po-head,#b94-witaj,html body .po-foot>.po-w:first-child{display:none!important}
+html body .po-head,#b94-witaj,html body .po-foot>.po-w:first-child,html body .po-foot .po-w>span:first-child{display:none!important}
 html body .po-page{padding:0!important;background:transparent!important}
 html body .po-page>.po-w{max-width:none!important;padding:0!important;margin:0!important}
 html body .po-page>.po-w>h1{display:none!important}
@@ -12,18 +12,31 @@ html body .po-rte{max-width:none!important;color:#262329!important}
 html body .po-foot{background:#262329!important;color:#e9e1de!important;border:0!important}
 html body .po-foot a,html body .po-foot button,html body .po-foot span{color:#e9e1de!important}
 
+html body .po-foot .po-w{justify-content:center!important}
+#b94ck{max-width:440px!important}
+#b94ck .ck{background:#fff!important;color:#262329!important;border:1px solid #e8dbd7!important;box-shadow:0 20px 50px rgba(60,30,45,.18)!important;font-family:'Jost',system-ui,sans-serif!important}
+#b94ck .ck:before,#b94ck .eye,#b94ck .tag{display:none!important}
+#b94ck .hd{margin:0 0 6px!important}
+#b94ck h3{color:#262329!important;font-family:'Cormorant Garamond',Georgia,serif!important;font-size:24px!important;font-weight:600!important}
+#b94ck p,#b94ck label,#b94ck label small{color:#6c6469!important}
+#b94ck label{background:#faf6f4!important;border-color:#e8dbd7!important}
+#b94ck p a{color:#9e3b62!important}
+#b94ck .yes{background:#262329!important;color:#fff!important;box-shadow:none!important}
+#b94ck .no{background:#f3dde4!important;color:#262329!important}
+#b94ck .save{background:#c2577f!important;color:#fff!important}
+#b94ck .more{color:#6c6469!important}
 #jc{--bg:#f6efec;--ink:#262329;--mut:#6c6469;--rose:#c2577f;--rose2:#9e3b62;--blush:#f3dde4;--card:#fff;--line:#e8dbd7;
- font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+ font-family:'Jost',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
 #jc *{box-sizing:border-box}
 #jc p,#jc li,#jc span,#jc div,#jc summary,#jc strong{color:inherit}
-#jc h1,#jc h2,#jc h3{font-family:'Playfair Display',Georgia,serif!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important;margin:0}
+#jc h1,#jc h2,#jc h3{font-family:'Cormorant Garamond',Georgia,serif!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important;margin:0}
 #jc a{text-decoration:none}
 #jc .w{max-width:1180px;margin:0 auto;padding:0 20px}
 #jc .ann{background:var(--ink);color:#f6efec;font-size:13px;font-weight:600;letter-spacing:.06em;text-align:center;padding:9px 12px}
 #jc .ann b{color:#f3b8cd}
 #jc .top{background:var(--bg);border-bottom:1px solid var(--line)}
 #jc .top .w{display:flex;justify-content:space-between;align-items:center;height:68px}
-#jc .brand{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--ink)!important;letter-spacing:.02em}
+#jc .brand{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;font-weight:700;color:var(--ink)!important;letter-spacing:.02em}
 #jc .brand i{font-weight:500;color:var(--rose)}
 #jc .cart{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);color:var(--ink)!important;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px}
 #jc .cart:hover{background:var(--ink);color:#fff!important}
@@ -38,15 +51,15 @@ html body .po-foot a,html body .po-foot button,html body .po-foot span{color:#e9
 #jc .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 #jc .info{position:sticky;top:20px}
 #jc .eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--rose2);text-transform:uppercase}
-#jc .info h1{font-size:46px;line-height:1.05;font-weight:700;margin:10px 0 8px}
-#jc .info h1 em{font-weight:500;color:var(--rose)}
+#jc .info h1{font-size:58px;line-height:1;font-weight:600;margin:10px 0 8px}
+#jc .info h1 em{font-weight:500;font-style:italic;color:var(--rose)}
 #jc .sub{color:var(--mut);font-size:17px;margin:0 0 18px}
 #jc .price{display:flex;align-items:baseline;gap:12px;margin:6px 0 4px}
-#jc .price b{font-size:36px;font-weight:800;color:var(--ink)}
+#jc .price b{font-size:38px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 #jc .ship{color:var(--mut);font-size:14px}
 #jc .stock{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:700;font-size:15px;color:var(--rose2)}
 #jc .stock i{width:10px;height:10px;border-radius:50%;background:#3fae6a;box-shadow:0 0 0 5px rgba(63,174,106,.18)}
-#jc .buy{display:block;text-align:center;background:var(--ink);color:#fff!important;font-weight:800;font-size:17px;letter-spacing:.06em;padding:19px;border-radius:14px;margin:18px 0 10px;transition:.2s}
+#jc .buy{display:block;text-align:center;background:var(--ink);color:#fff!important;font-weight:600;font-size:16px;letter-spacing:.16em;padding:19px;border-radius:14px;margin:18px 0 10px;transition:.2s}
 #jc .buy:hover{background:var(--rose2)}
 #jc .pay{text-align:center;color:var(--mut);font-size:13px}
 #jc .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
@@ -55,11 +68,11 @@ html body .po-foot a,html body .po-foot button,html body .po-foot span{color:#e9
 
 #jc .stats{background:var(--ink);color:#f6efec;margin-top:30px}
 #jc .stats .w{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:34px 20px}
-#jc .stats b{display:block;font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:#f3b8cd}
+#jc .stats b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:56px;font-weight:600;line-height:1.1;color:#f3b8cd}
 #jc .stats span{font-size:14px;letter-spacing:.06em;color:#e9e1de}
 
 #jc .sec{padding:70px 0 0}
-#jc .sec h2{font-size:38px;font-weight:700;line-height:1.1;margin-bottom:10px}
+#jc .sec h2{font-size:48px;font-weight:600;line-height:1.05;margin-bottom:10px}
 #jc .lead{color:var(--mut);font-size:17px;max-width:620px}
 #jc .story{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
 #jc .story img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;display:block}
@@ -73,7 +86,7 @@ html body .po-foot a,html body .po-foot button,html body .po-foot span{color:#e9
 #jc .det figcaption strong{display:block;color:var(--ink);font-size:16px}
 #jc .vin{display:flex;gap:22px;align-items:center;background:var(--blush);border-radius:22px;padding:30px}
 #jc .vin .ic{flex:0 0 64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
-#jc .vin h3{font-size:26px;margin-bottom:6px}
+#jc .vin h3{font-size:32px;font-weight:600;margin-bottom:6px}
 #jc .vin p{margin:0;color:#4b4247}
 #jc .faq{max-width:780px}
 #jc details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 20px;margin-top:10px}
@@ -89,12 +102,12 @@ html body .po-foot a,html body .po-foot button,html body .po-foot span{color:#e9
  #jc .hero,#jc .story{grid-template-columns:1fr;gap:26px}
  #jc .hero{padding-top:18px}
  #jc .info{position:static}
- #jc .info h1{font-size:36px}
+ #jc .info h1{font-size:44px}
  #jc .thumbs{grid-template-columns:repeat(7,1fr);gap:6px}
  #jc .det{grid-template-columns:1fr 1fr;gap:12px}
  #jc .sec{padding-top:52px}
- #jc .sec h2{font-size:30px}
- #jc .stats b{font-size:32px}
+ #jc .sec h2{font-size:38px}
+ #jc .stats b{font-size:42px}
  #jc .stats span{font-size:12px}
  #jc .vin{flex-direction:column;align-items:flex-start;padding:24px}
  #jc .final{padding-bottom:120px}
@@ -215,5 +228,12 @@ html body .po-foot a,html body .po-foot button,html body .po-foot span{color:#e9
 t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
 m.src='https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_'+b.dataset.i+'.jpg?width=1200';
 [].forEach.call(t.children,function(x){x.classList.toggle('on',x===b)});});
+document.title='Juicy Couture Daydreamer – rzadki grafit';
+try{[].forEach.call(document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon]'),function(l){l.href='https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_4.jpg?width=96&height=96&crop=center'});}catch(e){}
+document.addEventListener('DOMContentLoaded',function(){var c=document.getElementById('b94ck');if(!c)return;
+var h=c.querySelector('h3');if(h)h.textContent='Pliki cookies';
+var p=c.querySelector('p');if(p){var a=p.querySelector('a');p.textContent='Używamy plików cookies, żeby sklep i koszyk działały poprawnie. Statystyki i marketing włączamy tylko za Twoją zgodą. ';if(a)p.appendChild(a);}
+var sm=c.querySelectorAll('label small'),t=['Działanie strony, koszyk, bezpieczeństwo. Zawsze włączone.','Anonimowe statystyki odwiedzin.','Reklamy i mierzenie ich skuteczności.','Zapamiętanie Twoich ustawień.'];
+[].forEach.call(sm,function(x,i){if(t[i])x.textContent=t[i];});});
 var w=document.getElementById('b94-witaj');if(w&&w.open&&w.close)w.close();})();
 </script>
