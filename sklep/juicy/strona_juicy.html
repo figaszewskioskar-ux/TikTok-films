@@ -1,84 +1,219 @@
-<div style="max-width:1100px;margin:0 auto;padding:8px 4px;font-family:inherit;color:#1a1a1a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>try{sessionStorage.setItem('b94-witaj-3','1')}catch(e){}</script>
 <style>
-.jc-g{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;align-items:start}
-.jc-th{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
-.jc-th img,.jc-main{width:100%;border-radius:14px;display:block;object-fit:cover;background:#f2f0ee}
-.jc-th img{aspect-ratio:1/1}
-.jc-main{aspect-ratio:4/5}
-.jc-badge{display:inline-block;background:#1a1a1a;color:#fff;font-size:12px;letter-spacing:.12em;font-weight:700;padding:6px 12px;border-radius:999px}
-.jc-badge.r{background:#b4005a}
-.jc-btn{display:block;text-align:center;background:#1a1a1a;color:#fff!important;text-decoration:none;font-weight:700;font-size:18px;padding:18px;border-radius:12px;margin:18px 0 10px}
-.jc-btn:hover{background:#b4005a}
-.jc-trust{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-.jc-trust div{background:#f7f5f3;border-radius:12px;padding:12px;font-size:14px;line-height:1.35}
-.jc-sec{margin-top:44px}
-.jc-feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.jc-feat div{border:1px solid #e8e4e0;border-radius:14px;padding:16px;font-size:15px}
-.jc-wide{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.jc-wide img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px}
-details{border-bottom:1px solid #e8e4e0;padding:14px 0}
-summary{font-weight:700;cursor:pointer}
-@media(max-width:780px){.jc-g,.jc-feat,.jc-wide{grid-template-columns:1fr}.jc-th{grid-template-columns:repeat(3,1fr)}}
+/* --- tylko ta strona: wyłączamy wygląd BLOK 94 --- */
+html,html body{background:#f6efec!important;color:#262329!important}
+html body .po-head,#b94-witaj,html body .po-foot>.po-w:first-child{display:none!important}
+html body .po-page{padding:0!important;background:transparent!important}
+html body .po-page>.po-w{max-width:none!important;padding:0!important;margin:0!important}
+html body .po-page>.po-w>h1{display:none!important}
+html body .po-rte{max-width:none!important;color:#262329!important}
+html body .po-foot{background:#262329!important;color:#e9e1de!important;border:0!important}
+html body .po-foot a,html body .po-foot button,html body .po-foot span{color:#e9e1de!important}
+
+#jc{--bg:#f6efec;--ink:#262329;--mut:#6c6469;--rose:#c2577f;--rose2:#9e3b62;--blush:#f3dde4;--card:#fff;--line:#e8dbd7;
+ font-family:'Manrope',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+#jc *{box-sizing:border-box}
+#jc p,#jc li,#jc span,#jc div,#jc summary,#jc strong{color:inherit}
+#jc h1,#jc h2,#jc h3{font-family:'Playfair Display',Georgia,serif!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important;margin:0}
+#jc a{text-decoration:none}
+#jc .w{max-width:1180px;margin:0 auto;padding:0 20px}
+#jc .ann{background:var(--ink);color:#f6efec;font-size:13px;font-weight:600;letter-spacing:.06em;text-align:center;padding:9px 12px}
+#jc .ann b{color:#f3b8cd}
+#jc .top{background:var(--bg);border-bottom:1px solid var(--line)}
+#jc .top .w{display:flex;justify-content:space-between;align-items:center;height:68px}
+#jc .brand{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--ink)!important;letter-spacing:.02em}
+#jc .brand i{font-weight:500;color:var(--rose)}
+#jc .cart{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);color:var(--ink)!important;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14px}
+#jc .cart:hover{background:var(--ink);color:#fff!important}
+
+#jc .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;padding:40px 0 30px;align-items:start}
+#jc .main{position:relative;border-radius:22px;overflow:hidden;background:#e9e0dc;aspect-ratio:4/5;box-shadow:0 30px 60px -30px rgba(60,30,45,.45)}
+#jc .main img{width:100%;height:100%;object-fit:cover;display:block}
+#jc .tag{position:absolute;left:16px;top:16px;background:var(--rose);color:#fff;font-weight:800;font-size:12px;letter-spacing:.14em;padding:8px 14px;border-radius:999px}
+#jc .thumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:12px}
+#jc .thumbs button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;background:#e9e0dc;aspect-ratio:1/1}
+#jc .thumbs button.on{border-color:var(--ink)}
+#jc .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+#jc .info{position:sticky;top:20px}
+#jc .eyebrow{font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--rose2);text-transform:uppercase}
+#jc .info h1{font-size:46px;line-height:1.05;font-weight:700;margin:10px 0 8px}
+#jc .info h1 em{font-weight:500;color:var(--rose)}
+#jc .sub{color:var(--mut);font-size:17px;margin:0 0 18px}
+#jc .price{display:flex;align-items:baseline;gap:12px;margin:6px 0 4px}
+#jc .price b{font-size:36px;font-weight:800;color:var(--ink)}
+#jc .ship{color:var(--mut);font-size:14px}
+#jc .stock{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:700;font-size:15px;color:var(--rose2)}
+#jc .stock i{width:10px;height:10px;border-radius:50%;background:#3fae6a;box-shadow:0 0 0 5px rgba(63,174,106,.18)}
+#jc .buy{display:block;text-align:center;background:var(--ink);color:#fff!important;font-weight:800;font-size:17px;letter-spacing:.06em;padding:19px;border-radius:14px;margin:18px 0 10px;transition:.2s}
+#jc .buy:hover{background:var(--rose2)}
+#jc .pay{text-align:center;color:var(--mut);font-size:13px}
+#jc .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
+#jc .chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14px;line-height:1.35;color:var(--mut)}
+#jc .chip strong{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}
+
+#jc .stats{background:var(--ink);color:#f6efec;margin-top:30px}
+#jc .stats .w{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:34px 20px}
+#jc .stats b{display:block;font-family:'Playfair Display',serif;font-size:42px;font-weight:700;color:#f3b8cd}
+#jc .stats span{font-size:14px;letter-spacing:.06em;color:#e9e1de}
+
+#jc .sec{padding:70px 0 0}
+#jc .sec h2{font-size:38px;font-weight:700;line-height:1.1;margin-bottom:10px}
+#jc .lead{color:var(--mut);font-size:17px;max-width:620px}
+#jc .story{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+#jc .story img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:22px;display:block}
+#jc .story ul{list-style:none;padding:0;margin:22px 0 0}
+#jc .story li{padding:13px 0 13px 34px;border-bottom:1px solid var(--line);position:relative;font-size:16px}
+#jc .story li:before{content:"✦";position:absolute;left:4px;top:12px;color:var(--rose)}
+#jc .det{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+#jc .det figure{margin:0;background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+#jc .det img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+#jc .det figcaption{padding:14px 16px;font-size:15px;color:var(--mut)}
+#jc .det figcaption strong{display:block;color:var(--ink);font-size:16px}
+#jc .vin{display:flex;gap:22px;align-items:center;background:var(--blush);border-radius:22px;padding:30px}
+#jc .vin .ic{flex:0 0 64px;height:64px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px}
+#jc .vin h3{font-size:26px;margin-bottom:6px}
+#jc .vin p{margin:0;color:#4b4247}
+#jc .faq{max-width:780px}
+#jc details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 20px;margin-top:10px}
+#jc summary{font-weight:700;font-size:16px;cursor:pointer;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+#jc summary::-webkit-details-marker{display:none}
+#jc summary:after{content:"+";font-size:22px;line-height:1;color:var(--rose)}
+#jc details[open] summary:after{content:"–"}
+#jc details p{margin:0 0 18px;color:var(--mut)}
+#jc .final{text-align:center;padding:70px 0 90px}
+#jc .final .buy{max-width:420px;margin:22px auto 10px}
+#jc .bar{display:none}
+@media(max-width:860px){
+ #jc .hero,#jc .story{grid-template-columns:1fr;gap:26px}
+ #jc .hero{padding-top:18px}
+ #jc .info{position:static}
+ #jc .info h1{font-size:36px}
+ #jc .thumbs{grid-template-columns:repeat(7,1fr);gap:6px}
+ #jc .det{grid-template-columns:1fr 1fr;gap:12px}
+ #jc .sec{padding-top:52px}
+ #jc .sec h2{font-size:30px}
+ #jc .stats b{font-size:32px}
+ #jc .stats span{font-size:12px}
+ #jc .vin{flex-direction:column;align-items:flex-start;padding:24px}
+ #jc .final{padding-bottom:120px}
+ #jc .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--line);padding:10px 14px;gap:12px;align-items:center;box-shadow:0 -10px 30px rgba(0,0,0,.08)}
+ #jc .bar div{flex:1;font-size:13px;color:var(--mut);line-height:1.25}
+ #jc .bar div b{display:block;font-size:18px;color:var(--ink)}
+ #jc .bar .buy{margin:0;padding:14px 22px;font-size:15px}
+}
 </style>
 
-<div class="jc-g">
- <div>
-  <img class="jc-main" src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_1.jpg" alt="Juicy Couture Daydreamer grafit – przód">
-  <div class="jc-th">
-   <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_2.jpg" alt="przód">
-   <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_3.jpg" alt="metka">
-   <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_4.jpg" alt="zawieszka serce">
-   <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_5.jpg" alt="tył">
-   <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_6.jpg" alt="wnętrze">
-   <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_7.jpg" alt="metka wewnętrzna">
+<div id="jc">
+ <div class="ann">✦ ORYGINAŁ Z SALONU CCC · <b>NOWA Z METKĄ</b> · WYSYŁKA W 24 H ✦</div>
+ <div class="top"><div class="w">
+  <a class="brand" href="/juicy">Juicy <i>Couture</i></a>
+  <a class="cart" href="/cart">Koszyk</a>
+ </div></div>
+
+ <div class="w">
+  <div class="hero">
+   <div>
+    <div class="main"><span class="tag">RZADKI KOLOR</span><img id="jcMain" src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_1.jpg?width=1200" alt="Juicy Couture Daydreamer w kolorze grafit"></div>
+    <div class="thumbs" id="jcTh">
+     <button type="button" class="on" data-i="1" aria-label="Zdjęcie 1"><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_1.jpg?width=200" alt=""></button>
+     <button type="button" data-i="2" aria-label="Zdjęcie 2"><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_2.jpg?width=200" alt=""></button>
+     <button type="button" data-i="3" aria-label="Zdjęcie 3"><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_3.jpg?width=200" alt=""></button>
+     <button type="button" data-i="4" aria-label="Zdjęcie 4"><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_4.jpg?width=200" alt=""></button>
+     <button type="button" data-i="5" aria-label="Zdjęcie 5"><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_5.jpg?width=200" alt=""></button>
+     <button type="button" data-i="6" aria-label="Zdjęcie 6"><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_6.jpg?width=200" alt=""></button>
+     <button type="button" data-i="7" aria-label="Zdjęcie 7"><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_7.jpg?width=200" alt=""></button>
+    </div>
+   </div>
+
+   <div class="info">
+    <div class="eyebrow">Juicy Couture · Daydreamer</div>
+    <h1>Welurowa torebka <em>w rzadkim graficie</em></h1>
+    <p class="sub">Kultowy welur, czarna skóra i srebrne detale. Ten kolor praktycznie zniknął ze sklepów.</p>
+    <div class="price"><b>515,00 zł</b></div>
+    <div class="ship">+ wysyłka: Paczkomat 18 zł · Kurier 25 zł</div>
+    <div class="stock"><i></i>Dostępne: 11 sztuk w tym kolorze</div>
+    <a class="buy" href="/cart/68536544493959:1">KUP TERAZ</a>
+    <div class="pay">BLIK · karta · szybki przelew – bezpieczne płatności Shopify</div>
+    <div class="chips">
+     <div class="chip"><strong>100% oryginał</strong>z salonu CCC</div>
+     <div class="chip"><strong>Nowa, nieużywana</strong>z oryginalną metką</div>
+     <div class="chip"><strong>30+ sprzedanych</strong>na Vinted – wszystkie oryginalne</div>
+     <div class="chip"><strong>Wysyłka w 24 h</strong>paczkomat lub kurier</div>
+    </div>
+   </div>
   </div>
  </div>
- <div>
-  <span class="jc-badge r">RZADKI KOLOR</span> <span class="jc-badge">NOWA Z METKĄ</span>
-  <h1 style="font-size:34px;line-height:1.15;margin:14px 0 6px">Juicy Couture Daydreamer<br><span style="font-weight:400">welurowa torebka · grafit</span></h1>
-  <p style="font-size:30px;font-weight:800;margin:10px 0 4px">515,00 zł</p>
-  <p style="margin:0;color:#666;font-size:14px">+ wysyłka: Paczkomat 18 zł · Kurier 25 zł</p>
-  <p style="font-size:16px;line-height:1.55;margin-top:16px">Kultowa welurowa torebka w <strong>rzadkim grafitowym kolorze</strong>, którego praktycznie nie ma już w sklepach. <strong>Oryginalna, z salonu CCC – nowa, nieużywana, z metką.</strong></p>
-  <a class="jc-btn" href="/cart/68536544493959:1">KUP TERAZ – 515 zł</a>
-  <p style="text-align:center;font-size:14px;color:#b4005a;font-weight:700;margin:0">Dostępne: 11 sztuk w tym kolorze</p>
-  <div class="jc-trust">
-   <div>✅ <strong>100% oryginał</strong><br>z salonu CCC, z metką</div>
-   <div>⭐ <strong>30+ sprzedanych</strong><br>na Vinted – wszystkie oryginalne</div>
-   <div>📦 <strong>Wysyłka w 24 h</strong><br>paczkomat lub kurier</div>
-   <div>💳 <strong>BLIK, karta, przelew</strong><br>bezpieczne płatności Shopify</div>
+
+ <div class="stats"><div class="w">
+  <div><b>11</b><span>SZTUK W GRAFICIE</span></div>
+  <div><b>30+</b><span>SPRZEDANYCH NA VINTED</span></div>
+  <div><b>24 h</b><span>CZAS WYSYŁKI</span></div>
+ </div></div>
+
+ <div class="w">
+  <div class="sec story">
+   <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_2.jpg?width=1000" alt="Torebka Juicy Couture grafit z przodu">
+   <div>
+    <div class="eyebrow">Rzadki kolor</div>
+    <h2>Grafit, którego już nie ma na półkach</h2>
+    <p class="lead">Daydreamer to jedna z najbardziej rozpoznawalnych torebek Juicy Couture. Wersja w grafitowym welurze jest dziś trudna do zdobycia. Każda sztuka jest nowa i wygląda dokładnie jak na zdjęciach.</p>
+    <ul>
+     <li><strong>Oryginalna torebka z salonu CCC</strong> – nowa, nieużywana, z metką</li>
+     <li>Miękki welur + czarna skóra ziarnista na górze i uchwytach</li>
+     <li>Haftowany herb i napis „Born in the Glamorous USA”</li>
+     <li>Ściągacz na srebrnych oczkach i satynowa kokarda</li>
+    </ul>
+   </div>
   </div>
-  <div style="background:#fff3f8;border:1px solid #f3c6dc;border-radius:14px;padding:14px;font-size:15px;line-height:1.45">
-   <strong>Wolisz kupić przez Vinted?</strong> Napisz do nas – wystawimy tę torebkę na Vinted i kupisz ją z ochroną kupującego Vinted.
+
+  <div class="sec">
+   <div class="eyebrow">Z bliska</div>
+   <h2>Detale, które robią różnicę</h2>
+   <div class="det">
+    <figure><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_4.jpg?width=700" alt="Zawieszka serce z kluczykiem"><figcaption><strong>Zawieszki</strong>serce z kluczykiem i rzemyk „I am the fairest”</figcaption></figure>
+    <figure><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_5.jpg?width=700" alt="Tył torebki z naszywką J"><figcaption><strong>Tył</strong>naszywka serce z literą J, boczne kieszenie</figcaption></figure>
+    <figure><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_6.jpg?width=700" alt="Wnętrze torebki"><figcaption><strong>Wnętrze</strong>metaliczna podszewka, kieszonka na zamek</figcaption></figure>
+    <figure><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_3.jpg?width=700" alt="Oryginalna metka"><figcaption><strong>Metka</strong>nowa torebka z oryginalną metką</figcaption></figure>
+    <figure><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_7.jpg?width=700" alt="Wszywka wewnątrz"><figcaption><strong>Wszywka</strong>oryginalne oznaczenia Juicy Couture</figcaption></figure>
+    <figure><img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_1.jpg?width=700" alt="Torebka z przodu"><figcaption><strong>Welur w graficie</strong>miękki, głęboki, rzadki kolor</figcaption></figure>
+   </div>
+  </div>
+
+  <div class="sec">
+   <div class="vin">
+    <div class="ic">🛡️</div>
+    <div>
+     <h3>Wolisz kupić przez Vinted?</h3>
+     <p>Rozumiemy. Napisz do nas, a wystawimy tę torebkę na Vinted. Kupisz ją wtedy z ochroną kupującego Vinted. Sprzedaliśmy tam już ponad 30 takich torebek – wszystkie oryginalne.</p>
+    </div>
+   </div>
+  </div>
+
+  <div class="sec faq">
+   <h2>Najczęstsze pytania</h2>
+   <details><summary>Czy torebka jest oryginalna?</summary><p>Tak. To oryginalna torebka Juicy Couture z salonu CCC – nowa, nieużywana, z metką. Sprzedaliśmy już ponad 30 takich torebek na Vinted i wszystkie są oryginalne.</p></details>
+   <details><summary>Czy dostanę torebkę jak na zdjęciach?</summary><p>Tak. Mamy 11 sztuk w tym kolorze, każda jest nowa i identyczna jak na zdjęciach.</p></details>
+   <details><summary>Ile kosztuje wysyłka i kiedy dostanę paczkę?</summary><p>Paczkomat 18 zł, kurier 25 zł. Wysyłamy w ciągu 24 h od zamówienia.</p></details>
+   <details><summary>Boję się kupować w nowym sklepie – co mogę zrobić?</summary><p>Napisz do nas, a wystawimy torebkę na Vinted. Kupisz ją wtedy z ochroną kupującego Vinted.</p></details>
+   <details><summary>Jak mogę zapłacić?</summary><p>BLIK, kartą lub szybkim przelewem – przez bezpieczne płatności Shopify.</p></details>
+  </div>
+
+  <div class="final">
+   <div class="eyebrow">Zostało 11 sztuk</div>
+   <h2>Zgarnij rzadki grafit</h2>
+   <a class="buy" href="/cart/68536544493959:1">KUP TERAZ – 515 ZŁ</a>
+   <div class="pay">Oryginał z CCC · nowa z metką · wysyłka w 24 h</div>
   </div>
  </div>
-</div>
 
-<div class="jc-sec">
- <h2 style="font-size:26px">Detale, które robią różnicę</h2>
- <div class="jc-feat">
-  <div><strong>Miękki welur</strong><br>+ czarna skóra ziarnista na górze i uchwytach</div>
-  <div><strong>Haftowany herb</strong><br>Juicy Couture i napis „Born in the Glamorous USA”</div>
-  <div><strong>Ściągacz i kokarda</strong><br>srebrne oczka, satynowa kokarda</div>
-  <div><strong>Zawieszki</strong><br>serce z kluczykiem i rzemyk „I am the fairest”</div>
-  <div><strong>Wnętrze</strong><br>metaliczna podszewka, kieszonka na zamek</div>
-  <div><strong>Tył</strong><br>naszywka serce z literą J, boczne kieszenie</div>
- </div>
+ <div class="bar"><div><b>515,00 zł</b>+ wysyłka od 18 zł</div><a class="buy" href="/cart/68536544493959:1">KUP TERAZ</a></div>
 </div>
-
-<div class="jc-sec jc-wide">
- <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_4.jpg" alt="zawieszka">
- <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_5.jpg" alt="tył torebki">
- <img src="https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_6.jpg" alt="wnętrze">
-</div>
-
-<div class="jc-sec">
- <h2 style="font-size:26px">Najczęstsze pytania</h2>
- <details><summary>Czy torebka jest oryginalna?</summary><p>Tak. To oryginalna torebka Juicy Couture z salonu CCC, nowa, nieużywana, z metką. Sprzedaliśmy już ponad 30 takich torebek na Vinted – wszystkie oryginalne.</p></details>
- <details><summary>Czy wygląda jak na zdjęciach?</summary><p>Tak. Mamy 11 sztuk w tym kolorze, każda nowa i identyczna jak na zdjęciach.</p></details>
- <details><summary>Ile kosztuje wysyłka i kiedy dostanę paczkę?</summary><p>Paczkomat 18 zł, kurier 25 zł. Wysyłamy w ciągu 24 h od zamówienia.</p></details>
- <details><summary>Boję się kupować w nowym sklepie – co mogę zrobić?</summary><p>Napisz do nas, a wystawimy torebkę na Vinted. Kupisz ją wtedy z ochroną kupującego Vinted.</p></details>
- <details><summary>Jak mogę zapłacić?</summary><p>BLIK, kartą lub szybkim przelewem – przez bezpieczne płatności Shopify.</p></details>
-</div>
-
-<a class="jc-btn" style="max-width:420px;margin:40px auto 10px" href="/cart/68536544493959:1">KUP TERAZ – 515 zł</a>
-</div>
+<script>
+(function(){var m=document.getElementById('jcMain'),t=document.getElementById('jcTh');if(!m||!t)return;
+t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+m.src='https://cdn.shopify.com/s/files/1/1113/9884/6855/files/juicy_'+b.dataset.i+'.jpg?width=1200';
+[].forEach.call(t.children,function(x){x.classList.toggle('on',x===b)});});
+var w=document.getElementById('b94-witaj');if(w&&w.open&&w.close)w.close();})();
+</script>
