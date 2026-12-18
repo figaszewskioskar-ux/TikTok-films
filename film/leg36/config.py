@@ -66,6 +66,6 @@ AUDIO = dict(
 )
 REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -4)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -6)], 'steps': [('run', -8)], 'click': [('tap', -4)], 'buzz': [('vibrate', -4)]}
 _H = [n for n, a, b in SCENES]
-EXTRA = [(0.1, 'hit_low', -4)] + [(T(n), 'hit_low', -8) for n in _H[1:] if n not in ('ciemnosc', 'epilog', 'end', 'kubaOk', 'telefon')]
-EXTRA += [(0.0, 'pf_intro', -4), (T('papa', .4), 'pf_dance', -2), (T('jedzenie', 2.6), 'sting', -6), (T('sos', 2.6), 'hit_low', -2), (T('cien', .4), 'sting', -5), (T('papa', .3), 'hit_low', 0), (T('glowa', 1.4), 'hit_low', 0), (T('glowa', 1.4), 'sting', -3),
+EXTRA = [(0.1, 'hit_low', -12)] + [(T(n), 'hit_low', -8) for n in _H[1:] if n not in ('ciemnosc', 'epilog', 'end', 'kubaOk', 'telefon')]
+EXTRA += [(0.0, 'pf_intro', -18), (T('papa', .4), 'pf_dance', -11), (T('jedzenie', 2.6), 'sting', -6), (T('sos', 2.6), 'hit_low', -2), (T('cien', .4), 'sting', -5), (T('papa', .3), 'hit_low', 0), (T('glowa', 1.4), 'hit_low', 0), (T('glowa', 1.4), 'sting', -3),
           (T('zwrot', 1.0), 'riser', -5), (T('zwrot', 2.6), 'hit_low', 0), (T('zwrot', 2.6), 'sting', 0), (T('ciemnosc', .05), 'hit_low', 0), (T('end'), 'hit_low', -3)]
