@@ -1,0 +1,12 @@
+const lt=0.6; const KUBAH={kind:'kuba',home:false,cloth:'#3A5A8A'};
+fastfood(c, lt, { dark: .55, kitchenDark: true, lights: [{ x: 640, y: 900, r: 650, a: .6 }] });
+c.fillStyle='rgba(10,4,12,.4)'; c.fillRect(0,0,W,H); disco(c, 1.3, .22);
+c.save(); c.globalCompositeOperation='lighter'; let rg=c.createRadialGradient(700,950,40,700,950,700); rg.addColorStop(0,'rgba(255,120,60,.28)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+c.save(); c.translate(640,990); c.scale(1.38,1.38); papaHead(c, lt, { grin: 1, black: true, drip: true, angry: true, noBlink: true }); c.restore();
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,'#3A5A8A'); c.save(); c.beginPath(); rr(c,-250,110,500,470,150); c.clip(); c.fillStyle='#2E4C78'; for(let k=0;k<6;k++) c.fillRect(-250,150+k*70,500,30); c.restore(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAH,{expr:'shock',t:.3,look:1,tears:true}),toonPal(KUBAH)); c.restore();
+c.save(); c.translate(560,1560); c.rotate(-.3); c.fillStyle='#D7263D'; c.beginPath(); c.moveTo(-90,-30); c.lineTo(90,-30); c.lineTo(70,120); c.lineTo(-70,120); c.fill(); for(let k=0;k<8;k++) fry(c,-70+k*20,-20,90+hash(k)*50,-.3+hash(k+4)*.6,20); fillRR(c,-60,-50,120,36,14,'#F6EFC8'); c.restore();
+NIGHT(c,.1,600,1000,900);
+c.save(); c.translate(660,1460); c.rotate(.03); fillRR(c,-250,-56,500,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-20,-52); c.lineTo(10,-130); c.lineTo(50,-52); c.fill(); txt(c,'Z MAJONEZEM?!',0,6,50,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-400,-80,800,160,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'PAPA FRITAS',0,4,104,'#FFFFFF',900); c.restore();
