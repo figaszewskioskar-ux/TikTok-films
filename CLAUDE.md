@@ -126,3 +126,7 @@
 ## Bez dymków nad postaciami (uwagi użytkownika, 09.12.2026)
 - W filmach **nie dajemy dymków z tekstem nad postaciami** (`bubbles: [sayAt(...)]`). Kwestie postaci słychać w lektorze i widać w napisach na dole.
 - Wyjątek: miniaturki (biały dymek z czerwonym tekstem zostaje wg schematu miniaturek).
+
+## Agenci (uwagi użytkownika, 18.12.2026)
+- W `.claude/agents/`: `trendy` (nowe pomysły → `film/POMYSLY.md`), `jakosc` (kontrola gotowego filmu), `miniatury`, `opisy` (→ `wideo/LEGENDY/0_OPISY.txt`), `publikacja` (paczka do wrzucenia; sam nie publikuje – brak dostępu do TikToka/YouTube).
+- Kolejność po renderze: jakosc → miniatury → opisy → publikacja.
