@@ -4,8 +4,8 @@ VOICE = 'eodmrbuYw8DsHyDR5b6f'  # Victor
 MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.4, 'similarity_boost': 0.85}
 V3 = {'stability': 0.5, 'similarity_boost': 0.8}
-VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3), 'on': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3)}  # on = Uśmiechacz (Ksawery, obniżony)
-VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08',
+VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3), 'on': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3), 'wozny': ('eodmrbuYw8DsHyDR5b6f', 'eleven_v3', V3)}  # on = Uśmiechacz (Ksawery, obniżony)
+VFILTER = {'wozny': 'asetrate=48000*0.9,aresample=48000,atempo=1.06,highpass=f=80,acompressor=threshold=-22dB:ratio=2.5', 'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08',
            'on': 'asetrate=48000*0.88,aresample=48000,atempo=1.08,highpass=f=90,acompressor=threshold=-24dB:ratio=3,aecho=0.6:0.4:60:0.22'}
 VGAIN = {'on': 2.2}
 TEMPO = {'lektor': 1.08}
@@ -24,9 +24,9 @@ T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [
     ['karta', 0.15, '[tense] To są Backroomsy.'],
     ['karta', 1.3, '[whispering] Mówi się, że za każdą ścianą są żółte korytarze. Bez końca.'],
-    ['mama', 0.2, '[serious] Jak w szkole migają światła, nie opieraj się o ścianę.', 'mama'],
-    ['kubaOk', 0.2, '[laughs] Jasne, mamo.', 'kuba'],
-    ['szkola', 0.3, 'Za dwadzieścia szósta wróciłem do szkoły po plecak. Korytarz był pusty.'],
+    ['mama', 0.2, '[serious] Tylko szybko, młody. I jak zamigają światła… nie opieraj się o ścianę.', 'wozny'],
+    ['kubaOk', 0.2, '[laughs] Jasne, proszę pana.', 'kuba'],
+    ['szkola', 0.3, 'Za dwadzieścia szósta. Wróciłem po plecak. Korytarz był pusty.'],
     ['swiatlo', 0.8, 'Świetlówki zaczęły gasnąć. Jedna po drugiej.'],
     ['swiatlo', 3.4, '[nervous] Oparłem się o ścianę.'],
     ['sciana', 0.8, '[whispering] A ściana… się ugięła.'],
