@@ -1,0 +1,12 @@
+const lt=1.3; const KUBAH={kind:'kuba',home:false,cloth:'#C8502A'};
+llanos(c, lt, { hy: 1180, palms: 4, ranch: true, rx: 860, fence: false, ff: 1 });
+c.fillStyle='rgba(6,8,24,.25)'; c.fillRect(0,0,W,H);
+c.save(); c.globalCompositeOperation='lighter'; let rg=c.createRadialGradient(660,900,40,660,900,650); rg.addColorStop(0,'rgba(140,170,255,.25)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H); c.restore();
+silbon(c, 600, 2740, 1.32, lt, { wide: true, grin: true, rim: 'rgba(190,205,255,.65)', shadow: false });
+notesL(c, 0.35, 540, 960, { s: 1.2, dir: -1, col: '#CFE6FF' });
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,'#C8502A'); c.save(); c.beginPath(); rr(c,-250,110,500,470,150); c.clip(); c.fillStyle='#A8401E'; for(let k=0;k<6;k++) c.fillRect(-250,150+k*70,500,30); c.restore(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAH,{expr:'shock',t:.3,look:1,tears:true}),toonPal(KUBAH)); c.restore();
+NIGHT(c,.1,600,1000,900);
+c.save(); c.translate(640,1470); c.rotate(.03); fillRR(c,-250,-56,500,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-20,-52); c.lineTo(10,-130); c.lineTo(50,-52); c.fill(); txt(c,'SŁYSZYSZ MNIE?',0,6,52,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-400,-80,800,160,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'EL SILBÓN',0,4,110,'#FFFFFF',900); c.restore();
