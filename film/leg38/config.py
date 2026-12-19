@@ -4,8 +4,8 @@ VOICE = 'eodmrbuYw8DsHyDR5b6f'  # Victor
 MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.4, 'similarity_boost': 0.85}
 V3 = {'stability': 0.5, 'similarity_boost': 0.8}
-VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'rosa': ('6qkrzTbAj75WW5U8X5mB', 'eleven_v3', V3), 'on': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3)}  # rosa = Babcia Bożenka, on = Silbón (Ksawery, obniżony)
-VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08',
+VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'wujek': ('eodmrbuYw8DsHyDR5b6f', 'eleven_v3', V3), 'on': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3)}  # wujek = Victor obniżony, on = Silbón (Ksawery, obniżony)
+VFILTER = {'wujek': 'asetrate=48000*0.92,aresample=48000,atempo=1.05,highpass=f=80,acompressor=threshold=-22dB:ratio=2.5', 'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08',
            'on': 'asetrate=48000*0.88,aresample=48000,atempo=1.08,highpass=f=90,acompressor=threshold=-24dB:ratio=3,aecho=0.6:0.4:60:0.22'}
 VGAIN = {'on': 2.2}
 TEMPO = {'lektor': 1.08}
@@ -25,7 +25,7 @@ SEG = [
     ['karta', 0.15, '[tense] To jest El Silbón.'],
     ['karta', 1.4, '[whispering] Mówi się, że chodzi po równinach i gwiżdże. Do, re, mi, fa, sol, la, si.'],
     ['droga', 0.3, 'Wakacje u wujka w Wenezueli. Ranczo na równinach. Do miasta sto kilometrów.'],
-    ['rosa', 0.2, '[serious] Nie gwiżdż po zmroku, chłopcze. Bo przyjdzie Silbón.', 'rosa'],
+    ['rosa', 0.2, '[serious] Nie gwiżdż po zmroku, młody. Bo przyjdzie Silbón.', 'wujek'],
     ['regula', 0.3, 'Jeśli gwizd słychać blisko, on jest daleko.'],
     ['regula', 2.1, '[whispering] Jeśli ledwo go słychać… stoi tuż obok.'],
     ['kubaOk', 0.2, '[laughs] To tylko bajka.', 'kuba'],
@@ -40,7 +40,7 @@ SEG = [
     ['cicho', 0.3, 'Zniknął. Gwizd zrobił się cichy. Daleki.'],
     ['obok', 0.3, '[whispering] Czyli… był tuż obok mnie.'],
     ['ucieczka', 0.2, 'Biegłem do światła. A on robił jeden krok… na moje trzy.'],
-    ['dom', 0.3, 'Doña Rosa sypnęła ostrą papryką w okno. Pies szczekał jak oszalały.'],
+    ['dom', 0.3, 'Wujek sypnął ostrą papryką w okno. Pies szczekał jak oszalały.'],
     ['liczy', 0.3, 'Pod palmą usiadł i zaczął liczyć kości. Jeden. Dwa. Trzy.'],
     ['zwrot', 0.2, 'O trzeciej przestał liczyć. I usłyszałem gwizd. Bardzo cichy.'],
     ['zwrot', 2.6, '[whispering] Teraz… liczę ciebie.', 'on'],
