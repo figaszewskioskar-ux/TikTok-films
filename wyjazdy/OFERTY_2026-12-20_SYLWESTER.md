@@ -68,3 +68,21 @@ https://www.itaka.pl/wyniki-wyszukiwania/wakacje/?dep-region=warszawa&date-from=
 2. **Bratysława** z Modlina – lot 176 zł, 28.12–02.01; Sylwester w Bratysławie albo w Wiedniu (1 h autobusem/pociągiem, ok. 10–20 €).
 3. **Zagrzeb** – 293 zł za tydzień; jarmark i Sylwester na placu Bana Jelačicia.
 4. Ciepło: **Egipt, Marsa Alam** (Itaka), all inclusive 4 699 zł/os., ale powrót 1.01 – Sylwester w hotelu.
+
+---
+# Podliczenie: lot + nocleg (z Warszawy, za osobę)
+
+Ceny lotów: Ryanair, sprawdzone 20.12.2026. **Noclegi to szacunek** – Booking/Hostelworld nie pozwalają na automatyczne pobranie cen na konkretne daty,
+a w sieci są tylko średnie (bez gwarancji na Sylwestra): Budapeszt w grudniu – łóżko w hostelu ok. 40–180 zł/noc, pokój prywatny ok. 250–650 zł/noc
+([Hostelz](https://www.hostelz.com/hostels/Hungary/Budapest/cheapest-hostels), [Tripmakery](https://tripmakery.com/en/bl/36-1305/new-years-eve-budapest));
+Bratysława – hotele ok. 150–850 zł/noc ([Tripmakery](https://tripmakery.com/en/bl/36-1260/new-years-eve-bratislava)). Kurs przyjęty: 1 USD ≈ 4 zł (orientacyjnie). W Sylwestra licz raczej górną część widełek.
+
+| Wyjazd | Lot | Nocleg (szacunek) | Bagaż 10 kg (szac.) | **RAZEM / os.** |
+|---|---|---|---|---|
+| **Budapeszt, hostel** – Modlin 28.12 → 01.01, 4 noce | 231 zł | 4 × ok. 120–180 zł = 480–720 zł | ok. 200 zł | **ok. 910–1 150 zł** |
+| **Budapeszt, pokój 2-os. dzielony we dwoje** – 4 noce | 231 zł | 4 × ok. 400–600 zł / 2 = 800–1 200 zł | ok. 200 zł | **ok. 1 230–1 630 zł** |
+| **Bratysława, hotel 2-os. we dwoje** – Modlin 28.12 → 02.01, 5 nocy | 176 zł | 5 × ok. 300–500 zł / 2 = 750–1 250 zł | ok. 200 zł | **ok. 1 130–1 630 zł** |
+| **Zagrzeb, pokój 2-os. we dwoje** – Modlin 28.12 → 04.01, 7 nocy | 293 zł | 7 × ok. 250–400 zł / 2 = 875–1 400 zł | ok. 200 zł | **ok. 1 370–1 890 zł** |
+| **Egipt, Marsa Alam, Itaka all inclusive** – Warszawa 25.12 → 01.01, 7 nocy | w cenie | w cenie (all inclusive, transfer, bagaż) | w cenie | **4 729 zł** (4 699 + 30 zł TFG/TFP) + wiza ok. 100 zł |
+
+Bez bagażu rejestrowanego (tylko mały plecak) odejmij ok. 200 zł. Dokładną cenę noclegu zobaczysz w linkach Booking powyżej (posortowane od najtańszych).
