@@ -86,3 +86,18 @@ Bratysława – hotele ok. 150–850 zł/noc ([Tripmakery](https://tripmakery.co
 | **Egipt, Marsa Alam, Itaka all inclusive** – Warszawa 25.12 → 01.01, 7 nocy | w cenie | w cenie (all inclusive, transfer, bagaż) | w cenie | **4 729 zł** (4 699 + 30 zł TFG/TFP) + wiza ok. 100 zł |
 
 Bez bagażu rejestrowanego (tylko mały plecak) odejmij ok. 200 zł. Dokładną cenę noclegu zobaczysz w linkach Booking powyżej (posortowane od najtańszych).
+
+## Taniej: tylko mały plecak + hostel (Ryanair z Modlina, sprawdzone 20.12 18:46)
+
+Bagaż: tylko mały plecak pod siedzenie (0 zł). Noclegi to szacunek (łóżko w hostelu w okresie sylwestrowym), sprawdź w linkach Booking.
+
+| Wyjazd | Lot | Hostel (szacunek) | **Razem / os.** |
+|---|---|---|---|
+| **Sofia, 31.12 → 01.01 (1 noc)** | 258 zł | 60–120 zł | **ok. 320–380 zł** |
+| **Bratysława, 28.12 → 01.01 (4 noce)** | 207 zł | 260–480 zł | **ok. 470–690 zł** |
+| **Bratysława, 27.12 → 02.01 (6 nocy)** | 142 zł | 390–720 zł | **ok. 530–860 zł** |
+| **Budapeszt, 28.12 → 01.01 (4 noce)** | 231 zł | 480–720 zł | **ok. 710–950 zł** |
+
+- Sofia: https://www.booking.com/searchresults.pl.html?ss=Sofia&checkin=2026-12-31&checkout=2027-01-01&group_adults=1&selected_currency=PLN&order=price
+- Bratysława: https://www.booking.com/searchresults.pl.html?ss=Bratislava&checkin=2026-12-28&checkout=2027-01-01&group_adults=1&selected_currency=PLN&order=price
+- Z Bratysławy do Wiednia jest ok. 1 h autobusem/pociągiem – można spędzić północ w Wiedniu, a spać taniej w Bratysławie.
