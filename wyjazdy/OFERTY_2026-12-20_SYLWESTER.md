@@ -34,3 +34,37 @@ Ceny zmieniają się co godzinę – przed rezerwacją sprawdź na stronie.
 - Rezerwuj tylko na oficjalnych stronach; biuro musi mieć gwarancję (TFG) i być w Centralnej Ewidencji Organizatorów Turystyki.
 - Nie płać przelewem „prywatnie” za noclegi z ogłoszeń/komunikatorów.
 - Egipt: wiza kupowana na lotnisku (ok. 25 USD), paszport ważny min. 6 miesięcy. Kanary, Węgry, Czechy, Austria, Włochy: wystarczy dowód.
+
+
+---
+# Z WARSZAWY (Chopin WAW / Modlin WMI) – sprawdzone 20.12.2026 ok. 18:30
+
+## Loty Ryanair na Sylwestra (1 os., tam i z powrotem, bez bagażu)
+| Kierunek | Cena | Lotnisko | Termin | Linki |
+|---|---|---|---|---|
+| **Bratysława (+ Wiedeń 1 h autobusem)** | **175.65 zł** | WMI | 28.12 08:50 → 02.01 07:15 | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-28&dateIn=2027-01-02&isReturn=true&originIata=WMI&destinationIata=BTS) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Bratys%C5%82awa&checkin=2026-12-28&checkout=2027-01-02&group_adults=1&selected_currency=PLN&order=price) |
+| **Budapeszt** | **230.62 zł** | WMI | 28.12 12:35 → 01.01 08:55 (powrót rano po Sylwestrze) | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-28&dateIn=2027-01-01&isReturn=true&originIata=WMI&destinationIata=BUD) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Budapeszt&checkin=2026-12-28&checkout=2027-01-01&group_adults=1&selected_currency=PLN&order=price) |
+| **Wenecja (Treviso)** | **275.18 zł** | WMI | 28.12 12:50 → 04.01 15:10 | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-28&dateIn=2027-01-04&isReturn=true&originIata=WMI&destinationIata=TSF) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Treviso&checkin=2026-12-28&checkout=2027-01-04&group_adults=1&selected_currency=PLN&order=price) |
+| **Mediolan (Malpensa)** | **281.00 zł** | WMI | 28.12 06:20 → 04.01 22:40 | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-28&dateIn=2027-01-04&isReturn=true&originIata=WMI&destinationIata=MXP) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Mediolan&checkin=2026-12-28&checkout=2027-01-04&group_adults=1&selected_currency=PLN&order=price) |
+| **Zagrzeb** | **293.46 zł** | WMI | 28.12 07:10 → 04.01 09:15 | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-28&dateIn=2027-01-04&isReturn=true&originIata=WMI&destinationIata=ZAG) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Zagrzeb&checkin=2026-12-28&checkout=2027-01-04&group_adults=1&selected_currency=PLN&order=price) |
+| **Wenecja (Marco Polo)** | **309.38 zł** | WAW | 28.12 08:50 → 04.01 06:15 | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-28&dateIn=2027-01-04&isReturn=true&originIata=WAW&destinationIata=VCE) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Wenecja&checkin=2026-12-28&checkout=2027-01-04&group_adults=1&selected_currency=PLN&order=price) |
+| **Kopenhaga** | **353.80 zł** | WMI | 28.12 11:30 → 01.01 23:15 | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-28&dateIn=2027-01-01&isReturn=true&originIata=WMI&destinationIata=CPH) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Kopenhaga&checkin=2026-12-28&checkout=2027-01-01&group_adults=1&selected_currency=PLN&order=price) |
+| **Rzym (Ciampino)** | **477.48 zł** | WMI | 31.12 18:10 → 05.01 06:10 (przylot w Sylwestra wieczorem) | [lot](https://www.ryanair.com/pl/pl/trip/flights/select?adults=1&dateOut=2026-12-31&dateIn=2027-01-05&isReturn=true&originIata=WMI&destinationIata=CIA) · [Booking](https://www.booking.com/searchresults.pl.html?ss=Rzym&checkin=2026-12-31&checkout=2027-01-05&group_adults=1&selected_currency=PLN&order=price) |
+
+Uwaga: API Ryanaira pokazuje najtańszy termin dla każdego kierunku – inne daty powrotu (np. 2.01 do Budapesztu) mogą być nieco droższe; sprawdzisz w linku.
+Inne linie z Warszawy (Wizz Air, LOT): [Skyscanner „Wszędzie” z Warszawy 28.12–04.01](https://www.skyscanner.pl/transport/loty-z/waw/261228/270104/?adultsv2=1)
+
+## Itaka z Warszawy (Sylwester w terminie)
+| Hotel | Gdzie | Termin | Wyżywienie | Ocena | Cena/os. |
+|---|---|---|---|---|---|
+| Pickalbatros Portofino Marsa Alam 4* | Egipt | 25.12 → 01.01 | all inclusive | 5,6/6 (2119 opinii) | **4 699 zł** (było 8 859 zł) + 30 zł |
+| Serenade Caribe Club 5* | Dominikana, Punta Cana | 26.12 → 02.01 | all inclusive | 5,4/6 | 15 499 zł |
+
+Itaka pokazuje na stronach z ofertami tylko część wylotów z Warszawy. Pełna wyszukiwarka (all inclusive, wylot z Warszawy, 27.12–6.01, od najtańszych):
+https://www.itaka.pl/wyniki-wyszukiwania/wakacje/?dep-region=warszawa&date-from=2026-12-27&date-to=2027-01-06&adults=2&order=price-asc&food=all-inclusive
+
+## Rekomendacja z Warszawy
+1. **Budapeszt** z Modlina – lot 231 zł; Sylwester nad Dunajem. Jeśli wolisz nie lecieć 1.01 rano, weź powrót 2–4.01 (sprawdź w linku).
+2. **Bratysława** z Modlina – lot 176 zł, 28.12–02.01; Sylwester w Bratysławie albo w Wiedniu (1 h autobusem/pociągiem, ok. 10–20 €).
+3. **Zagrzeb** – 293 zł za tydzień; jarmark i Sylwester na placu Bana Jelačicia.
+4. Ciepło: **Egipt, Marsa Alam** (Itaka), all inclusive 4 699 zł/os., ale powrót 1.01 – Sylwester w hotelu.
