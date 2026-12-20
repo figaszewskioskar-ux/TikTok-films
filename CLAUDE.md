@@ -130,3 +130,4 @@
 ## Agenci (uwagi użytkownika, 18.12.2026)
 - W `.claude/agents/`: `trendy` (nowe pomysły → `film/POMYSLY.md`), `jakosc` (kontrola gotowego filmu), `miniatury`, `opisy` (→ `wideo/LEGENDY/0_OPISY.txt`), `publikacja` (paczka do wrzucenia; sam nie publikuje – brak dostępu do TikToka/YouTube).
 - Kolejność po renderze: jakosc → miniatury → opisy → publikacja.
+- `wyjazdy` – okazje last minute / all inclusive / tanie loty (skrypt `wyjazdy/loty_ryanair.py`, wynik → `wyjazdy/OFERTY_<data>.md`).
