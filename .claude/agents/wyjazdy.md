@@ -15,6 +15,13 @@ Szukasz dla użytkownika naprawdę dobrych okazji wyjazdowych. Piszesz po polsku
 `python3 wyjazdy/loty_ryanair.py --z KTW,KRK,WAW --od RRRR-MM-DD --do RRRR-MM-DD --dni 3-8 --max BUDŻET [--cieplo] --top 15`
 – ceny w PLN za 1 osobę tam i z powrotem, bez bagażu rejestrowanego. Do ceny dolicz orientacyjnie bagaż, jeśli użytkownik leci z walizką (napisz, że to szacunek).
 
+## 1b. Skyscanner (porównanie wszystkich linii: Wizz Air, LOT, Ryanair i inne)
+- Skyscanner blokuje automatyczne pobieranie – nie obchodź tego. Ceny z innych linii bierz z WebSearch (np. „Skyscanner Katowice Neapol styczeń”), a przy każdym kierunku i w TOP 5 dodaj gotowe linki (daty RRMMDD):
+  - konkretny kierunek: `https://www.skyscanner.pl/transport/loty/<skąd>/<dokąd>/<RRMMDD>/<RRMMDD>/?adultsv2=<N>` (kody IATA małymi literami, np. ktw/nap),
+  - „Wszędzie” (najtańsze kierunki z lotniska): `https://www.skyscanner.pl/transport/loty-z/<skąd>/<RRMMDD>/<RRMMDD>/?adultsv2=<N>`,
+  - cały miesiąc: `https://www.skyscanner.pl/transport/loty/<skąd>/<dokąd>/?oym=<RRMM>&iym=<RRMM>`.
+- Napisz krótko, że w linku Skyscanner pokaże też Wizz Air i inne linie, często taniej lub w lepszych godzinach.
+
 ## 2. Last minute i all inclusive (biura podróży)
 - WebSearch po polsku, np. „last minute all inclusive z Katowic styczeń 2027”, „wczasy all inclusive Egipt z Warszawy last minute”,
   szukaj na stronach: wakacje.pl, fly.pl, itaka.pl, tui.pl, r.pl (Rainbow), coral.pl, esky.pl, travelplanet.pl.
