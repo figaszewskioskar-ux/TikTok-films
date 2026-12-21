@@ -24,7 +24,7 @@ T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [
     ['karta', 0.15, '[tense] To jest La Llorona.'],
     ['karta', 1.3, '[whispering] Mówi się, że w nocy płacze nad wodą. I szuka swoich dzieci.'],
-    ['droga', 0.3, 'Ferie u wujka w Meksyku. Miasteczko na kanałach. Wujek wozi ludzi łodzią.'],
+    ['droga', 0.3, 'Święta w Meksyku. U wujka, w miasteczku na kanałach. Wujek wozi ludzi łodzią.'],
     ['wujek', 0.2, '[serious] Nie chodź nad kanał po zmroku. A jak usłyszysz płacz… nie idź za nim.', 'wujek'],
     ['kubaOk', 0.2, '[laughs] To tylko bajka, wujku.', 'kuba'],
     ['wieczor', 0.3, 'Za dwadzieścia dziesiąta. Znad kanału ktoś płakał.'],
