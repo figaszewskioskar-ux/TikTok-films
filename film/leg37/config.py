@@ -10,7 +10,7 @@ VFILTER = {'wozny': 'asetrate=48000*0.9,aresample=48000,atempo=1.06,highpass=f=8
 VGAIN = {'on': 2.2}
 TEMPO = {'lektor': 1.08}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = None
 SQUEEZE = 1.0
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
@@ -39,12 +39,16 @@ SEG = [
     ['usmiech', 0.4, '[whispering] A w ciemności… pojawił się uśmiech.'],
     ['blisko', 0.4, '[scared] Nie oddychaj. Nie ruszaj się.', 'kuba'],
     ['ucieczka', 0.2, 'Nie wytrzymałem. Zacząłem biec.'],
-    ['wyjscie', 0.3, 'Na końcu: zielony napis. Wyjście.'],
+    ['wyjscie', 0.3, 'Poszedłem tam, gdzie było najciszej. Zielony napis. Wyjście.'],
     ['dom', 0.3, '[crying] Gdzie ty byłeś?! Szukaliśmy cię trzy dni!', 'mama'],
     ['zwrot', 0.3, 'W nocy lampa w moim pokoju zaczęła buczeć.'],
     ['zwrot', 2.6, '[whispering] Zostawiłeś… drzwi otwarte.', 'on'],
     ['epilog', 0.3, '[whispering] Mówi się, że za każdą ścianą są żółte korytarze bez końca. Kto stamtąd wyjdzie, nie zamyka drzwi. Ono idzie za nim.'],
     ['end', 0.4, '[whispering] Bzzzz… Wracaj.', 'on'],
+    ['sciana', 2.3, '[scared] I wciągnęła mnie do środka.'],
+    ['cisza', 0.2, 'Przypomniałem sobie kartkę. Nie biegnij. Wcisnąłem się we wnękę.'],
+    ['cisza', 2.7, '[whispering] Spojrzało prosto na mnie…'],
+    ['cisza', 4.1, '[whispering] …i poszło dalej.'],
 ]
 SKIP = []
 AUDIO = dict(
@@ -58,5 +62,5 @@ AUDIO = dict(
 REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -4)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -6)], 'steps': [('run', -8)], 'click': [('tap', -4)], 'buzz': [('vibrate', -4)]}
 _H = [n for n, a, b in SCENES]
 EXTRA = [(0.1, 'hit_low', -6)] + [(T(n), 'hit_low', -8) for n in _H[1:] if n not in ('ciemnosc', 'epilog', 'end', 'kubaOk', 'telefon')]
-EXTRA += [(T('swiatlo', 3.4), 'hit_low', -2), (T('sciana', 3.0), 'hit_low', 0), (T('sciana', 3.0), 'sting', -4), (T('kartka', 2.4), 'sting', -6), (T('usmiech', 2.4), 'sting', -3), (T('blisko', 3.0), 'hit_low', 0), (T('blisko', 3.0), 'sting', -2),
+EXTRA += [(T('swiatlo', 3.4), 'hit_low', -2), (T('sciana', 3.0), 'hit_low', 0), (T('sciana', 3.0), 'sting', -4), (T('kartka', 2.4), 'sting', -6), (T('usmiech', 2.4), 'sting', -3), (T('blisko', 3.0), 'hit_low', 0), (T('blisko', 3.0), 'sting', -2), (T('cisza', 2.6), 'hit_low', -1), (T('cisza', 2.6), 'sting', -5),
           (T('zwrot', 1.0), 'riser', -5), (T('zwrot', 2.4), 'hit_low', 0), (T('zwrot', 2.4), 'sting', 0), (T('ciemnosc', .05), 'hit_low', 0), (T('end'), 'hit_low', -3)]
