@@ -23,13 +23,13 @@ T = lambda n, d=0: round(ST[n] + d, 2)
 # narracja (nagrywamy dopiero po akceptacji obrazu)
 SEG = [
     ['karta', 0.15, '[tense] To jest La Llorona.'],
-    ['karta', 1.3, '[whispering] Mówi się, że w nocy płacze nad rzeką. I szuka swoich dzieci.'],
-    ['droga', 0.3, 'Wakacje u wujka w Meksyku. Mała wieś nad rzeką.'],
-    ['wujek', 0.2, '[serious] Nie chodź nad rzekę po zmroku. A jak usłyszysz płacz… nie idź za nim.', 'wujek'],
+    ['karta', 1.3, '[whispering] Mówi się, że w nocy płacze nad wodą. I szuka swoich dzieci.'],
+    ['droga', 0.3, 'Ferie u wujka w Meksyku. Miasteczko na kanałach. Wujek wozi ludzi łodzią.'],
+    ['wujek', 0.2, '[serious] Nie chodź nad kanał po zmroku. A jak usłyszysz płacz… nie idź za nim.', 'wujek'],
     ['kubaOk', 0.2, '[laughs] To tylko bajka, wujku.', 'kuba'],
-    ['wieczor', 0.3, 'Za dwadzieścia dziesiąta. Znad rzeki ktoś płakał.'],
-    ['pies', 0.3, 'Pies skomlał i chował się pod hamak. A ja poszedłem za płaczem.'],
-    ['sciezka', 0.3, 'Ścieżką przez trzciny. Płacz był coraz bliżej.'],
+    ['wieczor', 0.3, 'Za dwadzieścia dziesiąta. Znad kanału ktoś płakał.'],
+    ['pies', 0.3, 'Pies skomlał i chował się w zaułku. A ja poszedłem za płaczem.'],
+    ['sciezka', 0.3, 'Wzdłuż kanału. Obok wyspy z lalkami. Płacz był coraz bliżej.'],
     ['rzeka', 0.3, 'W wodzie stała kobieta. W białej, mokrej sukni.'],
     ['rzeka', 2.8, '[whispering] Płakała.'],
     ['pytanie', 0.5, '[crying] ¿Dónde están… mis hijos?', 'ona'],
@@ -47,7 +47,7 @@ SEG = [
     ['slady', 3.2, '[whispering] A stamtąd… płacz.'],
     ['zwrot', 0.3, 'Wanna była pełna.'],
     ['zwrot', 2.9, '[whispering] Znalazłam… mojego syna.', 'ona'],
-    ['epilog', 0.3, '[whispering] Mówi się, że nad rzekami Meksyku wciąż słychać płacz. Kto pójdzie za nim, ten już nigdy nie wraca do domu.'],
+    ['epilog', 0.3, '[whispering] Mówi się, że nad kanałami Meksyku wciąż słychać płacz. Kto pójdzie za nim, ten już nigdy nie wraca do domu.'],
     ['end', 0.4, '[crying] ¿Dónde están… mis hijos?', 'ona'],
 ]
 SKIP = []
