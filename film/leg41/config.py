@@ -10,7 +10,7 @@ VFILTER = {'wujek': 'asetrate=48000*0.92,aresample=48000,atempo=1.05,highpass=f=
 VGAIN = {'ona': 2.0}
 TEMPO = {'lektor': 1.08}
 MAXK = 1.6
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 TARGET = None
 SQUEEZE = 1.0
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
