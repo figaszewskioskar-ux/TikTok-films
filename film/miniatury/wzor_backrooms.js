@@ -1,0 +1,10 @@
+const lt=1.3; const KUBAH=Object.assign({},KUBAB);
+corr(c, lt, { walk: 5.2, fog: .62, seed: 7, flick: false, offFrom: 6 });
+c.fillStyle='rgba(20,16,4,.2)'; c.fillRect(0,0,W,H);
+let rg=c.createRadialGradient(640,1000,40,640,1000,700); rg.addColorStop(0,'rgba(0,0,0,.55)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H);
+stalker(c, 560, 2000, 1.12, lt, { wide: true, pupil: true, hunch: 110, tilt: .45, reach: true, rim: 'rgba(240,220,130,.55)', shadow: false });
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,"#3A5A8A"); c.strokeStyle="#C9CDD2"; c.lineWidth=8; c.beginPath(); c.moveTo(0,130); c.lineTo(0,580); c.stroke(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAH,{expr:'shock',t:.3,look:1,tears:true}),toonPal(KUBAH)); c.restore();
+c.save(); c.translate(640,1490); c.rotate(.03); fillRR(c,-210,-56,420,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-20,-52); c.lineTo(30,-130); c.lineTo(60,-52); c.fill(); txt(c,'WRACAJ…',0,6,60,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-400,-80,800,160,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'BACKROOMS',0,4,110,'#FFFFFF',900); c.restore();
