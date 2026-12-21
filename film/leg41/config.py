@@ -54,18 +54,18 @@ SKIP = []
 AUDIO = dict(
     bed=([0, END], [-34, -34]),
     loops={'tension': ([0, T('droga'), T('wieczor'), T('sciezka'), T('rzeka'), T('odwraca'), T('ucieczka'), T('dom'), T('okno'), T('zwrot'), T('ciemnosc'), END],
-                       [-20, -30, -24, -16, -12, -7, -7, -22, -12, -6, -40, -40]),
+                       [-20, -30, -27, -21, -17, -9, -10, -22, -14, -8, -40, -40]),
            'drone': ([0, T('sciezka'), T('rzeka'), T('odwraca'), T('dom'), T('okno'), T('zwrot'), T('end')], [-40, -22, -12, -6, -28, -12, -8, -30]),
            'rzeka': ([0, T('wieczor'), T('sciezka'), T('rzeka'), T('ucieczka'), T('dom'), T('ciemnosc'), END], [-90, -32, -24, -16, -22, -90, -90, -90]),
-           'llanos': ([0, T('droga'), T('wieczor'), T('rzeka'), T('dom'), T('ciemnosc'), END], [-90, -24, -22, -30, -40, -90, -90])},
+           'placz_loop': ([0, T('wieczor'), T('pies'), T('sciezka'), T('rzeka'), T('odwraca'), T('ucieczka'), T('dom'), T('slady'), T('zwrot'), T('ciemnosc'), END], [-90, -16, -12, -9, -8, -90, -10, -90, -12, -10, -90, -90])},
     heartbeat=([0, T('sciezka'), T('rzeka'), T('odwraca'), T('dom'), T('slady'), T('zwrot', 2.4), T('ciemnosc'), END], [-90, -16, -10, -5, -90, -8, -4, -90, -90]),
 )
 REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -4)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -6)], 'steps': [('run', -8)], 'click': [('tap', -4)], 'buzz': [('vibrate', -4)]}
 _H = [n for n, a, b in SCENES]
 EXTRA = [(0.1, 'hit_low', -12)] + [(T(n), 'hit_low', -9) for n in _H[1:] if n not in ('ciemnosc', 'epilog', 'end', 'kubaOk', 'zdjecie')]
-EXTRA += [(T('karta', 1.4), 'placz_daleko', -16), (T('wieczor', 1.4), 'placz_daleko', -14), (T('pies', .2), 'skowyt', -12), (T('pies', 1.6), 'placz_daleko', -12),
-          (T('sciezka', 1.0), 'placz_daleko', -8), (T('rzeka', .6), 'placz', -12), (T('rzeka', 3.0), 'placz', -10), (T('pytanie', 2.4), 'placz', -10),
-          (T('odwraca', 1.2), 'riser', -6), (T('odwraca', 2.4), 'hit_low', 0), (T('odwraca', 2.4), 'sting', 0), (T('ucieczka', .4), 'placz', -6),
-          (T('zdjecie', 2.6), 'sting', -6), (T('okno', 2.6), 'hit_low', -1), (T('okno', 2.6), 'sting', -4), (T('slady', .2), 'kapanie', -10), (T('slady', 2.8), 'placz_daleko', -6),
-          (T('zwrot', .2), 'kapanie', -8), (T('zwrot', 1.0), 'riser', -5), (T('zwrot', 2.4), 'hit_low', 0), (T('zwrot', 2.4), 'sting', 0), (T('zwrot', 3.4), 'placz', -4),
-          (T('ciemnosc', .05), 'hit_low', 0), (T('end'), 'hit_low', -3), (T('end', .3), 'placz', -14)]
+EXTRA += [(T('karta', 1.2), 'placz2_daleko', -4), (T('wieczor', 1.2), 'placz2_daleko', -2), (T('pies', .2), 'skowyt', -12), (T('pies', 1.4), 'placz2_daleko', 0),
+          (T('sciezka', .6), 'placz2_daleko', 1), (T('rzeka', .4), 'placz2', -1), (T('pytanie', .2), 'placz2', 1),
+          (T('odwraca', 1.2), 'riser', -6), (T('odwraca', 2.4), 'hit_low', 0), (T('odwraca', 2.4), 'sting', 0), (T('ucieczka', .3), 'placz2', 0),
+          (T('zdjecie', 2.6), 'sting', -6), (T('okno', .2), 'placz2_daleko', -2), (T('okno', 2.6), 'hit_low', -1), (T('okno', 2.6), 'sting', -4), (T('slady', .2), 'kapanie', -10), (T('slady', 2.6), 'placz2', -3),
+          (T('zwrot', .2), 'kapanie', -8), (T('zwrot', 1.0), 'riser', -5), (T('zwrot', 2.4), 'hit_low', 0), (T('zwrot', 2.4), 'sting', 0), (T('zwrot', 3.2), 'placz2', 1),
+          (T('ciemnosc', .05), 'hit_low', 0), (T('end'), 'hit_low', -3), (T('end', .2), 'placz2', -3)]
