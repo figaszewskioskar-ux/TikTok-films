@@ -106,3 +106,102 @@ Liczby wyświetleń trendów: brak danych (TikTok/YouTube niedostępne z tej sie
 
 ### POLECAM: TUROŃ
 Idealnie w czasie (publikacja 23–27.12, kolędnicy chodzą do 6.01), zero ryzyka praw autorskich, nikt w serii jeszcze go nie robił, a sytuacja „ktoś dzwoni do drzwi, kolędnicy” zdarza się w każdym bloku. Zwrot „nie mieliśmy Turonia” jest prosty i zostawia pytanie do komentarzy. Tung Tung Tung zostawić na koniec ferii jako kontynuację linii „mem → legenda” po Papa Fritas.
+
+---
+
+## Analiza @nullnuclearbr – 22.12.2026
+
+**Jak zbierałem dane.** Strony TikToka (profil, tagi, API) zwracają z tej sieci pustą stronę, a youtube.com nie działa (host poza dozwolonymi domenami sieci). Zabezpieczeń nie obchodziłem. oEmbed profilu potwierdził tylko nazwę „NULL Nuclear” i typ konta twórcy. Reszta pochodzi z wyników wyszukiwania: fragmenty opisów z tagów i stron „discover” TikToka oraz tytuły reuploadów na YouTube. Oznaczenia: **[PEWNE]** – widać to w źródle, **[PRAWDOPODOBNE]** – kilka zgodnych wzmianek, ale bez pełnej pewności, że to ten autor, **[PRZYPUSZCZENIE]** – mój wniosek bez potwierdzenia.
+
+### 1. Format
+- **Profil [PEWNE, dane od koordynatora]:** 229,8 tys. obserwujących, 5,9 mln polubień, 43 filmy, bio „Fictional stories for entertainment. Don't take them too serious.”, do tego konta v2 i v3. Wychodzi średnio ok. 137 tys. polubień na film (to tylko wyliczenie, rozkładu nie znam).
+- **Wersje językowe [PRAWDOPODOBNE]:** wyszukiwarka pokazuje też „NULL Nuclear DE” (niemieckie, m.in. seria „Diktatoren-Roulette”). Końcówka „br” może oznaczać Brazylię [PRZYPUSZCZENIE]. Opisy, które widziałem, są po angielsku.
+- **Hak [PRAWDOPODOBNE]:** pierwsze zdanie jest zawsze takie samo: „One of the monsters has escaped: <nazwa>”, a po nim jedno zdanie o tym, czym ta istota jest i jak działa. Przykład: Melon Heads z Ohio mają wychodzić z lasu przy Wisner Road, „kiedy zgaśnie ci silnik”. Ten sam wzór działa w serii historycznej: „One of the dictators has escaped… you live under Joseph Stalin”.
+- **Narracja [PEWNE z tytułów reuploadów]:** mówi do widza w 2. osobie, który staje się bohaterem („you live under…”). Tytuł jest pytaniem do widza: „Would you have stopped clapping?”, „Could you cry on command?”. Kto mówi (lektor AI czy człowiek) i jak wyglądają napisy: brak danych.
+- **Grafika [PRZYPUSZCZENIE]:** prawdopodobnie obrazy lub animacje AI. Opis profilu „Fictional stories” i znaczek „made with AI” przy podobnych filmach na to wskazują, ale autora nie potwierdziłem. Długość, dźwięk i tempo: brak danych.
+- **Seria [PEWNE]:** to seria z jedną ramą („uciekł jeden z…”). Za każdym razem inny potwór, a schemat ten sam. Co do zakończenia [PRZYPUSZCZENIE]: pytanie do widza („przeżyłbyś?”) zamiast cliffhangera fabularnego.
+- **Format „koło ratunku / koło koszmaru” [NIEPEWNE ŹRÓDŁO]:** niebieskie koło losuje obrońcę (np. Momotarō), czerwone koszmar (Oni). Ten sam format ma kanał Curse Roulette na YouTube, więc nie wiem, czy wymyślił go NULL Nuclear.
+
+### 2. Najpopularniejsze filmy
+- Listy wyświetleń nie ma (brak danych). Jedyna liczba, jaką znalazłem: wersja ze Stalinem i oklaskami (Moskwa 1937, dyrektor fabryki aresztowany, bo pierwszy przestał klaskać) ma ok. 29,4 tys. polubień w jednym wpisie [PRAWDOPODOBNE, nie wiem, czy to oryginał]. Ten wątek ma też najwięcej reuploadów i przeróbek.
+- Tematy z serii potworów [PRAWDOPODOBNE]: Teke Teke, Nachtkrapp, Boggart, Kelpie, Kappa, El Silbón, La Llorona, Slender Man, Melon Heads, Yara-ma-yha-who, La Lechuza, Oni. Z serii dyktatorów: Stalin, Mao (wróble 1958, rewolucja kulturalna), Kim Dzong Il (1994).
+- **Co je łączy [PRZYPUSZCZENIE]:** jedna prosta reguła potwora (nie śpisz – przyjdzie, zgaśnie silnik – wyjdą, odpoczywasz w cieniu – spadnie z drzewa), legendy z różnych krajów (widzowie piszą w komentarzach „a u nas…”) i decyzja podana widzowi wprost.
+
+### 3. Powtarzające się postacie i typy historii
+- **Potwory z jedną regułą:** każdy ma jeden warunek ataku i jeden sposób ucieczki (Kappa: ukłon, Nachtkrapp: zaśnij, Kelpie: nie dosiadaj konia).
+- **Typy:** istoty, które polują na dzieci, które nie śpią lub nie słuchają (Nachtkrapp, Boggart), istoty przy wodzie (Kappa, Kelpie, Llorona), przy drodze lub torach (Teke Teke, Melon Heads), wabiące dźwiękiem (El Silbón).
+- **Widz jako bohater:** „ty” jesteś w środku historii, a wybór należy do ciebie.
+- U nas już są: Teke Teke, El Silbón (leg38), La Llorona (leg41), a Pan Bez Twarzy zajmuje miejsce Slender Mana. Dalej nie dublujemy.
+
+### 4. Co działa i co przenosimy (forma, nie treść)
+1. **Jedno stałe zdanie otwierające na całą serię.** U nas po polsku i po swojemu, np. „Z księgi dziadka zniknęła kolejna strona…”, a potem karta postaci. Widz od pierwszej sekundy wie, co ogląda.
+2. **Reguła potwora w jednym zdaniu na karcie postaci:** „ATAKUJE, GDY: …” / „RATUNEK: …”. To pasuje do naszej przestrogi „Nie rób X, bo przyjdzie Y”.
+3. **Pytanie do widza w tytule i opisie** („Wniósłbyś go do domu?”), które samo napędza komentarze.
+4. **Ten sam szablon co odcinek.** Można robić szybciej i częściej (u nich 43 filmy i 3 konta).
+5. **Zakończenie w kamerę:** potwór patrzy na widza. U nas zostaje straszny zwrot fabularny, bo cliffhanger mamy mocniejszy niż oni.
+6. **Kraj i miejsce w podpisie karty** („legenda z Mazur”, „legenda z Kaszub”) dla komentarzy „u mnie też tak mówili”.
+Nie przenosimy: ich nazwy serii, haseł 1:1 („One of the monsters has escaped”), wyglądu ich potworów, serii o dyktatorach (ryzyko zasad TikToka, inny ton niż nasz).
+
+### 5. Własne pomysły (inspirowane mechaniką, nie fabułą)
+
+Wykluczone, bo były: wszystko z list powyżej oraz Backrooms, El Silbón, La Llorona, Teke Teke. Wszystkie postacie poniżej to folklor bez praw autorskich, a wygląd jest nasz.
+
+#### A. KŁOBUK – „Nie wnoś do domu mokrego ptaka”
+- **Inspiracja:** ptak, który przychodzi nocą (typ Nachtkrapp) połączony z duchem domu (typ Boggart). Kłobuk to prawdziwy demon z wierzeń Mazur i Kaszub: mokry ptak znaleziony w deszczu, który przynosi dobrobyt, jeśli się go karmi, a mści się, jeśli nie.
+- **Potwór (nasz wygląd):** wychudzony czarny kogut, zawsze ociekający wodą, z której robią się kałuże. Szyja wykręcona jak u sowy, oczy jak dwa żarzące się węgielki. Rośnie każdej nocy.
+- **Przestroga (babcia):** „Jak znajdziesz w deszczu mokrego ptaka, nie bierz go do domu. Kogo się raz nakarmi, ten już nie wyjdzie.”
+- **Przebieg:** marznący deszcz pod blokiem, Kuba przynosi „biedną kurkę” w kurtce. Chowa ją w łazience i karmi. Co noc na podłodze przybywa mokrych śladów, a w domu pojawiają się rzeczy, których nikt nie kupił. Jednej nocy Kuba zapomina go nakarmić.
+- **Zwrot:** Kuba wypuszcza ptaka przez balkon. Ulga. Rano w lodówce wszystko jest mokre i wyjedzone, a z wanny, spod zasłonki, kapie woda.
+- **Ostatni szept:** „Zapomniałeś… o mnie.”
+- **Czemu zadziała:** codzienna sytuacja (dzieci przynoszą do domu zwierzęta), jedna jasna reguła i rzadka legenda z Polski, więc w komentarzach będzie „pierwszy raz słyszę”. TikTok: ptakowi nic się nie dzieje.
+
+#### B. MAMUNA – „Nie zostawiaj siostry samej przy oknie”
+- **Inspiracja:** istota, która przychodzi do domu, gdy rodzic się nie pilnuje. Mamuna jest na liście w CLAUDE.md i jeszcze jej nie było.
+- **Potwór:** niska, przygarbiona kobieta w mokrej od mgły chuście, z twarzą jak suszone jabłko. Nuci kołysankę o pół tonu za nisko. Nigdy nie widać jej stóp.
+- **Przestroga (mama):** „Jak siostra śpi, nie otwieraj okna i nie wychodź z pokoju. Mamuna zabiera dzieci, a zostawia swoje.”
+- **Przebieg:** Kuba pilnuje małej siostry, wietrzy pokój i wychodzi na chwilę do telefonu. Wraca, okno trzaska, ale siostra śpi spokojnie. Tylko że nie płacze, nie mruga, a przy dźwięku kołysanki się uśmiecha.
+- **Zwrot:** wraca mama, która trzyma siostrę na rękach: „Przecież zabrałam ją do babci.” Kto więc leży w łóżeczku?
+- **Ostatni szept:** „Lulaj… teraz ja tu mieszkam.”
+- **Uwagi TikTok:** bez krzywdy dziecka, w łóżeczku tylko kocyk i cień, a strach budują dźwięk i brak płaczu.
+
+#### C. PŁANETNIK – „Nie pokazuj palcem chmur”
+- **Inspiracja:** istota natury z prostą regułą grzecznościową (typ Kappa: ukłoń się, to przeżyjesz). Płanetnicy to prawdziwy polski folklor: duchy, które pędzą chmury, zsyłają grad i burze, a w Tatrach i na Podkarpaciu nie wolno było wytykać chmur palcem.
+- **Potwór:** wysoki, szary jak szron starzec w płaszczu z kłębiącej się mgły, z sopelkami zamiast brody. Na łańcuchu prowadzi chmurę jak psa.
+- **Przestroga (dziadek w górach):** „Na chmury palcem nie pokazuj. Płanetnik się obrazi i przyjdzie po ciebie śnieżycą.”
+- **Przebieg:** ferie u dziadka w górach. Kuba nagrywa telefonem „dziwną chmurę” i wytyka ją palcem. Zrywa się zamieć, gaśnie prąd, ktoś puka do okna na piętrze, a na szybie mróz rysuje twarz.
+- **Zwrot:** rano wszystko wokół jest zasypane śniegiem, tylko na ścieżce do domu nie ma ani płatka, za to są ślady bosych stóp z dachu do drzwi. Na nagraniu z telefonu chmura odwraca głowę.
+- **Ostatni szept:** „Pokaż jeszcze raz… palcem.”
+- **Czemu zadziała:** pasuje do ferii i zimy, a przesąd z tak prostą regułą, która brzmi jak żart, łatwo podać dalej.
+
+#### D. „Z KSIĘGI DZIADKA ZNIKNĘŁA STRONA” – rama serii (pierwszy odcinek: WĄPIERZ)
+- **Inspiracja:** ich stała rama „uciekł jeden z potworów”, zrobiona po naszemu i własnymi słowami. Dziadek Kuby ma starą księgę z legendami, a co odcinek jedna strona jest pusta, bo coś z niej wyszło. Pierwsze 2 s każdego filmu wyglądają tak samo: kartkowanie i pusta ramka, a potem nasza karta postaci.
+- **Potwór (odc. 1):** Wąpierz, polski upiór. Blady sąsiad w rozpiętej marynarce z PRL-u, z wilgotną ziemią pod paznokciami. Nie może wejść bez zaproszenia, więc stoi na wycieraczce i grzecznie prosi.
+- **Przestroga (dziadek):** „Po północy nikogo nie zapraszaj do środka. Nawet sąsiada. Nawet jak mówi, że zimno.”
+- **Przebieg:** jest 0:40, klatka, pan „z czwartego” prosi przez drzwi o szklankę wody. Kuba nie otwiera, a tamten wymienia imiona domowników i godziny, kiedy wychodzą. Pokazujemy klatkę wprost, przez judasz i z zewnątrz.
+- **Zwrot:** Kuba mówi wreszcie „idź pan sobie, nie wejdzie pan”. Cisza, a z kuchni odzywa się głos taty: „Synku, wpuściłem go wieczorem. Przecież to sąsiad.”
+- **Ostatni szept:** „Dziękuję… za zaproszenie.”
+- **Czemu zadziała:** rama sama tworzy serię i cliffhanger („która strona zniknie jutro?”), a pukanie w nocy to najmocniejszy temat z BLOKU 94.
+
+#### E. BŁĘDNE OGNIKI – „Nie idź za światełkiem nad glinianką”
+- **Inspiracja:** potwór przy drodze lub wodzie, który wabi, i pytanie do widza „poszedłbyś?” (typ El Silbón / Melon Heads, ale z polskim wierzeniem). Błędne ogniki to prawdziwy polski folklor: dusze, które zwodzą ludzi na mokradła.
+- **Potwór:** zielonkawe światełko, które z bliska okazuje się latarką w ręce chłopca w kurtce sprzed 30 lat, bez twarzy, z samą mgłą w kapturze.
+- **Przestroga (mama):** „Nad gliniankę zimą nie chodzisz. A jak zobaczysz tam światło, to wracasz. To nie są ludzie.”
+- **Przebieg:** wieczór, skrót przez nieużytki za blokami, Kuba widzi światełko na zamarzniętym stawie i słyszy „pomocy”. Robi krok na lód, lód trzeszczy, światło się oddala.
+- **Zwrot:** Kuba się cofa i wraca do domu. W oknie jego pokoju na 4. piętrze świeci zielonkawe światełko, a na parapecie od środka zostały mokre ślady dłoni.
+- **Ostatni szept:** „Następnym razem… pójdziesz dalej.”
+- **Czemu zadziała:** prawdziwa, potrzebna przestroga (lód zimą), którą w opisie można podać jako prawdziwą radę, a TikTok jej nie zakwestionuje. Kuba niczego nie ryzykuje na ekranie, bo się cofa.
+
+#### F. „KTO CIĘ OBRONI?” – specjal crossover z naszymi potworami
+- **Inspiracja:** format „koło obrońcy / koło koszmaru” (niepewne, czy ich), zrobiony na naszych postaciach z poprzednich legend. Dziadek kręci starym bębnem z loterii fantowej: jedna kulka to „obrońca” (np. Skarbnik), druga to „koszmar” (np. Licho).
+- **Przebieg:** krótka historia, w której obrońca też nie jest dobry. Skarbnik ratuje Kubę przed Lichem, ale chce zapłaty: „Teraz zagwiżdżesz dla mnie pod ziemią.”
+- **Zwrot:** bęben kręci się sam i wypada trzecia kulka bez napisu.
+- **Ostatni szept:** „Teraz ja… wybieram ciebie.”
+- **Czemu zadziała:** używamy gotowych modeli (taniej i szybciej), komentarze „kogo wylosować następnym razem?” to darmowe pomysły na odcinki, a widzowie wracają do starszych legend. Ryzyko: to inny styl niż dotąd, więc najlepiej jako jeden specjal na próbę.
+
+### POLECAM: KŁOBUK (A), a jako ramę na kolejne odcinki „Z KSIĘGI DZIADKA ZNIKNĘŁA STRONA” (D)
+Kłobuk ma dokładnie to, co działa u NULL Nuclear: jedną regułę potwora, którą łatwo powtórzyć, prawdziwy, mało znany folklor i pytanie do widza („Wniósłbyś go do domu?”). Jest przy tym w pełni nasz: zimowy deszcz pod blokiem, łazienka, Kuba, przestroga babci. Rama z księgą dziadka daje nam ich największą zaletę, stały hak i szybką produkcję, bez kopiowania ich hasła.
+
+Źródła (wyniki wyszukiwania; strony TikToka nie otworzyły się z tej sieci, YouTube niedostępny):
+- https://www.tiktok.com/tag/teketeke , https://www.tiktok.com/tag/nachtkrapp , https://www.tiktok.com/tag/kelpie , https://www.tiktok.com/tag/oni , https://www.tiktok.com/tag/roleta , https://www.tiktok.com/discover/australian-mythical-creature
+- https://www.tiktok.com/tag/maozedongg , https://www.youtube.com/shorts/OPO4I1oyc7A , https://www.youtube.com/shorts/k6X5XAQQmEY
+- https://www.youtube.com/@curseroulette1 (format kół, możliwe inne źródło)
