@@ -205,3 +205,108 @@ Kłobuk ma dokładnie to, co działa u NULL Nuclear: jedną regułę potwora, kt
 - https://www.tiktok.com/tag/teketeke , https://www.tiktok.com/tag/nachtkrapp , https://www.tiktok.com/tag/kelpie , https://www.tiktok.com/tag/oni , https://www.tiktok.com/tag/roleta , https://www.tiktok.com/discover/australian-mythical-creature
 - https://www.tiktok.com/tag/maozedongg , https://www.youtube.com/shorts/OPO4I1oyc7A , https://www.youtube.com/shorts/k6X5XAQQmEY
 - https://www.youtube.com/@curseroulette1 (format kół, możliwe inne źródło)
+
+---
+
+## Analiza wiralowa – zagraniczne legendy (23.12.2026)
+
+**Metoda i ograniczenia.** Dane pochodzą tylko z wyników wyszukiwania i artykułów. TikTok, YouTube i Google Trends nie otwierają się z tej sieci, podobnie virlo.ai, buzzfeed.com, gulfnews.com i boredpanda.com (host poza dozwolonymi domenami). Zabezpieczeń nie obchodziłem. Liczby z artykułów podaję ze źródłem, a oceny w tabeli to **moje szacunki**. Liczby wyświetleń hashtagów dla kandydatów: **brak danych**.
+
+### 1. Co jest teraz na czasie (fakty ze źródeł)
+- **Trend „mimików” (styczeń 2026):** filmy, w których „coś” naśladuje dzwonek, alarm albo **głos mamy**. Na 16.01.2026 pod #mimic było ponad 128 tys. filmów (Daily Dot, The Tab). Źródłem jest gra FNAF: Secret of the Mimic, objęta prawami autorskimi, więc jej postaci nie bierzemy. Ta sama mechanika jest w folklorze (koreański Jangsan Beom), ale u nas był już 3 razy (Głosówka, Gryglicki, Leszy), więc temat jest zużyty.
+- **„Cat in the Hat” horror (od 30.06.2026):** fałszywe nagrania AI, na których postać „chodzi po moim osiedlu”. W tytule Gulf News: 4,6 mln wyświetleń. Były ostrzeżenia policji w UK i Irlandii, a w USA zarzuty dla nastolatków za groźby (Euronews 24.08.2026, Newsweek, Police1). **Wniosek:** widzów najbardziej kręci „potwór widziany w znajomym miejscu”. Postać należy do Dr. Seuss Enterprises, a trend wiąże się z ryzykiem zasad TikToka, więc **odpada**.
+- **„Huss huss huss” (od 13.11.2026, Roblox):** to taniec, nie horror, i według Virlo wygasa od ok. 14.12. Nie pasuje.
+- **Kino:** „Werwulf” Eggersa ma premierę 25.12.2026. Fala folk horroru jest, ale wilkołaka już mieliśmy.
+- **Sezon 25.12–6.01 („Dwanaście Nocy”):** greckie Kalikantzaroi, alpejska Perchta, walijska Mari Lwyd (Sylwester) i islandzki Kot Bożonarodzeniowy. Media co roku do nich wracają (Euronews 23.12.2025, Greek Reporter 01.01.2026).
+- **Gra w windę:** według blogów grozy jest „bardzo popularna na YouTube, Reddicie i TikToku”, są nagrania POV w blokach. Liczby: brak danych.
+- **Japońskie legendy:** twórczyni opowiadająca legendy mówi, że jej najpopularniejszy film to Kuchisake-onna (Daily Dot). Hanako-san zna wiele osób dzięki anime Toilet-Bound Hanako-kun, którego 2. sezon był w 3. tygodniu na 1. miejscu rankingu Anime Corner (zima 2025). Rozpoznawalność w Polsce to szacunek.
+- **Polski przesąd do połączenia:** w Wigilię nie wolno było wieszać prania, bo „dusza zaplącze się w pościel i zabierze śpiącego” (dzieje.pl, PAP).
+
+### 2. Ocena kandydatów (1–5, szacunek)
+R = rozpoznawalność w PL (10–25 lat), T = trend teraz, P = prostota zakazu, Rel = „to mogło być u mnie”, K = potencjał komentarzy, S = potencjał serii / części 2.
+
+| # | Kandydat (kraj) | Zakaz w 1 zdaniu | R | T | P | Rel | K | S | Suma | Uzasadnienie |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | **Gra w windę** (Korea/Japonia, internet) | „Nie jeździj nocą sam po piętrach 4-2-6-2-10. Jak na 5. wsiądzie kobieta – nie patrz i nic nie mów.” | 3 | 3 | 5 | 5 | 5 | 5 | **26** | Każdy blok ma windę, numer piętra trafia do komentarzy, każde piętro to kolejna część |
+| 2 | **Dzieci o czarnych oczach** (USA, internet ok. 1998) | „Nikogo nie wpuszczaj, nawet dzieci. Same nie wejdą – muszą usłyszeć »wejdź«.” | 3 | 2 | 5 | 5 | 5 | 4 | **24** | Nocne pukanie to wzór, który dał 580 tys.; dylemat „otworzyłbyś dziecku?” |
+| 3 | **Kalikantzaroi** (Grecja) | „Od Wigilii do Trzech Króli zostaw sito pod drzwiami – będą liczyć dziurki do świtu.” | 1 | 4 | 5 | 4 | 5 | 4 | **23** | Pasuje do sezonu (tylko do 6.01), ma dźwięk-znak (liczenie), ale mało kto je zna |
+| 4 | Hanako-san (Japonia) | „W szkole nie pukaj trzy razy w trzecią kabinę.” | 4 | 2 | 5 | 4 | 4 | 4 | 23 | Znana z anime, pasuje na powrót do szkoły, ale to ten sam typ rytuału co Krwawa Mary |
+| 5 | Perchta + polski przesąd o praniu (Alpy/PL) | „Między świętami a Trzema Królami nie wieszaj prania.” | 1 | 4 | 5 | 5 | 4 | 3 | 22 | Przesąd znają polskie babcie; kara z legendy (rozcięty brzuch) wymaga mocnego złagodzenia |
+| 6 | Kuchisake-onna (Japonia, odrzucona – dla porównania) | „Jak zapyta »jestem ładna?«, nie mów ani tak, ani nie.” | 4 | 2 | 4 | 3 | 5 | 3 | 21 | Najlepsze pytanie do komentarzy, ale motyw okaleczenia to ryzyko na TikToku. Zostaje odrzucona |
+| 7 | Yuki-onna (Japonia) | „Jak cię oszczędzi – nikomu o tym nie mów.” | 2 | 3 | 4 | 4 | 4 | 3 | 20 | Pasuje do ferii w górach, ale to bardziej opowieść niż reguła |
+| 8 | Hat Man / Cień w kapeluszu (internet) | „Jak w nocy w drzwiach stoi cień w kapeluszu – nie patrz.” | 3 | 2 | 3 | 4 | 3 | 3 | 18 | Dubluje Zmorę; z postacią wiąże się niebezpieczny „trend z Benadrylem” |
+| 9 | Mari Lwyd (Walia) | „W Sylwestra nie otwieraj końskiej czaszce, póki nie odpowiesz rymem.” | 1 | 3 | 4 | 3 | 5 | 2 | 18 | Rymy w komentarzach to atut, ale postać jest nieznana i działa tylko 1 dzień |
+| 10 | El Coco (Hiszpania/Ameryka Łacińska) | „Śpij, bo przyjdzie Coco.” | 2 | 1 | 5 | 4 | 3 | 3 | 18 | Klasyczny straszak z kołysanki, ale nazwę myli się z filmem Pixara „Coco” |
+| 11 | Kot Bożonarodzeniowy (Islandia) | „W Wigilię załóż coś nowego, bo Kot cię zje.” | 2 | 3 | 4 | 3 | 3 | 2 | 17 | Bardziej mem niż groza, a sezon kończy się 24–25.12, więc za późno |
+| 12 | Jangsan Beom (Korea) | „Jak w lesie usłyszysz głos mamy – nie odpowiadaj.” | 1 | 3 | 4 | 3 | 3 | 3 | 17 | Pasuje do trendu mimików, ale to 4. raz motyw „cudzego głosu” |
+| 13 | Wendigo (Ameryka Płn.) | „Zimą w lesie nie wymawiaj jego imienia.” | 3 | 2 | 4 | 2 | 3 | 3 | 17 | Znany z gier, ale las daleko od bloku; to wierzenie żywej kultury rdzennej, potrzebna ostrożność |
+| 14 | Stacja Kisaragi (Japonia, 2ch 2004) | „Jak pociąg staje tam, gdzie nie powinien – nie wysiadaj.” | 2 | 1 | 4 | 3 | 3 | 4 | 17 | Dubluje Backrooms i nocny pociąg (Jeff) |
+| – | Cat in the Hat AI (USA 2026) | – | – | – | – | – | – | – | wykluczony | Prawa autorskie, groźby i interwencje policji |
+
+### 3. Mechanika wiralowa – wnioski
+- **Hak w 1 s:** jedna rzecz z bliska, w której jest liczba albo dźwięk: panel windy z podświetlonym „5”, judasz z dwiema małymi czapkami, sito na wycieraczce i szept „jeden… dwa…”.
+- **Zakaz sprzeczny z intuicją:** „nie wpuszczaj płaczącego dziecka z mrozu”, „nie patrz na sąsiadkę w windzie”, „zostaw sito pod drzwiami”.
+- **Komentarze:** liczba (piętro), dylemat TAK/NIE („otworzyłbyś?”), zadanie („policz dziurki”).
+- **Seria:** winda ma zaplanowaną część 2 (kolejne piętro), a dzieci mogą wrócić („teraz możemy wejść wszędzie”).
+
+### 4. TOP 3 – zarysy
+
+#### TOP 1. GRA W WINDĘ – „Nie patrz na kobietę z piątego”
+- **Karta:** „TO JEST… GRA W WINDĘ” / „legenda z Korei i Japonii” / portret: Pani z Piątego / POZIOM ZAGROŻENIA 4/5 / POJAWIA SIĘ: na 5. piętrze, gdy jedziesz sam / CZEGO NIE ZNOSI: gdy na nią patrzysz.
+- **Złoczyńca (nasz wygląd):** zwykła „sąsiadka” w kraciastym szlafroku, w kapciach i z siatką z zakupami, zawsze odwrócona twarzą do ściany. Gdy się odwraca, ma twarz jak obraz z kamery domofonu: szum, paski i dwoje oczu, które pojawiają się z opóźnieniem. W lustrze windy jej nie ma.
+- **Miejsce:** 10-piętrowy blok Kuby, stara winda z lustrem i panelem przycisków, ferie, 23:40.
+- **Przestroga (mama/dozorca):** „Windą się nie bawimy. A w nocy nigdy nie jeździj po piętrach po kolei. Jak na piątym wsiądzie ktoś, kogo nie znasz – nie patrz i nic nie mów.” To prawdziwy zakaz z bloków.
+- **Łamanie:** kolega wysyła na czacie „zasady gry”, a Kuba nagrywa wszystko telefonem „dla beki”.
+- **Sceny:** (1) palec na „4”, wyświetlacz pięter i licznik; (2) 4 → 2 → 6 → 2 → 10: na każdym piętrze otwiera się ta sama klatka, za każdym razem ciemniejsza, a na 6. ktoś stoi tyłem pod drzwiami; (3) na 5. wsiada „sąsiadka”, której w lustrze nie ma, i mówi głosem mamy: „Kuba, czemu na mnie nie patrzysz?”; (4) Kuba wciska „1”, a winda jedzie W GÓRĘ. Kuba wciska otwieranie drzwi, wybiega i ucieka schodami do mieszkania (pokazujemy klatkę wprost).
+- **Zwrot (ostatnie 8–12 s):** w kuchni mama stoi przy blacie, tyłem. Ulga. Telefon wibruje, SMS od mamy: „Jadę windą na górę. Czemu na mnie nie patrzyłeś?” Mama w kuchni się nie odwraca. Gaśnie światło, uderzenie, cisza.
+- **Ostatni szept:** „Teraz… możesz na mnie spojrzeć.”
+- **Pytanie do komentarzy:** „Na którym piętrze mieszkasz? Ona wsiada na piątym 👇” albo „Spojrzałbyś na nią?”
+- **Tytuł YT:** „Zagrałem w grę w windę w moim bloku… na piątym wsiadła sąsiadka, której nie znam 😱 | Gra w windę | Legendy grozy”
+- **Hak 1 s:** zbliżenie na panel, przycisk „5” zapala się sam, w szybce odbija się szlafrok w kratę, napis „NIE PATRZ NA NIĄ”, potem od razu karta postaci.
+- **Ryzyka:** prawa – anonimowa legenda internetowa, wygląd i tekst własne. **Nie nawiązywać do sprawy Elisy Lam** (prawdziwa śmierć). TikTok – nie pokazywać wchodzenia do szybu, blokowania drzwi ani skakania w kabinie. W opisie prawdziwa rada: gdy utkniesz w windzie, użyj przycisku alarmu i nie otwieraj drzwi na siłę. Kolizja: SAM W DOMU odc. 1 (`film/winda1`) i winda w Backrooms (leg39) dzieją się w tym samym miejscu, ale mają inną mechanikę (tam obcy w drzwiach i pusta winda, tu rytuał i pasażerka).
+- **Część 2:** „Na którym piętrze ona wysiadła?”, czyli Pani z Piątego zaczyna odwiedzać kolejne piętra bloku.
+
+#### TOP 2. DZIECI O CZARNYCH OCZACH – „Nie mów »wejdź«” (na Sylwestra)
+- **Miejsce:** mieszkanie w bloku, Sylwester, 0:20. Rodzice są u sąsiadów piętro niżej, za oknem fajerwerki. Akcję pokazujemy z klatki, przez judasz i z balkonu.
+- **Przestroga (mama):** „Nikomu nie otwieraj. Nawet dzieciom. Jak ktoś się zgubił, dzwonisz do mnie albo na 112, ale drzwi zostają zamknięte.” To prawdziwa zasada. Z legendy: „One same nie wejdą. Muszą usłyszeć: wejdź.”
+- **Złoczyńca (nasz wygląd):** dwoje dzieci w za cienkich kurtkach z lat 90. i czapkach nasuniętych na oczy. **Z ust nie leci im para na mrozie**, choć Kubie leci. Mówią grzecznie i zbyt dorośle: „Możemy wejść zadzwonić do mamy? To zajmie chwilę.” Gdy podnoszą głowy, mają całe czarne oczy, bez białek.
+- **Sceny:** (1) dzwonek, w judaszu dwie małe czapki bez twarzy; (2) Kuba: „Zadzwonię za was.” – „Nie. Musimy wejść.” Na klatce gaśnie światło na minutnik, a oni stoją dalej w ciemności; (3) z balkonu widać, że na śniegu pod blokiem nie ma żadnych śladów do klatki; (4) czarne oko tuż przy judaszu.
+- **Łamanie zakazu:** Kuba nie otwiera, ale mówi przez drzwi: „Wejdźcie do pani spod siódemki, ona ma telefon.” I pada słowo „wejdźcie”.
+- **Zwrot:** cisza, w judaszu pusto. Kuba się odwraca: w przedpokoju na wycieraczce mokre ślady małych butów, a lustro w przedpokoju zachodzi parą od dwóch oddechów. Ciemność.
+- **Ostatni szept (dwa głosy naraz):** „Dziękujemy… że nas zaprosiłeś.”
+- **Pytanie do komentarzy:** „Otworzyłbyś dzieciom w Sylwestra? TAK czy NIE 👇” albo „Które słowo go zgubiło?”
+- **Tytuł YT:** „W Sylwestra o 0:20 dwoje dzieci prosiło, żebym je wpuścił… miały czarne oczy 😱 | Dzieci o czarnych oczach | Legendy grozy”
+- **Hak 1 s:** obraz przez judasz z rybim okiem, dwie małe postacie, dzwonek i napis „NIE MÓW »WEJDŹ«”.
+- **Ryzyka:** prawa – motyw z internetu jest wolny, ale tekstu Briana Bethela nie cytujemy. TikTok – dzieci są tu złoczyńcami i nikt nie krzywdzi żadnego dziecka; żadnych petard w rękach, fajerwerki tylko na niebie. Kolizja: pomysł D „Wąpierz” (22.12) używa tego samego motywu zaproszenia, więc robimy tylko jeden z nich.
+
+#### TOP 3. KALIKANTZAROI – „Sito na wycieraczce” (do 6.01)
+- **Miejsce:** blok Kuby, klatka i mieszkanie, noc z 27 na 28.12.
+- **Przestroga (sąsiadka pani Eleni, Greczynka z naprzeciwka):** „Od Wigilii do Trzech Króli zostawiam sito pod drzwiami. Kalikantzarosy wychodzą spod ziemi i liczą dziurki do rana. Nigdy nie doliczą do trzech. Nie ruszaj go.”
+- **Złoczyńca (nasz wygląd):** szare, chude stworki wielkości dziecka, z długimi palcami i kozimi kopytkami, oczy jak żarzące się czerwone guziki. Wychodzą z kratki wentylacyjnej i zsypu. Znak rozpoznawczy to szeptane liczenie „jeden… dwa… jeden… dwa…”.
+- **Łamanie:** mamie brakuje sita do maku, więc Kuba „pożycza” to spod drzwi sąsiadki.
+- **Sceny:** (1) sito zbliżenie, „nie ruszaj”; (2) Kuba zabiera sito, w nocy z kratki w łazience słychać „jeden… dwa…”; (3) w zsypie na klatce coś stuka kopytkami, a na kafelkach przybywa szarego popiołu; (4) Kuba w panice odnosi sito pod drzwi sąsiadki, liczenie przenosi się tam i jest ulga.
+- **Zwrot:** rano mama mówi: „Pani Eleni pyta, kto zabrał jej sito. Pod jej drzwiami leży nasze… durszlak.” W kuchni durszlak wisi na swoim miejscu, a z kratki pada wreszcie: „…trzy.” Gaśnie światło.
+- **Ostatni szept:** „Trzy.”
+- **Pytanie do komentarzy:** „Co się stanie, jak doliczą do trzech? 👇” albo „Policz dziurki na sicie – zdążysz przed świtem?”
+- **Tytuł YT:** „Zabrałem sąsiadce sito spod drzwi… w nocy w wentylacji coś zaczęło liczyć 😱 | Kalikantzaroi | Legendy grozy”
+- **Hak 1 s:** zbliżenie na sito na wycieraczce, szept „jeden… dwa…” i napis „NIE RUSZAJ SITA”.
+- **Ryzyka:** prawa – brak (folklor grecki). TikTok – bez przemocy. Słaba rozpoznawalność: w opisie wyjaśnić w jednym zdaniu i dać #12nocy #trzechkroli. Film ma sens tylko po publikacji przed 3–4.01.
+
+### 5. ZWYCIĘZCA: GRA W WINDĘ
+- **Najwyższa suma (26/30)** i jedyny kandydat bez daty ważności: działa w ferie, kiedy dzieci siedzą w blokach i szukają „challenge’ów”, i potem przez cały rok.
+- **„To mogło być u mnie” w czystej postaci:** winda, panel i obca sąsiadka to codzienność każdego dziecka z bloku. Zakaz brzmi jak prawdziwe słowa mamy czy dozorcy.
+- **Komentarze same się piszą:** numer piętra, „spojrzałbyś?” i „u nas w bloku też jest piąte”. Do tego rytuał, który widz chce „sprawdzić”, a to oznacza udostępnienia.
+- **Gotowa seria:** każde piętro to kolejna część, a Pani z Piątego ma zakończenie, które patrzy wprost w widza.
+- **Plan publikacji (sugestia):** 31.12 Dzieci o czarnych oczach (Sylwester, sprawdzony motyw nocnego pukania), potem Gra w windę jako otwarcie ferii, a część 2 po 3–5 dniach. Kalikantzaroi tylko wtedy, gdy zdążymy przed 3.01.
+
+**Źródła:**
+- Trend mimików: https://dailydot.com/secret-of-the-mimic-tiktok , https://thetab.com/2026/01/15/right-heres-what-the-secret-of-the-mimic-trend-on-tiktok-actually-means
+- Cat in the Hat: https://www.euronews.com/culture/2026/08/24/the-cat-in-the-hat-is-terrorising-tiktok-but-how-did-this-horror-trend-get-so-out-of-hand , https://gulfnews.com/world/46-million-views-and-a-police-statement-tiktok-turned-dr-seuss-into-a-horror-story-1.500650533 , https://www.police1.com/social-media/breaking-down-the-cat-in-the-hat-trend-ai-threats-police-responses-and-juvenile-arrests
+- Huss huss: https://knowyourmeme.com/memes/huss-huss-huss-in-this-town-everybody-goes-out-partying-except-me , https://virlo.ai/trends/huss-huss-huss-dance
+- Werwulf: https://www.fangoria.com/monster-movies-looking-forward-to-2026/
+- Gra w windę: https://www.urbanlegendsmysteryandmyth.com/2025/07/the-elevator-game.html , https://www.magellantv.com/articles/what-is-the-elevator-game-and-how-do-you-play , https://www.ranker.com/list/facts-about-the-elevator-game/jodi-smith
+- Dzieci o czarnych oczach: https://www.atlasobscura.com/articles/black-eyed-children-urban-legend , https://knowyourmeme.com/memes/black-eyed-children , https://skeptoid.com/episodes/4410
+- Kalikantzaroi: https://greekreporter.com/2026/01/01/kalikantzaroi-greek-goblins-christmas/ , https://www.atlasobscura.com/articles/christmas-goblins-greece , https://www.euronews.com/2025/12/23/have-yourself-a-freaky-christmas-the-strangest-european-figures-explained
+- Perchta i przesąd o praniu: https://www.atlasobscura.com/articles/frau-perchta-christmas-witch-winter-goddess , https://dzieje.pl/node/24026
+- Hanako-san / anime: https://en.wikipedia.org/wiki/Hanako-san , https://animecorner.me/toilet-bound-hanako-kun-season-2-tops-winter-2025-anime-ranking-in-week-3/
+- Pozostałe: https://en.wikipedia.org/wiki/Mari_Lwyd , https://en.wikipedia.org/wiki/Yule_cat , https://en.wikipedia.org/wiki/Coco_(folklore) , https://mythlok.com/urban-legends/jangsan-beom/ , https://fanlore.org/wiki/Wendigo , https://en.wikipedia.org/wiki/Kisaragi_Station , https://en.wikipedia.org/wiki/Yuki-onna , https://theweek.com/97457/who-is-the-hat-man-the-nightmare-shared-by-dreamers-across-the-world
