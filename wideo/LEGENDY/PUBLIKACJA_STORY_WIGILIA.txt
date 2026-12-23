@@ -1,0 +1,18 @@
+STORY: ŚWIĄTECZNA PROMOCJA WARSZTATU GROZY (30 s, z lektorem)
+Plik: wideo/LEGENDY/STORY_WIGILIA_PROMOCJA.mp4
+
+KIEDY:
+  1) dziś wieczorem (23.12) – od razu,
+  2) jutro (24.12) ok. 10:00 drugi raz – ostatni dzień promocji.
+
+NA STORY DODAJ:
+  - naklejkę „Link” → protokolocaleni.online (Warsztat Grozy),
+  - ewentualnie naklejkę „Odliczanie” do 24.12, 23:59.
+
+CO MÓWI / POKAZUJE (zgodne ze sklepem):
+  - Warsztat Grozy −50%: 49,50 zł zamiast 99 zł, tylko do Wigilii (24.12),
+  - w środku: poradnik PDF (17 stron, 12 rozdziałów), silnik animacji z gotowym odcinkiem,
+    5 dźwięków grozy (WAV), szablon scenariusza,
+  - „Link w bio”, „Wesołych, strasznych świąt”.
+
+PO 24.12: cenę w sklepie trzeba przywrócić na 99 zł (zrobię to, gdy zalogujesz Shopify przez /mcp).
