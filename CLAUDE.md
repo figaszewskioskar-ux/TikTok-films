@@ -135,7 +135,7 @@
 - Każdy nowy film ma w środku szybkie wtrącenie: mały żółty pasek u góry „🎬 Chcesz takie filmy? BIO ↑” (ok. 1,8 s, wjazd z whoosh). **Nie zatrzymuje akcji** – historia i lektor lecą dalej.
 - Na razie **bez lektora** (sama ikonka/pasek). Kwestia lektora tylko, gdy użytkownik o nią poprosi.
 - Robi to silnik (`bioPlug` w `film/engine.js`) automatycznie w ok. 45% filmu. `EP.bioAt` = czas w starej osi, `EP.bioY` = wysokość, `EP.bio = false` wyłącza (np. reklamy sklepu).
-- **Przemycaj naszą stronę w scenerii:** gdy w scenie jest telefon, laptop albo telewizor, na ekranie pokaż `siteScreen(c, x, y, w, h)` z `film/lib.js` (protokolocaleni.online, Warsztat Grozy, przycisk KUP; cena sama zmienia się po 24.12). Subtelnie, nie zamiast fabuły.
+- **Przemycaj naszą stronę w scenerii:** gdy w scenie jest telefon, laptop albo telewizor, na ekranie pokaż `siteScreen(c, x, y, w, h)` z `film/lib.js` (protokolocaleni.online, Warsztat Grozy, przycisk KUP; bez ceny, bo film zostaje na profilu na stałe, a cena w sklepie się zmienia). Subtelnie, nie zamiast fabuły.
 - Przy sprawdzaniu kadrów upewnij się, że pasek nie zasłania twarzy, napisów ani ważnego rekwizytu.
 
 ## Bez dymków nad postaciami (uwagi użytkownika, 09.12.2026)
