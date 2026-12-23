@@ -126,6 +126,7 @@
 - **Opis: maksymalnie 5 hasztagów**, tylko najważniejsze (np. `#nazwa #legendygrozy #horror #straszne #fyp`). **Tytuł zostaje w dotychczasowym formacie.**
 - **Promocja Warsztatu Grozy w każdym filmie:** (1) pasek „Chcesz takie filmy? BIO” (`bioPlug`), (2) strona na ekranie w scenerii (`siteScreen` na telewizorze/telefonie/laptopie), (3) na końcu w scenie `end` pod „OBSERWUJ…” linijka „🎬 Ten film powstał w Warsztacie Grozy · link w bio”.
 - Miniaturka zawsze bardzo dopracowana (schemat niżej) i sprawdzona w podglądzie przed wysłaniem.
+- **Bez efektu „za szybą”:** potwora i ważne momenty pokazujemy wprost, ładnie i wyraźnie (na dworze, w pokoju, z bliska) – nie przez okno z ramą, szronem czy zaparowaną szybą. Dotyczy też miniaturek. Krótkie „oczy w ciemnym oknie” najwyżej jako zapowiedź, kulminacja zawsze bezpośrednio.
 
 ## Wtrącenie „Chcesz takie filmy? BIO” i strona w scenerii (uwagi użytkownika, 05.12.2026)
 - Każdy nowy film ma w środku szybkie wtrącenie: mały żółty pasek u góry „🎬 Chcesz takie filmy? BIO ↑” (ok. 1,8 s, wjazd z whoosh). **Nie zatrzymuje akcji** – historia i lektor lecą dalej.
