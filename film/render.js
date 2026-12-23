@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 const EP = process.env.EP || 'odc1';
 const OUT = path.join(__dirname, EP, 'out');
 fs.mkdirSync(OUT, { recursive: true });
-const URL = 'file://' + path.join(__dirname, 'film.html') + '?ep=' + EP;
+const URL = 'file://' + path.join(__dirname, 'film.html') + '?ep=' + EP + (process.env.RS ? '&rs=' + process.env.RS : ''); // RS=.5 = szybki szkic filmów 3D
 
 async function openPage(browser) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
@@ -25,7 +25,7 @@ const grab = (page, t, type = 'jpeg') => page.evaluate(([t, type]) => {
 
 (async () => {
   const mode = process.argv[2];
-  const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--allow-file-access-from-files', '--disable-web-security'] });
+  const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--allow-file-access-from-files', '--disable-web-security', ...(fs.existsSync(path.join(__dirname, EP, 'format.js')) && fs.readFileSync(path.join(__dirname, EP, 'format.js'), 'utf8').includes('g3d/') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [])] }); // filmy 3D: WebGL programowy
   if (mode === 'stills') {
     const page = await openPage(browser);
     const SD = path.join(OUT, 'stills'); fs.mkdirSync(SD, { recursive: true }); for (const f of fs.readdirSync(SD)) fs.unlinkSync(path.join(SD, f));
