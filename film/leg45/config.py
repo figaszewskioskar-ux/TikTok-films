@@ -38,7 +38,7 @@ SEG = [
     ['oko', 0.3, '[whispering] Patrzył na mój sweter. Stary. Zeszłoroczny.'],
     ['skarpety', 0.3, '[scared] Czołgałem się do choinki.'],
     ['zaklada', 0.3, '[scared, breathing heavily] Ręce mi się trzęsły. Coś nowego. Coś nowego…'],
-    ['jump', 2.2, '[whispering] Syczał przy samej szybie.'],
+    ['jump', 2.2, '[whispering] Syczał mi prosto w twarz.'],
     ['cisza', 0.3, '[whispering] Spojrzał na skarpetki… i odszedł.'],
     ['rano', 0.3, 'Rano przed domem były ślady łap. Większe niż sanki.'],
     ['prezenty', 0.3, 'Policzyłem prezenty. Wszystkie były dla mnie. Dla cioci… nie było nic.'],

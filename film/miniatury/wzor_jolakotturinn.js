@@ -1,11 +1,10 @@
 const lt=1.3;
-oknoKot(c, lt, { candles: 7, cat: (cc,l)=>{} });
-c.save(); c.beginPath(); c.rect(90,220,900,1260); c.clip(); c.save(); c.translate(620,1060); c.scale(1.75,1.75); kotHead(c, lt, { mouth: .85, slit: .95, angry: true, rim: 'rgba(255,200,90,.6)' }); c.restore(); c.restore();
-c.fillStyle='#E8E2D4'; c.fillRect(530,220,20,1260); c.fillRect(90,840,900,20); szron(c,90,220,440,620,.8); szron(c,550,220,440,620,.8); szron(c,90,860,440,620,.8); szron(c,550,860,440,620,.8);
+wioska(c, lt, { cat: (cc,l)=>{} });
+c.save(); const sh=c.createRadialGradient(640,1000,80,640,1000,760); sh.addColorStop(0,'rgba(0,0,0,.7)'); sh.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=sh; c.fillRect(0,0,W,H); c.translate(650,1080); c.scale(1.75,1.75); kotHead(c, lt, { mouth: .85, slit: .95, angry: true, rim: 'rgba(255,200,90,.7)' }); c.restore();
 lampki(c, lt, 120, -20, 1100, 60);
 c.save(); c.translate(300,1360); fillRR(c,-250,110,500,470,150,"#7A6E62"); c.fillStyle='rgba(0,0,0,.15)'; for(let k=0;k<5;k++) c.fillRect(-250,200+k*70,500,14); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBA_J,{expr:'shock',t:.3,look:1,tears:true}),toonPal(KUBA_J)); c.restore();
 skarpety(c, 470, 1760, .75, .35);
-kino(c, lt, { bloom: .45, ab: .5, vig: .6 });
+fgLayer(c, lt, 'snow'); kino(c, lt, { bloom: .45, ab: .5, vig: .6 });
 c.save(); c.translate(600,720); c.rotate(.03); fillRR(c,-330,-56,660,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(20,52); c.lineTo(60,130); c.lineTo(90,52); c.fill(); txt(c,'MASZ COŚ NOWEGO?',0,6,58,'#D7263D',900); c.restore();
 c.save(); c.translate(530,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
 c.save(); c.translate(530,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-420,-80,840,160,22,'#D7263D'); c.restore();
