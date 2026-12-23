@@ -121,6 +121,12 @@
 - Po zmianie konta: klucz w ustawieniach środowiska „Default” → Network secrets → `api.elevenlabs.io`, potem `python3 film/glosy_konto.py` (sprawdza konto i dodaje brakujące głosy).
 - Lektora nagrywamy tylko na koncie wskazanym przez użytkownika – przed nagraniem sprawdź `user_id`/plan i podaj je użytkownikowi.
 
+## Jakość, opis i promocja w każdym filmie (uwagi użytkownika, 23.12.2026)
+- **Jakość „tip-top”:** każdy nowy film dostaje pełne wykończenie kinowe – poświata (bloom) świateł i oczu, korekcja barw, ziarno, winieta, promienie światła, rozmyty pierwszy plan (bokeh, płatki śniegu), szron/para na szybach, drobne drgania kamery. Wzór: `kino()` w `film/leg45/scenes.js`.
+- **Opis: maksymalnie 5 hasztagów**, tylko najważniejsze (np. `#nazwa #legendygrozy #horror #straszne #fyp`). **Tytuł zostaje w dotychczasowym formacie.**
+- **Promocja Warsztatu Grozy w każdym filmie:** (1) pasek „Chcesz takie filmy? BIO” (`bioPlug`), (2) strona na ekranie w scenerii (`siteScreen` na telewizorze/telefonie/laptopie), (3) na końcu w scenie `end` pod „OBSERWUJ…” linijka „🎬 Ten film powstał w Warsztacie Grozy · link w bio”.
+- Miniaturka zawsze bardzo dopracowana (schemat niżej) i sprawdzona w podglądzie przed wysłaniem.
+
 ## Wtrącenie „Chcesz takie filmy? BIO” i strona w scenerii (uwagi użytkownika, 05.12.2026)
 - Każdy nowy film ma w środku szybkie wtrącenie: mały żółty pasek u góry „🎬 Chcesz takie filmy? BIO ↑” (ok. 1,8 s, wjazd z whoosh). **Nie zatrzymuje akcji** – historia i lektor lecą dalej.
 - Na razie **bez lektora** (sama ikonka/pasek). Kwestia lektora tylko, gdy użytkownik o nią poprosi.
