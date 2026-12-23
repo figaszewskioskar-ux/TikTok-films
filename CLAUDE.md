@@ -128,6 +128,7 @@
 - Miniaturka zawsze bardzo dopracowana (schemat niżej) i sprawdzona w podglądzie przed wysłaniem.
 - **Publikacja wg statystyk (23.12.2026, `wideo/ANALIZA_STATYSTYK_2026-12-23.md`):** godzina 18:00–18:30 (szczyt widzów 19–20), w święta ok. 14–16; 1 film dziennie o stałej porze.
   W opisie i przypiętym komentarzu proste pytanie TAK/NIE (komentarze to nasz najsłabszy wskaźnik) i zachęta do wysłania znajomemu. Widownia: 64% kobiety, 71% w wieku 18–34 – historie rodzinne/domowe działają najlepiej.
+- **Zasady TikToka przy promocji:** filmy i story z promocją Warsztatu publikujemy z „Ujawnienie treści → Twoja marka”. Na trwałych elementach (okładki wyróżnień, bio, przypięte) nie dajemy cen ani zniżek z datą – tylko nazwę i motyw. Ceny tylko prawdziwe i zgodne ze sklepem.
 - **Bez efektu „za szybą”:** potwora i ważne momenty pokazujemy wprost, ładnie i wyraźnie (na dworze, w pokoju, z bliska) – nie przez okno z ramą, szronem czy zaparowaną szybą. Dotyczy też miniaturek. Krótkie „oczy w ciemnym oknie” najwyżej jako zapowiedź, kulminacja zawsze bezpośrednio.
 
 ## Wtrącenie „Chcesz takie filmy? BIO” i strona w scenerii (uwagi użytkownika, 05.12.2026)

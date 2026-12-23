@@ -5,6 +5,11 @@ KIEDY:
   1) dziś wieczorem (23.12) – od razu,
   2) jutro (24.12) ok. 10:00 drugi raz – ostatni dzień promocji.
 
+ZASADY TIKTOKA:
+  - przy publikacji włącz „Ujawnienie treści” → „Twoja marka” (promujemy własny produkt),
+  - po 24.12 usuń to story z wyróżnionych: cena −50% przestanie być prawdziwa,
+  - okładka wyróżnienia (MINIATURKA_STORY_KOLKO_kwadrat.jpg) jest bez ceny i zniżki, a nazwę wyróżnienia daj np. „Warsztat 🎁”.
+
 NA STORY DODAJ:
   - naklejkę „Link” → protokolocaleni.online (Warsztat Grozy),
   - ewentualnie naklejkę „Odliczanie” do 24.12, 23:59.
