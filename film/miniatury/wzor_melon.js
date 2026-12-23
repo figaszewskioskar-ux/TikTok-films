@@ -1,0 +1,10 @@
+const lt=1.3;
+lasNoc(c, lt, { off: 200 }); c.fillStyle='rgba(4,8,16,.35)'; c.fillRect(0,0,W,1300);
+let rg=c.createRadialGradient(640,1000,40,640,1000,760); rg.addColorStop(0,'rgba(0,0,0,.45)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H);
+melonKid(c, 240, 1380, .32, lt, { k: 3, grin: .7, shine: .9, look: 1, rim: 'rgba(170,190,230,.5)' }); melonKid(c, 900, 1360, .28, lt, { k: 1, grin: .6, shine: .9, look: -1, rim: 'rgba(170,190,230,.5)' });
+c.save(); c.shadowColor='rgba(170,230,190,.5)'; c.shadowBlur=60; melonKid(c, 700, 1900, 1.15, lt, { k: 0, grin: 1, shine: .8, look: -.4, arms: 'reach', rim: 'rgba(190,230,200,.7)', dark: .1 }); c.restore();
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,"#3A5AA8"); c.strokeStyle="#C9CDD2"; c.lineWidth=8; c.beginPath(); c.moveTo(0,130); c.lineTo(0,580); c.stroke(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAZ,{expr:'shock',t:.3,look:1,tears:true}),toonPal(KUBAZ)); c.restore();
+c.save(); c.translate(640,800); c.rotate(.03); fillRR(c,-290,-56,580,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(20,52); c.lineTo(60,130); c.lineTo(90,52); c.fill(); txt(c,'OTWÓRZ OKNO…',0,6,60,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-400,-80,800,160,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'MELON HEADS',0,4,110,'#FFFFFF',900); c.restore();

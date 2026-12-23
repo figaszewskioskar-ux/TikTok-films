@@ -1,0 +1,10 @@
+const lt=1.3;
+hol(c, lt, { sil: 1, silPhone: true, dark: .45 });
+let rg=c.createRadialGradient(640,1000,40,640,1000,760); rg.addColorStop(0,'rgba(0,0,0,.4)'); rg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H);
+c.save(); toon(c, 700, 2500, 1.9, Object.assign({}, OBCY, { t: lt, expr: 'grin', look: -.3 })); c.restore(); obcyGlow(1.1)(c, lt);
+c.save(); c.translate(860,1250); c.rotate(.18); fillRR(c,-80,-140,160,280,20,'#0A0A0E'); fillRR(c,-68,-126,136,252,12,'#BFE0FF'); txt(c,'Mama ❤️',0,-90,24,'#14161D',900); for(let k=0;k<9;k++){const hh=30+Math.abs(Math.sin(k*1.3))*80; fillRR(c,-52+k*12,10-hh/2,7,hh,3,'#3A8AD8');} c.restore();
+c.save(); c.translate(290,1340); fillRR(c,-250,110,500,470,150,"#3A6A4A"); c.strokeStyle="#C9CDD2"; c.lineWidth=8; c.beginPath(); c.moveTo(0,130); c.lineTo(0,580); c.stroke(); c.scale(1.2,1.2); toonHead(c,Object.assign({},KUBAH,{expr:'shock',t:.3,look:1,tears:true}),toonPal(KUBAH)); c.restore();
+c.save(); c.translate(600,1520); c.rotate(.03); fillRR(c,-290,-56,580,112,34,'#FFFFFF'); c.fillStyle='#FFFFFF'; c.beginPath(); c.moveTo(-10,-52); c.lineTo(20,-130); c.lineTo(60,-52); c.fill(); txt(c,'KUBA, OTWÓRZ…',0,6,60,'#D7263D',900); c.restore();
+c.save(); c.translate(510,380); c.rotate(-.02); fillRR(c,-300,-40,600,80,40,'#FFD23F'); txt(c,'POLSKIE LEGENDY GROZY',0,4,40,'#14161B',900); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); c.shadowColor='rgba(0,0,0,.8)'; c.shadowBlur=30; fillRR(c,-430,-80,860,160,22,'#D7263D'); c.restore();
+c.save(); c.translate(510,530); c.rotate(-.04); txt(c,'GŁOSÓWKA OD MAMY',0,4,78,'#FFFFFF',900); c.restore();
