@@ -146,3 +146,16 @@
 - W `.claude/agents/`: `trendy` (nowe pomysły → `film/POMYSLY.md`), `jakosc` (kontrola gotowego filmu), `miniatury`, `opisy` (→ `wideo/LEGENDY/0_OPISY.txt`), `publikacja` (paczka do wrzucenia; sam nie publikuje – brak dostępu do TikToka/YouTube).
 - Kolejność po renderze: jakosc → miniatury → opisy → publikacja.
 - `wyjazdy` – okazje last minute / all inclusive / tanie loty (skrypt `wyjazdy/loty_ryanair.py`, wynik → `wyjazdy/OFERTY_<data>.md`).
+
+## Filmy 3D, proporcje i mniej tekstu (uwagi użytkownika, 23–24.12.2026)
+- **Tekst tylko na dole** (napisy lektora). Żadnych pasków, tytułów ani tabliczek u góry; jedyny wyjątek to krótki żółty pasek `bioPlug` (ok. 1,8 s). Pokazujemy obrazem, nie piszemy.
+- **Dużo miejsc i ujęć:** co najmniej 8–10 różnych miejsc akcji, zmiana ujęcia co ok. 2–3 s. Jedna sceneria na cały film = nuda.
+- **Historia:** potwór poluje osobiście na Kubę i zbliża się etapami, co 5–8 s nowa informacja, na końcu zwrot, który widz może sam sprawdzić (np. ten sam wzór na zdjęciu).
+- **Grafika 3D:** moduł `film/g3d` (three.js, `film/leg45b` jako wzór). Duże niebo, jedno mocne światło w scenie, wielka skala potwora, futro, wełna, śnieg. Poziomem wzorujemy się na @nullnuclearbr i @dreadarchives1, ale historia, postacie i wygląd są zawsze własne.
+- **Prawdziwe proporcje (człowiek, auto i każdy przedmiot):** wszystko budujemy w metrach i sprawdzamy `film/g3d/miara.js` przed renderem.
+  Kuba 1,50 m (w czapce 1,65) · dorosły 1,70–1,90 · drzwi 2,0 × 0,9 · auto osobowe 4,2–4,6 × 1,8 × 1,5 (terenowe wys. 2,0–2,1) · piętro domu 2,6–3,0 · latarnia 3,5–5 ·
+  łóżko 2,0 × 0,9–1,3, wys. 0,5 · stół 0,75 · krzesło 0,45 · lada 1,0 · laptop 0,35–0,45 · telefon 0,15 · kubek 0,10–0,12 · budzik 0,15–0,20 · plecak 0,45 · skarpetka 0,30–0,45 · czapka 0,5 (duże głowy w naszym stylu) · okno 1,3–1,7.
+  Nienaturalnie wielki może być tylko potwór.
+- **Dźwięki zwierząt i potworów mają brzmieć prawdziwie:** bazą jest nagranie prawdziwego zwierzęcia (proste polecenie do ElevenLabs, np. „Cat purring”, „Tiger roar”), najwyżej lekko obniżone. Bez domieszki basu i innych głosów, bo wtedy kot brzmi jak silnik albo krowa.
+  Gdy potwór wydaje dźwięk, tło (`tension`, `drone`, `wind`) schodzi do ok. −36…−42 dB, żeby było go słychać też na telefonie.
+- **Nie obiecujemy zarobków:** w reklamach Warsztatu nie mówimy, że wyświetlenia albo zarobki są gwarantowane. Pokazujemy prawdziwe wyniki kanału.

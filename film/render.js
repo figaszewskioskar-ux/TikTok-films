@@ -25,7 +25,9 @@ const grab = (page, t, type = 'jpeg') => page.evaluate(([t, type]) => {
 
 (async () => {
   const mode = process.argv[2];
-  const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--allow-file-access-from-files', '--disable-web-security', ...(fs.existsSync(path.join(__dirname, EP, 'format.js')) && fs.readFileSync(path.join(__dirname, EP, 'format.js'), 'utf8').includes('g3d/') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [])] }); // filmy 3D: WebGL programowy
+  const G3D = fs.existsSync(path.join(__dirname, EP, 'format.js')) && fs.readFileSync(path.join(__dirname, EP, 'format.js'), 'utf8').includes('g3d/');
+  const LOPT = { args: ['--disable-gpu-vsync', '--allow-file-access-from-files', '--disable-web-security', ...(G3D ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : [])] }; // filmy 3D: WebGL programowy
+  const browser = await chromium.launch(LOPT);
   if (mode === 'stills') {
     const page = await openPage(browser);
     const SD = path.join(OUT, 'stills'); fs.mkdirSync(SD, { recursive: true }); for (const f of fs.readdirSync(SD)) fs.unlinkSync(path.join(SD, f));
@@ -47,7 +49,8 @@ const grab = (page, t, type = 'jpeg') => page.evaluate(([t, type]) => {
     const t0 = Date.now();
     let done = 0;
     await Promise.all([...Array(N).keys()].map(async w => {
-      const page = await openPage(browser);
+      const wb = G3D ? await chromium.launch(LOPT) : browser; // 3D: osobna przeglądarka na każdy rdzeń (wspólny proces GPU liczyłby po kolei)
+      const page = await openPage(wb);
       const a = w * per, b = Math.min(total, a + per);
       const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
         '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(OUT, `seg${w}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -58,6 +61,7 @@ const grab = (page, t, type = 'jpeg') => page.evaluate(([t, type]) => {
       }
       ff.stdin.end();
       await new Promise(r => ff.on('close', r));
+      if (wb !== browser) await wb.close();
     }));
     fs.writeFileSync(path.join(OUT, 'segs.txt'), [...Array(N).keys()].map(w => `file 'seg${w}.mp4'`).join('\n'));
     await new Promise(r => spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(OUT, 'segs.txt'), '-c', 'copy', path.join(OUT, 'video_noaudio.mp4')], { stdio: 'inherit' }).on('close', r));
