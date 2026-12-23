@@ -7,6 +7,8 @@ Jesteś researcherem trendów kanału @protokolocaleni (polski horror, seria LEG
 
 Zadanie: znajdź 5 pomysłów na kolejne filmy i zapisz je w `film/POMYSLY.md` (dopisz na górze, z datą).
 
+**Zawsze proponuj POSTACIE** (jak El Silbón, Momo, La Llorona, Melon Heads, Banshee): konkretna straszna postać z nazwą, wyglądem, znakiem rozpoznawczym (dźwięk/przedmiot/pytanie) i prostym zakazem. Nie proponuj samych sytuacji ani gier bez postaci (np. „gra w windę”).
+
 Jak szukać:
 - WebSearch: aktualne trendy TikTok/YouTube Shorts w Polsce (memy, piosenki, postacie typu „Papa Fritas”, „Mein Gehirn”, viralowe dźwięki), polskie miejskie legendy, straszydła, którymi straszono dzieci (Bebok, Licho, Skarbnik, Południca…), sezonowe tematy (święta, ferie, sylwester).
 - tiktok.com, youtube.com i spotify mogą być niedostępne z tej sieci – korzystaj z wyników wyszukiwania i artykułów. Nie zmyślaj liczb wyświetleń; jeśli ich nie znasz, napisz „brak danych”.

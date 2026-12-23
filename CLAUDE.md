@@ -83,6 +83,11 @@
 ## Schemat haka (od 22.11.2026, wzorowany formą na @creepydillemas)
 - Każdy nowy film budujemy według `film/WZOR_HOOK.md`: klatka 0 = zagrożenie w trakcie i twarz złoczyńcy, zdanie do „ty”, licznik pomocy („policja jest 25 minut stąd”), ograniczenie („drzwi wytrzymają ostatnie pięć”), godzina 3:01, rytm jednosłowowy, karty ZASADA N (prawdziwe porady), HUD z zegarem i licznikiem w dół, zwrot logiczny z czerwonym kółkiem, a na koniec złoczyńca uśmiecha się w kamerę.
 
+## LEGENDY GROZY zawsze o postaciach (uwagi użytkownika, 23.12.2026)
+- **Każdy odcinek LEGEND GROZY jest o konkretnej strasznej postaci** (jak El Silbón, Momo, La Llorona, Melon Heads, Banshee): rozpoznawalny wygląd, imię/nazwa, jeden znak rozpoznawczy (dźwięk, przedmiot, pytanie) i prosta zasada/zakaz.
+- Nie robimy w tej serii samych sytuacji ani gier bez postaci (np. „gra w windę”, „głosówka od mamy”). Propozycje tematów (też od agenta `trendy`) zawsze jako lista postaci.
+- Mogą być polskie i zagraniczne (folklor, miejskie legendy) – postać ma być własnego projektu, bez kopiowania cudzych postaci z gier/filmów.
+
 ## Polskie legendy grozy (uwagi użytkownika, 22.11.2026)
 - Wzorem jest odcinek BEBOK: na start karta postaci („TO JEST… NAZWA”, portret w ramce, POZIOM ZAGROŻENIA, gdzie mieszka / czego nie znosi), potem historia.
 - **Bez kart ZASADA** w legendach (w Beboku ich nie było).
