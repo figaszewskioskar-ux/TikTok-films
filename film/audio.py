@@ -236,8 +236,10 @@ if 'clock' in AU:
     for k in range(int((c1 - c0) / 0.5)):
         add(tik() * 0.25, c0 + k * 0.5, pan=(-.3 if k % 2 else .3))
 REALMAP = getattr(cfg, 'REALMAP', {})
-for t0, name, pk in getattr(cfg, 'EXTRA', []):
-    add(load(name, peak_db=pk), G(t0), 1.0, pan=rng.uniform(-.25, .25))
+for ex in getattr(cfg, 'EXTRA', []):   # (chwila, dźwięk, dB[, przesunięcie w sekundach filmu – np. akord, który narasta 1,3 s])
+    t0, name, pk = ex[:3]; pan = rng.uniform(-.25, .25); ts = G(t0) + (ex[3] if len(ex) > 3 else 0); sg = load(name, peak_db=pk)
+    if ts < 0: sg = sg[int(-ts * SR):]; ts = 0
+    add(sg, ts, 1.0, pan=pan)
 
 FX = dict(tik=tik, stab=stab, error=error, hit=hit, whoosh=whoosh, doorbuzz=doorbuzz, intercom=intercom,
           press=press, ding=ding, lock=lock, thud=thud, heart=heart, vibrate=vibrate, pluck=pluck,
@@ -246,6 +248,8 @@ FX = dict(tik=tik, stab=stab, error=error, hit=hit, whoosh=whoosh, doorbuzz=door
 DUB = os.path.join(EPD, 'out', 'narr', 'lines.json')
 dub = json.load(open(DUB)) if os.path.exists(DUB) else []
 duck = np.ones(N)
+CZ = getattr(cfg, 'CZYTELNOSC', None)   # np. 9 = głos ma być min. 9 dB głośniejszy od tła w paśmie mowy (tło ścisza się samo, basy zostają)
+VV = np.zeros(N) if CZ else None
 VGAIN = getattr(cfg, 'VGAIN', {})
 VFILTER = getattr(cfg, 'VFILTER', {})
 for ln in dub:
@@ -256,6 +260,8 @@ for ln in dub:
     loud = v[np.abs(v) > np.abs(v).max() * 0.05]
     v = v / (np.sqrt(np.mean(loud ** 2)) + 1e-9) * db2a(-17)
     i0 = int(ln['t'] * SR)
+    if CZ:
+        e = min(N, i0 + len(v)); VV[i0:e] += v[:e - i0] * VGAIN.get(ln.get('who'), 1.0); continue
     add(v, ln['t'], VGAIN.get(ln.get('who'), 1.0))
     a, b = max(0, i0 - int(.1 * SR)), min(N, i0 + len(v) + int(.15 * SR))
     duck[a:b] = np.minimum(duck[a:b], 0.5)
@@ -282,6 +288,19 @@ for cue in info['cues']:
         add(FX[ty](), cue['t'], GAIN.get(ty, 0.9))
 
 L += BG * duck; R += BG * 0.97 * duck
+if CZ and dub:
+    def pasma(x):   # basy (<220 Hz), środek (mowa), góra (>5 kHz) – suma daje dokładnie x
+        X = np.fft.rfft(x, N); f = np.fft.rfftfreq(N, 1 / SR); lf = np.log2(np.maximum(f, 1)); lo = np.clip((np.log2(260) - lf) / .5, 0, 1); hi = np.clip((lf - np.log2(4600)) / .5, 0, 1); lo, hi = [.5 - .5 * np.cos(np.pi * q) for q in (lo, hi)]
+        return np.fft.irfft(X * lo, N), np.fft.irfft(X * (1 - lo - hi), N), np.fft.irfft(X * hi, N)
+    HOP = SR // 100
+    def poziom(x, okno=4):
+        n = N // HOP; e = (x[:n * HOP] ** 2).reshape(n, HOP).mean(1); return 10 * np.log10(np.convolve(e, np.ones(okno) / okno, 'same') + 1e-10)
+    def rozszerz(e, k, fn): return fn(np.stack([np.roll(e, i) for i in range(-k, k + 1)]), 0)
+    PL, PR = pasma(L), pasma(R); vb = pasma(VV)[1]; ev = rozszerz(poziom(vb), 14, np.max); eb = rozszerz(poziom((PL[1] + PR[1]) / 2), 3, np.max)
+    g = np.where(ev > ev.max() - 32, np.clip(ev - eb - CZ, -getattr(cfg, 'CZ_MAX', 18), 0), 0); g = rozszerz(g, 8, np.min); k = np.hanning(21); g = np.convolve(np.pad(g, 10, 'edge'), k / k.sum(), 'valid')
+    G_ = np.interp(np.arange(N), (np.arange(len(g)) + .5) * HOP, g)
+    L = PL[0] * db2a(G_ * .35) + PL[1] * db2a(G_) + PL[2] * db2a(G_ * .7) + VV; R = PR[0] * db2a(G_ * .35) + PR[1] * db2a(G_) + PR[2] * db2a(G_ * .7) + VV
+    print('tło pod głosem: średnio %.1f dB, najmocniej %.1f dB' % (g[ev > ev.max() - 32].mean(), g.min()))
 mix = np.stack([L, R], 1)
 pk = np.abs(mix).max()
 if pk > 0.95:

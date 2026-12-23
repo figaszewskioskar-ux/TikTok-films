@@ -33,6 +33,48 @@ def dur(p):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p]))
 
 
+def zdania(p, minp=.15, prog=-24):
+    """Kawałki mowy w nagraniu: [(początek, koniec), …] rozdzielone przerwami dłuższymi niż minp."""
+    import wave, numpy as np
+    w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768; sr = w.getframerate(); h = int(sr * .01); m = 3
+    e = np.array([np.sqrt((a[max(0, i - m * h // 2):i + m * h] ** 2).mean() + 1e-12) for i in range(0, len(a), h)]); cicho = 20 * np.log10(e / (np.percentile(e, 95) + 1e-9)) < prog
+    out, i, od = [], 0, 0.0
+    while i < len(cicho):
+        if cicho[i]:
+            j = i
+            while j < len(cicho) and cicho[j]: j += 1
+            if (j - i) * .01 >= minp and i * .01 > .05 and j < len(cicho): out.append((round(od, 2), round(i * .01, 2))); od = j * .01
+            i = j
+        else: i += 1
+    return out + [(round(od, 2), round(len(a) / sr, 2))]
+
+
+def ustaw_przerwy(p, spec):
+    """Zmienia długość wybranych przerw w nagraniu (spec: numer przerwy -> sekundy); głos zostaje bez zmian."""
+    import wave, numpy as np
+    z = zdania(p); w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).copy(); sr = w.getframerate(); out, poz = [], 0
+    for k, cel in sorted(spec.items()):
+        k0, k1 = z[k][1], z[k + 1][0]; sr2 = (k0 + k1) / 2; ile = cel - (k1 - k0)
+        c0 = int((sr2 + min(0, ile) / 2) * sr); c1 = int((sr2 - min(0, ile) / 2) * sr); f = int(.012 * sr); cz = a[poz:c0].astype(float); cz[-f:] *= np.linspace(1, 0, f); out.append(cz)
+        if ile > 0: out.append(np.zeros(int(ile * sr)))
+        a = a.astype(float); a[c1:c1 + f] *= np.linspace(0, 1, f); poz = c1
+    out.append(a[poz:].astype(float)); b = np.concatenate(out).astype('<i2')
+    with wave.open(p, 'wb') as q: q.setnchannels(1); q.setsampwidth(2); q.setframerate(sr); q.writeframes(b.tobytes())
+
+
+def napisy(text, z):
+    """Dzieli tekst na kawałki odpowiadające zdaniom w nagraniu: [[od, do, tekst], …] – napisy idą równo z głosem."""
+    import re, itertools
+    czysty = re.sub(r'\s+', ' ', re.sub(r'\[[^\]]*\]', '', text)).strip(); K = [k for k in re.findall(r'[^.,!?…:]+[.,!?…:]*\s*', czysty) if k.strip()]; n = len(z)
+    if n < 2 or len(K) < n: return None
+    D = [b - a for a, b in z]; sD = sum(D); naj = None
+    for c in itertools.combinations(range(1, len(K)), n - 1):
+        g = (0, *c, len(K)); T = [''.join(K[g[i]:g[i + 1]]).strip() for i in range(n)]; sT = sum(len(q) for q in T); w = sum((len(q) / sT - d / sD) ** 2 for q, d in zip(T, D))
+        if naj is None or w < naj[0]: naj = (w, T)
+    return [[a, b, q] for (a, b), q in zip(z, naj[1])]
+
+
+PRZERWY, SYNC, TEMPO_SCEN = getattr(cfg, 'PRZERWY', {}), getattr(cfg, 'SYNC', {}), getattr(cfg, 'TEMPO_SCEN', {})
 segs = []
 for i, seg in enumerate(SEG):
     sc, a, text = seg[:3]
@@ -53,7 +95,8 @@ for i, seg in enumerate(SEG):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp3, '-af',
                     'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse' + (f",atempo={getattr(cfg, 'TEMPO', {}).get(who, 1.0)}" if getattr(cfg, 'TEMPO', {}).get(who) else ''),
                     '-ar', '48000', '-ac', '1', wav], check=True)
-    segs.append({'scene': sc, 'a': a, 'text': text, 'file': wav, 'dur': dur(wav), 'who': who})
+    if (sc, a) in PRZERWY: ustaw_przerwy(wav, PRZERWY[(sc, a)])
+    segs.append({'scene': sc, 'a': a, 'text': text, 'file': wav, 'dur': dur(wav), 'who': who, 'zdania': zdania(wav)})
 
 # rozciąganie scen odcinkami: każdy odcinek między kolejnymi wejściami lektora dostaje tyle czasu,
 # ile trwa jego kwestia; odcinki bez narracji są lekko przyspieszane
@@ -64,6 +107,21 @@ for name, s0, s1 in SCENES:
     ss = sorted([x for x in segs if x['scene'] == name], key=lambda x: x['a'])
     olds = [0.0] + [x['a'] for x in ss] + [L]
     news = [0.0]
+    if name in SYNC or name in TEMPO_SCEN:   # dokładna zgodność obrazu z głosem: (chwila w scenie, nr kwestii, nr zdania, 'p'oczątek/'k'oniec, przesunięcie)
+        K = TEMPO_SCEN.get(name, SQUEEZE); P = [(0.0, 0.0)]; f = olds[1]
+        if f > 0: P.append((f, f if f <= 1.5 else max(f * K, 1.5)))
+        for j, x in enumerate(ss):
+            s0n = P[-1][1]; x['rel'] = s0n; do = olds[j + 2]
+            for o, jj, z, gdzie, d in sorted(SYNC.get(name, [])):
+                if jj != j: continue
+                tn = s0n + x['zdania'][z][0 if gdzie == 'p' else 1] + d
+                assert o > P[-1][0] and tn > P[-1][1] + .02, (name, o, tn, P)
+                P.append((o, tn))
+            P.append((do, max(P[-1][1] + (do - P[-1][0]) * K, s0n + x['dur'] + (getattr(cfg, 'GAP', .5) if j == len(ss) - 1 else .22))))
+        if not ss: P[-1] = (L, L * K)
+        timeline.append({'name': name, 'oStart': s0, 'oEnd': s1, 'start': round(t, 3), 'end': round(t + P[-1][1], 3), 'knots': [[round(o, 4), round(n, 4)] for o, n in P]})
+        for x in ss: x['t'] = round(t + x['rel'], 3)
+        t += P[-1][1]; continue
     for j in range(len(olds) - 1):
         o = olds[j + 1] - olds[j]
         if j == 0:
@@ -97,4 +155,8 @@ for x in timeline:
 print(f'RAZEM {t:.1f} s')
 json.dump(segs, open(os.path.join(OUT, 'lines.json'), 'w'), indent=1, ensure_ascii=False)
 LINES = [{'t': x['t'], 'dur': round(x['dur'], 3), 'text': x['text'], 'who': x.get('who', 'lektor')} for x in segs]
+if getattr(cfg, 'SYNC', None) is not None:   # nowe filmy: napisy zdanie po zdaniu
+    for q, x in zip(LINES, segs):
+        zd = napisy(x['text'], x['zdania'])
+        if zd: q['zd'] = zd
 open(os.path.join(EPD, 'timeline.js'), 'w').write('window.TIMELINE = ' + json.dumps(timeline) + ';\nwindow.LINES = ' + json.dumps(LINES, ensure_ascii=False) + ';\n')
