@@ -159,3 +159,9 @@
 - **Dźwięki zwierząt i potworów mają brzmieć prawdziwie:** bazą jest nagranie prawdziwego zwierzęcia (proste polecenie do ElevenLabs, np. „Cat purring”, „Tiger roar”), najwyżej lekko obniżone. Bez domieszki basu i innych głosów, bo wtedy kot brzmi jak silnik albo krowa.
   Gdy potwór wydaje dźwięk, tło (`tension`, `drone`, `wind`) schodzi do ok. −36…−42 dB, żeby było go słychać też na telefonie.
 - **Nie obiecujemy zarobków:** w reklamach Warsztatu nie mówimy, że wyświetlenia albo zarobki są gwarantowane. Pokazujemy prawdziwe wyniki kanału.
+
+## Marka (uwagi użytkownika, 24.12.2026)
+- Kanał to **Protokół Ocaleni** (@protokolocaleni), seria **Polskie Legendy Grozy**. **BLOK 94 już nie istnieje** – nie pokazujemy go ani nie wspominamy w nowych filmach, reklamach i opisach.
+- Profilowe: dwoje przekrwionych oczu z czerwonymi tęczówkami na czarnym tle (`film/reklama3d/img/avatar.png`). W nowych materiałach używamy tylko tego i aktualnych grafik 3D.
+- Liczby kanału na 24.12.2026 (od użytkownika): 4,7 mln łącznych wyświetleń, 10,9 tys. obserwujących, 179,3 tys. polubień.
+- „Film o Warsztacie Grozy” = animacja reklamowa zachęcająca do zakupu: pokazuje, że filmy powstają z pomocą AI (na laptopie albo z telefonu) i co kupujący dostaje. To nie jest fabuła.

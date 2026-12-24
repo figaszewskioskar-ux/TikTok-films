@@ -3,7 +3,7 @@ VOICE = 'eodmrbuYw8DsHyDR5b6f'; MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.45, 'similarity_boost': 0.8, 'style': 0.35, 'use_speaker_boost': True}
 VOICES = {}
 TEMPO = {'lektor': 1.08}
-TARGET = None  # reklama ok. 63 s
+TARGET = None  # reklama ok. 68 s
 SQUEEZE = 0.9
 CZYTELNOSC = 12; CZ_MAX = 22
 GAP = .35
@@ -19,8 +19,9 @@ END = SCENES[-1][2]
 T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [
     ['hak', 1.2, '[whispering] Ten potwór… nie istnieje.'],
-    ['drut', 0.2, 'Powstał na laptopie. Z pomocą AI.'],
+    ['drut', 0.2, 'Stworzyliśmy go z pomocą AI.'],
     ['ty', 0.1, '[warm] Ty też możesz zrobić własny horror. Pokażę ci jak.'],
+    ['tel', 0.1, 'Na laptopie. Albo z telefonu.'],
     ['pomysl', 0.1, 'Zaczynasz od pomysłu. Wystarczy jedno zdanie.'],
     ['scenariusz', 0.1, 'AI pomaga ci rozpisać scenariusz. Scena po scenie.'],
     ['postac', 0.1, 'Potem tworzysz postać. Kości. Skóra. I oczy.'],
@@ -35,7 +36,8 @@ SEG = [
     ['paczka', 5.5, 'przykładowy odcinek,'],
     ['paczka', 6.8, 'dźwięki grozy'],
     ['paczka', 8.0, 'i gotowe polecenia dla AI.'],
-    ['wyniki', 0.1, 'Tak powstają filmy na tym kanale. Jeden z nich ma ponad 580 tysięcy wyświetleń.'],
+    ['wyniki', 0.1, 'Tak robimy filmy na kanale Protokół Ocaleni.'],
+    ['wyniki', 3.0, '4,7 miliona wyświetleń. W dwa miesiące.'],
     ['pomoc', 0.1, '[warm] Utkniesz? Napisz do nas. Pomożemy.'],
     ['cta', 0.1, 'Link znajdziesz w bio.'],
     ['cta', 3.0, '[whispering] Twój potwór… już czeka.'],
@@ -58,11 +60,11 @@ AUDIO = dict(
     heartbeat=_pl((0, CISZA), (T('cta', 3.2), CISZA), (T('cta', 3.4), -8), (T('cta', 6.2), -6), (END, CISZA)),
 )
 REALMAP = {'whoosh': [('whoosh', -13)]}
-EXTRA = [(T(n), 'whoosh', -13) for n in ('ty', 'pomysl', 'scenariusz', 'postac', 'ruch', 'glos', 'gotowe', 'paczka', 'wyniki', 'pomoc', 'cta')]
+EXTRA = [(T(n), 'whoosh', -13) for n in ('ty', 'tel', 'pomysl', 'scenariusz', 'postac', 'ruch', 'glos', 'gotowe', 'paczka', 'wyniki', 'pomoc', 'cta')]
 EXTRA += [(0, 'hit_low', 0), (.12, 'krzyk', -3), (T('hak', 1.35), 'hit_low', -5), (T('drut', .1), 'tapeta', -5), (T('drut', 1.5), 'whoosh', -6), (T('drut', 2.5), 'hit_low', -3)]
 EXTRA += [(T('pomysl', .5 + .13 * k), 'tap', -17 - (k % 3)) for k in range(23)]
 EXTRA += [(T('scenariusz', .15 + .28 * k), 'papier', -11) for k in range(6)]
 EXTRA += [(T('postac', 3.35), 'hit_low', -1), (T('postac', 3.35), 'sting', -10, -1.3), (T('dzwiek', 1.05), 'krzyk', 1), (T('dzwiek', 1.05), 'hit_low', 0), (T('dzwiek', 1.1), 'jolt', -5), (T('gotowe', .8), 'elev_ding', -12)]
 EXTRA += [(T('paczka', .35), 'stuk', -4), (T('paczka', .35), 'hit_low', -6), (T('paczka', .95), 'drzwi_skrzyp', -14)]
 EXTRA += [(T('paczka', a), 'stuk', -8) for a in (1.75, 3.05, 4.35, 5.45, 6.75, 7.95)] + [(T('paczka', a), 'hit_low', -12) for a in (1.75, 3.05, 4.35, 5.45, 6.75, 7.95)]
-EXTRA += [(T('wyniki', 2.45), 'hit_low', -2), (T('cta', 2.7), 'pstryk', -3), (T('cta', 3.25), 'hit_low', -1), (T('cta', 3.25), 'sting', -9, -1.3), (T('cta', 6.1), 'hit_low', 0)]
+EXTRA += [(T('wyniki', 2.6), 'whoosh', -6), (T('wyniki', 3.05), 'hit_low', -1), (T('tel', 1.4), 'whoosh', -10), (T('tel', 2.0), 'vibrate', -14), (T('cta', 2.7), 'pstryk', -3), (T('cta', 3.25), 'hit_low', -1), (T('cta', 3.25), 'sting', -9, -1.3), (T('cta', 6.1), 'hit_low', 0)]
