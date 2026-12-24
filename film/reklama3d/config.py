@@ -8,7 +8,7 @@ SQUEEZE = 0.9
 CZYTELNOSC = 12; CZ_MAX = 22
 GAP = .35
 SYNC = {}
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 import re as _re, os as _os
 _src = open(_os.path.join(_os.path.dirname(__file__), 'scenes.js'), encoding='utf-8').read()
 SCENES = []; _t = 0.0
