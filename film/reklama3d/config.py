@@ -1,7 +1,7 @@
 # REKLAMA WARSZTATU GROZY 3D – animacja: z laptopa wyrasta film, potem zawartość paczki
 VOICE = 'eodmrbuYw8DsHyDR5b6f'; MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.45, 'similarity_boost': 0.8, 'style': 0.35, 'use_speaker_boost': True}
-VOICES = {'potwor': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', {'stability': 0.45, 'similarity_boost': 0.8, 'style': 0.4, 'use_speaker_boost': True})}
+VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', {'stability': 0.45, 'similarity_boost': 0.8, 'style': 0.4, 'use_speaker_boost': True})}
 TEMPO = {'lektor': 1.08}
 TARGET = None  # reklama ok. 73 s
 SQUEEZE = 0.9
@@ -18,8 +18,8 @@ ST = {n: a for n, a, b in SCENES}
 END = SCENES[-1][2]
 T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [
-    ['stop', 0.15, '[whispering] Nie kupuj tego.', 'potwor'],
-    ['stop', 1.9, '[whispering] Bo zrobisz lepszego potwora… ode mnie.', 'potwor'],
+    ['stop', 0.15, '[whispering] Wpisałem jedno zdanie…', 'kuba'],
+    ['stop', 2.0, '[scared] …i TO wyszło mi z laptopa!', 'kuba'],
     ['hak', 1.2, '[whispering] Ten potwór… nie istnieje.'],
     ['drut', 0.2, 'Stworzyliśmy go z pomocą AI.'],
     ['ty', 0.1, '[warm] Ty też możesz zrobić własny horror. Pokażę ci jak.'],
@@ -63,7 +63,7 @@ AUDIO = dict(
 )
 REALMAP = {'whoosh': [('whoosh', -13)]}
 EXTRA = [(T(n), 'whoosh', -13) for n in ('ty', 'tel', 'pomysl', 'scenariusz', 'postac', 'ruch', 'glos', 'gotowe', 'paczka', 'wyniki', 'pomoc', 'cta')]
-EXTRA += [(0, 'hit_low', 0), (0, 'sting', -12, -1.3), (1.75, 'hit_low', -4), (1.75, 'whoosh', -10), (3.0, 'drapanie', -12), (T('hak', -.02), 'hit_low', 0), (T('hak', .12), 'krzyk', -3), (T('hak', 1.35), 'hit_low', -5), (T('drut', .1), 'tapeta', -5), (T('drut', 1.5), 'whoosh', -6), (T('drut', 2.5), 'hit_low', -3)]
+EXTRA += [(0, 'hit_low', 0), (0, 'sting', -12, -1.3), (.1, 'drut', -12), (.6, 'drapanie', -10), (1.72, 'hit_low', -3), (1.75, 'whoosh', -10), (2.7, 'syk', -10), (3.4, 'drut', -13), (T('hak', -.02), 'hit_low', 0), (T('hak', .12), 'krzyk', -3), (T('hak', 1.35), 'hit_low', -5), (T('drut', .1), 'tapeta', -5), (T('drut', 1.5), 'whoosh', -6), (T('drut', 2.5), 'hit_low', -3)]
 EXTRA += [(T('pomysl', .5 + .13 * k), 'tap', -17 - (k % 3)) for k in range(23)]
 EXTRA += [(T('scenariusz', .15 + .28 * k), 'papier', -11) for k in range(6)]
 EXTRA += [(T('postac', 3.35), 'hit_low', -1), (T('postac', 3.35), 'sting', -10, -1.3), (T('dzwiek', 1.05), 'krzyk', 1), (T('dzwiek', 1.05), 'hit_low', 0), (T('dzwiek', 1.1), 'jolt', -5), (T('gotowe', .8), 'elev_ding', -12)]
