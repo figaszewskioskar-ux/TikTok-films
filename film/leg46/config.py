@@ -4,7 +4,7 @@ SETTINGS = {'stability': 0.35, 'similarity_boost': 0.8, 'style': 0.45, 'use_spea
 V3 = {'stability': 0.4, 'similarity_boost': 0.8, 'style': 0.4, 'use_speaker_boost': True}
 VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3), 'ona': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3)}
 TEMPO = {'lektor': 1.12}
-TARGET = 122
+TARGET = 128
 SQUEEZE = 0.9
 CZYTELNOSC = 12; CZ_MAX = 22
 GAP = .40
@@ -21,7 +21,9 @@ T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [
     ['karta', 0.1, '[whispering] Te potwory już znasz.'],
     ['karta', 2.0, '[tense] A to… jest Kuchisake-onna. Kobieta w masce.'],
-    ['miasto', 0.1, 'Na ferie polecieliśmy do Japonii. Do Tokio.'],
+    ['podroz', 0.2, 'Na ferie polecieliśmy na drugi koniec świata. Do Japonii.'],
+    ['podroz', 4.2, 'Do Tokio.'],
+    ['miasto', 0.1, 'Neony, deszcz i tysiące ludzi pod parasolami.'],
     ['zdjecie', 0.1, 'Zrobiliśmy sobie zdjęcie. Zapamiętaj je.'],
     ['sklep', 0.1, 'Trafiłem do starego sklepiku ze słodyczami.'],
     ['babcia', 0.1, '[old woman, slow, serious] Gdy zapyta, czy jest ładna… nie mów „tak”. I nie mów „nie”.', 'babcia'],
@@ -55,6 +57,7 @@ SFX = {
     'deszcz': (8, True, 'Steady rain falling on a city street at night'),
     'tlum_tokio': (6, True, 'Busy city crossing at night, crowd footsteps and traffic'),
     'metro_jazda': (8, True, 'Inside a moving subway train, rails clacking'),
+    'samolot': (6, True, 'Passenger jet airplane flying past, steady engine sound'),
     'zgrzyt': (3, False, 'Metal blade scraping along a concrete wall'),
 }
 _C = _os.path.join(_D, '..', 'cache', 'sfx')
@@ -78,12 +81,14 @@ E = {n: b for n, a, b in SCENES}
 AUDIO = dict(
     bed=([0, END], [-38, -38]),
     loops={
-        'tension': _pl((0, -22), (T('karta', 4.2), -26), (T('karta', 4.5), -12), (T('miasto'), -40), (T('zdjecie', 1.5), -30), (T('sklep'), -42), (T('babcia'), -28), (T('babcia', 3.4), -18), (T('smiech'), -40), (T('smiech', 2.2), -16), (T('metro'), -34), (T('drzwi'), -24), (T('wagon'), -22), (T('wagon', 2.3), -12), (T('peron'), -22), (T('uliczka'), -24),
+        'tension': _pl((0, -22), (T('karta', 4.2), -26), (T('karta', 4.5), -12), (T('podroz', .1), -44), (T('miasto'), -40), (T('zdjecie', 1.5), -30), (T('sklep'), -42), (T('babcia'), -28), (T('babcia', 3.4), -18), (T('smiech'), -40), (T('smiech', 2.2), -16), (T('metro'), -34), (T('drzwi'), -24), (T('wagon'), -22), (T('wagon', 2.3), -12), (T('peron'), -22), (T('uliczka'), -24),
                        (T('ciach'), -30), (T('ciach', 1.7), -16), (T('lampy'), -20), (T('lampy', 3.5), -9), (T('pyta', .2), -30), (T('pyta', 4.5), -20), (T('tak'), -26), (T('maska', 1.4), -18), (T('maska', 3.3), -10), (T('maska', 4.6), -8), (T('ucieczka'), -10), (T('automat'), -20), (T('automat', 2.6), -36), (T('automat', 3.0), -8), (T('cukierek'), -14), (T('cukierek', 1.4), -28), (T('schody'), -12),
                        (T('rodzice'), -50), (T('foto', 1.6), -34), (T('foto', 3.8), -12), (T('wszedzie'), -16), (E['wszedzie'], -10), (T('mama', .1), -34), (T('mama', 2.4), -20), (T('lazienka'), -30), (T('lazienka', 2), -14), (T('zwrot', 1.3), -12), (T('zwrot', 1.4), -34), (T('zwrot', 2.9), -14), (T('zwrot', 3.2), -6), (T('ciemnosc'), CISZA), (T('epilog', .3), -30), (T('epilog', 4), -20), (T('end', .3), -34), (T('end', 2.8), -14), (T('end', 3.5), CISZA), (END, CISZA)),
-        'drone': _pl((0, -20), (T('miasto'), -40), (T('babcia'), -26), (T('smiech'), -40), (T('smiech', 2.2), -16), (T('metro'), -34), (T('wagon'), -20), (T('peron'), -18), (T('uliczka'), -20), (T('ciach', 1.7), -14), (T('lampy'), -16), (T('lampy', 4), -9), (T('pyta', .3), -20), (T('maska', 3.3), -8), (T('ucieczka'), -11), (T('automat', 2.6), -24), (T('automat', 3), -8), (T('cukierek', 1.4), -20), (T('schody'), -12),
+        'drone': _pl((0, -20), (T('podroz', .1), -38), (T('miasto'), -40), (T('babcia'), -26), (T('smiech'), -40), (T('smiech', 2.2), -16), (T('metro'), -34), (T('wagon'), -20), (T('peron'), -18), (T('uliczka'), -20), (T('ciach', 1.7), -14), (T('lampy'), -16), (T('lampy', 4), -9), (T('pyta', .3), -20), (T('maska', 3.3), -8), (T('ucieczka'), -11), (T('automat', 2.6), -24), (T('automat', 3), -8), (T('cukierek', 1.4), -20), (T('schody'), -12),
                      (T('rodzice'), -50), (T('foto', 1.6), -24), (T('foto', 3.8), -10), (T('wszedzie'), -12), (T('mama'), -20), (T('zwrot', 1.4), -20), (T('zwrot', 3.1), -8), (T('ciemnosc'), CISZA), (T('epilog', .2), -22), (T('end', 2.7), -24), (T('end', 3), -10), (T('end', 3.7), -34), (END, -34)),
         'deszcz': _pl((0, CISZA), (T('miasto', -.05), CISZA), (T('miasto', .05), -21), (T('sklep', -.05), -21), (T('sklep', .05), -34), (T('metro', -.05), -34), (T('metro', .05), CISZA), (T('uliczka', -.05), CISZA), (T('uliczka', .05), -17), (T('lampy', 4), -20), (T('pyta'), -27), (T('maska'), -27), (T('ucieczka'), -17), (T('automat', 2.6), -27), (T('schody'), -19), (T('rodzice', -.05), -19), (T('rodzice', .05), -37), (T('zwrot', 4.1), -37), (T('ciemnosc'), CISZA), (END, CISZA)),
+        'wind': _od(0, (T('podroz'), T('podroz', 1.75), -15), (T('podroz', 1.75), T('miasto'), -24)),
+        'samolot': _od(0, (T('podroz'), T('podroz', 1.75), -14), (T('podroz', 1.75), T('podroz', 3.7), -21)),
         'tlum_tokio': _od(0, (T('miasto'), E['zdjecie'], -17), (T('metro'), T('drzwi', 1), -28)),
         'metro_jazda': _pl((0, CISZA), (T('drzwi', 1.5), CISZA), (T('drzwi', 2.6), -16), (T('wagon'), -15), (T('wagon', 4.3), -17), (T('peron', .1), -16), (T('peron', 2.2), -34), (T('peron', 2.6), CISZA), (END, CISZA)),
         'pozytywka': _od(0, (T('end', 3.8), T('end', 5.9), -25)),
@@ -93,9 +98,10 @@ AUDIO = dict(
 REALMAP = {'whoosh': [('whoosh', -13)]}
 _OFF = (1.15, 2.05, 2.85, 3.55)
 EXTRA = [(round(k * .46, 2), 'stuk', -10) for k in range(4)] + [(round(k * .46, 2), 'hit_low', -11) for k in range(4)]
-EXTRA += [(T(n), 'hit_low', -9) for n in ('miasto', 'zdjecie', 'sklep', 'babcia', 'smiech', 'metro', 'drzwi', 'wagon', 'peron', 'uliczka', 'lampy', 'pyta', 'ucieczka', 'sciana', 'automat', 'cukierek', 'schody', 'foto', 'wszedzie')]
+EXTRA += [(T(n), 'hit_low', -9) for n in ('podroz', 'miasto', 'zdjecie', 'sklep', 'babcia', 'smiech', 'metro', 'drzwi', 'wagon', 'peron', 'uliczka', 'lampy', 'pyta', 'ucieczka', 'sciana', 'automat', 'cukierek', 'schody', 'foto', 'wszedzie')]
 EXTRA += [
     (T('karta', 1.95), 'stuk', -4), (T('karta', 2.75), 'buzz', -24), (T('karta', 2.95), 'stuk', -12), (T('karta', 3.4), 'nozyce', -14), (T('karta', 4.42), 'wrzask_krotki', 0), (T('karta', 4.4), 'hit_low', -3), (T('karta', 4.9), 'nozyce', -8), (T('karta', 6.18), 'sting', -16, -1.4),
+    (T('podroz', 1.6), 'whoosh', -8), (T('podroz', 1.76), 'hit_low', -9), (T('podroz', 4.02), 'stuk', -5), (T('podroz', 4.04), 'hit_low', -6), (T('podroz', 4.55), 'dzwonek_ding', -18), (T('podroz', 5.6), 'whoosh', -11),
     (T('zdjecie', 1.5), 'pstryk', -4), (T('zdjecie', 1.55), 'hit_low', -8), (T('sklep', .15), 'dzwonek_ding', -10), (T('babcia', 1.7), 'buzz', -20), (T('babcia', 1.75), 'hit_low', -8), (T('babcia', 3.6), 'papier', -9),
     (T('smiech', .5), 'papier', -11), (T('smiech', 1.3), 'papier', -13), (T('smiech', 2.3), 'hit_low', -2), (T('smiech', 2.3), 'sting', -12, -1.2),
     (T('metro', .02), 'elev_ding', -10), (T('metro', .1), 'elev_doors', -9), (T('metro', .9), 'kroki_beton', -14), (T('drzwi', .1), 'elev_ding', -9), (T('drzwi', .5), 'elev_doors', -3), (T('drzwi', 1.0), 'box_kick', -9), (T('drzwi', 1.02), 'hit_low', -3), (T('drzwi', 1.4), 'pukanie', -10),
