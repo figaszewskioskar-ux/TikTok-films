@@ -165,3 +165,7 @@
 - Profilowe: dwoje przekrwionych oczu z czerwonymi tęczówkami na czarnym tle (`film/reklama3d/img/avatar.png`). W nowych materiałach używamy tylko tego i aktualnych grafik 3D.
 - Liczby kanału na 24.12.2026 (od użytkownika): 4,7 mln łącznych wyświetleń, 10,9 tys. obserwujących, 179,3 tys. polubień.
 - „Film o Warsztacie Grozy” = animacja reklamowa zachęcająca do zakupu: pokazuje, że filmy powstają z pomocą AI (na laptopie albo z telefonu) i co kupujący dostaje. To nie jest fabuła.
+
+## Stały wstęp i zakończenie filmów 3D (uwagi użytkownika, 24.12.2026)
+- **Wstęp zawsze taki sam jak w Jólakötturinn (`karta` w `film/leg45b/scenes.js`):** ciemna galeria ze złotymi ramami, kamera skacze po portretach potworów z poprzednich filmów (co ok. 0,46 s, z uderzeniem), lektor „Te potwory już znasz. A to… jest <nazwa>.”, zatrzymanie na ostatniej ramie, nowy potwór budzi się i **wychodzi z ramy**. Portrety starych potworów można zmieniać.
+- **Zakończenie zawsze podobne:** `ciemnosc` → `epilog` (ta sama galeria, rama nowego potwora jest pusta, światło miga i gaśnie, „Mówi się, że…”) → `end` (twarz nowego potwora wyłania się z ciemności, szept do widza, skok, potem „OBSERWUJ, ŻEBY POZNAĆ NASTĘPNĄ LEGENDĘ” i linijka o Warsztacie Grozy).
