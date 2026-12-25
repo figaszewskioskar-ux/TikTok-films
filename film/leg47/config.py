@@ -2,13 +2,14 @@
 VOICE = 'eodmrbuYw8DsHyDR5b6f'; MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.35, 'similarity_boost': 0.8, 'style': 0.45, 'use_speaker_boost': True}
 V3 = {'stability': 0.4, 'similarity_boost': 0.8, 'style': 0.4, 'use_speaker_boost': True}
-VOICES = {'dorozkarz': ('JWUOwsYG4XgR9Od3eeon', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3)}
+VOICES = {'trebacz': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', V3), 'dorozkarz': ('JWUOwsYG4XgR9Od3eeon', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3)}
 TEMPO = {'lektor': 1.12, 'dorozkarz': 1.03}
 TARGET = None
-SQUEEZE = 0.9
+SQUEEZE = 1.0
+PRZERWY = {('karta', 1.66): {0: .10, 1: .10, 2: .22}}
 CZYTELNOSC = 12; CZ_MAX = 22
 GAP = .40
-PREVIEW_NO_VOICE = True
+PREVIEW_NO_VOICE = False
 import re as _re, os as _os, subprocess as _sp
 _D = _os.path.dirname(_os.path.abspath(__file__))
 _src = open(_os.path.join(_D, 'scenes.js'), encoding='utf-8').read()
@@ -20,7 +21,7 @@ END = SCENES[-1][2]
 T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [
     ['karta', 0.1, '[whispering] Te potwory już znasz.'],
-    ['karta', 2.0, '[tense] A to… jest Trębacz. Z wieży mariackiej.'],
+    ['karta', 1.66, '[tense] A to… jest Trębacz. Z wieży mariackiej.'],
     ['mapa', 0.0, 'W ferie jechaliśmy z mamą przez całą Polskę.'],
     ['mapa', 5.0, 'Do Krakowa.'],
     ['rynek', 0.1, 'Stoi tam wieża. Co godzinę gra z niej trębacz.'],
@@ -35,20 +36,20 @@ SEG = [
     ['dokoncz', 2.3, '[whispering] …zagrałem ostatnią nutę.'],
     ['pokoj', 0.1, '[whispering] Trzecia w nocy. Obudził mnie hejnał.'],
     ['okno', 1.9, '[whispering, scared] Stał w wieży. I patrzył prosto na mnie.'],
-    ['okno', 4.7, '[whispering] A potem… zniknął.'],
+    ['okno', 5.6, '[whispering] A potem… zniknął.'],
     ['schodzi', 0.2, '[scared] Schodził po mnie. Głową w dół.'],
     ['slady', 0.2, '[whispering] Ślady szły do naszych drzwi.'],
     ['mama', 0.1, '[scared] Budziłem mamę. Nic nie słyszała.'],
     ['cisza', 0.1, '[whispering] Stanął pod moimi drzwiami.'],
     ['cisza', 3.3, '[whispering] I… odszedł.'],
     ['ulga', 0.7, '[relieved, whispering] Tak myślałem.'],
-    ['nuta', 0.2, '[whispering, menacing, raspy] Oddaj… moją nutę.'],
-    ['nuta', 3.0, '[whispering, scared] I zabrał mi głos.'],
+    ['nuta', 0.2, '[whispering, menacing, slow, raspy] Oddaj… moją nutę.', 'trebacz'],
+    ['nuta', 3.4, '[whispering, scared] I zabrał mi głos.'],
     ['rano', 0.4, '[worried] Kuba? Powiedz coś.', 'mama'],
     ['rano', 6.1, 'Została mi tylko trąbka.'],
     ['poludnie', 0.2, 'A w południe hejnał się nie urwał. Zagrał go… moim głosem.'],
     ['epilog', 0.2, '[whispering] Mówi się, że hejnał musi się urwać. Bo kto go dokończy… ten oddaje głos.'],
-    ['end', 0.5, '[whispering, deep, raspy] Nie nuć go… w domu.'],
+    ['end', 0.5, '[whispering, menacing, slow, raspy] Nie nuć go… w domu.', 'trebacz'],
 ]
 SKIP = []
 SFX = {
@@ -68,7 +69,7 @@ def _pl(*P):
     P = [(max(0, t), d) for t, d in P]; P.sort(key=lambda q: q[0]); return ([t for t, _ in P], [d for _, d in P])
 
 
-_JUMP = [('karta', 4.52, 4.3), ('dokoncz', 6.22, 5.7), ('slady', 3.62, 3.2), ('korytarz', 3.57, 3.2), ('ulga', 3.45, 2.95), ('poludnie', 4.75, 4.2), ('end', 2.85, 2.25), ('end', 6.62, 5.9)]
+_JUMP = [('karta', 4.52, 4.3), ('dokoncz', 6.22, 5.7), ('slady', 3.62, 3.2), ('korytarz', 3.57, 3.2), ('ulga', 3.45, 2.95), ('poludnie', 5.15, 4.9), ('end', 3.75, 3.45), ('end', 7.72, 7.2)]
 
 
 def _cisza(P):   # tło milknie przed każdym jumpscarem
@@ -92,17 +93,17 @@ AUDIO = dict(
     bed=([0, END], [-38, -38]),
     loops={
         'tension': _pl((0, -22), *Z('karta', (4.5, -10), (6.38, -14)), *Z('mapa', (.05, -48)), *Z('rynek', (0, -42)), *Z('wieza', (0, -40), (3.95, -28)), *Z('pytanie', (0, -40)), *Z('dawno', (0, -22), (4.8, -14), (7.0, -7), (7.06, -60), (7.4, -26)), *Z('ostrzega', (0, -32), (3, -22), (5.7, -16)), *Z('kram', (.1, -48)), *Z('dokoncz', (2.2, -48), (2.35, -24), (5.6, -12)),
-                       *Z('pokoj', (.1, -28)), *Z('okno', (0, -30), (2, -20), (4.4, -11), (4.65, -11), (4.8, -40), (5.8, -28)), *Z('schodzi', (0, -14), (4.3, -9)), *Z('slady', (0, -28), (3.1, -18)), *Z('mama', (0, -30), (2.9, -20)), *Z('korytarz', (0, -22), (5.1, -8)), *Z('cisza', (.05, -46), (2, -30), (3.4, -26), (4.7, -46)), *Z('ulga', (1.5, -46), (2.9, -18)), *Z('nuta', (0, -14), (1.8, -16), (6.2, -6), (6.6, CISZA)),
-                       *Z('rano', (0, CISZA), (3.95, CISZA), (4.2, -26), (7.6, -24)), *Z('poludnie', (0, -40), (1.6, -28), (4.1, -10)), *Z('ciemnosc', (0, CISZA)), *Z('epilog', (0, CISZA), (.2, -24), (4.6, -20)), *Z('end', (0, -30), (2.2, -20), (3, -12), (3.8, -34)), (END, -34)),
-        'drone': _pl((0, -20), *Z('mapa', (.05, -44)), *Z('pytanie', (0, -40)), *Z('dawno', (0, -18), (7.0, -10), (7.06, CISZA), (7.4, -24)), *Z('ostrzega', (3, -20)), *Z('kram', (.1, -46)), *Z('dokoncz', (2.3, -42), (2.5, -16), (5.6, -12)), *Z('pokoj', (0, -22)), *Z('okno', (2, -20), (4.6, -12), (4.8, -34)), *Z('schodzi', (0, -14)), *Z('slady', (0, -24)), *Z('korytarz', (0, -16), (5.1, -8)), *Z('cisza', (.05, -44), (2.0, -22), (4.7, -40)), *Z('ulga', (1.5, -40), (2.9, -16)), *Z('nuta', (0, -12), (6.2, -7), (6.6, CISZA)), *Z('rano', (0, CISZA), (3.95, CISZA), (4.2, -30)), *Z('poludnie', (0, -40), (4.1, -12)), *Z('ciemnosc', (0, CISZA)), *Z('epilog', (0, CISZA), (.2, -22)), *Z('end', (2.2, -24), (3, -14), (3.8, -36)), (END, -36)),
+                       *Z('pokoj', (.1, -28)), *Z('okno', (0, -30), (2, -20), (5.4, -11), (5.6, -11), (5.75, -40), (7.5, -28)), *Z('schodzi', (0, -14), (4.3, -9)), *Z('slady', (0, -28), (3.1, -18)), *Z('mama', (0, -30), (2.9, -20)), *Z('korytarz', (0, -22), (5.1, -8)), *Z('cisza', (.05, -46), (2, -30), (3.4, -26), (4.7, -46)), *Z('ulga', (1.5, -46), (2.9, -18)), *Z('nuta', (0, -14), (1.8, -16), (6.6, -6), (7.0, CISZA)),
+                       *Z('rano', (0, CISZA), (3.95, CISZA), (4.2, -26), (7.6, -24)), *Z('poludnie', (0, -40), (1.6, -28), (4.1, -10)), *Z('ciemnosc', (0, CISZA)), *Z('epilog', (0, CISZA), (.2, -24), (4.6, -20)), *Z('end', (0, -30), (3.2, -20), (4, -12), (4.8, -34)), (END, -34)),
+        'drone': _pl((0, -20), *Z('mapa', (.05, -44)), *Z('pytanie', (0, -40)), *Z('dawno', (0, -18), (7.0, -10), (7.06, CISZA), (7.4, -24)), *Z('ostrzega', (3, -20)), *Z('kram', (.1, -46)), *Z('dokoncz', (2.3, -42), (2.5, -16), (5.6, -12)), *Z('pokoj', (0, -22)), *Z('okno', (2, -20), (5.6, -12), (5.75, -34)), *Z('schodzi', (0, -14)), *Z('slady', (0, -24)), *Z('korytarz', (0, -16), (5.1, -8)), *Z('cisza', (.05, -44), (2.0, -22), (4.7, -40)), *Z('ulga', (1.5, -40), (2.9, -16)), *Z('nuta', (0, -12), (6.6, -7), (7.0, CISZA)), *Z('rano', (0, CISZA), (3.95, CISZA), (4.2, -30)), *Z('poludnie', (0, -40), (4.1, -12)), *Z('ciemnosc', (0, CISZA)), *Z('epilog', (0, CISZA), (.2, -22)), *Z('end', (3.2, -24), (4, -14), (4.8, -36)), (END, -36)),
         'wind': _pl((0, CISZA), *Z('mapa', (0, CISZA), (.1, -24)), *Z('rynek', (0, -28)), *Z('dawno', (0, -20)), *Z('ostrzega', (0, -28)), *Z('kram', (-.02, -28), (.03, CISZA)), *Z('dokoncz', (0, CISZA), (.1, -30), (2.5, -18)), *Z('pokoj', (0, -20), (.05, CISZA)), *Z('okno', (.35, CISZA), (.7, -24), (4.6, -20)), *Z('schodzi', (0, -14)), *Z('slady', (0, -20), (4.2, -22)), *Z('mama', (.03, CISZA)), *Z('korytarz', (0, CISZA), (.05, -34)), *Z('cisza', (0, CISZA)), *Z('poludnie', (0, CISZA), (.05, -26)), *Z('ciemnosc', (0, CISZA)), (END, CISZA)),
         'silnik_jazda': _od(0, (T('mapa'), T('mapa', 5.0), -17)),
         'kopyta': _od(0, (T('rynek'), E['rynek'], -15), (T('pytanie'), T('pytanie', 1.4), -22)),
         'ogien': _od(0, (T('dawno'), E['dawno'], -17)),
         'tlum_tokio': _od(0, (T('rynek'), E['rynek'], -30), (T('kram'), E['kram'], -27)),
-        'pozytywka': _od(0, (T('end', 3.9), T('end', 5.9), -22)),
+        'pozytywka': _od(0, (T('end', 4.9), T('end', 7.2), -22)),
     },
-    heartbeat=_pl((0, CISZA), *Z('okno', (2.9, CISZA), (3.4, -10), (4.6, -5), (4.8, CISZA)), *Z('mama', (.5, CISZA), (1.2, -12)), *Z('korytarz', (0, -9), (5.1, -3)), *Z('cisza', (.1, -14), (3.6, -6), (4.2, -24)), *Z('ulga', (0, CISZA), (1.9, CISZA), (2.6, -8)), *Z('nuta', (0, -5), (5.6, -3), (6.3, -20), (6.4, CISZA)), (END, CISZA)),
+    heartbeat=_pl((0, CISZA), *Z('okno', (2.9, CISZA), (3.4, -10), (5.5, -5), (5.7, CISZA)), *Z('mama', (.5, CISZA), (1.2, -12)), *Z('korytarz', (0, -9), (5.1, -3)), *Z('cisza', (.1, -14), (3.6, -6), (4.2, -24)), *Z('ulga', (0, CISZA), (1.9, CISZA), (2.6, -8)), *Z('nuta', (0, -5), (5.6, -3), (6.3, -20), (6.4, CISZA)), (END, CISZA)),
 )
 for _k in ('tension', 'drone', 'wind'): AUDIO['loops'][_k] = _cisza(AUDIO['loops'][_k])
 AUDIO['heartbeat'] = _cisza(AUDIO['heartbeat'])
@@ -117,12 +118,12 @@ EXTRA += [
     (T('dawno', 1.7), 'hit_low', -6), (T('dawno', 1.75), 'wdech', -4), (T('dawno', 3.3), 'hej_alarm', -3), (T('dawno', 5.15), 'whoosh', -4), (T('dawno', 5.5), 'riser', -10, -2.4), (T('dawno', 6.55), 'strzala', 3), (T('dawno', 7.02), 'hit_low', 2), (T('dawno', 7.15), 'wdech', 0), (T('dawno', 7.9), 'whoosh', -13), (T('dawno', 9.35), 'stuk', -8),
     (T('ostrzega', 3.05), 'hit_low', -6), (T('ostrzega', 5.0), 'buzz', -20),
     (T('kram', .1), 'dzwonek_ding', -13), (T('kram', 2.6), 'whoosh', -15), (T('dokoncz', .05), 'hej_zabawka', -1), (T('dokoncz', 2.3), 'golebie', -2), (T('dokoncz', 2.32), 'hit_low', -3), (T('dokoncz', 2.5), 'kon_parska', -7), (T('dokoncz', 3.5), 'hit_low', -5), (T('dokoncz', 4.6), 'kosci', -3), *skok('dokoncz', 6.22, 'krzyk_d'),
-    (T('pokoj', 0), 'hej_okno', -8), (T('pokoj', 1.95), 'papier', -9), (T('pokoj', 1.95), 'wdech', -4), (T('okno', .35), 'klamka', -8), (T('okno', .4), 'drzwi_skrzyp', -12), (T('okno', 1.9), 'hit_low', -6), (T('okno', 3.2), 'kosci', -7), (T('okno', 4.45), 'buzz', -7), (T('okno', 4.65), 'hit_low', 0),
+    (T('pokoj', 0), 'hej_okno', -8), (T('pokoj', 1.95), 'papier', -9), (T('pokoj', 1.95), 'wdech', -4), (T('okno', .35), 'klamka', -8), (T('okno', .4), 'drzwi_skrzyp', -12), (T('okno', 1.9), 'hit_low', -6), (T('okno', 3.2), 'kosci', -7), (T('okno', 5.45), 'buzz', -7), (T('okno', 5.65), 'hit_low', 0),
     (T('schodzi', .1), 'drapanie', -4), *[(T('schodzi', .22 + .25 * k), 'stuk', -9 + .4 * k) for k in range(16)], *[(T('schodzi', .10 + .5 * k), 'tap', -8) for k in range(8)], (T('schodzi', 1.1), 'kosci', -8), (T('schodzi', 2.2), 'hit_low', -7), (T('schodzi', 2.3), 'drapanie', -2), (T('schodzi', 3.45), 'krzyk_d', -1), (T('schodzi', 3.45), 'hit_low', 0),
     (T('slady', .1), 'bieg_snieg', -5), (T('slady', 1.9), 'hit_low', -7), (T('slady', 1.95), 'bieg_snieg', -7), (T('slady', 2.85), 'buzz', -10), (T('slady', 3.05), 'pstryk', -5), *skok('slady', 3.62, 'krzyk_a'), (T('mama', .5), 'papier', -13),
     (T('korytarz', .1), 'kroki_beton', -7), *[(T('korytarz', x), 'pstryk', -4) for x in (.85, 1.75, 2.65, 3.55)], *[(T('korytarz', x + .02), 'hit_low', -6 + 2 * k) for k, x in enumerate((.85, 1.75, 2.65, 3.55))], (T('korytarz', 1.2), 'riser', -10), (T('korytarz', 3.7), 'kosci', -4),
     (T('cisza'), 'hit_low', -3), (T('cisza', .9), 'wdech', -4), (T('cisza', 2.15), 'stuk', -1), (T('cisza', 2.5), 'stuk', 0), (T('cisza', 3.8), 'stuk', -5), (T('cisza', 4.15), 'stuk', -8), (T('ulga', .6), 'wdech', -9), (T('ulga', 2.75), 'kosci', -12), (T('ulga', 1.80), 'buzz', -12), (T('ulga', 1.95), 'hit_low', -8), (T('ulga', 3.43), 'door_bang', 2), (T('ulga', 3.45), 'hit_low', 3), (T('ulga', 3.45), 'kosci', 4), (T('ulga', 3.55), 'wdech', 4),
-    (T('nuta', 2.2), 'whoosh', -4), (T('nuta', 2.4), 'hej_kradnie', -7), (T('nuta', 2.4), 'riser', -8), (T('nuta', 4.6), 'hit_low', -5), (T('nuta', 6.4), 'hit_low', 0),
-    (T('rano', .05), 'drzwi_skrzyp', -14), (T('rano', 3.2), 'wdech', -8), (T('rano', 4.0), 'hej_krotki', 2), (T('rano', 4.02), 'hit_low', -3), (T('poludnie', -.35), 'dzwon_wies', -17), (T('poludnie', .05), 'hej_glos', -4), (T('poludnie', 1.5), 'hit_low', -5), (T('poludnie', 4.73), 'krzyk_kuba', 5), (T('poludnie', 4.75), 'hit_low', 3), (T('poludnie', 4.75), 'sting', -8, -.8),
-    (T('epilog', .1), 'hit_low', -8), (T('epilog', 1.8), 'hit_low', -12), (T('epilog', 3.7), 'buzz', -13), (T('epilog', 4.6), 'stuk', -4), (T('end', .05), 'hit_low', -4), (T('end', 2.83), 'hej_ryk', 5), (T('end', 2.85), 'hit_low', 2), (T('end', 3.4), 'krzyk_b', 2), (T('end', 3.6), 'hit_low', -5), (T('end', 6.60), 'kosci', 3), (T('end', 6.62), 'hit_low', 3), (T('end', 6.62), 'wdech', 6),
+    (T('nuta', 2.75), 'whoosh', -4), (T('nuta', 2.95), 'hej_kradnie', -7), (T('nuta', 2.95), 'riser', -8), (T('nuta', 5.0), 'hit_low', -5), (T('nuta', 6.8), 'hit_low', 0),
+    (T('rano', .05), 'drzwi_skrzyp', -14), (T('rano', 3.2), 'wdech', -8), (T('rano', 4.0), 'hej_krotki', 2), (T('rano', 4.02), 'hit_low', -3), (T('poludnie', -.35), 'dzwon_wies', -17), (T('poludnie', .05), 'hej_glos', -4), (T('poludnie', 1.5), 'hit_low', -5), (T('poludnie', 5.13), 'krzyk_kuba', 5), (T('poludnie', 5.15), 'hit_low', 3), (T('poludnie', 5.15), 'sting', -8, -.8),
+    (T('epilog', .1), 'hit_low', -8), (T('epilog', 1.8), 'hit_low', -12), (T('epilog', 3.7), 'buzz', -13), (T('epilog', 4.6), 'stuk', -4), (T('end', .05), 'hit_low', -4), *[(T('end', .15 + .37 * k), 'stuk', -8 + k) for k in range(4)], (T('end', 3.2), 'kosci', -8), (T('end', 3.73), 'hej_ryk', 5), (T('end', 3.75), 'hit_low', 2), (T('end', 4.42), 'krzyk_b', 2), (T('end', 4.75), 'hit_low', -5), (T('end', 7.70), 'kosci', 3), (T('end', 7.72), 'hit_low', 3), (T('end', 7.72), 'wdech', 6),
 ]
