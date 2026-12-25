@@ -61,7 +61,7 @@ function overlays(c, t, frame) {
 // LINES (z narr.py): [{t, dur, text, who}]. Tekst bez [tagów]; dzielony na kawałki po 1–3 słowa, czas proporcjonalny do liter.
 const CAPS = (() => { const out = []; for (const L of (window.LINES || [])) { const clean = L.text.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim(); if (!clean) continue;
   const q = L.who && L.who !== 'lektor';
-  if (L.zd) { L.zd.forEach(([z0, z1, tx], zi) => { const W2 = tx.split(' '), ch = []; let cur = []; for (const w of W2) { cur.push(w); if (cur.length >= 3 || cur.join(' ').length >= 14 || /[.,!?…:]$/.test(w)) { ch.push(cur); cur = []; } } if (cur.length) ch.push(cur);
+  if (L.zd) { L.zd.forEach(([z0, z1, tx], zi) => { const W2 = tx.split(' '), ch = []; let cur = []; for (const w of W2) { cur.push(w); if (EPC.capCale) continue; if (cur.length >= 3 || cur.join(' ').length >= 14 || /[.,!?…:]$/.test(w)) { ch.push(cur); cur = []; } } if (cur.length) ch.push(cur);
     const tot = ch.reduce((a, c) => a + c.join(' ').length + 2, 0), nx = zi < L.zd.length - 1 ? L.zd[zi + 1][0] : z1 + .25; let tt = L.t + z0; ch.forEach((c, i) => { const d = (z1 - z0) * (c.join(' ').length + 2) / tot, ost = i === ch.length - 1; out.push({ a: tt, b: ost ? L.t + Math.min(nx, z1 + .45) : tt + d, words: c, q, who: L.who, first: zi === 0 && i === 0, last: zi === L.zd.length - 1 && ost }); tt += d; }); }); continue; } const words = clean.split(' '); const chunks = []; let cur = [];
   for (const w of words) { cur.push(w); const len = cur.join(' ').length; if (cur.length >= 3 || len >= 14 || /[.,!?…:]$/.test(w)) { chunks.push(cur); cur = []; } } if (cur.length) chunks.push(cur);
   const tot = chunks.reduce((a, ch) => a + ch.join(' ').length + 2, 0); let tt = L.t;
