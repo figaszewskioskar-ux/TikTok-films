@@ -185,6 +185,10 @@ const samo = matchMedia('(display-mode:standalone)').matches || navigator.standa
 if (!samo && !pam('bezpul')) { const ios = /iPhone|iPad/.test(navigator.userAgent); $('pul').hidden = false; $('pul').dataset.v = 'start'; $('pulo').textContent = ios ? 'W Safari stuknij „Udostępnij”, a potem „Do ekranu początkowego”. Panel otworzy się jak aplikacja. Przy pierwszym otwarciu wpisz hasło jeszcze raz.' : 'W menu przeglądarki wybierz „Dodaj do ekranu głównego”. Panel otworzy się jak aplikacja.'; } else $('pul').remove();
 addEventListener('beforeinstallprompt', e => { if (!$('pul')) return; e.preventDefault(); zach = e; $('pulb').hidden = false; });
 if ($('pul')) { $('pulb').onclick = async () => { try { await zach?.prompt(); } catch { } $('pulb').hidden = true; }; $('puln').onclick = () => { pam('bezpul', 1); $('pul').remove(); }; }
+// ---- nowa wersja panelu wczytuje się sama, gdy wracasz do karty (telefon trzyma starą stronę w pamięci) ----
+let wersja = null;
+async function nowsza() { try { const v = (await fetch(SB + '/storage/v1/object/public/panel/po-panel.js', { method: 'HEAD', cache: 'no-store' })).headers.get('last-modified'); if (v && wersja && v !== wersja && !S.leci.size && !$('gmh').value && !$('loh').value) location.reload(); else wersja ??= v; } catch { } }
+nowsza(); setInterval(() => { if (!document.hidden) nowsza(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) nowsza(); });
 
 // ---- widoki, zakres, motyw ----
 function widok(v) { S.widok = v; $('tyt').textContent = { start: 'Pulpit', oferty: 'Propozycje cen', ruch: 'Ruch na stronie', maile: 'E-maile' }[v]; Q('[data-w]').forEach(b => b.setAttribute('aria-current', b.dataset.w === v)); Q('[data-v]').forEach(x => x.hidden = !x.dataset.v.split(' ').includes(v)); $('zak').hidden = v === 'maile' || v === 'oferty'; lista(); }
