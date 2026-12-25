@@ -4,11 +4,11 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0)
 const lz = (n, d = 0) => (+n || 0).toLocaleString('pl-PL', { maximumFractionDigits: d, minimumFractionDigits: d });
 const zl = n => lz(n, n % 1 ? 2 : 0) + '\u00a0zł';
 const pam = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-const IK = { pulpit: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>', czat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/>', wykres: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-4M13 17V6M18 17v-7"/>', mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6.500L2 7"/>', odswiez: '<path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/>', ksiezyc: '<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>', slonce: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/>', zegar: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', klik: '<path d="m9 9 5 12 1.800-5.200L21 14z"/><path d="M7.200 2.200 8 5.100M5.100 8l-2.900-.8M14 4.100 12 6M6 12l-1.900 2"/>', swiat: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>', moneta: '<circle cx="8" cy="8" r="6"/><path d="M18.100 10.400A6 6 0 1 1 10.300 18M7 6h1v4"/>', koszyk: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.700 12.400a2 2 0 0 0 2 1.600h9.700a2 2 0 0 0 2-1.600L22 7H5.100"/>', ludzie: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.100a4 4 0 0 1 0 7.800M22 21v-2a4 4 0 0 0-3-3.900"/>', portfel: '<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3"/><path d="M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>', film: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>', teczka: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>', obraz: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.100-3.100a2 2 0 0 0-2.800 0L6 21"/>', oko: '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', tak: '<path d="M20 6 9 17l-5-5"/>', nie: '<path d="M18 6 6 18M6 6l12 12"/>', gora: '<path d="m5 12 7-7 7 7M12 19V5"/>', dalej: '<path d="M5 12h14M12 5l7 7-7 7"/>' };
+const IK = { klodka: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', pulpit: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>', czat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 8h8M8 12h5"/>', wykres: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-4M13 17V6M18 17v-7"/>', mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6.500L2 7"/>', odswiez: '<path d="M20 11a8 8 0 1 0-2 6"/><path d="M20 5v6h-6"/>', ksiezyc: '<path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/>', slonce: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19"/>', zegar: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', klik: '<path d="m9 9 5 12 1.800-5.200L21 14z"/><path d="M7.200 2.200 8 5.100M5.100 8l-2.900-.8M14 4.100 12 6M6 12l-1.900 2"/>', swiat: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/>', moneta: '<circle cx="8" cy="8" r="6"/><path d="M18.100 10.400A6 6 0 1 1 10.300 18M7 6h1v4"/>', koszyk: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.700 12.400a2 2 0 0 0 2 1.600h9.700a2 2 0 0 0 2-1.600L22 7H5.100"/>', ludzie: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2M16 3.100a4 4 0 0 1 0 7.800M22 21v-2a4 4 0 0 0-3-3.900"/>', portfel: '<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3"/><path d="M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>', film: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>', teczka: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>', obraz: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.100-3.100a2 2 0 0 0-2.800 0L6 21"/>', oko: '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', tak: '<path d="M20 6 9 17l-5-5"/>', nie: '<path d="M18 6 6 18M6 6l12 12"/>', gora: '<path d="m5 12 7-7 7 7M12 19V5"/>', dalej: '<path d="M5 12h14M12 5l7 7-7 7"/>' };
 const ik = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IK[n]}</svg>`;
 document.querySelectorAll('[data-i]').forEach(e => { e.setAttribute('viewBox', '0 0 24 24'); e.classList.add('i'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = IK[e.dataset.i]; });
 const WARIANT = 'gid://shopify/ProductVariant/68293664309639', SKLEP = 'Shopify';
-const S = { dni: +(pam('dni') || 30), widok: 'start', st: 'nowa', q: '', dane: null, odp: {}, kol: new Map(), sle: new Set() };
+const S = { dni: +(pam('dni') || 30), widok: 'start', st: 'nowa', q: '', dane: null, odp: JSON.parse(pam('odp') || '{}'), kol: new Map(), sle: new Set() };
 const klucz = x => x.id + ':' + x.cena, SZK = JSON.parse(pam('szkice') || '{}');
 let mcp = null, stop = null;
 
@@ -30,6 +30,7 @@ function zapytanie(n) {
 }
 const pay = r => { let p = r?.payload ?? r; if (typeof p === 'string') p = JSON.parse(p); if (r?.isError || p?.error) throw new Error(p?.error_description || p?.error || 'brak odpowiedzi'); if (p?.errors?.length) throw new Error(p.errors.map(e => e.message).join(' ')); const d = p?.data ?? p; if (!d || typeof d !== 'object') throw new Error('pusta odpowiedź'); return d; };
 const wiersze = x => x?.tableData?.rows ?? [];
+const x0 = new Set();
 function uloz(d, n) {
   if (!d.customers || !d.dni) throw new Error('niepełne dane');
   const zle = ['dni', 'spr', 'godz', 'zr', 'kl'].filter(q => !d[q] || d[q].parseErrors?.length || !d[q].tableData);
@@ -42,7 +43,7 @@ function uloz(d, n) {
     const dr = (sz[mail.toLowerCase()] || []).filter(d => d.invoiceSentAt || d.status === 'COMPLETED').sort((a, b) => (b.invoiceSentAt || '').localeCompare(a.invoiceSentAt || ''));
     const stan = n => { const d = dr.find(d => d.tags?.includes('cena-' + n)); if (d) return d.tags.includes('odmowa') ? 'zl' : 'ok'; return t.includes(`odp-${n}-tak`) ? 'ok' : t.includes(`odp-${n}-nie`) ? 'zl' : 'nowa'; };
     const ceny = [...new Set([m ? +m[1] : 0, ...t.map(x => +(/^oferta-(\d+)$/.exec(x)?.[1] || 0))])].filter(Boolean), cena = ceny.find(n => stan(n) === 'nowa') || ceny[0] || 0, kupil = dr.some(d => d.status === 'COMPLETED');
-    const x = { id: c.id, mail, cena, czemu: c.lastName || '', data: c.createdAt, kupil }; x.st = kupil ? 'ok' : S.odp[klucz(x)] || stan(cena); return x;
+    const x = { id: c.id, mail, cena, czemu: c.lastName || '', data: c.createdAt, kupil }; const wS = stan(cena), wP = S.odp[klucz(x)]; if (wP && wS === 'nowa' && !S.sle.has(klucz(x)) && !x0.has(klucz(x))) { x0.add(klucz(x)); setTimeout(() => zapiszStatus(x, wP === 'ok'), 3000); } x.st = kupil ? 'ok' : wP || wS; return x;
   });
   const kl = {}; for (const r of wiersze(d.kl)) kl[String(r.search_query).slice(3)] = +r.searches || 0;
   const auto = (d.kody?.nodes ?? []).map(x => ({ c: parseInt((x.discount?.title || '').slice(5)) || 0, n: x.discount?.asyncUsageCount || 0 })).filter(x => x.n && /^\d/.test(String(x.c)));
@@ -109,9 +110,9 @@ for (const z of ['pointerover', 'focusin']) { $('sl').addEventListener(z, e => {
 for (const i of ['sl', 'he']) $(i).addEventListener('pointerleave', () => dymek());
 
 // ---- odpowiedź na propozycję: jedno kliknięcie, 5 s na cofnięcie ----
-const SKLEPU = 'https://protokolocaleni.online/';
-const tresc = (tak, c, cs) => tak ? { temat: `Zgoda! Warsztat Grozy za ${zl(c)}`, tyt: 'Umowa stoi!', cena: zl(c), pod: 'Twoja cena za Warsztat Grozy', a: ['Przeczytaliśmy Twoją propozycję i zgadzamy się. Kliknij przycisk, zapłać i od razu pobierz paczkę.', 'Ten link przygotowaliśmy dla Ciebie.'], g: `Kupuję za ${zl(c)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] } : { temat: 'Twoja propozycja za Warsztat Grozy', tyt: 'Tym razem nie', cena: zl(cs), pod: 'cena Warsztatu Grozy w sklepie', a: [`Dziękujemy za propozycję ${zl(c)}. Nie możemy sprzedać Warsztatu Grozy w tej cenie.`, 'Jeśli nadal chcesz robić własne horrory, paczka czeka w sklepie: poradnik, Kreator, silniki 2D i 3D, dźwięki i polecenia dla AI.'], g: `Kupuję za ${zl(cs)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] };
-const tekst = T => `${T.tyt}\n\n${T.a.join('\n\n')}\n\n${T.m.join('\n\n')}\n\nProtokół Ocaleni`;
+const SKLEPU = 'https://protokolocaleni.online/#kup';
+const tresc = (tak, c, cs) => tak ? { temat: `Zgoda! Warsztat Grozy za ${zl(c)}`, tyt: 'Umowa stoi!', cena: zl(c), pod: 'Twoja cena za Warsztat Grozy', a: ['Przeczytaliśmy Twoją propozycję i zgadzamy się. Kliknij przycisk, zapłać i od razu pobierz paczkę.', 'Ten link przygotowaliśmy dla Ciebie.'], g: `Kupuję za ${zl(c)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] } : { temat: `Twoja propozycja ${c} zł za Warsztat Grozy`, tyt: 'Tym razem nie', cena: zl(cs), pod: 'cena Warsztatu Grozy w sklepie', a: [`Dziękujemy za propozycję ${zl(c)}. Nie możemy sprzedać Warsztatu Grozy w tej cenie.`, 'Jeśli nadal chcesz robić własne horrory, paczka czeka w sklepie: poradnik, Kreator, silniki 2D i 3D, dźwięki i polecenia dla AI.'], g: `Kupuję za ${zl(cs)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] };
+const tekst = (T, url) => `${T.tyt}\n\n${T.a.join('\n\n')}\n\n${T.g}: ${url}\n\n${T.m.join('\n\n')}\n\nProtokół Ocaleni`;
 const OCZY = '<table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr>' + '<td style="padding:0 4px"><div style="width:34px;height:34px;border-radius:50%;background:#fff;text-align:center"><div style="display:inline-block;width:12px;height:12px;margin-top:7px;border-radius:50%;background:#000;border:4px solid #d3202a"></div></div></td>'.repeat(2) + '</tr></table>';
 const listHtml = (T, url) => `<!doctype html><html lang="pl"><body style="margin:0;background:#efefed;font-family:Helvetica,Arial,sans-serif;color:#17161c"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efefed"><tr><td align="center" style="padding:20px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:22px;overflow:hidden"><tr><td align="center" style="background:#0c0b12;padding:26px 20px 22px">${OCZY}<div style="color:#fff;font-size:15px;font-weight:bold;padding-top:12px">Protokół Ocaleni</div></td></tr><tr><td align="center" style="padding:30px 24px 6px"><div style="font-size:32px;font-weight:900;line-height:1.1">${esc(T.tyt)}</div></td></tr><tr><td style="padding:16px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffc53d;border-radius:18px"><tr><td align="center" style="padding:18px"><div style="font-size:50px;font-weight:900;line-height:1">${esc(T.cena)}</div><div style="font-size:15px;font-weight:bold;padding-top:7px">${esc(T.pod)}</div></td></tr></table></td></tr><tr><td style="padding:20px 24px 0;font-size:16px;line-height:1.55">${T.a.map(x => `<p style="margin:0 0 12px">${esc(x)}</p>`).join('')}</td></tr><tr><td align="center" style="padding:10px 24px 24px"><a href="${esc(url)}" style="display:block;background:#c01722;color:#fff;text-decoration:none;font-size:18px;font-weight:bold;padding:17px 20px;border-radius:99px">${esc(T.g)}</a></td></tr><tr><td style="border-top:1px solid #e6e5e0;padding:18px 24px 24px;font-size:13px;line-height:1.5;color:#5d5b57">${T.m.map(x => `<p style="margin:0 0 8px">${esc(x)}</p>`).join('')}<p style="margin:0">Masz pytanie? Odpowiedz na tego e-maila.</p></td></tr></table></td></tr></table></body></html>`;
 async function zapisz(query, variables, pole) { const r = pay(await mcp.callTool(SKLEP, 'graphql_mutation', { query, variables })); const w = r?.[pole]; if (!w) throw new Error('Sklep nie potwierdził zapisu.'); if (w.userErrors?.length) throw new Error(w.userErrors.map(u => u.message).join(' ')); return w; }
@@ -133,26 +134,33 @@ function tik() {
 setInterval(() => { if (S.kol.size) tik(); }, 250);
 function cofnij(q) { if (!S.kol.delete(q)) return; zapamietaj(); znak('Cofnięte. Nic nie wysłano.'); lista(); if (S.kol.size) tik(); }
 $('cof').onclick = () => cofnij(ost);
-const wyslany = async id => !!(await pytaj('query($id:ID!){draftOrder(id:$id){invoiceSentAt}}', { id })).draftOrder?.invoiceSentAt;
+const POCZTA = 'Gmail', czekaj = ms => new Promise(r => setTimeout(r, ms));
+// czy taki e-mail jest już w Wysłanych (sprawdzane po zerwanym połączeniu)
+const wyslany = async (x, tak) => { const r = pay(await mcp.callTool(POCZTA, 'search_threads', { query: `in:sent to:${x.mail} newer_than:7d ` + (tak ? `subject:"Warsztat Grozy za ${x.cena}"` : `subject:"propozycja ${x.cena}"`), pageSize: 1 })); return !!r.threads?.length; };
+async function linkZaplaty(x, gk) {
+  let id = SZK[gk], url = null;
+  if (!id) { const r = await zapisz('mutation($i:DraftOrderInput!){draftOrderCreate(input:$i){draftOrder{id invoiceUrl} userErrors{message}}}', { i: { email: x.mail, purchasingEntity: { customerId: x.id }, tags: ['oferta', 'cena-' + x.cena], note: `Propozycja ${x.cena} zł z czatu: zgoda`, lineItems: [{ variantId: WARIANT, quantity: 1, priceOverride: { amount: String(x.cena), currencyCode: 'PLN' } }] } }, 'draftOrderCreate'); id = SZK[gk] = r.draftOrder.id; url = r.draftOrder.invoiceUrl; pam('szkice', JSON.stringify(SZK)); }
+  for (let i = 0; !url && i < 6; i++) { if (i) await czekaj(1000); url = (await pytaj('query($id:ID!){draftOrder(id:$id){invoiceUrl}}', { id })).draftOrder?.invoiceUrl; }
+  if (!/^https:\/\//.test(url || '')) throw new Error('sklep nie podał linku do zapłaty. Spróbuj za chwilę.'); return url;
+}
+async function zapiszStatus(x, tak) { const o = n => `odp-${x.cena}-${n}`; for (let i = 0; i < 3; i++) try { await taguj(x.id, [o(tak ? 'tak' : 'nie')]); await odtaguj(x.id, [o(tak ? 'nie' : 'tak')]); return; } catch { await czekaj(1500); } }
 async function wyslij(x, tak, q) {
-  if (!S.kol.size) znak('Wysyłam…'); const gk = q + (tak ? ':tak' : ':nie'), T = tresc(tak, x.cena, S.dane.cena); let blad = null, jest = false, id = SZK[gk];
+  if (!S.kol.size) znak('Wysyłam…'); const gk = q + (tak ? ':tak' : ':nie'), T = tresc(tak, x.cena, S.dane.cena); let blad = null, jest = false;
   try {
     // ten sam e-mail nie może wyjść drugi raz, także po błędzie albo z drugiego urządzenia
     const tagi = (await pytaj('query($id:ID!){customer(id:$id){tags}}', { id: x.id })).customer?.tags || [];
-    jest = tagi.includes(`odp-${x.cena}-${tak ? 'tak' : 'nie'}`) || (id ? await wyslany(id) : false);
+    jest = tagi.includes(`odp-${x.cena}-${tak ? 'tak' : 'nie'}`) || (SZK[gk + ':p'] ? await wyslany(x, tak) : false);
     if (!jest) {
-      if (!id) { const linia = { variantId: WARIANT, quantity: 1 }; if (tak) linia.priceOverride = { amount: String(x.cena), currencyCode: 'PLN' };
-        const r = await zapisz('mutation($i:DraftOrderInput!){draftOrderCreate(input:$i){draftOrder{id} userErrors{message}}}', { i: { email: x.mail, purchasingEntity: { customerId: x.id }, tags: ['oferta', 'cena-' + x.cena, ...(tak ? [] : ['odmowa'])], note: `Propozycja ${x.cena} zł z czatu: ${tak ? 'zgoda' : 'odmowa'}`, lineItems: [linia] } }, 'draftOrderCreate');
-        id = SZK[gk] = r.draftOrder.id; pam('szkice', JSON.stringify(SZK)); }
-      try { await zapisz('mutation($id:ID!,$e:EmailInput){draftOrderInvoiceSend(id:$id,email:$e){draftOrder{id} userErrors{message}}}', { id, e: { to: x.mail, subject: T.temat, customMessage: tekst(T) } }, 'draftOrderInvoiceSend'); }
-      catch (e) { let po = null; try { po = await wyslany(id); } catch { } if (!po) throw po === null ? new Error('nie wiadomo, czy e-mail wyszedł. Kliknij jeszcze raz: panel najpierw to sprawdzi i nie wyśle drugiego.') : e; }
+      const url = tak ? await linkZaplaty(x, gk) : SKLEPU; SZK[gk + ':p'] = 1; pam('szkice', JSON.stringify(SZK));
+      try { await mcp.callTool(POCZTA, 'send_message', { to: [x.mail], subject: T.temat, htmlBody: listHtml(T, url), body: tekst(T, url) }); }
+      catch (e) { if (/not_connected|denied/.test(e?.code || '')) { e.poczta = true; throw e; } let po = null; try { await czekaj(2500); po = await wyslany(x, tak); } catch { } if (!po) throw po === null ? new Error('nie wiadomo, czy e-mail wyszedł. Zajrzyj do Wysłanych w Gmailu, zanim klikniesz jeszcze raz.') : e; }
     }
   } catch (e) { blad = e; }
   S.sle.delete(q);
-  if (blad) { if (!S.kol.size) znak('Nie potwierdzono wysłania.'); info(`${x.mail}: ${komunikat(blad)}`); }
+  if (blad) { if (!S.kol.size) znak('Nie potwierdzono wysłania.'); info(`${x.mail}: ${blad.poczta ? 'nie wysłano, bo panel nie ma dostępu do Gmaila. Zezwól mu na wysyłanie, gdy zapyta, albo sprawdź Konektory w ustawieniach Claude.' : komunikat(blad)}`); }
   else {
     S.odp[q] = tak ? 'ok' : 'zl'; if (!S.kol.size) znak(jest ? 'Ta odpowiedź była już wysłana.' : tak ? 'Wysłane: zgoda i link do zakupu.' : 'Wysłane: uprzejma odmowa.');
-    const o = n => `odp-${x.cena}-${n}`; try { await taguj(x.id, [o(tak ? 'tak' : 'nie')]); await odtaguj(x.id, [o(tak ? 'nie' : 'tak')]); } catch { /* e-mail wyszedł; status wynika też z zamówienia */ }
+pam('odp', JSON.stringify(S.odp)); await zapiszStatus(x, tak);
   }
   for (const y of S.dane?.oferty || []) if (klucz(y) === q && S.odp[q]) y.st = S.odp[q];
   lista();
@@ -184,5 +192,24 @@ Q('#ot button').forEach(b => b.onclick = () => { S.st = b.dataset.s; lista(); })
 const ikona = () => $('moti').innerHTML = IK[document.documentElement.dataset.theme === 'dark' ? 'slonce' : 'ksiezyc'];
 if (pam('motyw')) document.documentElement.dataset.theme = pam('motyw'); $('mot').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; pam('motyw', t); ikona(); }; new MutationObserver(ikona).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 ikona(); zakres(); widok('start'); zh();
-(async () => { try { mcp = await window.claude?.use('mcp'); } catch { mcp = null; } if (!mcp) { $('sw').textContent = 'Brak połączenia ze sklepem'; info('Otwórz panel na claude.ai na swoim koncie i zezwól mu na dostęp do Shopify.'); return; } wczytaj(); })();
+const ruszaj = async () => { try { mcp = await window.claude?.use('mcp'); } catch { mcp = null; } if (!mcp) { $('sw').textContent = 'Brak połączenia ze sklepem'; info('Otwórz panel na claude.ai na swoim koncie i zezwól mu na dostęp do Shopify.'); return; } wczytaj(); };
+// ---- logowanie: dodatkowa blokada na tym urządzeniu (dane chroni konto Claude właściciela) ----
+const SOL = '32d8f737374eabb47daaf320d79f9458', SKROT = '4a055b828047c7172a774d37b25f64f56806ac92b6ccb98e190836248aa298b1', GODZ = 12 * 36e5, bajty = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
+async function skrot(t) { const q = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bajty(SOL), iterations: 400000 }, q, 256))].map(x => x.toString(16).padStart(2, '0')).join(''); }
+const wejdz = () => { $('log').hidden = true; $('w').hidden = false; document.querySelector('.dok').hidden = false; ruszaj(); };
+const mow = t => { $('lob').textContent = t; $('lob').hidden = !t; };
+async function loguj() {
+  const b = $('lok'), pole = $('loh'), stop = +(pam('blok') || 0) - Date.now(); if (b.disabled) return;
+  if (stop > 0) return mow(`Za dużo prób. Spróbuj za ${Math.ceil(stop / 1000)} s.`);
+  if (!pole.value.trim()) return mow('Wpisz hasło.'); b.disabled = true; b.textContent = 'Sprawdzam…'; mow('');
+  try {
+    if (await skrot(pole.value.trim()) === SKROT) { pam('wej', Date.now() + GODZ); pam('proby', 0); pole.value = ''; wejdz(); }
+    else { const n = +(pam('proby') || 0) + 1; pam('proby', n % 5); if (n >= 5) pam('blok', Date.now() + 60000); mow(n >= 5 ? 'Za dużo prób. Spróbuj za minutę.' : 'To nie to hasło. Spróbuj jeszcze raz.'); pole.select(); }
+  } catch { mow('Ta przeglądarka nie obsługuje logowania. Otwórz panel w Safari albo Chrome.'); }
+  b.disabled = false; b.textContent = 'Zaloguj się';
+}
+$('lok').onclick = loguj; $('loh').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loguj(); } });
+$('oko').onclick = () => { const p = $('loh'), s = p.type === 'password'; p.type = s ? 'text' : 'password'; $('oko').setAttribute('aria-label', s ? 'Ukryj hasło' : 'Pokaż hasło'); p.focus(); };
+$('wyl').onclick = () => { pam('wej', 0); try { stop?.(); } catch { } stop = null; S.dane = null; $('ol').textContent = ''; $('w').hidden = true; document.querySelector('.dok').hidden = true; $('log').hidden = false; };
+if (+(pam('wej') || 0) > Date.now()) wejdz(); else { $('log').hidden = false; if (matchMedia('(hover:hover)').matches) $('loh').focus(); }
 }
