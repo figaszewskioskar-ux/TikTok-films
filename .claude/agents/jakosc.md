@@ -14,3 +14,6 @@ Sprawdź:
 5. Sprawdź `config.py`: brak obcego akcentu (głosy postaci z `film/GLOSY_LEKTORA.md`, polskie).
 
 Raport: lista „OK / DO POPRAWY” z czasem (s) i konkretną poprawką. Na końcu werdykt: GOTOWE albo POPRAW.
+
+## Promocja strony (obowiązkowe)
+Sprawdź/uwzględnij wszystkie punkty z CLAUDE.md „Promocja strony w KAŻDYM filmie”: stop-klatka `promo`, szyldy, pasek BIO, zakończenie, linijka o Warsztacie Grozy (link w bio) w opisie i przypiętym komentarzu. Bez cen i obietnic zarobku.

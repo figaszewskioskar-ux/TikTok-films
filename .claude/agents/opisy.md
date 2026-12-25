@@ -16,3 +16,6 @@ OPIS TIKTOK:
 #nazwa #legendygrozy #horror #straszne #fyp (MAKSYMALNIE 5 hasztagów – tylko najważniejsze; tytuł zawsze w dotychczasowym formacie)
 ```
 Zasady: zgodnie z prawdą o treści filmu, bez clickbaitu sprzecznego z filmem, bez fałszywych liczb, bez obietnic zarobku, bez słów, które TikTok tnie (przemoc wobec dzieci, samookaleczenie). Odpowiedz też samym tekstem, gotowym do skopiowania.
+
+## Promocja strony (obowiązkowe)
+Sprawdź/uwzględnij wszystkie punkty z CLAUDE.md „Promocja strony w KAŻDYM filmie”: stop-klatka `promo`, szyldy, pasek BIO, zakończenie, linijka o Warsztacie Grozy (link w bio) w opisie i przypiętym komentarzu. Bez cen i obietnic zarobku.

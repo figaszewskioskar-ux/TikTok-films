@@ -178,3 +178,15 @@
 - W praktyce: (1) szybko działająca całość, (2) kadry w dużym powiększeniu i poprawa najsłabszych miejsc, (3) „gotowe” = dopiero pierwszy szkic,
   (4) świeży subagent ocenia jak wybredny ekspert (użytkownik wyraźnie na to pozwala – jeden krytyk na zadanie), (5) kolejna pełna runda poprawek,
   (6) w odpowiedzi krótko: co nadal jest słabe i czego nie dało się sprawdzić.
+
+## Promocja strony w KAŻDYM filmie (uwagi użytkownika, 25.12.2026 – obowiązkowe)
+- **PRIORYTET: sprzedaż Warsztatu Grozy na protokolocaleni.online to główne źródło zarobku** (pierwsza sprzedaż już była – rozwijamy to). Przy każdym filmie zadaj pytanie: „co sprawi, że widz wejdzie na stronę?”.
+  Film nie jest gotowy do wysłania, dopóki nie ma wszystkich punktów poniżej (sprawdzić jak listę kontrolną).
+- Każdy film ma sprzedawać Warsztat Grozy. Skromnie, ale wyraźnie, w kilku miejscach:
+  1. **Stop-klatka (scena `promo`, ok. 5 s, wzór: `film/leg47/scenes.js`)** ok. połowy filmu, w najbardziej napiętym momencie: obraz staje w pół ruchu, wjeżdża telefon z naszą stroną i listą, co jest w środku,
+     lektor mówi krótko „Stop. Chcesz robić takie filmy? Kup Warsztat Grozy na naszej stronie. Link jest w bio.” i historia rusza dalej.
+  2. **Szyld strony w scenerii** (`szyldWG` w `film/leg47/sety.js` albo `siteScreen` na ekranie) w co najmniej 2 scenach.
+  3. Żółty pasek `bioPlug`.
+  4. Zakończenie: „Ten film powstał w Warsztacie Grozy” + `protokolocaleni.online · link w bio`.
+  5. Opis i przypięty komentarz: jedna linijka o Warsztacie z „link w bio”.
+- Bez cen (film zostaje na stałe), bez obietnic zarobku, przy publikacji zawsze „Ujawnienie treści → Twoja marka”.

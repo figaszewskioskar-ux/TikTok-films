@@ -10,6 +10,7 @@ dokoncz    6.8s ->   6.8s
 pokoj      4.6s ->   4.6s
 okno       7.6s ->   8.4s
 schodzi    4.4s ->   4.4s
+promo      5.6s ->   6.7s
 slady      4.3s ->   4.3s
 mama       3.0s ->   3.0s
 korytarz   5.2s ->   5.2s
@@ -21,4 +22,4 @@ poludnie   5.9s ->   5.9s
 ciemnosc   0.7s ->   0.7s
 epilog     5.9s ->   5.9s
 end        8.5s ->   8.5s
-RAZEM 130.9 s
+RAZEM 137.6 s

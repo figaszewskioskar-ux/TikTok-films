@@ -1,5 +1,7 @@
 # Wzór wirala — analiza BLOK 94 odc. 2 „Nie pytaj »kto tam?«” (580+ tys. wyświetleń)
 
+> **Zawsze: promocja strony** (stop-klatka `promo`, szyldy w scenerii, pasek BIO, zakończenie, opis i komentarz) – szczegóły w `CLAUDE.md`, „Promocja strony w KAŻDYM filmie”.
+
 ## Hak (0–5 s)
 - **Jeden prosty kadr z bliska:** pikowane drzwi z numerem 94 i czarny wizjer, bez postaci i bez szerokiego planu.
 - Czerwona tablica już w 0,2 s, a pod nią „PUK. PUK. PUK.”, czyli dźwięk, który zna każdy.
