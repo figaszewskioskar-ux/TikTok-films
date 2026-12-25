@@ -3,11 +3,12 @@
 alter table public.po_oferty add column if not exists znak uuid unique;
 alter table public.po_oferty drop constraint if exists po_oferty_st_check;
 alter table public.po_oferty add constraint po_oferty_st_check check (st in ('nowa','ok','zl','auto','bez'));
+-- tylko cena przyjęta od razu; poniżej 20 zł e-mail jest wymagany, więc propozycję zapisuje wyłącznie formularz (po_oferta)
 create or replace function public.po_cena(c int, s uuid, a boolean) returns boolean language plpgsql security definer set search_path = '' as $$
 begin
-  if c is null or s is null or c not between 5 and 49 then return false; end if;
-  if (select count(*) from public.po_oferty where st in ('auto','bez') and utworzona > now() - interval '1 hour') >= 100 then return false; end if;
-  insert into public.po_oferty (cena, mail, st, znak) values (c, '', case when a and c >= 20 then 'auto' else 'bez' end, s) on conflict (znak) do nothing;
+  if a is not true or c is null or s is null or c not between 20 and 49 then return false; end if;
+  if (select count(*) from public.po_oferty where st = 'auto' and utworzona > now() - interval '1 hour') >= 100 then return false; end if;
+  insert into public.po_oferty (cena, mail, st, znak) values (c, '', 'auto', s) on conflict (znak) do nothing;
   return true;
 end $$;
 drop function if exists public.po_oferta(int, text, text);
