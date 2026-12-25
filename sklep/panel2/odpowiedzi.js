@@ -3,6 +3,8 @@ const WAR = '68293664309639', linkKupna = kod => `https://protokolocaleni.online
 const list = x => tresc(x.st === 'ok', x.cena, S.dane.cena, new Date(x.utworzona).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })), celListu = x => x.st === 'ok' ? linkKupna(x.kod) : SKLEPU;
 function stopka(x) {
   if (S.leci.has(x.id)) return `<div class="sta"><span>${ik('zegar')}Wysyłam e-mail…</span></div>`;
+  if (x.st === 'auto') return `<div class="sta"><span class="ok">${ik('tak')}Zgoda od razu, dostał link do zapłaty</span></div>`;
+  if (x.st === 'bez') return `<div class="sta"><span>${ik('zegar')}Wpisał cenę, ale nie zostawił e-maila</span></div>`;
   if (x.st === 'nowa') return `<div class="dwa"><button class="p" type="button" data-tak="${x.id}">${ik('tak')}Akceptuję</button><button class="p nie" type="button" data-nie="${x.id}">${ik('nie')}Nie akceptuję</button></div>`;
   const st = `<span class="${x.st}">${ik(x.st === 'ok' ? 'tak' : 'nie')}${x.st === 'ok' ? 'Zgoda' : 'Odmowa'}${x.wyslane ? ', e-mail wysłany' : ''}</span>`;
   if (!x.wyslane) return `<div class="kro"><div class="sta">${st}</div><button class="p" type="button" data-wys="${x.id}">${ik('mail')}Wyślij e-mail</button></div>`;

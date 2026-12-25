@@ -95,3 +95,4 @@ begin
 end $f$;
 revoke all on function public.po_poczta(), public.po_poczta_zapisz(text) from public, anon, authenticated;
 grant execute on function public.po_poczta(), public.po_poczta_zapisz(text) to service_role;
+-- Późniejsza zmiana: kazda_cena.sql (każda cena w panelu i na e-mailu, nowa wersja po_oferta i po_powiadom).

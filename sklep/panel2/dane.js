@@ -1,4 +1,4 @@
-const S = { dni: +(pam('dni') || 30), widok: 'start', st: 'nowa', dane: null, leci: new Set() };
+const S = { dni: +(pam('dni') || 30), widok: 'start', st: '', dane: null, leci: new Set() };
 // ---- baza: własna, na Supabase. Klucz poniżej jest publiczny; dane otwiera dopiero logowanie właściciela ----
 const KONF = 0;
 const KONTO = 'protokolocaleni@gmail.com', LUZ = 'po_ses';

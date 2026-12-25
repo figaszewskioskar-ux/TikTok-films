@@ -14,13 +14,16 @@ Deno.serve(async (req) => {
   // rezerwacja: jedna propozycja = jedno powiadomienie
   const w = await (await baza(`po_oferty?id=eq.${id}&powiadomiona=is.null`, { method: 'PATCH', body: JSON.stringify({ powiadomiona: new Date().toISOString() }) })).json();
   if (!Array.isArray(w) || !w.length) return odp('juz');
-  const o = w[0], czemu = String(o.czemu || '').replace(/\s+/g, ' ').trim();
+  const o = w[0], czemu = String(o.czemu || '').replace(/\s+/g, ' ').trim(), C = Number(o.cena);
+  const [temat, gora, opis, guzik] = o.st === 'auto' ? [`✅ ${C} zł – cena przyjęta od razu`, 'Ktoś dostał zgodę na cenę', 'Czat zgodził się sam i pokazał link do zapłaty. Nie musisz odpowiadać.', 'Zobacz w panelu']
+    : o.st === 'bez' ? [`👀 ${C} zł – ktoś wpisał cenę`, 'Ktoś wpisał cenę w czacie', 'Nie zostawił jeszcze e-maila. Jeśli wyśle formularz, dostaniesz drugą wiadomość.', 'Zobacz w panelu']
+    : [`💰 ${C} zł – nowa propozycja ceny`, 'Nowa propozycja za Warsztat Grozy', czemu ? '„' + czemu + '”' : 'Bez uzasadnienia.', 'Zgódź się albo odmów'];
   try {
     await nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: SKLEP, pass: s.haslo } }).sendMail({
-      from: { name: 'Panel: nowa propozycja', address: SKLEP }, to: SKLEP, subject: `💰 ${o.cena} zł – nowa propozycja ceny`,
+      from: { name: 'Panel: nowa propozycja', address: SKLEP }, to: SKLEP, subject: temat,
       headers: { 'X-Priority': '1', Importance: 'high' },
-      text: `${czemu ? '„' + czemu + '”' : 'Bez uzasadnienia.'}\n\nOdpowiedz w panelu: ${PANEL}`,
-      html: `<div style="font-family:Arial,sans-serif;max-width:460px;margin:0 auto;padding:24px;background:#15121f;color:#fff;border-radius:16px"><div style="font-size:14px;color:#b9b4c8">Nowa propozycja za Warsztat Grozy</div><div style="font-size:46px;font-weight:800;color:#FFC53A;margin:6px 0 14px">${Number(o.cena)} zł</div><div style="font-size:17px;line-height:1.5;margin-bottom:22px">${czemu ? '„' + esc(czemu) + '”' : 'Bez uzasadnienia.'}</div><a href="${PANEL}" style="display:block;text-align:center;background:#FFC53A;color:#17131f;font-weight:800;font-size:18px;text-decoration:none;padding:15px;border-radius:999px">Zgódź się albo odmów</a></div>`,
+      text: `${opis}\n\n${guzik}: ${PANEL}`,
+      html: `<div style="font-family:Arial,sans-serif;max-width:460px;margin:0 auto;padding:24px;background:#15121f;color:#fff;border-radius:16px"><div style="font-size:14px;color:#b9b4c8">${gora}</div><div style="font-size:46px;font-weight:800;color:#FFC53A;margin:6px 0 14px">${C} zł</div><div style="font-size:17px;line-height:1.5;margin-bottom:22px">${esc(opis)}</div><a href="${PANEL}" style="display:block;text-align:center;background:#FFC53A;color:#17131f;font-weight:800;font-size:18px;text-decoration:none;padding:15px;border-radius:999px">${guzik}</a></div>`,
     }); return odp('wyslane');
   } catch (e: any) { console.error('powiadom', e?.code, e?.responseCode); await baza(`po_oferty?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ powiadomiona: null }) }); return odp('blad', 502); }
 });

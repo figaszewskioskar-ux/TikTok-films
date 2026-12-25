@@ -27,8 +27,10 @@ z("proc = n => o ? Math.min(100, n / o * 100) : 0", "baza = D.licz, proc = n => 
 z("D.godz) { const a = PO.findIndex(([x, y]) => +r.hour_of_day >= x && +r.hour_of_day < y), b = +r.day_of_week; if (h[a] && b >= 0 && b < 7) h[a][b] += +r.sessions; }", "D.godz) { const a = PO.findIndex(([x, y]) => r.h >= x && r.h < y); if (h[a]) h[a][r.d] += +r.n; }")
 j = re.sub(r"  \$\('auto'\)\.innerHTML = .*?;\n", "  $('auto').innerHTML = 'Od 20 zł czat zgadza się sam. Zamówienia zobaczysz w <a href=\"https://admin.shopify.com/store/10bmih-m0/orders\" target=\"_blank\" rel=\"noopener\">Shopify</a>.';\n", j, count=1, flags=re.S)
 # przyjęta albo odrzucona bez wysłanego e-maila nadal czeka na Ciebie
-z("ile = s => all.filter(x => x.st === s).length, nowe = ile('nowa')", "czeka = x => x.st === 'nowa' || !x.wyslane, nowe = all.filter(czeka).length")
-z("all.filter(x => !st || x.st === st)", "all.filter(x => !st || (st === 'nowa' ? czeka(x) : x.st === st))")
+z("ile = s => all.filter(x => x.st === s).length, nowe = ile('nowa')", "czeka = x => x.st === 'nowa' || (x.mail && !x.wyslane), swieza = x => !x.mail && Date.now() - new Date(x.data) < 864e5, nowe = all.filter(czeka).length")
+z("all.filter(x => !st || x.st === st)", "all.filter(x => !st || (st === 'nowa' ? czeka(x) || (S.widok === 'start' && swieza(x)) : x.st === st || (st === 'ok' && x.st === 'auto')))")
+z("$('kof').hidden = S.widok === 'start' ? !nowe :", "$('kof').hidden = S.widok === 'start' ? !nowe && !all.some(swieza) :")
+z("${esc(x.mail[0] || '?').toUpperCase()}", "${x.mail ? esc(x.mail[0]).toUpperCase() : ik('czat')}"); z("${esc(x.mail || 'brak adresu')}", "${esc(x.mail || 'Klient z czatu')}")
 i = j.index("${S.sle.has(klucz(x))"); k = j.index("</article>`)", i); j = j[:i] + "${stopka(x)}" + j[k:]
 for zle in ['mcp', 'claude', 'Claude', 'graphql']: assert zle not in j, (zle, j[j.index(zle) - 80:j.index(zle) + 80])
 j = j.replace('const KONF = 0;', f"const SB = '{SB}', KEYA = '{KEY}';")
