@@ -12,10 +12,11 @@ async function siec(sc, tresc, tok) {
 const bilet = (d) => ({ a: d.access_token, r: d.refresh_token, k: Date.now() + ((d.expires_in || 3600) - 60) * 1000 });
 let odn = null;
 const odnow = () => odn ??= siec('/auth/v1/token?grant_type=refresh_token', { refresh_token: ses.r }).then(d => trzymaj(bilet(d))).catch(e => { if (e.kod === 400 || e.kod === 401 || e.kod === 403) { wyloguj(); mow('Sesja wygasła. Wpisz hasło jeszcze raz.'); } throw e; }).finally(() => odn = null);
-async function funkcja(n, dane) {
+async function zlecenie(sc, dane) {
   if (!ses) throw new Blad('Zaloguj się jeszcze raz.', 401); if (Date.now() > ses.k) await odnow();
-  try { return await siec('/rest/v1/rpc/' + n, dane, ses.a); } catch (e) { if (e.kod !== 401) throw e; await odnow(); return siec('/rest/v1/rpc/' + n, dane, ses.a); }
+  try { return await siec(sc, dane, ses.a); } catch (e) { if (e.kod !== 401) throw e; await odnow(); return siec(sc, dane, ses.a); }
 }
+const funkcja = (n, dane) => zlecenie('/rest/v1/rpc/' + n, dane);
 function uloz(d, n) {
   if (!Array.isArray(d?.dni) || !Array.isArray(d.oferty)) throw new Blad('Baza zwróciła niepełne dane.');
   const all = d.dni.map(r => ({ dz: r.dz, w: +r.w, z: +r.z, p: +r.p }));

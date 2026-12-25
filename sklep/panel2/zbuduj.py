@@ -10,7 +10,7 @@ def wytnij(a, b, na=''):
     global j
     i = j.index(a); k = j.index(b, i); j = j[:i] + na + j[k:]
 wytnij('const WARIANT =', '// ---- rysowanie', R('dane.js') + '\n')
-wytnij("const SKLEPU =", "const tresc =", "const SKLEPU = 'https://protokolocaleni.online/#kup';\n")
+wytnij("const SKLEPU =", "async function zapisz(", R('list.js') + '\n')
 wytnij("async function zapisz(", "const NIED =", R('odpowiedzi.js') + '\n')
 wytnij("const NIED =", "for (const i of ['ma', 'mo'])")
 wytnij("// ---- połączenie ----", "// ---- widoki, zakres, motyw", R('laczenie.js') + '\n')
@@ -33,7 +33,7 @@ for zle in ['mcp', 'claude', 'Claude', 'graphql']: assert zle not in j, (zle, j[
 j = j.replace('const KONF = 0;', f"const SB = '{SB}', KEYA = '{KEY}';")
 # strona
 h = h[h.index('<style>'):h.index('<script src="panel.js">')]
-h = h.replace('raz na wizytę', 'od 25 grudnia').replace('Te e-maile wychodzą z Twojej skrzynki Gmail. Cena i link do zapłaty wstawiają się same.', 'Tak brzmią odpowiedzi. Cena i link do zapłaty wstawiają się same.').replace('Wczytuję dane ze sklepu…', 'Wczytuję dane…')
+h = h.replace('raz na wizytę', 'od 25 grudnia').replace('Te e-maile wychodzą z Twojej skrzynki Gmail. Cena i link do zapłaty wstawiają się same.', 'Tak wyglądają e-maile, które wychodzą z Twojego Gmaila. Cena i link do zapłaty wstawiają się same.').replace('Wczytuję dane ze sklepu…', 'Wczytuję dane…')
 h = h.replace('</main></div>', '<section class="k" data-v="start" id="pul" hidden><div class="kh"><i class="wel"><svg data-i="pulpit"></svg></i><h2>Dodaj panel do pulpitu</h2></div><p class="wsk" id="pulo" style="margin:0 0 14px"></p><button class="p" type="button" id="pulb" hidden>Dodaj ikonę</button><button class="p nie" type="button" id="puln">Nie teraz</button></section></main></div>', 1)
 h = h.replace('</style>', '.sta a.p,.pr a.p{text-decoration:none}.kro{display:grid;gap:8px;margin-top:14px}.kro p{margin:0;font-size:14px}body{padding-top:env(safe-area-inset-top)}#auto a{color:inherit}\n</style>', 1)
 # Wygląd i skrypt leżą w magazynie bazy (publiczny katalog „panel”), a na stronie jest tylko mała ramka: strona.liquid
