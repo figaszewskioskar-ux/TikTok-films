@@ -3,7 +3,7 @@ import os, re, json, html
 D = os.path.dirname(os.path.abspath(__file__)); rd = lambda f: open(os.path.join(D, f), encoding='utf-8').read()
 IMG = lambda n: "{{ 'w2-" + n + "' | file_url }}"
 def im(n, alt, w, h, extra='loading="lazy"'): return f'<img src="{IMG(n)}" alt="{html.escape(alt)}" width="{w}" height="{h}" {extra}>'
-ORB = [('r-jola.webp', 'Jólakötturinn', ''), ('r-momo.webp', 'Momo', '293,8 tys.'), ('f-ktotam.webp', 'Nie pytaj „kto tam?”', '1,2 mln'), ('r-klaun.webp', 'Klaun z Koszalina', '142,4 tys.'), ('r-trebacz.webp', 'Trębacz', ''), ('f-policja.webp', 'Nie otwieraj „policji”', '249,1 tys.'), ('r-kuchisake.webp', 'Kuchisake-onna', ''), ('r-bebok.webp', 'Bebok', '133,1 tys.')]
+ORB = [('r-jola.webp', 'Jólakötturinn', ''), ('r-momo.webp', 'Momo', '293,8 tys.'), ('f-ktotam2.webp', 'Nie pytaj „kto tam?”', '1,2 mln'), ('r-klaun.webp', 'Klaun z Koszalina', '142,4 tys.'), ('r-trebacz.webp', 'Trębacz', ''), ('f-policja.webp', 'Nie otwieraj „policji”', '249,1 tys.'), ('r-kuchisake.webp', 'Kuchisake-onna', ''), ('r-bebok.webp', 'Bebok', '133,1 tys.')]
 # nazwa, skąd, znak, zakaz, poziom 1-5, wynik, obraz
 RAMY = [('Jólakötturinn', 'Islandia', 'pomruk, od którego drżą szyby', 'Nie zostań w Wigilię bez nowej rzeczy', 5, 'nowość 3D', 'jola'),
  ('Momo', 'legenda z internetu', 'wiadomość o 3:03', 'Nie odpisuj na nieznany numer', 5, '293,8 tys. wyświetleń', 'momo'),
@@ -48,7 +48,7 @@ V = {
  'FAQ': ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ),
  'FAQLD': json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}, ensure_ascii=False),
  'PORT': ''.join(f'<span style="--i:{i}">{im(f"r-{f}.webp", "", 640, 800)}</span>' for i, f in enumerate(['jola', 'klaun', 'babajaga', 'trebacz', 'momo', 'poludnica'])),
- 'N2': nic('4,7 mln', 'razy ktoś włączył te historie'), 'N3': nic('48,8 tys.', 'razy ktoś wysłał nasz film znajomemu'), 'N5': nic('11 tys.', 'osób czeka na kolejne filmy'),
+ 'N2': nic('4,7 mln', 'razy ktoś włączył te historie'), 'N3': nic('48,8 tys.', 'razy ktoś wysłał nasz film znajomemu'), 'N5': nic('11 tys.', 'osób nas obserwuje'),
  'CSS': rd('styl.css'), 'JS': rd('skrypt.js')}
 s = rd('szablon.html')
 for k in ['CSS', 'JS'] + [k for k in V if k not in ('CSS', 'JS')]: s = s.replace('@@' + k + '@@', V[k])
