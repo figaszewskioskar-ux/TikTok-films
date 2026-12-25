@@ -11,7 +11,7 @@ def wytnij(a, b, na=''):
     i = j.index(a); k = j.index(b, i); j = j[:i] + na + j[k:]
 wytnij('const WARIANT =', '// ---- rysowanie', R('dane.js') + '\n')
 wytnij("const SKLEPU =", "async function zapisz(", R('list.js') + '\n')
-wytnij("async function zapisz(", "const NIED =", R('odpowiedzi.js') + '\n')
+wytnij("async function zapisz(", "const NIED =", R('odpowiedzi.js') + '\n' + R('poczta.js') + '\n')
 wytnij("const NIED =", "for (const i of ['ma', 'mo'])")
 wytnij("// ---- połączenie ----", "// ---- widoki, zakres, motyw", R('laczenie.js') + '\n')
 wytnij("const ruszaj = async", "$('lok').onclick = loguj")
@@ -36,7 +36,14 @@ h = h[h.index('<style>'):h.index('<script src="panel.js">')]
 h = h.replace('raz na wizytę', 'od 25 grudnia').replace('Te e-maile wychodzą z Twojej skrzynki Gmail. Cena i link do zapłaty wstawiają się same.', 'Tak wyglądają e-maile, które wychodzą z Twojego Gmaila. Cena i link do zapłaty wstawiają się same.').replace('Wczytuję dane ze sklepu…', 'Wczytuję dane…')
 h = h.replace('</main></div>', '<section class="k" data-v="start" id="pul" hidden><div class="kh"><i class="wel"><svg data-i="pulpit"></svg></i><h2>Dodaj panel do pulpitu</h2></div><p class="wsk" id="pulo" style="margin:0 0 14px"></p><button class="p" type="button" id="pulb" hidden>Dodaj ikonę</button><button class="p nie" type="button" id="puln">Nie teraz</button></section></main></div>', 1)
 h = h.replace('id="ol"></div></section>', 'id="ol"></div><div class="kro pro2"><button class="pbt" type="button" id="prb">Wypróbuj czat jako klient</button><p>Każdy klient może podać cenę tylko raz. Ten przycisk zdejmuje blokadę z Twojego telefonu. W czacie wpisz protokolocaleni@gmail.com.</p></div></section>')
-h = h.replace('</style>', '#cof[hidden]{display:none}.sta a.p,.pr a.p{text-decoration:none}.pbt{min-height:48px;border-radius:99px;font-weight:700;border:0;padding:0 18px;background:var(--tx,#111);color:var(--ka,#fff)}.kro{display:grid;gap:8px;margin-top:14px}.kro p{margin:0;font-size:14px}body{padding-top:env(safe-area-inset-top)}#auto a{color:inherit}\n</style>', 1)
+h = h.replace('<section class="k" data-v="start oferty" id="kof">', """<section class="k" data-v="start oferty maile" id="gma" hidden><div class="kh"><i class="wel"><svg data-i="mail"></svg></i><h2>Połącz Gmaila</h2></div>
+<p class="gmp">Zrób to raz, a potem e-maile do klientów będą wychodzić same po „Akceptuję”.</p>
+<ol class="gml"><li><b>Włącz weryfikację dwuetapową</b><span>Bez niej Google nie pozwoli utworzyć hasła. Stuknij „Włącz” i podaj swój numer telefonu.</span><a class="pbt2" id="gm1" target="_blank" rel="noopener">Otwórz Google</a></li>
+<li><b>Utwórz hasło dla panelu</b><span>W polu nazwy wpisz „Panel” i stuknij „Utwórz”. Google pokaże 16 liter. Skopiuj je. Jeśli widzisz zepsutego robota, wróć do kroku 1.</span><a class="pbt2" id="gm2" target="_blank" rel="noopener">Utwórz hasło</a></li>
+<li><b>Wklej je tutaj</b><form id="gmf"><input id="gmh" type="text" aria-label="Hasło z Google" placeholder="abcd efgh ijkl mnop" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><p id="gme" role="alert" hidden></p><button class="pbt" id="gmb">Połącz</button></form></li></ol></section>
+<section class="k" data-v="start oferty" id="kof">""", 1)
+h = h.replace('<div class="mai">', '<p class="gmo" id="gmo" hidden>Gmail połączony</p><div class="mai">', 1)
+h = h.replace('</style>', '.gmp{margin:0 0 18px}.gml{list-style:none;margin:0;padding:0;display:grid;gap:22px;counter-reset:g}.gml li{counter-increment:g;display:grid;gap:8px;padding-left:44px;position:relative}.gml li:before{content:counter(g);position:absolute;left:0;top:-3px;width:30px;height:30px;border-radius:50%;background:var(--well);display:grid;place-items:center;font-weight:700}.gml span{font-size:15px;line-height:1.45}.pbt2{display:grid;place-items:center;min-height:48px;border-radius:99px;font-weight:700;text-decoration:none;border:1.5px solid var(--lin2)}#gmf{display:grid;gap:10px}#gmh{min-height:52px;width:100%;border-radius:16px;border:1.5px solid var(--lin2);background:var(--fl);padding:0 16px;font-size:18px}#gme{margin:0;color:var(--zle,#b3341f);font-weight:600;font-size:15px}.gmo{margin:0 0 16px;font-weight:700}#cof[hidden]{display:none}.sta a.p,.pr a.p{text-decoration:none}.pbt{min-height:48px;border-radius:99px;font-weight:700;border:0;padding:0 18px;background:var(--tx,#111);color:var(--ka,#fff)}.kro{display:grid;gap:8px;margin-top:14px}.kro p{margin:0;font-size:14px}body{padding-top:env(safe-area-inset-top)}#auto a{color:inherit}\n</style>', 1)
 # Wygląd i skrypt leżą w magazynie bazy (publiczny katalog „panel”), a na stronie jest tylko mała ramka: strona.liquid
 import hashlib
 css = re.search(r'<style>(.*?)</style>', h, re.S)[1].strip(); cialo = h[h.index('<body>') + 6:].strip()

@@ -83,3 +83,15 @@ grant execute on function public.po_panel(int), public.po_odpowiedz(bigint, bool
 -- Druga migracja (w bazie jako „historia_i_zamowienia”): tabele po_historia i po_zamowienia, funkcja po_wgraj_historie,
 -- nowa wersja po_panel (wejścia = licznik + historia, sprzedaż z po_zamowienia, „licz” = wejścia od startu licznika)
 -- oraz funkcja brzegowa „zamowienie”, która przyjmuje opłacone zamówienia ze sklepu. Pełny kod: Supabase → Database → Migrations / Edge Functions.
+
+-- hasło aplikacji Gmail leży zaszyfrowane w sejfie bazy; czyta je tylko funkcja „mail”
+create or replace function public.po_poczta() returns text language sql security definer set search_path to '' as $f$ select decrypted_secret from vault.decrypted_secrets where name = 'gmail_haslo' limit 1 $f$;
+create or replace function public.po_poczta_zapisz(h text) returns void language plpgsql security definer set search_path to '' as $f$
+declare i uuid;
+begin
+  if h !~ '^[a-z]{16}$' then raise exception 'zly ksztalt'; end if;
+  select id into i from vault.secrets where name = 'gmail_haslo';
+  if i is null then perform vault.create_secret(h, 'gmail_haslo'); else perform vault.update_secret(i, h); end if;
+end $f$;
+revoke all on function public.po_poczta(), public.po_poczta_zapisz(text) from public, anon, authenticated;
+grant execute on function public.po_poczta(), public.po_poczta_zapisz(text) to service_role;

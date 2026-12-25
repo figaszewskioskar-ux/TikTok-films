@@ -11,7 +11,7 @@ async function wczytaj() {
 setInterval(() => { if (!document.hidden && ses && !S.leci.size) wczytaj(); }, 120000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ses) wczytaj(); });
 const dok = () => document.querySelector('.dok');
-function wejdz() { $('log').hidden = true; $('w').hidden = false; dok().hidden = false; wczytaj(); }
+function wejdz() { $('log').hidden = true; $('w').hidden = false; dok().hidden = false; wczytaj(); stanPoczty(); }
 function wyloguj() { const a = ses?.a; trzymaj(null); nr++; S.dane = null; $('ol').textContent = ''; $('kpi').textContent = ''; $('w').hidden = true; dok().hidden = true; $('log').hidden = false; if (a) fetch(SB + '/auth/v1/logout?scope=local', { method: 'POST', headers: { apikey: KEYA, Authorization: 'Bearer ' + a } }).catch(() => { }); }
 // wielkość liter, polskie znaki, spacje i myślniki nie mają znaczenia, bo klawiatura telefonu lubi je zmieniać
 const czyste = t => t.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[^a-z0-9]/g, '');
