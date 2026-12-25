@@ -63,6 +63,7 @@ p = re.sub(r'\{%-? for b in section.blocks.*?endfor -?%\}', '', p, flags=re.S); 
 p = re.sub(r'\{%-? if form.posted_successfully\? -?%\}.*?\{%-? endif -?%\}', '', p, flags=re.S); p = re.sub(r'\{%-? if form.errors -?%\}.*?\{%-? endif -?%\}', '', p, flags=re.S)
 p = re.sub(r'\{%-? if section.blocks.size > 0 -?%\}.*?\{%-? endif -?%\}', '', p, flags=re.S)
 for a, b in {'price': '49,50 zł', 'was': '99,00 zł', 'vid': '1', 'price_num': '49.50'}.items(): p = p.replace('{{ ' + a + ' }}', b)
+p = p.replace('{{ v.price }}', '4950')
 p = re.sub(r"\{\{ 'now' \| date: '%Y' \}\}", '2026', p); p = re.sub(r'\{%.*?%\}', '', p, flags=re.S); r = re.findall(r'\{\{.*?\}\}', p); assert not r, r[:5]
 open(os.path.join(D, 'podglad.html'), 'w', encoding='utf-8').write('<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style></head><body>' + p + '</body></html>')
 print(len(s.encode()) // 1024, 'KB')
