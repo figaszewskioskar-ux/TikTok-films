@@ -1,0 +1,6 @@
+{
+  "name": "warsztat-grozy-3d",
+  "private": true,
+  "scripts": { "klatki": "node render.js stills 1.5 8 20" },
+  "dependencies": { "playwright": "^1.48.0" }
+}

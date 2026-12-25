@@ -1,4 +1,4 @@
-"""Syntetyczna ścieżka dźwiękowa do BLOK 94 · ODC. 1.
+"""Miks dźwięku odcinka: tło, uderzenia, lektor.
 Czyta out/cues.json (eksport z film.js) i zapisuje out/audio.wav (48 kHz, stereo)."""
 import json, wave, os, subprocess
 import numpy as np
@@ -160,7 +160,7 @@ def motif():
     return out
 
 
-VOICE = {'kuba': (230, 0.0), 'kurier': (140, 0.1), 'zdzisiek': (125, 0.25), 'halina': (330, 0.05), 'kaptur': (0, 1.0)}
+VOICE = {'kuba': (230, 0.0), 'kurier': (140, 0.1), 'zdzisiek': (125, 0.25), 'halina': (330, 0.05), 'cien': (0, 1.0)}
 
 
 def voice(who, dur):
@@ -169,7 +169,7 @@ def voice(who, dur):
     while pos < dur:
         sl = 0.07 + rng.random() * 0.07
         t = t_(sl)
-        if who == 'kaptur':
+        if who == 'cien':
             s = lowpass(rng.standard_normal(len(t)), 3) * 0.35
         else:
             f = base * (1 + 0.25 * np.sin(k * 1.7) + 0.1 * rng.random())

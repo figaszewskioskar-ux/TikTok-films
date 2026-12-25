@@ -94,12 +94,12 @@ function seatBack(c, x) { fillRR(c, x - 34, 1010, 46, 300, 16, '#2E4A8A'); fillR
 function seatBase(c, x) { fillRR(c, x - 34, 1280, 230, 40, 12, '#2E4A8A'); c.fillStyle = '#5E6670'; c.fillRect(x + 60, 1320, 14, 80); }
 // siedzący pasażer (bez nóg — zasłania je siedzenie)
 function seated(c, kind, x, lt, o = {}) { person(c, kind, x + 60, 1330, 1.6, Object.assign({ t: lt, sit: true }, o)); }
-// ulica nocą: śnieg, latarnie, bloki, w oddali blok 94, po prawej sklep 24h
+// ulica nocą: śnieg, latarnie, bloki, w oddali wieżowiec, po prawej sklep 24h
 function streetBg(c, lt, o = {}) {
   const sky = c.createLinearGradient(0, 0, 0, 1100); sky.addColorStop(0, '#04060D'); sky.addColorStop(1, '#121829'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
-  // blok 94 w oddali
+  // wieżowiec w oddali
   fillRR(c, 380, 300, 300, 820, 0, '#0C1020'); for (let r = 0; r < 12; r++) for (let q = 0; q < 5; q++) if (hash(r * 5 + q + 7) > .78 || (r === 2 && q === 3)) fillRR(c, 400 + q * 56, 330 + r * 64, 30, 34, 2, r === 2 && q === 3 ? '#7AA2FF' : '#E8B860');
-  txt(c, '94', 530, 1080, 30, 'rgba(255,255,255,.25)', 900);
+  txt(c, '12', 530, 1080, 30, 'rgba(255,255,255,.25)', 900);
   c.fillStyle = '#E6EAF2'; c.fillRect(0, 1150, W, 770); // śnieg
   c.fillStyle = 'rgba(120,130,160,.25)'; c.fillRect(0, 1150, W, 12);
   for (const lx of [120, 780]) { c.fillStyle = '#2A2D36'; c.fillRect(lx, 520, 12, 640); fillRR(c, lx - 30, 510, 80, 16, 8, '#2A2D36');
@@ -1166,7 +1166,7 @@ const tapedPeep = (cc, cx, cy, r, lt, o = {}) => { cc.fillStyle = '#030305'; cc.
   cc.strokeStyle = 'rgba(80,80,90,.35)'; cc.lineWidth = 3; for (let i = -6; i < 7; i++) { cc.beginPath(); cc.moveTo(cx - r, cy + i * 40 + Math.sin(i) * 10); cc.lineTo(cx + r, cy + i * 40 - 20); cc.stroke(); }
   if (o.peel) { cc.save(); cc.beginPath(); cc.moveTo(cx + r, cy - r); cc.lineTo(cx + r - o.peel * 2 * r, cy - r); cc.lineTo(cx + r, cy - r + o.peel * 2 * r); cc.closePath(); cc.clip(); cc.save(); cc.translate(cx, cy); cc.scale(.62, .62); cc.translate(-540, -1000); stairElev(cc, lt, 9, { flick: true }); cc.restore(); cc.restore(); } };
 const hallKnock = (c, lt, ks, o = {}) => { const sh = ks.some(k => lt > k && lt < k + .12) ? 9 : 0; c.save(); c.translate(sh, 0); kubaHall(c, lt, Object.assign({ underLight: 1 }, o)); c.restore(); };
-// 0. ODPOWIEDŹ Z ODC. 3: nagranie z monitoringu klatki Kuby, 01:10 — kaptur, klucze. B: obcy z klatki.
+// 0. ODPOWIEDŹ Z ODC. 3: nagranie z monitoringu klatki Kuby, 01:10 — obcy, klucze. B: obcy z klatki.
 // 0. HAK: pikowane drzwi 94 z bliska, czarny wizjer. PUK. PUK. PUK.
 // 1. 01:12 — Kuba sam. Mama na nocnej zmianie. Telefon milczy.
 // 2. PUKANIE. Nikt nie dzwonił domofonem — ktoś już jest w klatce.
@@ -1201,9 +1201,9 @@ function lenaLock(c, x, y, s, a = 0) { c.save(); c.translate(x, y); c.rotate(a);
 // czerwona czapka z daszkiem wystająca z kieszeni (trop A) i pęk kluczy z żółtym brelokiem (trop B)
 function capInPocket(c, x, y, s) { c.save(); c.translate(x, y); c.scale(s, s); c.rotate(-.3); c.fillStyle = '#C23A3A'; c.beginPath(); c.ellipse(0, 0, 44, 26, 0, Math.PI, 0); c.fill(); fillRR(c, 10, -6, 56, 14, 7, '#9A2A2A'); c.restore(); }
 // zakapturzony: postać bez twarzy (czarna plama w kapturze)
-function hooded(c, x, y, s, o = {}) { person(c, 'kaptur', x, y, s, Object.assign({ still: true }, o)); if (!o.back) { const hy = y - 238 * s; c.fillStyle = '#060608'; c.beginPath(); c.ellipse(x, hy + 4 * s, 40 * s, 46 * s, 0, 0, 7); c.fill(); if (o.eyes) { circ(c, x - 14 * s, hy, 3.5 * s, `rgba(255,255,255,${o.eyes})`); circ(c, x + 14 * s, hy, 3.5 * s, `rgba(255,255,255,${o.eyes})`); } } }
+function hooded(c, x, y, s, o = {}) { person(c, 'cien', x, y, s, Object.assign({ still: true }, o)); if (!o.back) { const hy = y - 238 * s; c.fillStyle = '#060608'; c.beginPath(); c.ellipse(x, hy + 4 * s, 40 * s, 46 * s, 0, 0, 7); c.fill(); if (o.eyes) { circ(c, x - 14 * s, hy, 3.5 * s, `rgba(255,255,255,${o.eyes})`); circ(c, x + 14 * s, hy, 3.5 * s, `rgba(255,255,255,${o.eyes})`); } } }
 // 9. WCZORAJ, SZATNIA: Lena wiesza kurtkę (telefon w kieszeni), Zuzia obok, Bartek nagrywa. Dzwonek. Wszyscy wychodzą.
-//    Ktoś zostaje: kaptur, bez twarzy. Z kieszeni wystaje czerwony daszek, u pasa klucze z żółtym brelokiem. Zabiera telefon.
+//    Ktoś zostaje: obcy, bez twarzy. Z kieszeni wystaje czerwony daszek, u pasa klucze z żółtym brelokiem. Zabiera telefon.
 // 10. 00:41 — z telefonu Leny ktoś pisze na grupie klasowej. Bartek, Zuzia… i Kuba odpisuje.
 // ekran telefonu: wiadomości głosowe Leny pocięte i sklejone w jedno nagranie
 function spliceScreen(c, lt, x, y, s, a) { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.shadowColor = 'rgba(120,150,255,.5)'; c.shadowBlur = 50; fillRR(c, -200, -340, 400, 680, 44, '#16171C'); c.shadowColor = 'transparent'; fillRR(c, -186, -326, 372, 652, 34, '#0B0D14');

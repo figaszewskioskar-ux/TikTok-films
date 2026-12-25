@@ -21,7 +21,7 @@ a = e.index('// ---------- wtrącenie'); b = e.index('function captions('); e = 
 e = ile(e, "  if (EPC.bio !== false) bioPlug(c, t);\n", ''); e = ile(e, "  if (EPC.bio !== false) { add(BIO_RAW, 'whoosh'); add(BIO_RAW + .05, 'tik'); }\n", ''); wr(Z + '/engine.js', e)
 wr(Z + '/render.js', rd(F + '/render.js').replace('EP=odc2', 'EP=przyklad-3d').replace("process.env.EP || 'odc1'", "process.env.EP || 'przyklad-3d'").replace('window.FILM);\n', 'window.FILM, null, { timeout: 120000 });\n', 1))
 wr(Z + '/film.html', rd(F + '/film.html').replace("|| 'odc1'", "|| 'przyklad-3d'").replace('ep=odc2', 'ep=przyklad-3d'))
-a = rd(F + '/audio.py'); wr(Z + '/audio.py', ile(a, 'Syntetyczna ścieżka dźwiękowa do BLOK 94 · ODC. 1.', 'Miks dźwięku odcinka: tło, uderzenia, lektor.').replace("'kurier': (140, 0.1), 'zdzisiek': (125, 0.25), 'halina': (330, 0.05), ", '').replace("VOICE = {'kuba'", "VOICE = {'lektor'"))
+a = rd(F + '/audio.py'); wr(Z + '/audio.py', ile(a.replace("'kaptur'", "'cien'"), 'Syntetyczna ścieżka dźwiękowa do BLOK 94 · ODC. 1.', 'Miks dźwięku odcinka: tło, uderzenia, lektor.').replace("'kurier': (140, 0.1), 'zdzisiek': (125, 0.25), 'halina': (330, 0.05), ", '').replace("VOICE = {'kuba'", "VOICE = {'lektor'"))
 wr(Z + '/narr.py', rd(F + '/narr.py').replace('odc2', 'przyklad-3d'))
 s = rd(F + '/sfx.py'); i = s.index('SFX = {'); j = s.index('\n}\n', i) + 3; s = s[:i] + 'SFX = {}   # efekty wpisujesz w <odcinek>/config.py: SFX = {"nazwa": (sekundy, czy_pętla, "opis po angielsku")}\n' + s[j:]
 s = '"""Własne efekty dźwiękowe (ElevenLabs Sound Effects). Wynik: cache/sfx/<nazwa>.wav (48 kHz mono)."""\n' + s[s.index('import json'):]; wr(Z + '/sfx.py', s)
@@ -30,7 +30,7 @@ wr(Z + '/build.sh', '''#!/bin/bash
 # Pełny film 3D:  ./build.sh przyklad-3d            szybki szkic:  RS=.5 ./build.sh przyklad-3d
 set -e
 cd "$(dirname "$0")"; EP=${1:-przyklad-3d}; export EP
-mkdir -p "$EP/out" cache/sfx; for f in ../dzwieki/*.wav; do cp -n "$f" cache/sfx/ 2>/dev/null || true; done
+mkdir -p "$EP/out" cache/sfx; for f in ../dzwieki/*.wav; do [ -e "cache/sfx/$(basename "$f")" ] || cp "$f" cache/sfx/; done
 if grep -q "^PREVIEW_NO_VOICE = True" "$EP/config.py"; then python3 preview_lines.py "$EP"; else python3 narr.py "$EP"; fi
 python3 sfx.py "$EP"
 node render.js cues
@@ -44,7 +44,14 @@ os.chmod(Z + '/build.sh', 0o755)
 wr(Z + '/package.json', '{\n  "name": "warsztat-grozy-3d",\n  "private": true,\n  "scripts": { "klatki": "node render.js stills 1.5 8 20" },\n  "dependencies": { "playwright": "^1.48.0" }\n}\n')
 # --- paczka ---
 D = W + '/zestaw-3d'; shutil.rmtree(D, ignore_errors=True)
-shutil.copytree(Z, D, ignore=shutil.ignore_patterns('out', 'cache', 'timeline.js', '__pycache__', 'node_modules', 'package-lock.json'))
+shutil.copytree(Z, D, ignore=shutil.ignore_patterns('out', 'cache', 'timeline.js', '__pycache__', 'node_modules', 'package-lock.json', 'build.log'))
+shutil.rmtree(W + '/kreator', ignore_errors=True); shutil.copytree(P + '/kreator', W + '/kreator')
+subprocess.run(['node', P + '/polecenia.js'], check=True)
+for f in ['ZACZNIJ_TUTAJ.md', 'ZASADY_DLA_AI.md', 'polecenia.md']: shutil.copy(P + '/teksty/' + f, W + '/' + f)
+for k in ['zestaw-3d', 'zestaw-startowy']: shutil.copy(P + '/teksty/ZASADY_DLA_AI.md', W + '/' + k + '/CLAUDE.md')
+if os.path.exists(Z + '/przyklad-3d/out/podglad.mp4'): shutil.copy(Z + '/przyklad-3d/out/podglad.mp4', W + '/zestaw-3d/przyklad-3d/STRACH_Z_POLA_podglad.mp4')
+zle = [os.path.join(r, f) for r, _, fs in os.walk(W) for f in fs if f.endswith(('.js', '.py', '.md', '.html', '.json', '.sh')) and re.search(r'BLOK 94|blok ?94|kaptur\W|sk_[0-9a-f]{20}|gmail\.com', rd(os.path.join(r, f)).replace('protokolocaleni@gmail.com', ''))]
+assert not zle, zle
 shutil.copy(P + '/poradnik/Warsztat_Grozy_poradnik.pdf', W + '/Warsztat_Grozy_poradnik.pdf')
 zp = P + '/Warsztat_Grozy.zip'; os.path.exists(zp) and os.remove(zp)
 with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:

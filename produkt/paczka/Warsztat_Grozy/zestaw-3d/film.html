@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+// ładuje po kolei: oś czasu odcinka, silnik, sceny odcinka, render  (film.html?ep=przyklad-3d)
+const ep = new URLSearchParams(location.search).get('ep') || 'przyklad-3d';
+const list = [ep + '/format.js', ep + '/timeline.js', 'lib.js', ep + '/scenes.js', 'engine.js'];
+let extra = false; // filmy 3D: <odc>/format.js ustawia window.EXTRA_JS = ['g3d/three.iife.js', 'g3d/core.js', ...] (ładowane po lib.js)
+(function next(i) {
+  if (i >= list.length) return;
+  const s = document.createElement('script'); s.src = list[i];
+  s.onload = s.onerror = () => { if (list[i] === 'lib.js' && window.EXTRA_JS && !extra) { extra = true; list.splice(i + 1, 0, ...window.EXTRA_JS); } next(i + 1); };
+  document.body.appendChild(s);
+})(0);
+</script></body></html>

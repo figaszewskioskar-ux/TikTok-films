@@ -1,0 +1,4 @@
+const fs=require('fs');const {PROMPTY,HAKI,ZWROTY,STRASZAKI}=new Function(fs.readFileSync(__dirname+'/kreator/dane.js','utf8')+';return {PROMPTY,HAKI,ZWROTY,STRASZAKI}')();
+const gr=L=>{const m=new Map();L.forEach(([a,b])=>m.set(a,[...(m.get(a)||[]),b]));return m};let o='# Biblioteka poleceń\n\nZamień to, co w nawiasach kwadratowych, i wklej do swojego narzędzia AI razem z paczką. Te same polecenia znajdziesz w kreatorze (zakładka Polecenia).\n';
+gr(PROMPTY).forEach((v,k)=>{o+=`\n## ${k}\n\n`+v.map(x=>'> '+x).join('\n\n')+'\n'});o+='\n# Haki na start\n';gr(HAKI).forEach((v,k)=>{o+=`\n**${k}**\n`+v.map(x=>'- '+x).join('\n')+'\n'});
+o+='\n# Zwroty na koniec\n\n'+ZWROTY.map(([a,b])=>`- **${a}.** ${b}`).join('\n')+'\n\n# Straszaki\n\n'+STRASZAKI.map(([a,b])=>`- **${a}.** ${b}`).join('\n')+'\n';fs.writeFileSync(__dirname+'/teksty/polecenia.md',o);

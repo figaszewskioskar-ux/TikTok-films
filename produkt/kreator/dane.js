@@ -4,7 +4,7 @@ const POSTACIE = [
 ['Bebok','Polska, Śląsk','niski, kudłaty, z workiem i laską','skrobanie pazurem o deskę','Nie siedź na dworze po zmroku','podwórko i ciemna piwnica','babcia'],
 ['Strzyga','Polska','blada kobieta z drugim rzędem zębów','cichy trzepot skrzydeł nad dachem','Nie otwieraj okna, gdy coś woła twoim imieniem','stary dom na skraju wsi','dziadek'],
 ['Utopiec','Polska','oślizgły, zielonkawy, z długimi palcami','mokre ślady, które zaczynają się w suchym miejscu','Nie podchodź do wody po zachodzie słońca','staw za domem','wujek'],
-['Południca','Polska','wysoka, w bieli, z twarzą ukrytą w słońcu','cisza cykad dokładnie w południe','Nie wchodź w zboże w południe','pole w upalny dzień','prababcia'],
+['Południca','Polska','wysoka, w bieli, z twarzą ukrytą w słońcu','świerszcze milkną dokładnie w południe','Nie wchodź w zboże w południe','pole w upalny dzień','prababcia'],
 ['Licho','Polska','chude, z jednym wielkim okiem','jedno światło, które mruga w oddali','Nie licz kroków w lesie na głos','leśna droga','dziadek'],
 ['Skarbnik','Polska, kopalnie','górnik z twarzą czarną od pyłu i starą lampą','lampa, która świeci bez ognia','Nie gwiżdż pod ziemią','stary chodnik kopalni','dziadek górnik'],
 ['Mamuna','Polska','stara, z długimi włosami i za długimi rękami','kołysanka z pustego pokoju','Nie zostawiaj uchylonych drzwi, gdy ktoś śpi','dom w górach','babcia'],

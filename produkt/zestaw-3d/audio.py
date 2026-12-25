@@ -160,7 +160,7 @@ def motif():
     return out
 
 
-VOICE = {'lektor': (230, 0.0), 'kaptur': (0, 1.0)}
+VOICE = {'lektor': (230, 0.0), 'cien': (0, 1.0)}
 
 
 def voice(who, dur):
@@ -169,7 +169,7 @@ def voice(who, dur):
     while pos < dur:
         sl = 0.07 + rng.random() * 0.07
         t = t_(sl)
-        if who == 'kaptur':
+        if who == 'cien':
             s = lowpass(rng.standard_normal(len(t)), 3) * 0.35
         else:
             f = base * (1 + 0.25 * np.sin(k * 1.7) + 0.1 * rng.random())

@@ -2,7 +2,7 @@
 # Pełny film 3D:  ./build.sh przyklad-3d            szybki szkic:  RS=.5 ./build.sh przyklad-3d
 set -e
 cd "$(dirname "$0")"; EP=${1:-przyklad-3d}; export EP
-mkdir -p "$EP/out" cache/sfx; for f in ../dzwieki/*.wav; do cp -n "$f" cache/sfx/ 2>/dev/null || true; done
+mkdir -p "$EP/out" cache/sfx; for f in ../dzwieki/*.wav; do [ -e "cache/sfx/$(basename "$f")" ] || cp "$f" cache/sfx/; done
 if grep -q "^PREVIEW_NO_VOICE = True" "$EP/config.py"; then python3 preview_lines.py "$EP"; else python3 narr.py "$EP"; fi
 python3 sfx.py "$EP"
 node render.js cues

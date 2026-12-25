@@ -1,4 +1,4 @@
-// Silnik BLOK 94: narzędzia, napisy, postacie, tła. Odcinki dokładają sceny w <odc>/scenes.js.
+// Silnik 2D: narzędzia, napisy, postacie, tła. Odcinki dokładają sceny w <odc>/scenes.js.
 // Cała animacja rysowana na canvasie 1080×1920. renderFrame(t) rysuje klatkę dla czasu t (sekundy).
 'use strict';
 const W = 1080, H = 1920, FPS = 30;
@@ -90,7 +90,7 @@ function card(c, x, y, w, title, body, age, accent = '#F39C12', size = 42) {
 const KINDS = {
   kuba: { jacket: '#6E7B3B', dark: '#5B672F', pants: '#2A2E3A', skin: '#F2B48A', shoes: '#1B1D22' },
   kuba_home: { jacket: '#3E6E9E', dark: '#335C85', pants: '#3A3F52', skin: '#F2B48A', shoes: '#E8E4DA' },
-  kaptur: { jacket: '#22242A', dark: '#17191E', pants: '#16181C', skin: '#45464E', shoes: '#0E0F12' },
+  cien: { jacket: '#22242A', dark: '#17191E', pants: '#16181C', skin: '#45464E', shoes: '#0E0F12' },
   kurier: { jacket: '#46536A', dark: '#3A465A', pants: '#2A2E3A', skin: '#E3A47A', shoes: '#1B1D22' },
   zdzisiek: { jacket: '#A62B2E', dark: '#8A2326', pants: '#2B3550', skin: '#F0B08A', shoes: '#222428' },
   halina: { jacket: '#7D4DA3', dark: '#673E89', pants: '#7D4DA3', skin: '#F2BC98', shoes: '#E77FA8' },
@@ -174,7 +174,7 @@ function person(c, kind, x, y, s, o = {}) {
     if (kind === 'kuba' && o.home && !back_) { // bluza: kieszeń-kangur, sznurki, nadruk
       fillRR(c, -32, -118, 64, 32, 12, k.dark); c.strokeStyle = '#E8E4DA'; c.lineWidth = 3; c.beginPath(); c.moveTo(-10, -188); c.lineTo(-12, -152); c.moveTo(10, -188); c.lineTo(12, -152); c.stroke();
       circ(c, -12, -150, 3, '#E8E4DA'); circ(c, 12, -150, 3, '#E8E4DA'); txt(c, 'GG', 0, -136, 16, '#F5C542', 900); }
-    if (kind === 'kaptur' && !back_) { fillRR(c, -26, -128, 52, 30, 10, k.dark); }
+    if (kind === 'cien' && !back_) { fillRR(c, -26, -128, 52, 30, 10, k.dark); }
     if (kind === 'kurier') {
       fillRR(c, -40, -186, 80, 104, 14, '#E8A33D');
       c.fillStyle = '#F6E7BE'; c.fillRect(-40, -134, 80, 9);
@@ -241,16 +241,16 @@ function person(c, kind, x, y, s, o = {}) {
   if (kind === 'kuba' && !o.home) { // szalik w paski z frędzlami
     fillRR(c, -36, -202, 72, 24, 11, '#1BB0A3'); c.fillStyle = '#12877D'; for (let i = 0; i < 4; i++) c.fillRect(-26 + i * 16, -202, 6, 24);
     if (!back_) { fillRR(c, 12, -192, 18, 52, 8, '#169A8F'); c.fillStyle = '#F5F0E6'; c.fillRect(12, -176, 18, 5); c.fillRect(12, -164, 18, 5); for (let i = 0; i < 4; i++) c.fillRect(13 + i * 4.5, -142, 2.5, 9); } }
-  if (kind === 'kuba' && o.home) { // kaptur bluzy z tyłu + słuchawki na szyi
+  if (kind === 'kuba' && o.home) { // bluza z tyłu + słuchawki na szyi
     fillRR(c, -42, -210, 84, 30, 14, k.dark); c.strokeStyle = '#15161A'; c.lineWidth = 9; c.beginPath(); c.arc(0, -196, 36, Math.PI * .1, Math.PI * .9); c.stroke();
     fillRR(c, -46, -206, 18, 30, 8, '#15161A'); fillRR(c, 28, -206, 18, 30, 8, '#15161A'); fillRR(c, -43, -200, 5, 18, 2, '#3FD0FF'); fillRR(c, 38, -200, 5, 18, 2, '#3FD0FF'); }
   // głowa
   const hy = -242;
-  if (kind !== 'kaptur') { fillRR(c, -14, hy + 34, 28, 28, 8, shade(k.skin, -.18)); }
+  if (kind !== 'cien') { fillRR(c, -14, hy + 34, 28, 28, 8, shade(k.skin, -.18)); }
   c.save(); c.translate(0, hy + 40);
   if (idle) { c.rotate(0.06 * Math.sin(t * 0.75 + seed) + (o.talk ? 0.05 * Math.sin(t * 4.2 + seed) : 0)); c.translate(0, o.talk ? Math.sin(t * 6 + seed) * 2 : 0); }
   c.scale(.93, .93); c.translate(0, -(hy + 40));
-  if (kind === 'kaptur') {
+  if (kind === 'cien') {
     circ(c, 0, hy + 2, 66, '#1A1C21');
     if (back_) {
       c.strokeStyle = '#0F1013'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, hy - 60); c.lineTo(0, hy + 60); c.stroke();
@@ -547,8 +547,8 @@ function entranceBg(c, t, o = {}) {
     c.strokeStyle = '#4A5263'; c.lineWidth = 8; c.beginPath(); c.moveTo(dx + lw / 2, dy + 40); c.lineTo(dx + lw / 2, dy + 40 + dh * .5); c.stroke();
     fillRR(c, dx + lw - 50, dy + dh * 0.6, 16, 90, 8, '#C9CDD2');
   }
-  if (o.ghost) { // KAPTUR odbity w szybie (easter egg)
-    c.save(); c.globalAlpha = o.ghost; c.translate(dx + 120, dy + 540); c.scale(.55, .55); person(c, 'kaptur', 0, 0, 1, { t }); c.restore();
+  if (o.ghost) { // cień odbity w szybie
+    c.save(); c.globalAlpha = o.ghost; c.translate(dx + 120, dy + 540); c.scale(.55, .55); person(c, 'cien', 0, 0, 1, { t }); c.restore();
   }
   // tabliczka
   fillRR(c, 470, 470, 140, 50, 6, '#2F5DA8'); txt(c, 'KLATKA II', 540, 495, 24, '#FFFFFF', 800);
