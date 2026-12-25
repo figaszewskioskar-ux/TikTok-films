@@ -17,7 +17,6 @@ for _n, _d in _re.findall(r"\['(\w+)', ([\d.]+)\]", _re.search(r'const SCN = \[(
 ST = {n: a for n, a, b in SCENES}
 END = SCENES[-1][2]
 T = lambda n, d=0: round(ST[n] + d, 2)
-SEG = [
 T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [
     ['hak', .3, '[whispering] Ile mi dasz… za moje sekrety?'],
