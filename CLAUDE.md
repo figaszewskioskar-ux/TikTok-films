@@ -169,3 +169,12 @@
 ## Stały wstęp i zakończenie filmów 3D (uwagi użytkownika, 24.12.2026)
 - **Wstęp zawsze taki sam jak w Jólakötturinn (`karta` w `film/leg45b/scenes.js`):** ciemna galeria ze złotymi ramami, kamera skacze po portretach potworów z poprzednich filmów (co ok. 0,46 s, z uderzeniem), lektor „Te potwory już znasz. A to… jest <nazwa>.”, zatrzymanie na ostatniej ramie, nowy potwór budzi się i **wychodzi z ramy**. Portrety starych potworów można zmieniać.
 - **Zakończenie zawsze podobne:** `ciemnosc` → `epilog` (ta sama galeria, rama nowego potwora jest pusta, światło miga i gaśnie, „Mówi się, że…”) → `end` (twarz nowego potwora wyłania się z ciemności, szept do widza, skok, potem „OBSERWUJ, ŻEBY POZNAĆ NASTĘPNĄ LEGENDĘ” i linijka o Warsztacie Grozy).
+
+## Sposób pracy przy KAŻDYM zadaniu (prompt użytkownika, 25.12.2026 – stosować zawsze)
+> Get a rough version working end to end. Then spend most of your time looking at what you made and improving it. Render it, zoom in, and fix whatever looks worst. If it's interactive, play with it like I would.
+>
+> When you think you're done, treat that as your first draft. Have a fresh subagent critique it like a picky expert would, and then take another full pass. At the end, tell me what's still weak or what you couldn't check.
+
+- W praktyce: (1) szybko działająca całość, (2) kadry w dużym powiększeniu i poprawa najsłabszych miejsc, (3) „gotowe” = dopiero pierwszy szkic,
+  (4) świeży subagent ocenia jak wybredny ekspert (użytkownik wyraźnie na to pozwala – jeden krytyk na zadanie), (5) kolejna pełna runda poprawek,
+  (6) w odpowiedzi krótko: co nadal jest słabe i czego nie dało się sprawdzić.
