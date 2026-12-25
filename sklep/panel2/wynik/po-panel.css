@@ -53,4 +53,4 @@ h1{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.035em;line-he
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .log label.zap{display:flex;align-items:center;gap:12px;min-height:44px;margin:10px 0 2px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;text-align:left}.zap input{width:24px;height:24px;margin:0;accent-color:#d3202a;flex:none}
 .inf button{display:block;margin-top:12px;min-height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--red);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-#cof[hidden]{display:none}.sta a.p,.pr a.p{text-decoration:none}.kro{display:grid;gap:8px;margin-top:14px}.kro p{margin:0;font-size:14px}body{padding-top:env(safe-area-inset-top)}#auto a{color:inherit}
+#cof[hidden]{display:none}.sta a.p,.pr a.p{text-decoration:none}.pbt{min-height:48px;border-radius:99px;font-weight:700;border:0;padding:0 18px;background:var(--tx,#111);color:var(--ka,#fff)}.kro{display:grid;gap:8px;margin-top:14px}.kro p{margin:0;font-size:14px}body{padding-top:env(safe-area-inset-top)}#auto a{color:inherit}

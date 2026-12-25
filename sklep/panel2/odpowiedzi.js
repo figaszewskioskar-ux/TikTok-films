@@ -12,7 +12,7 @@ function stopka(x) {
 async function wyslijList(x, ponow = false) {
   const T = list(x);
   try { const r = await zlecenie('/functions/v1/mail', { id: x.id, ponow, temat: T.temat, tekst: tekst(T, celListu(x)), html: listHtml(T, celListu(x), 'cid:baner'), obraz: T.ob }); (znajdz(x.id) || x).wyslane = r.wyslane; znak(r.juz ? 'Ten e-mail był już wysłany.' : 'E-mail wysłany.'); }
-  catch (e) { info(/brak_hasla/.test(e.message) ? 'Odpowiedź zapisana, ale e-mail nie wyszedł: panel nie ma jeszcze hasła aplikacji Gmail. Na razie użyj „Wyślij ręcznie z Gmaila”.' : /zle_haslo/.test(e.message) ? 'Odpowiedź zapisana, ale Gmail odrzucił hasło aplikacji. Trzeba je wpisać jeszcze raz.' : `Odpowiedź zapisana, ale nie ma pewności, czy e-mail wyszedł. Zajrzyj do Wysłanych w Gmailu. (${e.message})`); }
+  catch (e) { $('to').hidden = true; info(/zly_ksztalt/.test(e.message) ? 'Odpowiedź zapisana, ale zapisane hasło nie jest hasłem aplikacji Google. Powinno mieć 16 małych liter, bez cyfr. To nie jest zwykłe hasło do Gmaila.' : /brak_hasla/.test(e.message) ? 'Odpowiedź zapisana, ale e-mail nie wyszedł: panel nie ma jeszcze hasła aplikacji Gmail. Na razie użyj „Wyślij ręcznie z Gmaila”.' : /zle_haslo/.test(e.message) ? 'Odpowiedź zapisana, ale Gmail odrzucił hasło aplikacji. Wygląda jak hasło aplikacji, ale jest z innego konta albo już nieważne. Utwórz nowe na protokolocaleni@gmail.com.' : `Odpowiedź zapisana, ale nie ma pewności, czy e-mail wyszedł. Zajrzyj do Wysłanych w Gmailu. (${e.message})`); }
 }
 const znajdz = id => S.dane?.oferty.find(x => String(x.id) === String(id));
 function znak(t, cofnij) { $('tot').textContent = t; $('cof').hidden = !cofnij; $('to').hidden = false; clearTimeout(znak.t); if (!cofnij) znak.t = setTimeout(() => $('to').hidden = true, 5000); }
@@ -24,7 +24,7 @@ async function odpowiedz(x, tak) {
   if (!await odlicz(`${tak ? 'Zgoda' : 'Odmowa'} na ${zl(x.cena)}: e-mail wyjdzie`)) { S.leci.delete(x.id); znak('Cofnięte. Nic nie wysłano.'); return lista(); }
   znak('Wysyłam…');
   try { const r = await funkcja('po_odpowiedz', { i: x.id, tak }), y = znajdz(x.id) || x; y.st = r.st; y.kod = r.kod; y.wyslane = r.wyslane; if (!y.wyslane) await wyslijList(y); }
-  catch (e) { info(/skonczyly sie kody/.test(e.message) ? `Skończyły się kody na ${zl(x.cena)}. Trzeba dorobić nowe.` : `${x.mail}: nie zapisano. ${e.message}`); }
+  catch (e) { $('to').hidden = true; info(/skonczyly sie kody/.test(e.message) ? `Skończyły się kody na ${zl(x.cena)}. Trzeba dorobić nowe.` : `${x.mail}: nie zapisano. ${e.message}`); }
   S.leci.delete(x.id); lista();
 }
 $('ol').addEventListener('click', e => {
@@ -33,3 +33,6 @@ $('ol').addEventListener('click', e => {
   if (m) { const x = znajdz(m.dataset.mail); if (x && !x.wyslane) funkcja('po_wyslane', { i: x.id }).then(() => { x.wyslane = new Date().toISOString(); setTimeout(lista, 1200); }).catch(() => info('Nie zapisano, że e-mail został otwarty. Odśwież panel.')); }
   else if (b) odpowiedz(znajdz(b.dataset.tak || b.dataset.nie), !!b.dataset.tak);
 });
+
+// próba własna: czat na stronie pamięta w przeglądarce, że cena już padła
+$('prb').addEventListener('click', () => { try { ['w2cena', 'w2plac'].forEach(k => localStorage.removeItem(k)); } catch (e) {} location.href = '/'; });

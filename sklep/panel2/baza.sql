@@ -35,7 +35,7 @@ begin
   m := lower(trim(coalesce(m, ''))); d := left(trim(coalesce(d, '')), 300);
   if c is null or c not between 1 and 49 or length(m) > 200 or m !~ '^[^\s@<>"'',;?&]+@[^\s@<>"'',;?&]+\.[a-z]{2,}$' then return false; end if;
   if (select count(*) from public.po_oferty where utworzona > now() - interval '1 hour') >= 150 then return false; end if;
-  if exists (select 1 from public.po_oferty where mail = m and (st = 'nowa' or utworzona > now() - interval '1 day')) then return true; end if;
+  if m <> 'protokolocaleni@gmail.com' and exists (select 1 from public.po_oferty where mail = m and (st = 'nowa' or utworzona > now() - interval '1 day')) then return true; end if;
   insert into public.po_oferty (cena, mail, czemu) values (c, m, d); return true;
 end $$;
 
