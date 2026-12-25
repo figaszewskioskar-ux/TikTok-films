@@ -172,13 +172,13 @@ $('ma').srcdoc = listHtml(tresc(true, 15, 49.5), SKLEPU); $('mo').srcdoc = listH
 
 // ---- połączenie ----
 function komunikat(e) { const k = e?.code || ''; return { server_not_connected: 'Połącz Shopify w ustawieniach Claude (Konektory), a potem odśwież panel.', permission_denied: 'Panel nie dostał zgody na dostęp do sklepu.', rate_limited: 'Za dużo zapytań naraz. Spróbuj za minutę.' }[k] || 'Sklep odpowiedział błędem: ' + (e?.message || k || 'nieznany'); }
-const info = t => { $('inf').hidden = !t; $('inf').textContent = t || ''; };
+const info = (t, znow) => { const i = $('inf'); i.hidden = !t; i.textContent = t || ''; if (t && znow) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Połącz ponownie'; b.onclick = () => mcp ? wczytaj() : ruszaj(); i.append(b); } };
 function wczytaj() {
   if (!mcp) return; try { stop?.(); } catch { } const n = S.dni; $('odsw').classList.add('kr'); $('w').classList.add('lad');
   const u = mcp.watchTool(SKLEP, 'graphql_query', { query: zapytanie(n) }, ev => {
     $('odsw').classList.remove('kr'); if (n !== S.dni) return;
-    if (ev.type === 'data') { try { S.dane = uloz(pay(ev.result), n); info(NIED.length ? `Panel został zamknięty przed wysłaniem odpowiedzi: ${NIED.map(v => `${v[1]} (${zl(v[2])})`).join(', ')}. Odpowiedz jeszcze raz.` : S.dane.zle ? 'Części statystyk nie udało się wczytać. Propozycje są aktualne.' : ''); NIED.length = 0; $('w').classList.remove('lad'); const k = ev.result?.cache?.storedAt; $('sw').textContent = 'Dane ze sklepu, ' + new Date(k || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); rysuj(); } catch (e) { info(komunikat(e)); } }
-    else if (ev.type === 'error') { $('w').classList.toggle('lad', !S.dane); info(komunikat(ev.error)); if (/denied|not_connected/.test(ev.error?.code || '')) { S.dane = null; $('kpi').textContent = ''; $('ol').textContent = ''; } $('sw').textContent = 'Brak danych ze sklepu'; }
+    if (ev.type === 'data') { try { S.dane = uloz(pay(ev.result), n); info(NIED.length ? `Panel został zamknięty przed wysłaniem odpowiedzi: ${NIED.map(v => `${v[1]} (${zl(v[2])})`).join(', ')}. Odpowiedz jeszcze raz.` : S.dane.zle ? 'Części statystyk nie udało się wczytać. Propozycje są aktualne.' : ''); NIED.length = 0; $('w').classList.remove('lad'); const k = ev.result?.cache?.storedAt; $('sw').textContent = 'Dane ze sklepu, ' + new Date(k || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); rysuj(); } catch (e) { info(komunikat(e), true); } }
+    else if (ev.type === 'error') { $('w').classList.toggle('lad', !S.dane); info(komunikat(ev.error), true); if (/denied|not_connected/.test(ev.error?.code || '')) { S.dane = null; $('kpi').textContent = ''; $('ol').textContent = ''; } $('sw').textContent = 'Brak danych ze sklepu'; }
   }, { refetchInterval: 300000 });
   stop = typeof u === 'function' ? u : () => (u?.stop || u?.unsubscribe || u?.close)?.call(u);
 }
@@ -188,13 +188,21 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-w]')
 const zh = () => { const h = location.hash.slice(1); if (['start', 'oferty', 'ruch', 'maile'].includes(h)) widok(h); }; addEventListener('hashchange', zh);
 const zakres = () => Q('#zak button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === S.dni));
 Q('#zak button').forEach(b => b.onclick = () => { S.dni = +b.dataset.d; pam('dni', S.dni); zakres(); wczytaj(); });
-Q('#ot button').forEach(b => b.onclick = () => { S.st = b.dataset.s; lista(); }); $('odsw').onclick = wczytaj;
+Q('#ot button').forEach(b => b.onclick = () => { S.st = b.dataset.s; lista(); }); $('odsw').onclick = () => mcp ? wczytaj() : ruszaj();
 const ikona = () => $('moti').innerHTML = IK[document.documentElement.dataset.theme === 'dark' ? 'slonce' : 'ksiezyc'];
 if (pam('motyw')) document.documentElement.dataset.theme = pam('motyw'); $('mot').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; pam('motyw', t); ikona(); }; new MutationObserver(ikona).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 ikona(); zakres(); widok('start'); zh();
-const ruszaj = async () => { try { mcp = await window.claude?.use('mcp'); } catch { mcp = null; } if (!mcp) { $('sw').textContent = 'Brak połączenia ze sklepem'; info('Otwórz panel na claude.ai na swoim koncie i zezwól mu na dostęp do Shopify.'); return; } wczytaj(); };
+const ruszaj = async () => {
+  if (ruszaj.t) return; ruszaj.t = true; info(''); $('sw').textContent = 'Łączę ze sklepem…'; $('odsw').classList.add('kr');
+  const dlugo = setTimeout(() => info('Łączenie trwa dłużej niż zwykle. Jeśli Claude pyta o zgodę na Shopify i Gmail, zezwól.'), 6000);
+  try { mcp = await window.claude?.use('mcp'); } catch { mcp = null; } clearTimeout(dlugo); ruszaj.t = false;
+  if (!mcp) { $('odsw').classList.remove('kr'); $('sw').textContent = 'Brak połączenia ze sklepem'; info('Panel nie połączył się ze sklepem. Otwórz go w przeglądarce, w której masz zalogowane swoje konto Claude, i zezwól na Shopify oraz Gmail.', true); return; }
+  info(''); wczytaj();
+};
 // ---- logowanie: dodatkowa blokada na tym urządzeniu (dane chroni konto Claude właściciela) ----
-const SOL = '32d8f737374eabb47daaf320d79f9458', SKROT = '4a055b828047c7172a774d37b25f64f56806ac92b6ccb98e190836248aa298b1', GODZ = 12 * 36e5, bajty = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
+const SOL = '4e2b27b85635f8787ffea6be51aee537', SKROT = '21293963cec18156dafad86b9356f901174c1746073ac6a68e19d3b8915f5890', GODZ = 12 * 36e5, bajty = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
+// wielkość liter, polskie znaki, spacje i myślniki nie mają znaczenia, bo klawiatura telefonu lubi je zmieniać
+const czyste = t => t.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[^a-z0-9]/g, '');
 async function skrot(t) { const q = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bajty(SOL), iterations: 400000 }, q, 256))].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const wejdz = () => { $('log').hidden = true; $('w').hidden = false; document.querySelector('.dok').hidden = false; ruszaj(); };
 const mow = t => { $('lob').textContent = t; $('lob').hidden = !t; };
@@ -203,7 +211,7 @@ async function loguj() {
   if (stop > 0) return mow(`Za dużo prób. Spróbuj za ${Math.ceil(stop / 1000)} s.`);
   if (!pole.value.trim()) return mow('Wpisz hasło.'); b.disabled = true; b.textContent = 'Sprawdzam…'; mow('');
   try {
-    if (await skrot(pole.value.trim()) === SKROT) { pam('wej', Date.now() + GODZ); pam('proby', 0); pole.value = ''; wejdz(); }
+    if (await skrot(czyste(pole.value)) === SKROT) { pam('wej', Date.now() + GODZ); pam('proby', 0); pole.value = ''; wejdz(); }
     else { const n = +(pam('proby') || 0) + 1; pam('proby', n % 5); if (n >= 5) pam('blok', Date.now() + 60000); mow(n >= 5 ? 'Za dużo prób. Spróbuj za minutę.' : 'To nie to hasło. Spróbuj jeszcze raz.'); pole.select(); }
   } catch { mow('Ta przeglądarka nie obsługuje logowania. Otwórz panel w Safari albo Chrome.'); }
   b.disabled = false; b.textContent = 'Zaloguj się';
