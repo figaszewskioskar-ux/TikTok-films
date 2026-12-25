@@ -12,8 +12,8 @@ ST = {n: a for n, a, b in SCENES}; END = SCENES[-1][2]
 T = lambda n, d=0: round(ST[n] + d, 2)
 SEG = [  # scena, chwila, tekst, kto, długość napisu w szkicu
     ['hak', .4, 'Warsztat Grozy 2.0!', 'lektor', 1.0],
-    ['hak', 1.5, 'Zestaw do robienia|horrorów z AI!', 'lektor', 1.5],
-    ['hak', 3.3, 'Kto da więcej?', 'lektor', .95],
+    ['hak', 1.5, 'Zestaw do robienia|horrorów z AI!', 'lektor', 1.2],
+    ['hak', 3.3, 'Kto da więcej?', 'lektor', .55],
     ['licyt', .1, 'Stówa!', 'stwor0', .9],
     ['licyt', 1.2, 'Dwie stówy!', 'stwor1', 1.0],
     ['licyt', 2.4, 'Dwie stówy…|i kanapka!', 'stwor2', 1.7],
