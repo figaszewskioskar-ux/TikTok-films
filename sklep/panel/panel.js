@@ -200,7 +200,7 @@ const ruszaj = async () => {
   info(''); wczytaj();
 };
 // ---- logowanie: dodatkowa blokada na tym urządzeniu (dane chroni konto Claude właściciela) ----
-const SOL = '4e2b27b85635f8787ffea6be51aee537', SKROT = '21293963cec18156dafad86b9356f901174c1746073ac6a68e19d3b8915f5890', GODZ = 12 * 36e5, bajty = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
+const SOL = '4e2b27b85635f8787ffea6be51aee537', SKROT = '21293963cec18156dafad86b9356f901174c1746073ac6a68e19d3b8915f5890', PAMIEC = 180 * 864e5, bajty = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
 // wielkość liter, polskie znaki, spacje i myślniki nie mają znaczenia, bo klawiatura telefonu lubi je zmieniać
 const czyste = t => t.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[^a-z0-9]/g, '');
 async function skrot(t) { const q = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bajty(SOL), iterations: 400000 }, q, 256))].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -211,7 +211,7 @@ async function loguj() {
   if (stop > 0) return mow(`Za dużo prób. Spróbuj za ${Math.ceil(stop / 1000)} s.`);
   if (!pole.value.trim()) return mow('Wpisz hasło.'); b.disabled = true; b.textContent = 'Sprawdzam…'; mow('');
   try {
-    if (await skrot(czyste(pole.value)) === SKROT) { pam('wej', Date.now() + GODZ); pam('proby', 0); pole.value = ''; wejdz(); }
+    if (await skrot(czyste(pole.value)) === SKROT) { if ($('zap').checked) pam('wej', Date.now() + PAMIEC); else pam('wej', 0); pam('proby', 0); pole.value = ''; wejdz(); }
     else { const n = +(pam('proby') || 0) + 1; pam('proby', n % 5); if (n >= 5) pam('blok', Date.now() + 60000); mow(n >= 5 ? 'Za dużo prób. Spróbuj za minutę.' : 'To nie to hasło. Spróbuj jeszcze raz.'); pole.select(); }
   } catch { mow('Ta przeglądarka nie obsługuje logowania. Otwórz panel w Safari albo Chrome.'); }
   b.disabled = false; b.textContent = 'Zaloguj się';
@@ -219,5 +219,5 @@ async function loguj() {
 $('lok').onclick = loguj; $('loh').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loguj(); } });
 $('oko').onclick = () => { const p = $('loh'), s = p.type === 'password'; p.type = s ? 'text' : 'password'; $('oko').setAttribute('aria-label', s ? 'Ukryj hasło' : 'Pokaż hasło'); p.focus(); };
 $('wyl').onclick = () => { pam('wej', 0); try { stop?.(); } catch { } stop = null; S.dane = null; $('ol').textContent = ''; $('w').hidden = true; document.querySelector('.dok').hidden = true; $('log').hidden = false; };
-if (+(pam('wej') || 0) > Date.now()) wejdz(); else { $('log').hidden = false; if (matchMedia('(hover:hover)').matches) $('loh').focus(); }
+if (+(pam('wej') || 0) > Date.now()) { pam('wej', Date.now() + PAMIEC); wejdz(); } else { $('log').hidden = false; if (matchMedia('(hover:hover)').matches) $('loh').focus(); }
 }
