@@ -1,0 +1,2 @@
+window.TIMELINE = [];
+window.LINES = [{"t": 2.1, "dur": 1.388, "text": "[whispering] Zjadł… pół ceny.", "who": "lektor"}, {"t": 4.1, "dur": 3.836, "text": "Warsztat Grozy. Wszystko, żeby zrobić własny horror.", "who": "lektor"}, {"t": 8.5, "dur": 5.128, "text": "Pięćdziesiąt procent taniej. Tylko do trzydziestego pierwszego grudnia.", "who": "lektor"}, {"t": 12.0, "dur": 2.748, "text": "[whispering] Link w bio. Zanim… znowu zgłodnieje.", "who": "lektor"}];
