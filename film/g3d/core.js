@@ -74,21 +74,24 @@ function cvTex(w, h, fn, o = {}) { const cv = document.createElement('canvas'); 
 const MATS = {};
 function mat3(o = {}) {
   const key = o.key; if (key && MATS[key]) return MATS[key];
-  const { rim = .35, rimC = '#7fa8ff', rimP = 3, snow = 0, snowC = '#e9f1ff', ao = 0, key: _k, ...r } = o;
+  const { rim = .35, rimC = '#7fa8ff', rimP = 3, snow = 0, snowC = '#e9f1ff', ao = 0, metal = 0, bump, ziarno, key: _k, ...r } = o; const FK = typeof window !== 'undefined' && window.FAKT;   // FAKT = nowa faktura materiałów (od leg47)
   if (r.color) r.color = new T3.Color(r.color); if (r.emissive) r.emissive = new T3.Color(r.emissive);
-  const m = new T3.MeshLambertMaterial(r); const un = m.userData.u = { rimK: { value: rim }, rimC: { value: new T3.Color(rimC) }, snowK: { value: snow }, snowC: { value: new T3.Color(snowC) }, aoK: { value: ao } };
+  if (FK && r.map && bump !== 0 && !r.transparent) { r.bumpMap = r.map; r.bumpScale = bump ?? 1.6; }
+  const m = new T3.MeshLambertMaterial(r); const un = m.userData.u = { rimK: { value: rim }, rimC: { value: new T3.Color(rimC) }, snowK: { value: snow }, snowC: { value: new T3.Color(snowC) }, aoK: { value: ao }, metK: { value: metal }, ziaK: { value: FK ? (ziarno ?? (r.map ? .35 : 1)) : 0 } };
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, un);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN; varying vec3 vWP;').replace('#include <project_vertex>', `#include <project_vertex>
-      { vec3 wn = objectNormal; vec4 wp = vec4( transformed, 1.0 );
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN; varying vec3 vWP; varying vec3 vOP;').replace('#include <project_vertex>', `#include <project_vertex>
+      { vOP = position * length( modelMatrix[0].xyz ); vec3 wn = objectNormal; vec4 wp = vec4( transformed, 1.0 );
       #ifdef USE_INSTANCING
         wn = mat3( instanceMatrix ) * wn; wp = instanceMatrix * wp;
       #endif
       vWN = normalize( mat3( modelMatrix ) * wn ); vWP = ( modelMatrix * wp ).xyz; }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN; varying vec3 vWP; uniform float rimK, snowK, aoK; uniform vec3 rimC, snowC;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWN; varying vec3 vWP; varying vec3 vOP; uniform float rimK, snowK, aoK, metK, ziaK; uniform vec3 rimC, snowC;\nfloat hz3( vec3 p ) { p = fract( p * .3183 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }\nfloat nz3( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( hz3( i ), hz3( i + vec3( 1, 0, 0 ) ), f.x ), mix( hz3( i + vec3( 0, 1, 0 ) ), hz3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( hz3( i + vec3( 0, 0, 1 ) ), hz3( i + vec3( 1, 0, 1 ) ), f.x ), mix( hz3( i + vec3( 0, 1, 1 ) ), hz3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }')
       .replace('#include <specularmap_fragment>', `#include <specularmap_fragment>
       if ( snowK > 0. ) { float sn = smoothstep( .45, .72, normalize( vWN ).y + ( .16 * sin( vWP.x * 3.1 ) * sin( vWP.z * 2.7 ) + .07 * sin( vWP.x * 11. + vWP.z * 7. ) ) / ( 1. + .0025 * dot( vViewPosition, vViewPosition ) ) ) * snowK; diffuseColor.rgb = mix( diffuseColor.rgb, snowC, sn ); }
+      if ( ziaK > 0. ) { float dl = 1. / ( 1. + .06 * dot( vViewPosition, vViewPosition ) ); float zz = ( nz3( vOP * 9. + 3. ) - .5 ) * .26 + ( nz3( vOP * 38. ) - .5 ) * .20 * dl + ( nz3( vOP * 150. ) - .5 ) * .26 * dl; diffuseColor.rgb *= 1. + zz * ziaK; }
       if ( aoK > 0. ) diffuseColor.rgb *= mix( 1. - aoK, 1., smoothstep( 0., 1.6, vWP.y ) );`)
-      .replace('#include <opaque_fragment>', `{ float rf = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), ${rimP.toFixed(1)} ); outgoingLight += rimC * rf * rimK * ( .35 + .65 * saturate( vWN.y * .6 + .5 ) ); }
+      .replace('#include <opaque_fragment>', `if ( metK > 0. ) { vec3 rv = reflect( -normalize( vViewPosition ), normal ); float e = smoothstep( .1, .75, rv.y ) * .75 + smoothstep( .10, .0, abs( rv.y + .12 ) ) * .35 + pow( saturate( dot( rv, normalize( vec3( -.45, .55, .7 ) ) ) ), 26. ) * 2.2; outgoingLight = outgoingLight * ( .55 + .9 * e * metK ) + diffuseColor.rgb * e * metK * ( .25 + .9 * length( outgoingLight ) ); }
+      { float rf = pow( 1. - saturate( dot( normal, normalize( vViewPosition ) ) ), ${rimP.toFixed(1)} ); outgoingLight += rimC * rf * rimK * ( .35 + .65 * saturate( vWN.y * .6 + .5 ) ); }
       #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'mat3' + rimP; if (key) MATS[key] = m; return m;
 }
