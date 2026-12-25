@@ -53,7 +53,7 @@ if os.path.exists(Z + '/przyklad-3d/out/podglad.mp4'): shutil.copy(Z + '/przykla
 zle = [os.path.join(r, f) for r, _, fs in os.walk(W) for f in fs if f.endswith(('.js', '.py', '.md', '.html', '.json', '.sh')) and re.search(r'BLOK 94|blok ?94|kaptur\W|sk_[0-9a-f]{20}|gmail\.com', rd(os.path.join(r, f)).replace('protokolocaleni@gmail.com', ''))]
 assert not zle, zle
 shutil.copy(P + '/poradnik/Warsztat_Grozy_poradnik.pdf', W + '/Warsztat_Grozy_poradnik.pdf')
-zp = P + '/Warsztat_Grozy.zip'; os.path.exists(zp) and os.remove(zp)
+zp = P + '/Warsztat_Grozy_2.0.zip'; os.path.exists(zp) and os.remove(zp)
 with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for r, d, fs in os.walk(W):
         d.sort()
