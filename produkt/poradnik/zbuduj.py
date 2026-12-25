@@ -5,11 +5,11 @@ rows = json.load(open(os.path.join(D, 'rozbiorka.json')))
 
 CH = [
  ("Format: groza, która mogła się zdarzyć", """
-<p>Najlepiej działają historie, o których widz pomyśli: <b>„to mogło być u mnie”</b>. Pukanie w nocy, telefon od obcego, auto, które gaśnie w lesie. Na tym zbudowaliśmy wszystkie serie, a nasz rekord, odcinek „Kto tam?” z serii BLOK 94, przekroczył 750 tysięcy wyświetleń.</p>
+<p>Najlepiej działają historie, o których widz pomyśli: <b>„to mogło być u mnie”</b>. Pukanie w nocy, telefon od obcego, auto, które gaśnie w lesie. Na tym zbudowaliśmy wszystkie serie, a nasz rekordowy odcinek, „Kto tam?”, przekroczył 750 tysięcy wyświetleń.</p>
 <h3>Trzy formaty, które sprawdzają się u nas</h3>
 <ul>
 <li><b>Legenda</b> (Polskie legendy grozy): „To jest Baba Jaga.”, potem wygląd, prawdziwe wierzenia i zasady, a na końcu jedna noc, w której ktoś łamie zasadę.</li>
-<li><b>Seria z bohaterem</b> (BLOK 94): jedna bohaterka, jedno miejsce, cliffhanger i kolejny odcinek następnego dnia.</li>
+<li><b>Seria z bohaterem</b>: jedna bohaterka, jedno miejsce, cliffhanger i kolejny odcinek następnego dnia.</li>
 <li><b>Dylemat</b> (Co się stanie, gdy…?): mówisz do widza („ty”), dajesz mu jedną minutę i licznik na górze ekranu.</li>
 </ul>
 <h3>Zasady, których się trzymamy</h3>
@@ -31,7 +31,7 @@ stwór:   asetrate=48000*0.84,aresample=48000,atempo=1.12,aecho=0.7:0.6:50|110:0
 <p>Oś czasu powstaje z długości nagrań. Każda scena ma czas początku i końca, a skrypt <code>narr.py</code> po nagraniu dopasowuje sceny do mowy: wydłuża je, jeśli kwestia jest dłuższa, i skraca puste pauzy.</p>
 <ul><li>Kwestia startuje 0,15 s po cięciu, żeby obraz zdążył „wejść”.</li><li>Po najważniejszym zdaniu zostaw 0,5 s ciszy.</li><li>Straszak (twarz, uderzenie) zawsze na końcu zdania, nie w środku.</li></ul>"""),
  ("Postacie i stwory", """
-<p>Stawiamy na czystą animację 2D z miękkim cieniowaniem. Postać ma być rozpoznawalna po sylwetce w ułamku sekundy.</p>
+<p>W filmach 2D stawiamy na czystą animację z miękkim cieniowaniem (3D omawia rozdział 13). Postać ma być rozpoznawalna po sylwetce w ułamku sekundy.</p>
 <ul><li><b>Bohater:</b> jeden charakterystyczny element (czerwona czapka z pomponem, żółta kurtka), duże oczy, wyraźne brwi, które grają emocję, łzy i rumieńce.</li><li><b>Stwór:</b> jedna przerysowana cecha (haczykowaty nos, żelazne zęby, oko z bielmem), wydłużone proporcje i światło od dołu albo z boku.</li><li><b>Cień na połowie twarzy</b> daje „filmową” głębię za darmo.</li></ul>
 <p class="tip">Zbliżenia twarzy w kluczowych momentach robią więcej niż szczegółowe tła.</p>"""),
  ("Dekoracje i światło", """
@@ -55,7 +55,28 @@ Długość:   110–150 s (dłuższe filmy trzymają widza dłużej)</pre>
 <p>Renderujemy klatka po klatce w przeglądarce bez okna (canvas + Playwright) na 4 równoległych stronach, a potem składamy obraz z dźwiękiem w ffmpeg.</p>"""),
  ("Publikacja: miniaturka, opis, rytm", """
 <ul><li><b>Miniaturka:</b> twarz stwora z bliska, nazwa wielkimi literami i jedna zasada („NIE JEDZ NICZEGO W JEJ CHATCE”).</li><li><b>Opis:</b> pierwsze zdanie jako mini-historia z emoji, cytat stwora i wezwanie do obserwowania.</li><li><b>Rytm:</b> nowy film codziennie o tej samej godzinie (u nas 17:00).</li><li>Na końcu filmu „Obserwuj, żeby poznać następną legendę”.</li></ul>"""),
+ ("Grafika 3D: postacie, potwór, plan, kamera", """
+<p>W katalogu <b>zestaw-3d</b> dostajesz silnik, na którym robimy nowe filmy 3D. Pisze się w nim tak samo jak w 2D: scena to funkcja, która rysuje klatkę dla podanej sekundy. Różnica jest taka, że ustawiasz postacie, światło i kamerę w przestrzeni, w metrach.</p>
+<div class="kad">{K3D}</div>
+<p style="font-size:9pt;color:#5b6270;margin-top:4px">Kadry z przykładu „Strach z pola”, który jest w paczce.</p>
+<h3>Szybki start</h3>
+<ol><li>Zainstaluj Node.js 18+, Python 3.10+ z numpy i ffmpeg. W katalogu <code>zestaw-3d</code> uruchom <code>npm i</code> i <code>npx playwright install chromium</code>.</li><li>Kadry testowe: <code>EP=przyklad-3d RS=.5 node render.js stills 1.5 8 20</code> (trafią do <code>przyklad-3d/out/stills</code>; wcześniej raz <code>python3 preview_lines.py przyklad-3d</code>, żeby pojawiły się napisy).</li><li>Cały film: <code>RS=.5 ./build.sh przyklad-3d</code> to szybki szkic, bez <code>RS</code> powstaje pełna jakość.</li><li>Własny odcinek: skopiuj <code>przyklad-3d</code> pod nową nazwą i zmieniaj po kolei bohatera, potwora, plan i ujęcia. Plik <code>scenes.js</code> ma je opisane.</li></ol>
+<h3>Klocki, z których budujesz film</h3>
+<table><tr><th>Funkcja</th><th>Co robi</th></tr>
+<tr><td><code>person3({...})</code></td><td>Postać z mimiką, rękami i chodem. Zmieniasz skórę, włosy, sweter, kurtkę, szalik i skalę (0,15 = dziecko, 0,185 = dorosły).</td></tr>
+<tr><td><code>postac.set({...})</code></td><td>Gra aktorska: <code>expr</code> (neutral, shock), <code>tears</code>, <code>walk</code>, <code>arms</code> (down, hold, up, give, run…), <code>turn</code>, <code>look</code>, <code>talk</code>, <code>trem</code>.</td></tr>
+<tr><td><code>teren3, dom3, swierk3, latarnia3, auto3</code></td><td>Gotowe dekoracje: śnieżny teren, domy, świerki, latarnia, auto terenowe.</td></tr>
+<tr><td><code>sun3, glow3, snow3, ksiezyc3</code></td><td>Światło z cieniami, poświata, padający śnieg, wielki księżyc.</td></tr>
+<tr><td><code>jazda(kamera, klucze, t)</code></td><td>Ruch kamery między punktami, z lekkim drżeniem ręki i wstrząsem przy uderzeniu.</td></tr>
+<tr><td><code>chwyc3(...)</code></td><td>Dłoń naprawdę zaciska się na przedmiocie, zamiast wisieć obok.</td></tr>
+<tr><td><code>G3.render(...)</code></td><td>Gotowa klatka z poświatą, korekcją barw, winietą i ziarnem.</td></tr></table>
+<h3>Prawdziwe proporcje (w metrach)</h3>
+<p>Nienaturalnie wielki może być tylko potwór. Reszta ma prawdziwe wymiary: dziecko 1,5 · dorosły 1,7–1,9 · drzwi 2,0 × 0,9 · auto 4,4 × 1,8 × 1,5 · łóżko 2,0 × 1,0 i 0,5 wysokości · stół 0,75 · kubek 0,11 · telefon 0,15 · latarnia 3,5–5. Sprawdzisz je poleceniem <code>node g3d/miara.js przyklad-3d 1 5</code>.</p>
+<h3>Zasady, które robią różnicę</h3>
+<ul><li>Jedno mocne, ciepłe światło w zimnej nocy. Zbyt jasna lampa wypala twarz.</li><li>Potwór dostaje jeden znak rozpoznawczy i pojawia się coraz bliżej, a nie od razu w całości.</li><li>Zmiana ujęcia co 2–3 sekundy, szeroki plan na przemian z twarzą.</li><li>Najpierw szkic z <code>RS=.5</code>, dopiero po poprawkach pełna jakość.</li></ul>
+<p class="tip">Silnik 3D korzysta z biblioteki three.js (licencja MIT, plik THREE_LICENSE.txt). Zostaw ten plik w katalogu.</p>"""),
 ]
+CH[-1] = (CH[-1][0], CH[-1][1].replace('{K3D}', ''.join(f'<img src="k3d_{i}.jpg">' for i in range(1, 6))))
 
 def esc(s): return html.escape(s)
 toc = ''.join(f'<li><span>{i+1:02d}</span>{t}</li>' for i, (t, _) in enumerate(CH))
@@ -73,13 +94,14 @@ h1{{font-size:40pt;line-height:1.02;margin:0;letter-spacing:-.02em}}h2{{font-siz
 .toc{{page-break-after:always}}.toc ol{{list-style:none;padding:0}}.toc li{{display:flex;gap:14px;padding:5px 0;border-bottom:1px solid #e6e8ec;font-size:11.5pt}}.toc li span{{color:#e5484d;font-weight:700;width:28px}}
 .ch{{page-break-before:always}}.no{{color:#e5484d;font-weight:700;letter-spacing:.12em;font-size:9pt;text-transform:uppercase}}
 pre,code{{font-family:'DejaVu Sans Mono',monospace;font-size:9pt}}pre{{background:#f4f5f7;border-radius:8px;padding:10px 12px;white-space:pre-wrap}}
+.kad{{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0 0}}.kad img{{width:100%;border-radius:8px;display:block}}
 .tip{{background:#fff4e5;border-left:4px solid #f39c12;padding:8px 12px;border-radius:6px}}
 table{{width:100%;border-collapse:collapse;font-size:8.5pt}}td,th{{border-bottom:1px solid #e6e8ec;padding:5px 6px;text-align:left;vertical-align:top}}th{{background:#f4f5f7}}
 .num{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}}.num div{{background:#f4f5f7;border-radius:8px;padding:10px}}.num b{{display:block;font-size:18pt}}
 </style></head><body>
-<div class="cover"><div><div class="k">Protokół Ocaleni · poradnik</div><h1 style="margin-top:14px">Warsztat Grozy</h1><p style="margin-top:14px">Jak robimy animowane historie grozy na TikToka: od haka w pierwszej sekundzie do gotowego filmu 1080×1920 z lektorem i dźwiękiem grozy.</p></div><div class="strip">{imgs}</div><p style="font-size:10pt">Wersja 1.0 · 2026 · Wszystkie kadry pochodzą z naszych filmów.</p></div>
+<div class="cover"><div><div class="k">Protokół Ocaleni · poradnik</div><h1 style="margin-top:14px">Warsztat Grozy</h1><p style="margin-top:14px">Jak robimy animowane historie grozy na TikToka: od haka w pierwszej sekundzie do gotowego filmu 1080×1920 z lektorem i dźwiękiem grozy.</p></div><div class="strip">{imgs}</div><p style="font-size:10pt">Wersja 2.0 z grafiką 3D · 2026 · Wszystkie kadry pochodzą z naszych filmów.</p></div>
 <div class="toc"><h2>Spis treści</h2><ol>{toc}<li><span>+</span>Rozbiórka odcinka „Baba Jaga” ujęcie po ujęciu</li><li><span>+</span>Prompty do Claude Code</li></ol>
-<h3>Co jest w paczce</h3><ul><li>Ten poradnik (PDF)</li><li>Szablony scenariusza: legenda i dylemat (Markdown)</li><li>5 dźwięków grozy wygenerowanych od zera (WAV)</li><li>Zestaw startowy: nasz silnik animacji, skrypty renderu i dźwięku, przykładowy odcinek „Baba Jaga”</li><li>Prompty do Claude Code</li></ul>
+<h3>Co jest w paczce</h3><ul><li>Ten poradnik (PDF)</li><li>Szablony scenariusza: legenda i dylemat (Markdown)</li><li>5 dźwięków grozy wygenerowanych od zera (WAV)</li><li>Zestaw startowy: nasz silnik animacji, skrypty renderu i dźwięku, przykładowy odcinek „Baba Jaga”</li><li>Zestaw 3D: silnik 3D, postacie, dekoracje, światło i przykład „Strach z pola”</li><li>Prompty do Claude Code</li></ul>
 <p class="tip">Potrzebujesz własnego konta ElevenLabs (lektor) i Claude z Claude Code. Nie są w cenie.</p></div>
 {chap}
 <section class="ch"><div class="no">Dodatek A</div><h2>Rozbiórka odcinka „Baba Jaga”</h2>
@@ -88,9 +110,11 @@ table{{width:100%;border-collapse:collapse;font-size:8.5pt}}td,th{{border-bottom
 <section class="ch"><div class="no">Dodatek B</div><h2>Prompty do Claude Code</h2>
 <p>Tak prosimy Claude Code o kolejne etapy. Wklej, zmieniając nazwy na swoje.</p>
 <pre>1. Napisz scenariusz legendy o [STWÓR] według kręgosłupa z rozdziału 2: 34–38 scen po 2,4–3,6 s, jedna kwestia lektora na scenę, znaczniki emocji ElevenLabs v3, zakończenie ze zwrotem w ostatnich 10 s.</pre>
-<pre>2. W katalogu film/[NAZWA] przygotuj scenes.js i config.py na wzór film/leg7. Najpierw postać [STWÓR] w zbliżeniu (funkcja jak jagaFace) i pokaż mi kadr testowy.</pre>
+<pre>2. W katalogu [NAZWA] przygotuj scenes.js i config.py na wzór katalogu odcinek-przyklad. Najpierw postać [STWÓR] w zbliżeniu (funkcja jak jagaFace) i pokaż mi kadr testowy.</pre>
 <pre>3. Zrób podgląd bez lektora (PREVIEW_NO_VOICE = True), wyrenderuj i pokaż arkusz kadrów co 3 s. Sprawdź ciągłość miejsca, czy napisy nie zasłaniają twarzy i zgodność tekstu z obrazem.</pre>
 <pre>4. Nagraj lektora (PREVIEW_NO_VOICE = False), zbuduj film, nałóż korekcję kolorów w RGB i zrób miniaturkę z twarzą stwora oraz opis z hasztagami.</pre>
+<pre>5. (3D) W katalogu zestaw-3d skopiuj przyklad-3d jako [NAZWA]. Zaprojektuj w scenes.js potwora [STWÓR] z jednym znakiem rozpoznawczym, wzoruj budowę na strach3(). Wymiary w metrach. Pokaż mi potwora z bliska i obok bohatera (RS=.5).</pre>
+<pre>6. (3D) Zbuduj plan [MIEJSCE] i ujęcia według scenariusza: kamera przez jazda(), zmiana co 2–3 s, jedno ciepłe światło. Zrób kadry testowe co 2 s i sam popraw to, co wygląda najgorzej, zanim mi je pokażesz.</pre>
 <p style="margin-top:24px;color:#5b6270;font-size:9pt">Zastrzeżenie: poradnik uczy tworzenia filmów. Nie gwarantuje wyświetleń, obserwujących ani zarobków. Wyniki zależą od Twojej pracy, treści i zasad platform. Nie jesteśmy powiązani z TikTokiem, ElevenLabs ani Anthropic.</p></section>
 </body></html>"""
 open(os.path.join(D, 'poradnik.html'), 'w').write(H)
