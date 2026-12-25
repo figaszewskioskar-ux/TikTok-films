@@ -142,8 +142,9 @@ $('prb').addEventListener('click', () => { try { ['w2cena', 'w2plac'].forEach(k 
 // ---- połączenie z Gmailem: hasło aplikacji sprawdza i zapisuje w sejfie bazy funkcja „mail” ----
 const doGoogle = u => 'https://accounts.google.com/AccountChooser?Email=' + encodeURIComponent(KONTO) + '&continue=' + encodeURIComponent(u);
 $('gm1').href = doGoogle('https://myaccount.google.com/signinoptions/twosv'); $('gm2').href = doGoogle('https://myaccount.google.com/apppasswords');
-const poczta = ok => { $('gma').hidden = ok; $('gmo').hidden = !ok; };
-const stanPoczty = () => zlecenie('/functions/v1/mail', { co: 'stan' }).then(r => poczta(r.polaczony)).catch(() => { });
+// S.gmail: undefined = jeszcze nie wiadomo (karty nie pokazujemy), true = połączony, false = trzeba połączyć. Kartę chowa też widok() przy zmianie zakładki.
+const poczta = ok => { S.gmail = ok; $('gma').hidden = ok || S.widok === 'ruch'; $('gmo').hidden = !ok; };
+const stanPoczty = (proba = 0) => zlecenie('/functions/v1/mail', { co: 'stan' }).then(r => poczta(r.polaczony === true)).catch(() => { if (proba < 2 && ses) setTimeout(() => stanPoczty(proba + 1), 4000); });
 $('gmf').addEventListener('submit', async e => {
   e.preventDefault(); const b = $('gmb'), pole = $('gmh'), h = pole.value.toLowerCase().replace(/[^a-z0-9]/g, ''), mowa = t => { $('gme').textContent = t; $('gme').hidden = !t; };
   if (b.disabled) return; if (!h) return mowa('Wklej hasło z Google.'); if (!/^[a-z]{16}$/.test(h)) return mowa(`To nie jest hasło z kroku 2. Tamto ma 16 liter i żadnych cyfr${/\d/.test(h) ? ', a w tym są cyfry' : `, a to ma ${h.length}`}.`);
@@ -191,7 +192,7 @@ async function nowsza() { try { const v = (await fetch(SB + '/storage/v1/object/
 nowsza(); setInterval(() => { if (!document.hidden) nowsza(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) nowsza(); });
 
 // ---- widoki, zakres, motyw ----
-function widok(v) { S.widok = v; $('tyt').textContent = { start: 'Pulpit', oferty: 'Propozycje cen', ruch: 'Ruch na stronie', maile: 'E-maile' }[v]; Q('[data-w]').forEach(b => b.setAttribute('aria-current', b.dataset.w === v)); Q('[data-v]').forEach(x => x.hidden = !x.dataset.v.split(' ').includes(v)); $('zak').hidden = v === 'maile' || v === 'oferty'; lista(); }
+function widok(v) { S.widok = v; $('tyt').textContent = { start: 'Pulpit', oferty: 'Propozycje cen', ruch: 'Ruch na stronie', maile: 'E-maile' }[v]; Q('[data-w]').forEach(b => b.setAttribute('aria-current', b.dataset.w === v)); Q('[data-v]').forEach(x => x.hidden = !x.dataset.v.split(' ').includes(v) || (x.id === 'gma' && S.gmail !== false)); $('zak').hidden = v === 'maile' || v === 'oferty'; lista(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { location.hash = b.dataset.w; widok(b.dataset.w); scrollTo(0, 0); } });
 const zh = () => { const h = location.hash.slice(1); if (['start', 'oferty', 'ruch', 'maile'].includes(h)) widok(h); }; addEventListener('hashchange', zh);
 const zakres = () => Q('#zak button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === S.dni));

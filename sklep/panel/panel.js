@@ -183,7 +183,7 @@ function wczytaj() {
   stop = typeof u === 'function' ? u : () => (u?.stop || u?.unsubscribe || u?.close)?.call(u);
 }
 // ---- widoki, zakres, motyw ----
-function widok(v) { S.widok = v; $('tyt').textContent = { start: 'Pulpit', oferty: 'Propozycje cen', ruch: 'Ruch na stronie', maile: 'E-maile' }[v]; Q('[data-w]').forEach(b => b.setAttribute('aria-current', b.dataset.w === v)); Q('[data-v]').forEach(x => x.hidden = !x.dataset.v.split(' ').includes(v)); $('zak').hidden = v === 'maile' || v === 'oferty'; lista(); }
+function widok(v) { S.widok = v; $('tyt').textContent = { start: 'Pulpit', oferty: 'Propozycje cen', ruch: 'Ruch na stronie', maile: 'E-maile' }[v]; Q('[data-w]').forEach(b => b.setAttribute('aria-current', b.dataset.w === v)); Q('[data-v]').forEach(x => x.hidden = !x.dataset.v.split(' ').includes(v) || (x.id === 'gma' && S.gmail !== false)); $('zak').hidden = v === 'maile' || v === 'oferty'; lista(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { location.hash = b.dataset.w; widok(b.dataset.w); scrollTo(0, 0); } });
 const zh = () => { const h = location.hash.slice(1); if (['start', 'oferty', 'ruch', 'maile'].includes(h)) widok(h); }; addEventListener('hashchange', zh);
 const zakres = () => Q('#zak button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === S.dni));
