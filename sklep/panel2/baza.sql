@@ -79,3 +79,7 @@ revoke all on function public.po_ja(), public.po_licz(text, text), public.po_ofe
 grant usage on schema public to anon, authenticated;
 grant execute on function public.po_licz(text, text), public.po_oferta(int, text, text) to anon, authenticated;
 grant execute on function public.po_panel(int), public.po_odpowiedz(bigint, boolean), public.po_wyslane(bigint) to authenticated;
+
+-- Druga migracja (w bazie jako „historia_i_zamowienia”): tabele po_historia i po_zamowienia, funkcja po_wgraj_historie,
+-- nowa wersja po_panel (wejścia = licznik + historia, sprzedaż z po_zamowienia, „licz” = wejścia od startu licznika)
+-- oraz funkcja brzegowa „zamowienie”, która przyjmuje opłacone zamówienia ze sklepu. Pełny kod: Supabase → Database → Migrations / Edge Functions.

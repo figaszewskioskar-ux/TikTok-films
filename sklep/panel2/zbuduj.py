@@ -20,11 +20,11 @@ wytnij("$('wyl').onclick", "\n}", "$('wyl').onclick = wyloguj;\nif (ses) wejdz()
 # wykresy: źródła są już nazwane, a sprzedaż zostaje w Shopify
 j = j.replace("TikTok nie zdradza, skąd ktoś przyszedł. Wklej w bio ten link, a panel go rozpozna:", "„Bez źródła” to na przykład adres wpisany ręcznie. W bio TikToka najlepiej wklej ten link:")
 wytnij("  const ZN = [[", "  $('wsk').hidden", "  const z = Object.fromEntries(D.zr.map(r => [r.zr, +r.n]));\n")
-z("['portfel', 'Sprzedaż', zl(suma(t, 'p')), `zamówienia: ${lz(kupno)}`, linia(t.map(x => x.p)), '', 'Zamówienia']", "['moneta', 'Podali cenę', lz(podane), 'osób', kolko(proc(podane)), 'oferty', 'Zobacz ceny']")
-z("[['Kup', kup], ['Płatność', kasa], ['Zakup', kupno]]", "[['Wejścia', o], ['Widzieli cenę', D.kl['widzi-cene'] || 0], ['Kup', kup]]")
-z(", ${x.z} zamówień", ""); z("`${dzien(x.dz)}, zamówienia: ${x.z}`", "dzien(x.dz)")
+z("[['Kup', kup], ['Płatność', kasa], ['Zakup', kupno]]", "[['Widzieli cenę', D.kl['widzi-cene'] || 0], ['Kup', kup], ['Zakup', kupno]]")
+# kliknięcia liczymy od startu panelu, więc procenty też (historia wejść z Shopify nie ma kliknięć)
+z("proc = n => o ? Math.min(100, n / o * 100) : 0", "baza = D.licz, proc = n => baza ? Math.min(100, n / baza * 100) : 0")
 z("D.godz) { const a = PO.findIndex(([x, y]) => +r.hour_of_day >= x && +r.hour_of_day < y), b = +r.day_of_week; if (h[a] && b >= 0 && b < 7) h[a][b] += +r.sessions; }", "D.godz) { const a = PO.findIndex(([x, y]) => r.h >= x && r.h < y); if (h[a]) h[a][r.d] += +r.n; }")
-j = re.sub(r"  \$\('auto'\)\.innerHTML = .*?;\n", "  $('auto').innerHTML = 'Od 20 zł czat zgadza się sam. Zamówienia i wpłaty zobaczysz w <a href=\"https://admin.shopify.com/store/10bmih-m0/orders\" target=\"_blank\" rel=\"noopener\">Shopify</a>.';\n", j, count=1, flags=re.S)
+j = re.sub(r"  \$\('auto'\)\.innerHTML = .*?;\n", "  $('auto').innerHTML = 'Od 20 zł czat zgadza się sam. Zamówienia zobaczysz w <a href=\"https://admin.shopify.com/store/10bmih-m0/orders\" target=\"_blank\" rel=\"noopener\">Shopify</a>.';\n", j, count=1, flags=re.S)
 # przyjęta albo odrzucona bez wysłanego e-maila nadal czeka na Ciebie
 z("ile = s => all.filter(x => x.st === s).length, nowe = ile('nowa')", "czeka = x => x.st === 'nowa' || !x.wyslane, nowe = all.filter(czeka).length")
 z("all.filter(x => !st || x.st === st)", "all.filter(x => !st || (st === 'nowa' ? czeka(x) : x.st === st))")
@@ -33,7 +33,7 @@ for zle in ['mcp', 'claude', 'Claude', 'graphql']: assert zle not in j, (zle, j[
 j = j.replace('const KONF = 0;', f"const SB = '{SB}', KEYA = '{KEY}';")
 # strona
 h = h[h.index('<style>'):h.index('<script src="panel.js">')]
-h = h.replace('raz na wizytę', 'raz na wizytę').replace('Te e-maile wychodzą z Twojej skrzynki Gmail. Cena i link do zapłaty wstawiają się same.', 'Tak brzmią odpowiedzi. Cena i link do zapłaty wstawiają się same.').replace('Wczytuję dane ze sklepu…', 'Wczytuję dane…')
+h = h.replace('raz na wizytę', 'od 25 grudnia').replace('Te e-maile wychodzą z Twojej skrzynki Gmail. Cena i link do zapłaty wstawiają się same.', 'Tak brzmią odpowiedzi. Cena i link do zapłaty wstawiają się same.').replace('Wczytuję dane ze sklepu…', 'Wczytuję dane…')
 h = h.replace('</main></div>', '<section class="k" data-v="start" id="pul" hidden><div class="kh"><i class="wel"><svg data-i="pulpit"></svg></i><h2>Dodaj panel do pulpitu</h2></div><p class="wsk" id="pulo" style="margin:0 0 14px"></p><button class="p" type="button" id="pulb" hidden>Dodaj ikonę</button><button class="p nie" type="button" id="puln">Nie teraz</button></section></main></div>', 1)
 h = h.replace('</style>', '.sta a.p,.pr a.p{text-decoration:none}.kro{display:grid;gap:8px;margin-top:14px}.kro p{margin:0;font-size:14px}body{padding-top:env(safe-area-inset-top)}#auto a{color:inherit}\n</style>', 1)
 # Wygląd i skrypt leżą w magazynie bazy (publiczny katalog „panel”), a na stronie jest tylko mała ramka: strona.liquid

@@ -18,7 +18,7 @@ async function funkcja(n, dane) {
 }
 function uloz(d, n) {
   if (!Array.isArray(d?.dni) || !Array.isArray(d.oferty)) throw new Blad('Baza zwróciła niepełne dane.');
-  const all = d.dni.map(r => ({ dz: r.dz, w: +r.w }));
-  return { cena: window.PO_CENA || 49.5, kl: d.kl, teraz: all.slice(-n), przed: all.slice(0, -n), godz: d.godz, zr: d.zr, oferty: d.oferty.map(x => ({ ...x, data: x.utworzona })) };
+  const all = d.dni.map(r => ({ dz: r.dz, w: +r.w, z: +r.z, p: +r.p }));
+  return { cena: window.PO_CENA || 49.5, kl: d.kl, licz: +d.licz, teraz: all.slice(-n), przed: all.slice(0, -n), godz: d.godz, zr: d.zr, oferty: d.oferty.map(x => ({ ...x, data: x.utworzona })) };
 }
 const suma = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
