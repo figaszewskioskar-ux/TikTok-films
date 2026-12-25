@@ -25,7 +25,7 @@ KROKI = [('Wybierz postać', 'Otwórz Kreator i weź jedną z 30 postaci albo wy
  ('Wklej polecenie', 'Kreator układa plan film po scenach. Kopiujesz polecenie do narzędzia AI razem z paczką.', 't-plan.webp'),
  ('Popraw kadry', 'AI rysuje postacie i sceny, a Ty oglądasz arkusz kadrów i mówisz, co zmienić. Zwykłym językiem.', 'd-kadry.webp'),
  ('Opublikuj i sprawdź', 'Robisz miniaturę, kopiujesz opis i wrzucasz film. Po dobie Kreator podpowie z liczb, co poprawić.', 't-stat.webp')]
-FAQ = [('Czy to aplikacja?', 'To paczka do pobrania (ZIP): poradnik, Kreator otwierany w przeglądarce, silniki 2D i 3D, dźwięki i polecenia. Filmy robisz z pomocą narzędzia AI.'),
+FAQ = [('Czy to aplikacja?', 'To paczka do pobrania (ZIP): poradnik, Kreator otwierany w przeglądarce, silniki 2D i 3D, dźwięki i polecenia. Filmy robisz z pomocą narzędzia AI, które opłacasz osobno u jego dostawcy.'),
  ('Czy zrobię to na telefonie?', 'Tak. Narzędzie AI pracuje w chmurze: wgrywasz paczkę i piszesz, co ma zrobić. Na komputerze też działa.'),
  ('Czy muszę umieć rysować albo programować?', 'Nie. Postacie i sceny powstają w kodzie, który pisze AI. Ty oglądasz kadry i mówisz, co poprawić.'),
  ('Za co jeszcze zapłacę?', 'Za plan w narzędziu AI, które pisze sceny, i ewentualnie za program do głosu lektora. Możesz też nagrać głos telefonem. Pełną listę wyślemy Ci przed zakupem, wystarczy napisać.'),
