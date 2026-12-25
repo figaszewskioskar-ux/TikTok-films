@@ -3,17 +3,17 @@ import os, re, json, html
 D = os.path.dirname(os.path.abspath(__file__)); rd = lambda f: open(os.path.join(D, f), encoding='utf-8').read()
 IMG = lambda n: "{{ 'w2-" + n + "' | file_url }}"
 def im(n, alt, w, h, extra='loading="lazy"'): return f'<img src="{IMG(n)}" alt="{html.escape(alt)}" width="{w}" height="{h}" {extra}>'
-ORB = [('k-jola.webp', 'Kot większy od domu'), ('k-kuchi_mur.webp', 'Deszczowe Tokio'), ('k-tokio.webp', 'Lot nad Japonią'), ('k-treb.webp', 'Trębacz z wieży'), ('k-kosciol.webp', 'Kraków nocą'), ('k-kuba_krzyk.webp', 'Kuba w hotelu'), ('k-kuchi_parasol.webp', 'Kobieta z parasolem'), ('k-ulica.webp', 'Ulica w deszczu'), ('k-kot_oko.webp', 'Oko w ciemności'), ('k-miasto.webp', 'Samolot nad górami')]
+ORB = [('r-jola.webp', 'Jólakötturinn', ''), ('r-momo.webp', 'Momo', '293,8 tys.'), ('f-ktotam.webp', 'Nie pytaj „kto tam?”', '1,2 mln'), ('r-klaun.webp', 'Klaun z Koszalina', '142,4 tys.'), ('r-trebacz.webp', 'Trębacz', ''), ('f-policja.webp', 'Nie otwieraj „policji”', '249,1 tys.'), ('r-kuchisake.webp', 'Kuchisake-onna', ''), ('r-bebok.webp', 'Bebok', '133,1 tys.')]
 # nazwa, skąd, znak, zakaz, poziom 1-5, wynik, obraz
 RAMY = [('Jólakötturinn', 'Islandia', 'pomruk, od którego drżą szyby', 'Nie zostań w Wigilię bez nowej rzeczy', 5, 'nowość 3D', 'jola'),
- ('Momo', 'legenda z internetu', 'wiadomość o 3:03', 'Nie odpisuj na nieznany numer', 5, '282,9 tys. wyświetleń', 'momo'),
+ ('Momo', 'legenda z internetu', 'wiadomość o 3:03', 'Nie odpisuj na nieznany numer', 5, '293,8 tys. wyświetleń', 'momo'),
  ('Kuchisake-onna', 'Japonia', 'pytanie „Czy jestem ładna?”', 'Nie mów „tak” ani „nie”', 5, 'nowość 3D', 'kuchisake'),
- ('Klaun z Koszalina', 'Polska', 'czerwony balonik z Twoim imieniem', 'Nie bierz od niego balonika', 4, '137 tys. wyświetleń', 'klaun'),
+ ('Klaun z Koszalina', 'Polska', 'czerwony balonik z Twoim imieniem', 'Nie bierz od niego balonika', 4, '142,4 tys. wyświetleń', 'klaun'),
  ('Trębacz', 'Kraków', 'hejnał urwany w pół nuty', 'Nie dogrywaj ostatniej nuty', 5, 'nowość 3D', 'trebacz'),
- ('Bebok', 'Śląsk', 'szuranie w piwnicy', 'Wracaj przed zmrokiem', 3, '128,3 tys. wyświetleń', 'bebok'),
- ('Baba Jaga', 'Słowianie', 'żelazne zęby', 'Nie jedz niczego w jej chatce', 4, 'pełna rozbiórka w paczce', 'babajaga'),
- ('El Silbón', 'Wenezuela', 'gwizd: im cichszy, tym bliżej', 'Nie odgwizduj', 5, 'postać w Kreatorze', 'elsilbon'),
- ('Południca', 'Polska', 'świerszcze milkną w południe', 'Nie wchodź w zboże w południe', 3, 'postać w Kreatorze', 'poludnica'),
+ ('Bebok', 'Śląsk', 'szuranie w piwnicy', 'Wracaj przed zmrokiem', 3, '133,1 tys. wyświetleń', 'bebok'),
+ ('Baba Jaga', 'Słowianie', 'żelazne zęby', 'Nie jedz niczego w jej chatce', 4, '45,2 tys. wyświetleń', 'babajaga'),
+ ('El Silbón', 'Wenezuela', 'gwizd: im cichszy, tym bliżej', 'Nie odgwizduj', 5, '43,9 tys. wyświetleń', 'elsilbon'),
+ ('Południca', 'Polska', 'świerszcze milkną w południe', 'Nie wchodź w zboże w południe', 3, '31 tys. wyświetleń', 'poludnica'),
  ('La Llorona', 'Meksyk', 'płacz cichnie, gdy jest blisko', 'Nie odpowiadaj na płacz znad rzeki', 4, 'postać w Kreatorze', 'llorona')]
 DRUK = [('d-poradnik.webp', 'Poradnik', '22 strony', '15 rozdziałów: hak, scenariusz, postacie, światło, dźwięk, publikacja i zarabianie. Do tego rozbiórka całego odcinka „Baba Jaga”, ujęcie po ujęciu.'),
  ('t-plan.webp', 'Kreator Grozy', 'nowość', 'Wybierasz postać, a on układa film: 14 scen z czasem, szkic lektora, polecenie dla AI i opis na TikToka. Otwiera się w przeglądarce i działa bez internetu.'),
@@ -39,7 +39,7 @@ def ram(i, r):
     return f'''<li class="ram" data-n="{n}" data-o="{sk} · {wy}"><div class="wis"><span class="drut"></span><button class="obr" type="button" aria-expanded="false" aria-label="{n}, {sk}. Odwróć obraz"><span class="lam"></span><span class="prz">{im(f"r-{f}.webp", f"{n}: postać z naszych animowanych legend grozy", 640, 800)}</span><span class="tyl"><b>{n}</b><small>Skąd</small><span>{sk}</span><small>Znak</small><span>{zn}</span><small>Zakaz</small><span class="za">{za}</span><small>Poziom zagrożenia</small><span class="poz">{kr}</span></span></button><span class="met">{wy}</span></div></li>'''
 nic = lambda l, o: f'<div class="nic" aria-hidden="false"><span class="lin"></span><p><b data-licz>{l}</b><span>{o}</span></p><span class="lin"></span></div>'
 V = {
- 'ORB': ''.join(f'<div class="kar" aria-hidden="true">{im(f, "", 420, 560, "" if i < 6 else chr(108)+"oading=lazy")}<span>{a}</span></div>' for i, (f, a) in enumerate(ORB)),
+ 'ORB': ''.join(f'<div class="kar" aria-hidden="true">{im(f, "", 420, 560, "" if i < 6 else chr(108)+"oading=lazy")}<span>{"<b>▶ " + w + "</b>" if w else ""}{a}</span></div>' for i, (f, a, w) in enumerate(ORB)),
  'RAMY': ''.join(ram(i, r) for i, r in enumerate(RAMY)), 'KROPKI': ''.join('<i></i>' for _ in RAMY),
  'DRUK': ''.join(f'<button class="dr" type="button" data-i="{i}" aria-pressed="false">{im(f, t, 420, 560)}<b>{t}</b><small>{m}</small></button>' for i, (f, t, m, _) in enumerate(DRUK)),
  'OPISY': json.dumps([[t, o] for _, t, _, o in DRUK], ensure_ascii=False),
@@ -48,12 +48,15 @@ V = {
  'FAQ': ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ),
  'FAQLD': json.dumps({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in FAQ]}, ensure_ascii=False),
  'PORT': ''.join(f'<span style="--i:{i}">{im(f"r-{f}.webp", "", 640, 800)}</span>' for i, f in enumerate(['jola', 'klaun', 'babajaga', 'trebacz', 'momo', 'poludnica'])),
- 'N1': nic('196,8 tys.', 'polubień zebrały te historie'), 'N2': nic('282,9 tys.', 'wyświetleń ma sam odcinek o Momo'), 'N3': nic('48,8 tys.', 'razy ktoś wysłał nasz film znajomemu'), 'N5': nic('10,9 tys.', 'osób już nas obserwuje'),
+ 'N2': nic('4,7 mln', 'razy ktoś włączył te historie'), 'N3': nic('48,8 tys.', 'razy ktoś wysłał nasz film znajomemu'), 'N5': nic('11 tys.', 'osób czeka na kolejne filmy'),
  'CSS': rd('styl.css'), 'JS': rd('skrypt.js')}
 s = rd('szablon.html')
 for k in ['CSS', 'JS'] + [k for k in V if k not in ('CSS', 'JS')]: s = s.replace('@@' + k + '@@', V[k])
 s = re.sub(r"@img\(([^)]+)\)", lambda m: IMG(m.group(1)), s); assert '@@' not in s, re.findall('@@\\w+', s)
-open(os.path.join(D, 'warsztat-v2.liquid'), 'w', encoding='utf-8').write(s)
+z = s.replace('<style>' + V['CSS'] + '</style>', "<link rel=\"stylesheet\" href=\"{{ 'w2-styl.css' | asset_url }}\">").replace('<script>' + V['JS'].replace('@@OPISY@@', V['OPISY']) + '</script>', "<script src=\"{{ 'w2-skrypt.js' | asset_url }}\" defer></script>")
+z = re.sub(r"\{\{ '(w2-[^']+)' \| file_url \}\}", r"{{'\1'|file_url}}", z); assert '#w2 .w{' not in z
+open(os.path.join(D, 'warsztat-v2.liquid'), 'w', encoding='utf-8').write(z)
+open(os.path.join(D, 'w2-styl.css'), 'w').write(re.sub(r'\s*\n\s*', '', re.sub(r'/\*.*?\*/', '', V['CSS'], flags=re.S))); open(os.path.join(D, 'w2-skrypt.js'), 'w', encoding='utf-8').write(V['JS'].replace('@@OPISY@@', V['OPISY']))
 # podgląd lokalny
 p = re.sub(r'\{%- comment -%\}.*?\{%- endcomment -%\}', '', s[:s.index('{% schema %}')], flags=re.S); p = re.sub(r"\{\{ '(?:w2-)([^']+)' \| file_url \}\}", r'img/\1', p); p = re.sub(r"\{\{ '([^']+)' \| file_url \}\}", r'../grafiki/warsztat3d/\1', p); p = re.sub(r"\{\{ 'po-awatar-oczy.png' \| asset_url \}\}", '../../film/reklama3d/img/avatar.png', p)
 p = re.sub(r'\{%-? for b in section.blocks.*?endfor -?%\}', '', p, flags=re.S); p = re.sub(r'\{%-? form .*?-?%\}', '<form id="w2Oferta" method="post">', p); p = re.sub(r'\{%-? endform -?%\}', '</form>', p)
