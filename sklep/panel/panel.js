@@ -8,7 +8,8 @@ const IK = { pulpit: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14
 const ik = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IK[n]}</svg>`;
 document.querySelectorAll('[data-i]').forEach(e => { e.setAttribute('viewBox', '0 0 24 24'); e.classList.add('i'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = IK[e.dataset.i]; });
 const WARIANT = 'gid://shopify/ProductVariant/68293664309639', SKLEP = 'Shopify';
-const S = { dni: +(pam('dni') || 30), widok: 'start', st: 'nowa', q: '', dane: null, czeka: null, trwa: false };
+const S = { dni: +(pam('dni') || 30), widok: 'start', st: 'nowa', q: '', dane: null, odp: {}, kol: new Map(), sle: new Set() };
+const klucz = x => x.id + ':' + x.cena, SZK = JSON.parse(pam('szkice') || '{}');
 let mcp = null, stop = null;
 
 // ---- dane ----
@@ -27,22 +28,25 @@ function zapytanie(n) {
   draftOrders(first:100,query:"tag:oferta",sortKey:UPDATED_AT,reverse:true){nodes{id status email tags invoiceSentAt invoiceUrl totalPriceSet{shopMoney{amount}}}}
   cena:productVariant(id:"${WARIANT}"){price}}`;
 }
-const pay = r => { let p = r?.payload ?? r; if (typeof p === 'string') p = JSON.parse(p); if (p?.error) throw new Error(p.error_description || p.error); return p?.data ?? p; };
+const pay = r => { let p = r?.payload ?? r; if (typeof p === 'string') p = JSON.parse(p); if (r?.isError || p?.error) throw new Error(p?.error_description || p?.error || 'brak odpowiedzi'); if (p?.errors?.length) throw new Error(p.errors.map(e => e.message).join(' ')); const d = p?.data ?? p; if (!d || typeof d !== 'object') throw new Error('pusta odpowiedź'); return d; };
 const wiersze = x => x?.tableData?.rows ?? [];
 function uloz(d, n) {
+  if (!d.customers || !d.dni) throw new Error('niepełne dane');
+  const zle = ['dni', 'spr', 'godz', 'zr', 'kl'].filter(q => !d[q] || d[q].parseErrors?.length || !d[q].tableData);
   const dni = wiersze(d.dni), spr = Object.fromEntries(wiersze(d.spr).map(r => [r.day, r]));
   const all = dni.map(r => ({ dz: r.day, w: +r.sessions || 0, o: +r.online_store_visitors || 0, k: +r.sessions_that_reached_checkout || 0, z: +(spr[r.day]?.orders) || 0, p: +(spr[r.day]?.total_sales) || 0 }));
   const teraz = all.slice(-n), przed = all.slice(0, -n), sz = {};
   for (const x of d.draftOrders?.nodes ?? []) { const e = (x.email || '').toLowerCase(); (sz[e] ??= []).push(x); }
   const oferty = (d.customers?.nodes ?? []).map(c => {
     const mail = c.defaultEmailAddress?.emailAddress || '', t = c.tags || [], m = /^Oferta (\d+)/.exec(c.firstName || '');
-    const cena = m ? +m[1] : Math.max(0, ...t.map(x => +(/^oferta-(\d+)$/.exec(x)?.[1] || 0)));
-    const dr = (sz[mail.toLowerCase()] || [])[0], kupil = dr?.status === 'COMPLETED';
-    return { id: c.id, mail, cena, czemu: c.lastName || '', data: c.createdAt, szkic: dr, st: kupil || t.includes('oferta-przyjeta') ? 'ok' : t.includes('oferta-odrzucona') ? 'zl' : dr?.invoiceSentAt ? ((dr.tags || []).includes('odmowa') ? 'zl' : 'ok') : 'nowa', kupil };
+    const dr = (sz[mail.toLowerCase()] || []).filter(d => d.invoiceSentAt || d.status === 'COMPLETED').sort((a, b) => (b.invoiceSentAt || '').localeCompare(a.invoiceSentAt || ''));
+    const stan = n => { const d = dr.find(d => d.tags?.includes('cena-' + n)); if (d) return d.tags.includes('odmowa') ? 'zl' : 'ok'; return t.includes(`odp-${n}-tak`) ? 'ok' : t.includes(`odp-${n}-nie`) ? 'zl' : 'nowa'; };
+    const ceny = [...new Set([m ? +m[1] : 0, ...t.map(x => +(/^oferta-(\d+)$/.exec(x)?.[1] || 0))])].filter(Boolean), cena = ceny.find(n => stan(n) === 'nowa') || ceny[0] || 0, kupil = dr.some(d => d.status === 'COMPLETED');
+    const x = { id: c.id, mail, cena, czemu: c.lastName || '', data: c.createdAt, kupil }; x.st = kupil ? 'ok' : S.odp[klucz(x)] || stan(cena); return x;
   });
   const kl = {}; for (const r of wiersze(d.kl)) kl[String(r.search_query).slice(3)] = +r.searches || 0;
   const auto = (d.kody?.nodes ?? []).map(x => ({ c: parseInt((x.discount?.title || '').slice(5)) || 0, n: x.discount?.asyncUsageCount || 0 })).filter(x => x.n && /^\d/.test(String(x.c)));
-  return { cena: +d.cena?.price || 49.5, kl, auto, teraz, przed, godz: wiersze(d.godz), zr: wiersze(d.zr), oferty };
+  return { zle: zle.length, cena: +d.cena?.price || 49.5, kl, auto, teraz, przed, godz: wiersze(d.godz), zr: wiersze(d.zr), oferty };
 }
 const suma = (a, k) => a.reduce((s, x) => s + x[k], 0);
 
@@ -58,17 +62,18 @@ function rysuj() {
   const o = suma(t, 'w'), kupno = suma(t, 'z'), kasa = suma(t, 'k'), kup = D.kl.kup || 0, czat = D.kl.czat || 0, proc = n => o ? Math.min(100, n / o * 100) : 0;
   const ceny = Object.entries(D.kl).filter(([a]) => /^cena-\d+$/.test(a)), podane = ceny.reduce((s, c) => s + c[1], 0), licz = Object.keys(D.kl).length;
   $('dzis').textContent = lz(t[t.length - 1]?.w || 0) + ' dziś';
-  $('kpi').innerHTML = [['ludzie', 'Wejścia', lz(o), delta(o, suma(p, 'w')) || 'na stronę', slupki(t.map(x => x.w)), 'ruch', 'Zobacz ruch'], ['koszyk', 'Kliknęli Kup', lz(kup), 'z wejść', kolko(proc(kup)), 'ruch', 'Co klikają'], ['czat', 'Otworzyli czat', lz(czat), 'z wejść', kolko(proc(czat)), 'oferty', 'Propozycje cen'], ['portfel', 'Sprzedaż', zl(suma(t, 'p')), `zamówienia: ${lz(kupno)}`, linia(t.map(x => x.p)), '', 'Zamówienia']].map(([i, a, b, c, d, w, l]) => `<article class="t"><h2>${ik(i)}${a}</h2><div class="sr"><div><b>${b}</b><p>${c}</p></div>${d}</div>${w ? `<button type="button" data-w="${w}">${l}${ik('dalej')}</button>` : `<a href="https://admin.shopify.com/store/10bmih-m0/orders" target="_blank" rel="noopener">${l}${ik('dalej')}</a>`}</article>`).join('');
+  $('kpi').innerHTML = [['ludzie', 'Wejścia', lz(o), delta(o, suma(p, 'w')) || 'na stronę', slupki(t.map(x => x.w)), 'ruch', 'Zobacz ruch'], ['koszyk', 'Kliknęli Kup', lz(kup), 'osób', kolko(proc(kup)), 'ruch', 'Co klikają'], ['czat', 'Otworzyli czat', lz(czat), 'osób', kolko(proc(czat)), 'oferty', 'Propozycje cen'], ['portfel', 'Sprzedaż', zl(suma(t, 'p')), `zamówienia: ${lz(kupno)}`, linia(t.map(x => x.p)), '', 'Zamówienia']].map(([i, a, b, c, d, w, l]) => `<article class="t"><h2>${ik(i)}${a}</h2><div class="sr"><div><b>${b}</b><p>${c}</p></div>${d}</div>${w ? `<button type="button" data-w="${w}">${l}${ik('dalej')}</button>` : `<a href="https://admin.shopify.com/store/10bmih-m0/orders" target="_blank" rel="noopener">${l}${ik('dalej')}</a>`}</article>`).join('');
   // zegar: ile osób idzie do głównego celu
   const cp = proc(kup), kat = x => Math.PI * (1 - x / 100), pt = (x, r) => [120 + r * Math.cos(kat(x)), 125 - r * Math.sin(kat(x))], [kx, ky] = pt(cp, 90); $('cel').setAttribute('aria-label', `${lz(cp)}% wejść kończy się kliknięciem Kup`);
   $('cel').innerHTML = Array.from({ length: 31 }, (_, i) => { const x = i / 30 * 100, [a, b] = pt(x, 104), [c, d] = pt(x, i % 5 ? 109 : 113); return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="${x <= cp ? .9 : .2}"/>`; }).join('') + `<path d="M30 125A90 90 0 0 1 210 125" fill="none" stroke="var(--well)" stroke-width="16" stroke-linecap="round"/><path d="M30 125A90 90 0 0 1 210 125" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${cp} 200"${cp ? '' : ' opacity="0"'}/><circle cx="${kx}" cy="${ky}" r="10" fill="var(--oc)" stroke="#fff" stroke-width="3"/><circle cx="${kx}" cy="${ky}" r="4" fill="#fff"/>`;
   $('celp').textContent = lz(cp) + '%'; $('celn').textContent = !licz ? 'Czekamy na pierwsze kliknięcia' : cp >= 10 ? 'Dobry wynik' : cp >= 4 ? 'Jest nieźle, można więcej' : 'Mało osób klika Kup';
   $('celo').textContent = !licz ? 'Liczniki ruszają razem z nową stroną.' : `Na 100 wchodzących ${lz(cp)} klika „Kup”, a ${lz(proc(czat))} otwiera czat z ceną.`;
-  $('cele').innerHTML = [['Kup', kup], ['Kasa', kasa], ['Zakup', kupno]].map(([a, v]) => `<div><b>${lz(v)}</b>${a}</div>`).join('');
+  $('cele').innerHTML = [['Kup', kup], ['Płatność', kasa], ['Zakup', kupno]].map(([a, v]) => `<div><b>${lz(v)}</b>${a}</div>`).join('');
   $('kli').innerHTML = [['oko', 'Doszli do ceny', D.kl['widzi-cene']], ['koszyk', 'Kliknęli Kup', kup], ['czat', 'Otworzyli czat z ceną', czat], ['moneta', 'Podali swoją cenę', podane], ['film', 'Obejrzeli film', D.kl.film], ['teczka', 'Otworzyli teczkę', D.kl.teczka], ['obraz', 'Odwrócili obraz w galerii', D.kl.galeria]].map(([i, n, v = 0]) => `<li><i class="wel">${ik(i)}</i>${n}<b>${lz(v)}<small>${lz(proc(v))}%</small></b><span class="pa"><u style="--v:${proc(v)}%"${v ? '' : ' hidden'}></u></span></li>`).join('');
   const m = Math.max(1, ...t.map(x => x.w)), im = t.findIndex(x => x.w === m);
   $('slo').textContent = im >= 0 ? `najwięcej: ${lz(m)}, ${dzien(t[im].dz)}` : '';
   $('sl').innerHTML = t.map((x, i) => `<button type="button" class="${i === im ? 'mx' : ''}" data-i="${i}" aria-label="${esc(dzien(x.dz))}: ${x.w} wejść, ${x.z} zamówień"><i style="height:${(x.w / m * 82).toFixed(1)}%"></i></button>`).join('');
+  if (!o) $('sl').innerHTML = '<p class="brak">Brak wejść w tym okresie.</p>';
   $('slos').innerHTML = [0, Math.floor(t.length / 2), t.length - 1].filter(i => t[i]).map(i => `<span>${esc(dzien(t[i].dz))}</span>`).join('');
   // pory dnia; dni: 0 = poniedziałek
   const PO = [[0, 6], [6, 9], [9, 12], [12, 15], [15, 18], [18, 21], [21, 24]], DN = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'], h = PO.map(() => Array(7).fill(0)); for (const r of D.godz) { const a = PO.findIndex(([x, y]) => +r.hour_of_day >= x && +r.hour_of_day < y), b = +r.day_of_week; if (h[a] && b >= 0 && b < 7) h[a][b] += +r.sessions; }
@@ -83,6 +88,7 @@ function rysuj() {
   const zs = L.reduce((s, x) => s + x[1], 0) || 1, C = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--red)'], O = 2 * Math.PI * 46; let obr = 0;
   $('dn').innerHTML = L.map(([, v], i) => { const d = v / zs * O, s = `<circle cx="60" cy="60" r="46" fill="none" stroke="${C[i]}" stroke-width="18" stroke-dasharray="${Math.max(1, d - 2)} ${O}" stroke-dashoffset="${-obr}" transform="rotate(-90 60 60)"/>`; obr += d; return s; }).join('') + `<text x="60" y="64" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)">${lz(zs === 1 && !L.length ? 0 : zs)}</text><text x="60" y="78" text-anchor="middle" font-size="10" fill="var(--mut)">wejść</text>`;
   $('dl').innerHTML = L.map(([n, v], i) => `<li><i style="background:${C[i]}"></i>${esc(n)}<b>${lz(v / zs * 100)}%</b></li>`).join('');
+  if (!L.length) $('dl').innerHTML = '<li class="brak">Brak wejść w tym okresie.</li>';
   lista();
 }
 const kiedy = d => { const m = (Date.now() - new Date(d)) / 6e4; return m < 60 ? `${Math.max(1, Math.round(m))} min temu` : m < 1440 ? `${Math.round(m / 60)} godz. temu` : new Date(d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }); };
@@ -91,11 +97,11 @@ function lista() {
   $('lnowe').hidden = !nowe; $('lnowe').textContent = nowe; $('osum').textContent = nowe ? `${nowe} do odpowiedzi` : 'wszystko odpisane'; $('fil').hidden = S.widok === 'start'; $('kof').hidden = S.widok === 'start' ? !nowe : S.widok !== 'oferty';
   Q('#ot button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.st));
   const L = all.filter(x => !st || x.st === st);
-  $('ol').innerHTML = L.length ? L.map(x => `<article class="pr"><header><span class="aw" aria-hidden="true">${esc(x.mail[0] || '?').toUpperCase()}</span><p>${esc(x.mail || 'brak adresu')}<small>${esc(kiedy(x.data))}</small></p><b>${zl(x.cena)}</b></header>${x.czemu ? `<q>${esc(x.czemu)}</q>` : ''}${S.czeka === x || S.trwa === x ? `<div class="sta"><span>${ik('mail')}Wysyłam odpowiedź…</span></div>` : x.st === 'nowa' ? `<div class="dwa"><button class="p" type="button" data-tak="${esc(x.id)}">${ik('tak')}Akceptuję</button><button class="p nie" type="button" data-nie="${esc(x.id)}">${ik('nie')}Nie akceptuję</button></div>` : `<div class="sta"><span class="${x.st}">${ik(x.st === 'ok' ? 'tak' : 'nie')}${x.kupil ? 'Kupione' : x.st === 'ok' ? 'Zaakceptowana, e-mail wysłany' : 'Odmowa, e-mail wysłany'}</span>${x.st === 'zl' ? `<button type="button" data-tak="${esc(x.id)}">Jednak akceptuję</button>` : ''}</div>`}</article>`).join('') : `<div class="pus" style="grid-column:1/-1"><i class="wel">${ik('czat')}</i><b>${all.length ? 'Nic tu nie ma' : 'Jeszcze bez propozycji'}</b>${all.length ? 'Zmień zakładkę powyżej.' : 'Gdy ktoś zaproponuje mniej niż 20 zł, zobaczysz to tutaj.'}</div>`;
+  $('ol').innerHTML = L.length ? L.map(x => `<article class="pr"><header><span class="aw" aria-hidden="true">${esc(x.mail[0] || '?').toUpperCase()}</span><p>${esc(x.mail || 'brak adresu')}<small>${esc(kiedy(x.data))}</small></p><b>${zl(x.cena)}</b></header>${x.czemu ? `<q>${esc(x.czemu)}</q>` : ''}${S.sle.has(klucz(x)) ? `<div class="sta"><span>${ik('mail')}Wysyłam…</span></div>` : S.kol.has(klucz(x)) ? `<div class="sta"><span>${ik('zegar')}${S.kol.get(klucz(x)).tak ? 'Zgoda' : 'Odmowa'} zaraz wyjdzie</span><button type="button" data-cof="${esc(klucz(x))}">Cofnij</button></div>` : x.st === 'nowa' ? `<div class="dwa"><button class="p" type="button" data-tak="${esc(x.id)}">${ik('tak')}Akceptuję</button><button class="p nie" type="button" data-nie="${esc(x.id)}">${ik('nie')}Nie akceptuję</button></div>` : `<div class="sta"><span class="${x.st}">${ik(x.st === 'ok' ? 'tak' : 'nie')}${x.kupil ? 'Kupione' : x.st === 'ok' ? 'Zaakceptowana, e-mail wysłany' : 'Odmowa, e-mail wysłany'}</span>${x.st === 'zl' ? `<button type="button" data-tak="${esc(x.id)}">Jednak akceptuję</button>` : ''}</div>`}</article>`).join('') : `<div class="pus" style="grid-column:1/-1"><i class="wel">${ik('czat')}</i><b>${all.length ? 'Nic tu nie ma' : 'Jeszcze bez propozycji'}</b>${all.length ? 'Zmień zakładkę powyżej.' : 'Gdy ktoś wyśle cenę do sprawdzenia, zobaczysz ją tutaj.'}</div>`;
   const pc = []; for (const [a, v] of Object.entries(D.kl)) { const m = /^cena-(\d+)$/.exec(a); if (m) for (let i = 0; i < v; i++) pc.push(+m[1]); } const c = (pc.length ? pc : all.map(x => x.cena)).filter(Boolean).sort((a, b) => a - b), K = [[5, 9], [10, 19], [20, 29], [30, 39], [40, 49]], n = K.map(([a, b]) => c.filter(x => x >= a && x <= b).length), mx = Math.max(1, ...n);
   $('med').textContent = c.length ? `połowa daje co najmniej ${zl(c[Math.floor(c.length / 2)])}` : '';
   $('ile').innerHTML = K.map(([a, b], i) => `<div><b>${n[i]}</b><i style="--v:${n[i] / mx * 100}%"></i>${a}–${b} zł</div>`).join('');
-  $('auto').innerHTML = `Kupione od ręki przez czat (20–49 zł): <b>${lz(D.auto.reduce((s, x) => s + x.n, 0))}</b>`;
+  $('auto').innerHTML = `Kupione od ręki przez czat, od początku: <b>${lz(D.auto.reduce((s, x) => s + x.n, 0))}</b>`;
 }
 // ---- podpowiedzi na wykresach ----
 function dymek(e, tekst, kont) { Q('.dy').forEach(x => x.remove()); if (!tekst) return; const r = e.getBoundingClientRect(), k = kont.getBoundingClientRect(), d = document.createElement('div'); d.className = 'dy'; const b = document.createElement('b'); b.textContent = tekst[0]; d.append(b, tekst[1]); kont.style.position = 'relative'; kont.append(d); const s = d.offsetWidth / 2, i = e.querySelector('i')?.getBoundingClientRect() || r; d.style.left = Math.min(k.width - s, Math.max(s, r.left - k.left + r.width / 2)) + 'px'; d.style.top = i.top - k.top - 8 + 'px'; }
@@ -104,49 +110,72 @@ for (const i of ['sl', 'he']) $(i).addEventListener('pointerleave', () => dymek(
 
 // ---- odpowiedź na propozycję: jedno kliknięcie, 5 s na cofnięcie ----
 const SKLEPU = 'https://protokolocaleni.online/';
-const tresc = (tak, c, cs) => tak ? { temat: `Zgoda! Warsztat Grozy za ${zl(c)}`, tyt: 'Umowa stoi!', cena: zl(c), pod: 'Twoja cena za Warsztat Grozy', a: ['Przeczytaliśmy Twoją propozycję i zgadzamy się. Kliknij przycisk, zapłać i od razu pobierz paczkę.', 'Link działa tylko dla Ciebie.'], g: `Kupuję za ${zl(c)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] } : { temat: 'Twoja propozycja za Warsztat Grozy', tyt: 'Tym razem nie', cena: zl(cs), pod: 'cena Warsztatu Grozy w sklepie', a: [`Dziękujemy za propozycję ${zl(c)}. Nie możemy sprzedać Warsztatu Grozy w tej cenie.`, 'Jeśli nadal chcesz robić własne horrory, paczka czeka w sklepie: poradnik, Kreator, silniki 2D i 3D, dźwięki i polecenia dla AI.'], g: `Kupuję za ${zl(cs)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] };
+const tresc = (tak, c, cs) => tak ? { temat: `Zgoda! Warsztat Grozy za ${zl(c)}`, tyt: 'Umowa stoi!', cena: zl(c), pod: 'Twoja cena za Warsztat Grozy', a: ['Przeczytaliśmy Twoją propozycję i zgadzamy się. Kliknij przycisk, zapłać i od razu pobierz paczkę.', 'Ten link przygotowaliśmy dla Ciebie.'], g: `Kupuję za ${zl(c)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] } : { temat: 'Twoja propozycja za Warsztat Grozy', tyt: 'Tym razem nie', cena: zl(cs), pod: 'cena Warsztatu Grozy w sklepie', a: [`Dziękujemy za propozycję ${zl(c)}. Nie możemy sprzedać Warsztatu Grozy w tej cenie.`, 'Jeśli nadal chcesz robić własne horrory, paczka czeka w sklepie: poradnik, Kreator, silniki 2D i 3D, dźwięki i polecenia dla AI.'], g: `Kupuję za ${zl(cs)}`, m: ['Płacąc, prosisz o natychmiastowe udostępnienie treści cyfrowej i przyjmujesz do wiadomości, że po jej udostępnieniu tracisz prawo odstąpienia od umowy.', 'Do pracy potrzebujesz telefonu lub komputera i płatnego planu narzędzia AI (osobno).'] };
 const tekst = T => `${T.tyt}\n\n${T.a.join('\n\n')}\n\n${T.m.join('\n\n')}\n\nProtokół Ocaleni`;
 const OCZY = '<table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr>' + '<td style="padding:0 4px"><div style="width:34px;height:34px;border-radius:50%;background:#fff;text-align:center"><div style="display:inline-block;width:12px;height:12px;margin-top:7px;border-radius:50%;background:#000;border:4px solid #d3202a"></div></div></td>'.repeat(2) + '</tr></table>';
 const listHtml = (T, url) => `<!doctype html><html lang="pl"><body style="margin:0;background:#efefed;font-family:Helvetica,Arial,sans-serif;color:#17161c"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#efefed"><tr><td align="center" style="padding:20px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:22px;overflow:hidden"><tr><td align="center" style="background:#0c0b12;padding:26px 20px 22px">${OCZY}<div style="color:#fff;font-size:15px;font-weight:bold;padding-top:12px">Protokół Ocaleni</div></td></tr><tr><td align="center" style="padding:30px 24px 6px"><div style="font-size:32px;font-weight:900;line-height:1.1">${esc(T.tyt)}</div></td></tr><tr><td style="padding:16px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffc53d;border-radius:18px"><tr><td align="center" style="padding:18px"><div style="font-size:50px;font-weight:900;line-height:1">${esc(T.cena)}</div><div style="font-size:15px;font-weight:bold;padding-top:7px">${esc(T.pod)}</div></td></tr></table></td></tr><tr><td style="padding:20px 24px 0;font-size:16px;line-height:1.55">${T.a.map(x => `<p style="margin:0 0 12px">${esc(x)}</p>`).join('')}</td></tr><tr><td align="center" style="padding:10px 24px 24px"><a href="${esc(url)}" style="display:block;background:#c01722;color:#fff;text-decoration:none;font-size:18px;font-weight:bold;padding:17px 20px;border-radius:99px">${esc(T.g)}</a></td></tr><tr><td style="border-top:1px solid #e6e5e0;padding:18px 24px 24px;font-size:13px;line-height:1.5;color:#5d5b57">${T.m.map(x => `<p style="margin:0 0 8px">${esc(x)}</p>`).join('')}<p style="margin:0">Masz pytanie? Odpowiedz na tego e-maila.</p></td></tr></table></td></tr></table></body></html>`;
 async function zapisz(query, variables, pole) { const r = pay(await mcp.callTool(SKLEP, 'graphql_mutation', { query, variables })); const w = r?.[pole]; if (!w) throw new Error('Sklep nie potwierdził zapisu.'); if (w.userErrors?.length) throw new Error(w.userErrors.map(u => u.message).join(' ')); return w; }
 const taguj = (id, tags) => zapisz('mutation($id:ID!,$tags:[String!]!){tagsAdd(id:$id,tags:$tags){userErrors{message}}}', { id, tags }, 'tagsAdd');
 const odtaguj = (id, tags) => zapisz('mutation($id:ID!,$tags:[String!]!){tagsRemove(id:$id,tags:$tags){userErrors{message}}}', { id, tags }, 'tagsRemove');
+async function pytaj(query, variables) { return pay(await mcp.callTool(SKLEP, 'graphql_query', { query, variables })); }
 function znak(t, cofnij) { $('tot').textContent = t; $('cof').hidden = !cofnij; $('to').hidden = false; clearTimeout(znak.t); if (!cofnij) znak.t = setTimeout(() => $('to').hidden = true, 5000); }
-let odl = null;
+// Każda propozycja ma własne odliczanie; w jednej chwili wychodzi jeden e-mail.
+const CZAS = 5000; let ost = null, ruch = Promise.resolve();
+const zapamietaj = () => pam('czeka', JSON.stringify([...S.kol].map(([q, v]) => [q, v.x.mail, v.x.cena])));
 function odpowiedz(x, tak) {
-  if (S.czeka || S.trwa || !x) return; if (!mcp) return info('Panel nie ma teraz połączenia ze sklepem.');
-  S.czeka = x; let s = 5; const nap = () => `${tak ? 'Akceptacja' : 'Odmowa'} idzie na e-mail za ${s} s`; znak(nap(), true); lista();
-  odl = setInterval(() => { if (--s > 0) return void ($('tot').textContent = nap()); clearInterval(odl); S.czeka = null; wyslij(x, tak); }, 1000);
+  if (!x) return; const q = klucz(x); if (S.kol.has(q) || S.sle.has(q)) return; if (!mcp) return info('Panel nie ma teraz połączenia ze sklepem.');
+  S.kol.set(q, { x, tak, kon: Date.now() + CZAS }); ost = q; zapamietaj(); lista(); tik();
 }
-$('cof').onclick = () => { clearInterval(odl); S.czeka = null; znak('Cofnięte. Nic nie wysłano.'); lista(); };
-async function wyslij(x, tak) {
-  S.trwa = x; lista(); znak('Wysyłam…');
+function tik() {
+  for (const [q, v] of S.kol) if (Date.now() >= v.kon) { S.kol.delete(q); S.sle.add(q); zapamietaj(); ruch = ruch.then(() => wyslij(v.x, v.tak, q)); lista(); }
+  const v = S.kol.get(ost) || [...S.kol.values()].pop(); if (v) { ost = klucz(v.x); znak(`${v.tak ? 'Zgoda' : 'Odmowa'} na ${zl(v.x.cena)} za ${Math.max(1, Math.ceil((v.kon - Date.now()) / 1000))} s`, true); }
+}
+setInterval(() => { if (S.kol.size) tik(); }, 250);
+function cofnij(q) { if (!S.kol.delete(q)) return; zapamietaj(); znak('Cofnięte. Nic nie wysłano.'); lista(); if (S.kol.size) tik(); }
+$('cof').onclick = () => cofnij(ost);
+const wyslany = async id => !!(await pytaj('query($id:ID!){draftOrder(id:$id){invoiceSentAt}}', { id })).draftOrder?.invoiceSentAt;
+async function wyslij(x, tak, q) {
+  if (!S.kol.size) znak('Wysyłam…'); const gk = q + (tak ? ':tak' : ':nie'), T = tresc(tak, x.cena, S.dane.cena); let blad = null, jest = false, id = SZK[gk];
   try {
-    const T = tresc(tak, x.cena, S.dane.cena), linia = { variantId: WARIANT, quantity: 1 }; if (tak) linia.priceOverride = { amount: String(x.cena), currencyCode: 'PLN' };
-    let z = x.gotowy?.tak === tak ? x.gotowy : null;
-    if (!z) { const r = await zapisz('mutation($i:DraftOrderInput!){draftOrderCreate(input:$i){draftOrder{id invoiceUrl} userErrors{message}}}', { i: { email: x.mail, purchasingEntity: { customerId: x.id }, tags: tak ? ['oferta'] : ['oferta', 'odmowa'], note: `Propozycja ${x.cena} zł z czatu: ${tak ? 'zgoda' : 'odmowa'}`, lineItems: [linia] } }, 'draftOrderCreate'); z = x.gotowy = { tak, id: r.draftOrder.id }; }
-    await zapisz('mutation($id:ID!,$e:EmailInput){draftOrderInvoiceSend(id:$id,email:$e){draftOrder{id} userErrors{message}}}', { id: z.id, e: { to: x.mail, subject: T.temat, customMessage: tekst(T) } }, 'draftOrderInvoiceSend');
-    x.st = tak ? 'ok' : 'zl'; znak(tak ? 'Wysłane: zgoda i link do zakupu.' : 'Wysłane: uprzejma odmowa.');
-    try { await taguj(x.id, [tak ? 'oferta-przyjeta' : 'oferta-odrzucona']); await odtaguj(x.id, [tak ? 'oferta-odrzucona' : 'oferta-przyjeta']); } catch { /* e-mail już poszedł, status wynika też z zamówienia */ }
-  } catch (e) { znak('Nie wysłano.'); info(komunikat(e)); } finally { S.trwa = false; rysuj(); }
+    // ten sam e-mail nie może wyjść drugi raz, także po błędzie albo z drugiego urządzenia
+    const tagi = (await pytaj('query($id:ID!){customer(id:$id){tags}}', { id: x.id })).customer?.tags || [];
+    jest = tagi.includes(`odp-${x.cena}-${tak ? 'tak' : 'nie'}`) || (id ? await wyslany(id) : false);
+    if (!jest) {
+      if (!id) { const linia = { variantId: WARIANT, quantity: 1 }; if (tak) linia.priceOverride = { amount: String(x.cena), currencyCode: 'PLN' };
+        const r = await zapisz('mutation($i:DraftOrderInput!){draftOrderCreate(input:$i){draftOrder{id} userErrors{message}}}', { i: { email: x.mail, purchasingEntity: { customerId: x.id }, tags: ['oferta', 'cena-' + x.cena, ...(tak ? [] : ['odmowa'])], note: `Propozycja ${x.cena} zł z czatu: ${tak ? 'zgoda' : 'odmowa'}`, lineItems: [linia] } }, 'draftOrderCreate');
+        id = SZK[gk] = r.draftOrder.id; pam('szkice', JSON.stringify(SZK)); }
+      try { await zapisz('mutation($id:ID!,$e:EmailInput){draftOrderInvoiceSend(id:$id,email:$e){draftOrder{id} userErrors{message}}}', { id, e: { to: x.mail, subject: T.temat, customMessage: tekst(T) } }, 'draftOrderInvoiceSend'); }
+      catch (e) { let po = null; try { po = await wyslany(id); } catch { } if (!po) throw po === null ? new Error('nie wiadomo, czy e-mail wyszedł. Kliknij jeszcze raz: panel najpierw to sprawdzi i nie wyśle drugiego.') : e; }
+    }
+  } catch (e) { blad = e; }
+  S.sle.delete(q);
+  if (blad) { if (!S.kol.size) znak('Nie potwierdzono wysłania.'); info(`${x.mail}: ${komunikat(blad)}`); }
+  else {
+    S.odp[q] = tak ? 'ok' : 'zl'; if (!S.kol.size) znak(jest ? 'Ta odpowiedź była już wysłana.' : tak ? 'Wysłane: zgoda i link do zakupu.' : 'Wysłane: uprzejma odmowa.');
+    const o = n => `odp-${x.cena}-${n}`; try { await taguj(x.id, [o(tak ? 'tak' : 'nie')]); await odtaguj(x.id, [o(tak ? 'nie' : 'tak')]); } catch { /* e-mail wyszedł; status wynika też z zamówienia */ }
+  }
+  for (const y of S.dane?.oferty || []) if (klucz(y) === q && S.odp[q]) y.st = S.odp[q];
+  lista();
 }
-$('ol').addEventListener('click', e => { const b = e.target.closest('[data-tak],[data-nie]'); if (b) odpowiedz(S.dane.oferty.find(x => x.id === (b.dataset.tak || b.dataset.nie)), !!b.dataset.tak); });
+$('ol').addEventListener('click', e => { const c = e.target.closest('[data-cof]'); if (c) return cofnij(c.dataset.cof); const b = e.target.closest('[data-tak],[data-nie]'); if (b) odpowiedz(S.dane.oferty.find(x => x.id === (b.dataset.tak || b.dataset.nie)), !!b.dataset.tak); });
+const NIED = JSON.parse(pam('czeka') || '[]'); pam('czeka', '[]');
+for (const i of ['ma', 'mo']) $(i).setAttribute('scrolling', 'no');
 $('ma').srcdoc = listHtml(tresc(true, 15, 49.5), SKLEPU); $('mo').srcdoc = listHtml(tresc(false, 8, 49.5), SKLEPU);
 
 // ---- połączenie ----
 function komunikat(e) { const k = e?.code || ''; return { server_not_connected: 'Połącz Shopify w ustawieniach Claude (Konektory), a potem odśwież panel.', permission_denied: 'Panel nie dostał zgody na dostęp do sklepu.', rate_limited: 'Za dużo zapytań naraz. Spróbuj za minutę.' }[k] || 'Sklep odpowiedział błędem: ' + (e?.message || k || 'nieznany'); }
 const info = t => { $('inf').hidden = !t; $('inf').textContent = t || ''; };
 function wczytaj() {
-  if (!mcp) return; try { stop?.(); } catch { } const n = S.dni; $('odsw').classList.add('kr'); $('w').classList.toggle('lad', !S.dane);
+  if (!mcp) return; try { stop?.(); } catch { } const n = S.dni; $('odsw').classList.add('kr'); $('w').classList.add('lad');
   const u = mcp.watchTool(SKLEP, 'graphql_query', { query: zapytanie(n) }, ev => {
     $('odsw').classList.remove('kr'); if (n !== S.dni) return;
-    if (ev.type === 'data') { try { S.dane = uloz(pay(ev.result), n); info(); $('w').classList.remove('lad'); const k = ev.result?.cache?.storedAt; $('sw').textContent = 'Dane ze sklepu, ' + new Date(k || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); if (!S.trwa && !S.czeka) rysuj(); } catch (e) { info(komunikat(e)); } }
-    else if (ev.type === 'error') { info(komunikat(ev.error)); if (/denied|not_connected/.test(ev.error?.code || '')) { S.dane = null; $('kpi').textContent = ''; $('ol').textContent = ''; } $('sw').textContent = 'Brak danych ze sklepu'; }
+    if (ev.type === 'data') { try { S.dane = uloz(pay(ev.result), n); info(NIED.length ? `Panel został zamknięty przed wysłaniem odpowiedzi: ${NIED.map(v => `${v[1]} (${zl(v[2])})`).join(', ')}. Odpowiedz jeszcze raz.` : S.dane.zle ? 'Części statystyk nie udało się wczytać. Propozycje są aktualne.' : ''); NIED.length = 0; $('w').classList.remove('lad'); const k = ev.result?.cache?.storedAt; $('sw').textContent = 'Dane ze sklepu, ' + new Date(k || Date.now()).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); rysuj(); } catch (e) { info(komunikat(e)); } }
+    else if (ev.type === 'error') { $('w').classList.toggle('lad', !S.dane); info(komunikat(ev.error)); if (/denied|not_connected/.test(ev.error?.code || '')) { S.dane = null; $('kpi').textContent = ''; $('ol').textContent = ''; } $('sw').textContent = 'Brak danych ze sklepu'; }
   }, { refetchInterval: 300000 });
   stop = typeof u === 'function' ? u : () => (u?.stop || u?.unsubscribe || u?.close)?.call(u);
 }
 // ---- widoki, zakres, motyw ----
-function widok(v) { S.widok = v; $('tyt').textContent = { start: 'Pulpit', oferty: 'Propozycje cen', ruch: 'Ruch na stronie', maile: 'E-maile' }[v]; Q('[data-w]').forEach(b => b.setAttribute('aria-current', b.dataset.w === v)); Q('[data-v]').forEach(x => x.hidden = !x.dataset.v.split(' ').includes(v)); $('zak').hidden = v === 'maile'; lista(); }
+function widok(v) { S.widok = v; $('tyt').textContent = { start: 'Pulpit', oferty: 'Propozycje cen', ruch: 'Ruch na stronie', maile: 'E-maile' }[v]; Q('[data-w]').forEach(b => b.setAttribute('aria-current', b.dataset.w === v)); Q('[data-v]').forEach(x => x.hidden = !x.dataset.v.split(' ').includes(v)); $('zak').hidden = v === 'maile' || v === 'oferty'; lista(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b) { location.hash = b.dataset.w; widok(b.dataset.w); scrollTo(0, 0); } });
 const zh = () => { const h = location.hash.slice(1); if (['start', 'oferty', 'ruch', 'maile'].includes(h)) widok(h); }; addEventListener('hashchange', zh);
 const zakres = () => Q('#zak button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === S.dni));
