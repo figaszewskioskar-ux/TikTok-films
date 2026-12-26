@@ -190,3 +190,9 @@
   4. Zakończenie: „Ten film powstał w Warsztacie Grozy” + `protokolocaleni.online · link w bio`.
   5. Opis i przypięty komentarz: jedna linijka o Warsztacie z „link w bio”.
 - Bez cen (film zostaje na stałe), bez obietnic zarobku, przy publikacji zawsze „Ujawnienie treści → Twoja marka”.
+
+## Ruch, mowa i „Mówi się, że…” (uwagi użytkownika, 26.12.2026)
+- **Postacie mają się ruszać płynnie i naturalnie**, bez „zatrzymanych klatek”: w filmach 2D zawsze ładujemy `film/ruch2d.js` (wzór: `film/leg49`).
+  Daje płynne przejścia póz, min i uśmiechów (`plynnie`, `poza`), usta zgrane z wypowiadanymi słowami (`MOWA`, z `window.LINES`), oddech, spojrzenia i chód zgodny z przebytą drogą.
+- **Epilog „Mówi się, że…” to mała historia pokazana obrazem**, a nie tabliczka z tekstem. Wzór: stary album rodzinny w `film/leg49/scenes.js` (zdjęcia z kolejnych pokoleń ożywają, a na końcu potwór sięga po ostatnie).
+  W każdym filmie wymyślamy inną, pasującą do potwora.
