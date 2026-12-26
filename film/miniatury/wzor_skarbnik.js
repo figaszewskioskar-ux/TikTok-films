@@ -1,0 +1,9 @@
+// miniaturka SKARBNIK: chodnik, duch z zieloną lampą z bliska, Kuba ze łzami – node film/miniatury/render.js leg51 wyjscie.jpg "$(cat film/miniatury/wzor_skarbnik.js)"
+EP.capY = 5000; const lt = 2.6;
+c.save(); c.translate(W * .5, 900); c.scale(1.15, 1.15); c.translate(-W * .5, -900); chodnik(c, lt, { przod: 0 }); c.restore(); mrok(c, 'rgb(58,66,66)', [[620, 960, 760, ZIEL, .9], [180, 1500, 620, '255,190,110', .7]]); blask(c, 640, 1000, 640, ZIEL, .28);
+SK(c, lt, 575, 1000 + 830 * 1.36, 1.36, { oczy: 1, usm: 1, ot: .85, zly: true, look: -.7, tilt: -.05, lampa: 1 }, { w: 520, gr: 10, sila: .3 });
+wSwietle(c, k => toon(k, 265, 2600, 1.34, { kind: 'kuba', home: true, t: lt, expr: 'shock', tears: true, look: .8, lookY: -.5, tilt: -.06 }), { x: 265, w: 420, sw: 1, sila: .4, kontur: 'rgba(140,255,170,.95)', gr: 9 });
+kino(c, lt, { bloom: .26, vig: .32, grain: .02 });
+c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 18; fillRR(c, 170, 262, 740, 84, 42, '#FFD23F'); c.shadowColor = 'transparent'; txt(c, 'POLSKIE LEGENDY GROZY', 540, 304, 50, '#14161B', 900); c.restore();
+c.save(); c.translate(540, 470); c.rotate(-.03); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 34; c.shadowOffsetY = 14; fillRR(c, -440, -104, 880, 208, 26, lg(c, 0, -104, 0, 104, [[0, '#E3202F'], [1, '#A80E1C']])); c.shadowColor = 'transparent'; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 6; rr(c, -426, -90, 852, 180, 18); c.stroke(); txt(c, 'SKARBNIK', 0, 8, 146, '#FFF', 900); c.restore();
+c.save(); c.translate(716, 1490); c.rotate(-.03); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; c.shadowOffsetY = 10; c.fillStyle = '#FFF'; c.beginPath(); c.moveTo(-90, -70); c.lineTo(-52, -190); c.lineTo(0, -70); c.fill(); fillRR(c, -212, -88, 424, 176, 60, '#FFF'); c.shadowColor = 'transparent'; fillRR(c, -212, -88, 424, 176, 60, '#FFF'); txt(c, 'KTO TU', 0, -32, 64, '#D01828', 900); txt(c, 'GWIŻDŻE?', 0, 40, 66, '#D01828', 900); c.restore();
