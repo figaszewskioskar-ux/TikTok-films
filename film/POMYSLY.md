@@ -317,3 +317,10 @@ Głosowanie: w ok. 60% filmu obraz staje na 2 s, lektor pyta „A czy B?”, a z
 2. **Hanako-san** (szkolna toaleta, trzecia kabina). „Nie pukaj trzy razy.” A: odpowiadasz na głos, B: siedzisz cicho do dzwonka.
 3. **Topielica** (łazienka w bloku, wanna). „Nie kąp się po północy.” A: wyciągasz korek, B: zakręcasz wodę i uciekasz.
 4. **Bubak** (piwnica w bloku, płacz niemowlęcia). „Nie idź za płaczem.” A: sprawdzasz, B: zamykasz drzwi.
+
+## KOLEJKA: ŁOPI – kaszubski upiór (zlecenie użytkownika, 26.12.2026)
+- Styl „Dzieci o czarnych oczach” (`film/leg48`). Kaszuby, między świętami a Sylwestrem. Kuba u babci z Kartuz, młodszy brat poszedł do sąsiadów i nie wraca.
+- Pukanie w oszronioną szybę, odcisk dłoni od zewnątrz, głos brata: „Otwórzcie, zimno mi!”. Babcia zakrywa Kubie usta. Zakaz: gdy Łopi puka w okno, nie odezwij się, bo jedno słowo ściągnie nieszczęście na cały dom. Pukanie idzie od domu do domu, na śniegu nie ma śladów.
+- Plansza na ostatnie 3–5 s i przypięty komentarz: A – milczę i nie otwieram, B – podchodzę do okna i sprawdzam bez słowa.
+- Końcówka: na szronie napis „PROTOKÓŁ”, lektor przechodzi do Warsztatu Grozy (49,50 zł do 31.12).
+- Paczka: `LOPI.mp4`, `STORY_LOPI_WARSZTAT.mp4` (15 s, z klatek i lektora filmu), `MINIATURKA_LOPI.jpg`, opis z A vs B.
