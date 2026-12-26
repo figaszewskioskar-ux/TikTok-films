@@ -9,7 +9,7 @@ VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=
 TEMPO = {'lektor': 1.1, 'babcia': 1.05}
 TARGET = None
 SQUEEZE = 1.0
-SYNC = {}
+SYNC = {'cienie': [(1.7, 0, 1, 'p', -.05)], 'epilog': [(2.5, 0, 1, 'p', -.1), (3.7, 0, 2, 'p', -.05), (5.75, 0, 3, 'p', .35)]}  # babcia na „Babcia miała cień”, zdjęcia zmieniają się ze zdaniami, palce dopiero po „nie rzuca cienia”
 CZYTELNOSC = 9
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
 SCENES, _t = [], 0.0
