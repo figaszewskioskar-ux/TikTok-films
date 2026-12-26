@@ -16,7 +16,8 @@ Warsztat Grozy to treść cyfrowa: plik ZIP do pobrania z poradnikiem, Kreatorem
 Tworzenie filmów według poradnika wymaga narzędzia AI, a nagranie głosu może wymagać programu do lektora. Kupujesz je osobno u ich dostawców, na ich zasadach. Nie odpowiadamy za ich ceny, działanie ani zmiany.
 
 ## 4. Kto może kupować
-Zakupu może dokonać osoba pełnoletnia. Osoba w wieku 13–17 lat potrzebuje zgody rodzica lub opiekuna.
+
+Kupić może każdy, kto ukończył 13 lat. Osoby w wieku 13–17 lat mogą kupić Warsztat samodzielnie, jako drobny zakup z własnych pieniędzy, w granicach, na jakie pozwala prawo. Nie wymagamy przesyłania zgody rodzica.
 
 ## 5. Zamówienie i zapłata
 Umowę zawieramy, gdy zaakceptujesz ten regulamin, złożysz zamówienie z obowiązkiem zapłaty i je opłacisz. Ceny są w złotych i są cenami końcowymi. Metody płatności widzisz w kasie. Potwierdzenie zamówienia wysyłamy na e-mail. Na prośbę wystawiamy dokument sprzedaży zgodny z przepisami, które nas dotyczą.
@@ -34,14 +35,27 @@ Przed zapłatą prosisz o natychmiastowe udostępnienie pliku i przyjmujesz do w
 Odpowiadamy za zgodność treści cyfrowej z umową na zasadach ustawy o prawach konsumenta. Jeśli coś nie działa, napisz na protokolocaleni@gmail.com: podaj numer zamówienia, opisz problem i napisz, czego oczekujesz. Odpowiemy w ciągu 14 dni.
 Jeśli nie zgodzisz się z naszą decyzją, możesz skorzystać z bezpłatnej pomocy miejskiego lub powiatowego rzecznika konsumentów, Inspekcji Handlowej albo iść do sądu.
 
-## 10. Licencja: co wolno, a czego nie
-Wolno używać i zmieniać kod, szablony i dźwięki z paczki we własnych filmach, także zarabiających.
-Nie wolno:
-- odsprzedawać, udostępniać, publikować ani rozdawać paczki lub jej części,
-- przekazywać innym linku do pobrania,
-- wydawać naszego poradnika jako własnego,
-- podszywać się pod kanał Protokół Ocaleni ani używać jego nazwy i logo jako swoich.
-Prawa do paczki zostają przy nas. Biblioteka three.js ma własną licencję MIT, dołączoną do paczki. Jeśli złamiesz te zasady, możemy żądać zaprzestania naruszeń i naprawienia szkody według przepisów.
+## 10. Licencja i zakaz udostępniania
+
+Kupujesz licencję dla jednej osoby. Wolno Ci używać i zmieniać kod, szablony i dźwięki z paczki we własnych filmach, także zarabiających.
+
+Surowo zabronione jest, także za darmo i we fragmentach:
+
+- przekazywanie paczki lub linku do pobrania komukolwiek, w tym znajomym,
+- wrzucanie plików na dyski, Discorda, Telegrama, fora, grupy i do serwisów z plikami,
+- odsprzedawanie, wymienianie i kupowanie „na spółkę”,
+- publikowanie treści poradnika, poleceń, kodu lub szablonów, także na nagraniach i zrzutach ekranu,
+- wydawanie naszych materiałów jako własnych lub robienie z nich konkurencyjnego kursu albo paczki,
+- podszywanie się pod kanał Protokół Ocaleni i używanie jego nazwy lub logo jako swoich.
+
+Paczka jest chroniona prawem autorskim i wszystkie prawa do niej zostają przy nas. Za złamanie zakazu możemy:
+
+- cofnąć licencję i zablokować link do pobrania, bez zwrotu pieniędzy,
+- zgłosić i usunąć nielegalne kopie oraz konta, które je udostępniają,
+- żądać odszkodowania i wydania korzyści według prawa autorskiego,
+- zawiadomić policję lub prokuraturę, bo nielegalne rozpowszechnianie cudzego utworu może być przestępstwem.
+
+Biblioteka three.js w paczce ma własną licencję MIT i jej ten zakaz nie dotyczy.
 
 ## 11. Wyniki i odpowiedzialność za Twoje filmy
 Wyniki naszego kanału są nasze i nie są obietnicą. Nie gwarantujemy wyświetleń, obserwujących ani zarobków.
