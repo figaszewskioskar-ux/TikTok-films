@@ -12,7 +12,7 @@ if not os.path.exists(js):
     r = subprocess.run(['curl', '-sS', '--fail-with-body', '-H', 'xi-api-key: dummy', '-F', 'model_id=scribe_v1', '-F', 'language_code=pl', '-F', 'tag_audio_events=false', '-F', f'file=@{p}', 'https://api.elevenlabs.io/v1/speech-to-text'], capture_output=True, text=True)
     if r.returncode: sys.exit(r.stdout + r.stderr)
     open(js, 'w').write(r.stdout)
-W = [w for w in json.load(open(js))['words'] if w['type'] == 'word']; out, t0 = [], 0
+W = [w for w in json.load(open(js))['words'] if w['type'] == 'word' and re.sub(r'[^\w]', '', w['text'])]; out, t0 = [], 0
 nz = lambda s: re.sub(r'[^\w]', '', s.lower())
 for x, a in zip(L, A):
     d = len(a) / SR; ws = [w for w in W if t0 - .1 <= (w['start'] + w['end']) / 2 < t0 + d + G / 2]; my = [q for q in re.sub(r'\[[^\]]*\]', ' ', x['text']).split() if nz(q)]

@@ -310,3 +310,10 @@ R = rozpoznawalność w PL (10–25 lat), T = trend teraz, P = prostota zakazu, 
 - Perchta i przesąd o praniu: https://www.atlasobscura.com/articles/frau-perchta-christmas-witch-winter-goddess , https://dzieje.pl/node/24026
 - Hanako-san / anime: https://en.wikipedia.org/wiki/Hanako-san , https://animecorner.me/toilet-bound-hanako-kun-season-2-tops-winter-2025-anime-ranking-in-week-3/
 - Pozostałe: https://en.wikipedia.org/wiki/Mari_Lwyd , https://en.wikipedia.org/wiki/Yule_cat , https://en.wikipedia.org/wiki/Coco_(folklore) , https://mythlok.com/urban-legends/jangsan-beom/ , https://fanlore.org/wiki/Wendigo , https://en.wikipedia.org/wiki/Kisaragi_Station , https://en.wikipedia.org/wiki/Yuki-onna , https://theweek.com/97457/who-is-the-hat-man-the-nightmare-shared-by-dreamers-across-the-world
+
+## 4 pomysły z głosowaniem A vs B (26.12.2026) – styl „Dzieci o czarnych oczach”
+Głosowanie: w ok. 60% filmu obraz staje na 2 s, lektor pyta „A czy B?”, a zwrot na końcu pokazuje, że oba wybory były złe. Wynik z komentarzy otwiera następny film.
+1. **Pani z Piątego** (winda w bloku). „Nie patrz na nią.” A: jedziesz dalej z nią, B: wysiadasz na piątym.
+2. **Hanako-san** (szkolna toaleta, trzecia kabina). „Nie pukaj trzy razy.” A: odpowiadasz na głos, B: siedzisz cicho do dzwonka.
+3. **Topielica** (łazienka w bloku, wanna). „Nie kąp się po północy.” A: wyciągasz korek, B: zakręcasz wodę i uciekasz.
+4. **Bubak** (piwnica w bloku, płacz niemowlęcia). „Nie idź za płaczem.” A: sprawdzasz, B: zamykasz drzwi.

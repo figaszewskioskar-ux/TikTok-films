@@ -196,3 +196,10 @@
   Daje płynne przejścia póz, min i uśmiechów (`plynnie`, `poza`), usta zgrane z wypowiadanymi słowami (`MOWA`, z `window.LINES`), oddech, spojrzenia i chód zgodny z przebytą drogą.
 - **Epilog „Mówi się, że…” to mała historia pokazana obrazem**, a nie tabliczka z tekstem. Wzór: stary album rodzinny w `film/leg49/scenes.js` (zdjęcia z kolejnych pokoleń ożywają, a na końcu potwór sięga po ostatnie).
   W każdym filmie wymyślamy inną, pasującą do potwora.
+
+## Styl graficzny: wzorem są „Dzieci o czarnych oczach” (uwagi użytkownika, 26.12.2026 – obowiązuje we wszystkich kolejnych filmach)
+- **Nowe filmy 2D rysujemy jak `film/leg48` (`wideo/LEGENDY/DZIECI_O_CZARNYCH_OCZACH.mp4`), a nie jak Mamuna (`film/leg49`).** Pliki: `toon2d.js` + scenografia w stylu `leg48/sety.js`. Nie używamy postaci z `postac2d.js`.
+- Co było tam lepsze: prosty, duży Kuba w stylu „toon” (`K1`, `toon`), znajome, zwykłe miejsca (blok, klatka schodowa, przedpokój, salon) pełne detali,
+  **ciemny kadr z jednym mocnym źródłem światła** (`mrok`, `swKlat`, `swPrzed`), stonowane kolory, dużo ujęć z bliska i przez przedmioty (judasz, telefon, lustro), potwór z prostym, mocnym znakiem (czarne oczy).
+- Czego unikać: jasnych, pastelowych, bajkowych plansz (różowe niebo, jasna kuchnia) i postaci odlanych jak z książeczki dla dzieci.
+- Płynny ruch i usta zgrane z głosem (sekcja „Ruch, mowa…”) zostają: czas dla `MOWA` i parametr `mv` jak w `film/reklama49/scenes.js`.
