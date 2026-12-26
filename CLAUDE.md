@@ -203,3 +203,8 @@
   **ciemny kadr z jednym mocnym źródłem światła** (`mrok`, `swKlat`, `swPrzed`), stonowane kolory, dużo ujęć z bliska i przez przedmioty (judasz, telefon, lustro), potwór z prostym, mocnym znakiem (czarne oczy).
 - Czego unikać: jasnych, pastelowych, bajkowych plansz (różowe niebo, jasna kuchnia) i postaci odlanych jak z książeczki dla dzieci.
 - Płynny ruch i usta zgrane z głosem (sekcja „Ruch, mowa…”) zostają: czas dla `MOWA` i parametr `mv` jak w `film/reklama49/scenes.js`.
+
+## Story (uwagi użytkownika, 26.12.2026)
+- **Story wrzucamy tylko jako story (relację) na Instagramie i TikToku.** To nie jest film: oddajemy sam plik 9:16 (ok. 15 s), **bez miniaturki, tytułu, opisu i hasztagów**.
+- Ważne rzeczy trzymamy z dala od góry i dołu ekranu (pasek profilu i pole odpowiedzi), zostawiamy miejsce na naklejkę z linkiem.
+- Miniaturkę, tytuł, opis i przypięty komentarz robimy tylko do filmów.
