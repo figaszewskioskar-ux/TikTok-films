@@ -22,10 +22,10 @@ SEG = [
     ['karta', 0.2, '[tense] To są dzieci o czarnych oczach.'],
     ['karta', 2.9, '[whispering] Same nie wejdą. Muszą usłyszeć jedno słowo.'],
     ['balkon', 0.2, 'Sylwester. Równo północ. Całe osiedle strzelało.'],
-    ['foto', 0.2, 'Zrobiłem nam zdjęcie na balkonie.'],
-    ['przestroga', 0.2, 'Potem rodzice poszli do sąsiadów. Piętro niżej.'],
-    ['mama', 0.3, '[serious] Nikomu nie otwieraj. Nawet dzieciom.', 'mama'],
-    ['mama', 3.4, '[serious] Jakby co, dzwoń do mnie. Albo na sto dwanaście.', 'mama'],
+    ['foto', 0.2, 'Zrobiliśmy sobie zdjęcie na balkonie.'],
+    ['mama', 0.2, '[serious] Nikomu nie otwieraj. Nawet dzieciom.', 'mama'],
+    ['mama', 3.0, '[serious] Jakby co, dzwoń do mnie. Albo na sto dwanaście.', 'mama'],
+    ['przestroga', 0.1, 'Rodzice poszli do sąsiadów. Piętro niżej.'],
     ['salon', 0.3, 'Dwadzieścia po północy.'],
     ['salon', 2.1, '[tense] Dzwonek do drzwi.'],
     ['dojscie', 0.2, '[whispering] Pod drzwiami stały dwie pary małych butów.'],
@@ -33,15 +33,15 @@ SEG = [
     ['judasz', 3.4, '[flat, emotionless] Zgubiliśmy się. Możemy wejść?', 'dzieci'],
     ['klatka', 0.2, '[scared] Zadzwonię po waszych rodziców!', 'kuba'],
     ['klatka', 2.6, '[flat, emotionless] Nie. Musimy wejść.', 'dzieci'],
-    ['mroz', 0.2, '[whispering] Na klatce był mróz. A im z ust nie leciała para.'],
+    ['mroz', 0.2, '[whispering] Na klatce był mróz. Ale para z ust im nie leciała.'],
     ['gasnie', 0.9, '[whispering] Zgasło światło.'],
     ['balkon2', 0.2, 'Wyjrzałem z balkonu.'],
     ['slad0', 0.1, '[tense] Świeży śnieg przed klatką. I ani jednego śladu.'],
     ['zdjecie', 0.2, 'Otworzyłem zdjęcie z północy.'],
     ['zdjecie', 2.7, '[whispering, scared] Już tam stali. I patrzyli prosto na nas.'],
     ['oko', 0.1, '[whispering] Wróciłem do drzwi.'],
-    ['blad', 0.2, '[scared] Szarpali za klamkę. Spanikowałem.'],
-    ['blad', 2.4, '[shouting, scared] Wejdźcie do sąsiadów! Tam są moi rodzice!', 'kuba'],
+    ['blad', 0.1, '[scared] Szarpali za klamkę. Spanikowałem.'],
+    ['blad', 2.8, '[shouting, scared] Wejdźcie do sąsiadów! Tam są moi rodzice!', 'kuba'],
     ['slowo', 0.4, '[whispering] Powiedziałem to słowo.'],
     ['pusto', 0.2, '[whispering] Cisza. Za drzwiami nikogo.'],
     ['slady', 0.3, '[whispering] Tylko że mokre ślady… były już w środku.'],
@@ -68,9 +68,21 @@ AUDIO = dict(
 REALMAP = {'stab': [('boom', -6)], 'hit': [('boom', -4)], 'jolt': [('jolt', -2)], 'whoosh': [('whoosh', -14)]}
 _H = [n for n, a, b in SCENES]
 EXTRA = [(0.05, 'hit_low', -10)] + [(T(n), 'hit_low', -11) for n in _H[1:] if n not in ('balkon', 'foto', 'przestroga', 'mama', 'salon', 'promo', 'ciemnosc', 'end')]
-EXTRA += [(T('karta', 2.42), 'sting', -5), (T('karta', 2.42), 'hit_low', -3), (T('foto', 1.7), 'pstryk', -4), (T('mama', 5.6), 'door_lock', -12), (T('salon', 1.9), 'dzwonek2', -5), (T('dojscie', 2.5), 'pukanie', -3), (T('klatka', 2.5), 'hit_low', -4),
+EXTRA += [(T('karta', 2.42), 'sting', -5), (T('karta', 2.42), 'hit_low', -3), (T('foto', 1.7), 'pstryk', -4), (T('przestroga', 2.75), 'door_lock', -5), (T('salon', 1.9), 'dzwonek2', -5), (T('dojscie', 2.5), 'pukanie', -3), (T('klatka', 2.5), 'hit_low', -4),
           (T('gasnie', .9), 'pstryk', -3), (T('gasnie', 2.78), 'jolt', -1), (T('gasnie', 2.78), 'sting', -3), (T('gasnie', 2.78), 'hit_low', 0), (T('zdjecie', 1.7), 'whoosh', -10), (T('zdjecie', 3.98), 'hit_low', -1), (T('zdjecie', 3.98), 'sting', -6),
-          (T('oko', 1.64), 'jolt', 0), (T('oko', 1.64), 'hit_low', 0), (T('oko', 1.64), 'sting', -2), (T('promo', .02), 'tasma_stop', -6), (T('blad'), 'klamka', -1), (T('blad', .9), 'klamka', -1), (T('blad', .2), 'pukanie', -3), (T('blad', 2.36), 'hit_low', -1),
+          (T('oko', 1.64), 'jolt', 0), (T('oko', 1.64), 'hit_low', 0), (T('oko', 1.64), 'sting', -2), (T('promo', .02), 'tasma_stop', -6), (T('blad'), 'klamka', 1), (T('blad', .5), 'klamka', 1), (T('blad', 1.0), 'klamka', 1), (T('blad', 1.4), 'klamka', 1), (T('blad', .1), 'lancuch', -2), (T('blad', 1.0), 'lancuch', -2), (T('blad', 2.8), 'hit_low', -1),
           (T('slowo', .9), 'pstryk', -6), (T('slowo', .9), 'hit_low', -5), (T('wieszak', 1.9), 'sting', -6), (T('wieszak', 1.9), 'hit_low', -2), (T('telefon', .05), 'vibrate', -8), (T('telefon', 2.36), 'hit_low', -2), (T('telefon', 4.62), 'jolt', -2), (T('telefon', 4.62), 'sting', -3),
-          (T('lustro', .2), 'oddech_dz', -5), (T('lustro', 2.36), 'jolt', -1), (T('lustro', 2.36), 'hit_low', 0), (T('lustro', 2.6), 'riser', -5), (T('zwrot', .6), 'sting', -1), (T('zwrot', .6), 'hit_low', 0), (T('zwrot', 3.05), 'hit_low', -1), (T('zwrot', 2.2), 'riser', -8), (T('ciemnosc', .05), 'hit_low', 0),
+          (T('lustro', .55), 'stuk', -3), (T('lustro', 1.35), 'stuk', -3), (T('pusto', 1.8), 'stuk', -14), (T('lustro', 2.36), 'jolt', -1), (T('lustro', 2.36), 'hit_low', 0), (T('lustro', 2.6), 'riser', -5), (T('zwrot', .6), 'sting', -1), (T('zwrot', .6), 'hit_low', 0), (T('zwrot', 3.05), 'hit_low', -1), (T('zwrot', 2.2), 'riser', -8), (T('ciemnosc', .05), 'hit_low', 0),
           (T('end', .2), 'oddech_dz', -8), (T('end', 2.78), 'jolt', 0), (T('end', 2.78), 'sting', 0), (T('end', 2.78), 'hit_low', 0)]
+
+# --- cisza przed każdym uderzeniem i spokojniejszy środek (miejsce na lektora) ---
+import numpy as _np
+_SK = [T('karta', 2.42), T('gasnie', 2.78), T('zdjecie', 3.98), T('oko', 1.64), T('telefon', 4.62), T('lustro', 2.36), T('zwrot', .6), T('end', 2.78)]
+_CI = [(T('pusto', .1), T('slady', .3))]
+def _cisza(P, zdejmij=0):
+    tt, dd = P; v = lambda x: float(_np.interp(x, tt, dd)); W = [(t - .5, t - .02) for t in _SK] + _CI; Q = [(x, d) for x, d in zip(tt, dd) if not any(a - .08 <= x <= b + .06 for a, b in W)]
+    for a, b in W: Q += [(max(0, a - .06), v(a - .06)), (a, -62), (b, -62), (b + .04, v(b + .04))]
+    Q.sort(); g = lambda x: 5 if T('judasz') <= x < T('zdjecie', 3.5) else 0
+    return ([x for x, _ in Q], [d - g(x) for x, d in Q])
+AUDIO['loops'] = {k: (_cisza(v) if k != 'roomtone' else v) for k, v in AUDIO['loops'].items()}
+AUDIO['heartbeat'] = _cisza(AUDIO['heartbeat']); AUDIO['bed'] = _cisza(AUDIO['bed'])

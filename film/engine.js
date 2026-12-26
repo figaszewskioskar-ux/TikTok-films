@@ -78,7 +78,7 @@ function bioPlug(c, t) { const lt = t - BIO_T; if (lt < 0 || lt > BIO_D) return;
   txt(c, 'Chcesz takie filmy?', 150, y + 2, 32, '#14161B', 900, 'left'); txt(c, EPC.bioWord || 'BIO', 590, y + 2, 34, '#D7263D', 900, 'left');
   const b = Math.sin(lt * 16) * 5; if (EPC.bioArrow !== false) { c.fillStyle = '#D7263D'; c.beginPath(); c.moveTo(712, y - 22 + b); c.lineTo(692, y + b); c.lineTo(704, y + b); c.lineTo(704, y + 22 + b); c.lineTo(720, y + 22 + b); c.lineTo(720, y + b); c.lineTo(732, y + b); c.closePath(); c.fill(); }
   c.restore(); }
-function captions(c, t) { const C = CAPS.filter(x => t >= x.a && t < x.b).pop(); if (!C) return;
+function captions(c, t) { if (EPC.capOff) { const q = S.find(x => t >= x.start && t < x.end); if (q && EPC.capOff.includes(q.name)) return; } /* sceny z tekstem w ramce: bez dolnych napisów */ const C = CAPS.filter(x => t >= x.a && t < x.b).pop(); if (!C) return;
   const hl = (EPC.hl || []).map(w => w.toLowerCase()); const norm = w => w.toLowerCase().replace(/[^a-ząćęłńóśźż0-9]/g, '');
   let hi = C.words.findIndex(w => hl.includes(norm(w))); const red = hi >= 0; if (!red) { let best = -1; C.words.forEach((w, i) => { if (norm(w).length >= 5 && (best < 0 || norm(w).length > norm(C.words[best]).length)) best = i; }); hi = best; }
   const words = C.words.map(w => w.toUpperCase()); if (C.q) { if (C.first) words[0] = '„' + words[0]; if (C.last) words[words.length - 1] += '”'; }
