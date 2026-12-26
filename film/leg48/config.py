@@ -5,11 +5,13 @@ MODEL = 'eleven_v3'
 SETTINGS = {'stability': 0.4, 'similarity_boost': 0.85}
 V3 = {'stability': 0.5, 'similarity_boost': 0.8}
 VOICES = {'kuba': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3), 'mama': ('Xb7hH8MSUJpSbSDYk0k2', 'eleven_v3', V3), 'dzieci': ('mr1ubFaLs5xVrh1EqWtc', 'eleven_v3', V3)}
-VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08', 'dzieci': 'asetrate=48000*0.93,aresample=48000,aecho=0.7:0.5:23|61:0.35|0.2'}
+VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08', 'dzieci': 'highpass=f=110,asplit=3[a][b][c];[a]asetrate=48000*1.18,aresample=48000,atempo=0.8475,rubberband=pitch=1.42:formant=preserved[x];[b]asetrate=48000*1.24,aresample=48000,atempo=0.8065,rubberband=pitch=1.62:formant=preserved,adelay=28,volume=0.75[y];[c]rubberband=pitch=0.72,volume=0.32[z];[x][y][z]amix=inputs=3:normalize=0,acompressor=threshold=-26dB:ratio=3,volume=15dB,alimiter=limit=0.8:level=disabled,aecho=0.8:0.8:23|61:0.22|0.13'}
 TEMPO = {'lektor': 1.1}
 TARGET = None
 SQUEEZE = 1.0
-SYNC = {}
+SYNC = {'zdjecie': [(3.98, 1, 1, 'p', -.02)], 'zwrot': [(3.0, 0, 1, 'k', -.05)]}  # oczy na „I patrzyli…”, uśmiech po „zaprosiłeś”
+VGAIN = {'dzieci': 1.15}
+CZYTELNOSC = 9
 _src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scenes.js'), encoding='utf-8').read()
 SCENES, _t = [], 0.0
 for _n, _d in re.findall(r"\['(\w+)', ([\d.]+)\]", re.search(r'const SCN = \[(.*?)\];', _src, re.S).group(1)):
