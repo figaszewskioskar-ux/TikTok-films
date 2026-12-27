@@ -95,6 +95,8 @@ for i, seg in enumerate(SEG):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp3, '-af',
                     'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse' + (f",atempo={getattr(cfg, 'TEMPO', {}).get(who, 1.0)}" if getattr(cfg, 'TEMPO', {}).get(who) else ''),
                     '-ar', '48000', '-ac', '1', wav], check=True)
+    if who in getattr(cfg, 'MAXP', {}):   # najdłuższa dopuszczalna przerwa w kwestii danego głosu (sekundy)
+        z = zdania(wav); mx = cfg.MAXP[who]; ustaw_przerwy(wav, {k: mx for k in range(len(z) - 1) if z[k + 1][0] - z[k][1] > mx})
     if (sc, a) in PRZERWY: ustaw_przerwy(wav, PRZERWY[(sc, a)])
     segs.append({'scene': sc, 'a': a, 'text': text, 'file': wav, 'dur': dur(wav), 'who': who, 'zdania': zdania(wav)})
 
