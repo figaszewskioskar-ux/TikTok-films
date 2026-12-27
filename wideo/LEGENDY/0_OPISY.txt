@@ -353,3 +353,6 @@ Tytuł, opis, hasztagi i przypięty komentarz: PUBLIKACJA_SKARBNIK.txt
 
 === RUSAŁKA (nowy film z lektorem, RUSALKA.mp4) ===
 Tytuł, opis, hasztagi i przypięty komentarz: PUBLIKACJA_RUSALKA.txt
+
+
+LICZYRZEPA (31.12.2026, 11:30) – osobne opisy i hashtagi dla TikToka, YouTube Shorts i Instagrama: wideo/LEGENDY/PUBLIKACJA_LICZYRZEPA.txt
