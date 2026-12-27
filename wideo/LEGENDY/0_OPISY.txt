@@ -373,3 +373,5 @@ PIERWSZY GOŚĆ ROKU (plan 1.01.2027, 11:30) – osobne opisy i hashtagi dla You
 ZARAZ (plan 2.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_ZARAZ.txt
 
 NUMEREK (plan 3.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_NUMEREK.txt
+
+HACHISHAKUSAMA (plan 3.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_HACHISHAKUSAMA.txt
