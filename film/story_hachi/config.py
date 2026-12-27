@@ -8,7 +8,9 @@ VOICES = {'ha': ('bX8ZXtFbQtanSpI1KPZ1', 'eleven_v3', {'stability': 0.35, 'simil
 VFILTER = {'lektor': 'highpass=f=70,acompressor=threshold=-20dB:ratio=2.5,aecho=0.5:0.3:35:0.08', 'ha': 'asetrate=48000*1.02,aresample=48000,highpass=f=90,acompressor=threshold=-26dB:ratio=3:makeup=2,aecho=0.7:0.6:70|170|290:0.35|0.24|0.15'}
 TEMPO = {'lektor': 1.2}
 TARGET = None
-SQUEEZE = 1.0
+SQUEEZE = .88
+MAXP = {'ha': .32, 'lektor': .4}
+GAPY = {'plot': .3, 'promo': .3}
 SYNC = {}
 VGAIN = {'ha': 1.35}
 CZYTELNOSC = 13
