@@ -12,3 +12,8 @@ produkt/zestaw-3d/**/out/
 produkt/zestaw-3d/cache/
 produkt/zestaw-3d/**/build.log
 produkt/zestaw-3d/**/timeline.js
+
+# logi robocze renderu
+film/*/n.log
+film/*/r.log
+__pycache__/
