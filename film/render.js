@@ -49,12 +49,13 @@ const grab = (page, t, type = 'jpeg') => page.evaluate(([t, type]) => {
     const per = Math.ceil(total / N);
     const t0 = Date.now();
     let done = 0;
-    await Promise.all([...Array(N).keys()].map(async w => {
+    const TYLKO = process.env.SEGS ? process.env.SEGS.split(',').map(Number) : [...Array(N).keys()], PRE = process.env.PRE || 'seg'; // SEGS=0,1 PRE=dog → dorenderowanie wybranych kawałków
+    await Promise.all(TYLKO.map(async w => {
       const wb = G3D ? await chromium.launch(LOPT) : browser; // 3D: osobna przeglądarka na każdy rdzeń (wspólny proces GPU liczyłby po kolei)
       const page = await openPage(wb);
       const a = w * per, b = Math.min(total, a + per);
       const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-        '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', path.join(OUT, `seg${w}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
+        '-c:v', 'libx264', '-preset', 'medium', '-crf', process.env.CRF || '15', '-pix_fmt', 'yuv420p', path.join(OUT, `${PRE}${w}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let f = a; f < b; f++) {
         const buf = Buffer.from(await grab(page, f / FPS), 'base64');
         if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
@@ -64,6 +65,7 @@ const grab = (page, t, type = 'jpeg') => page.evaluate(([t, type]) => {
       await new Promise(r => ff.on('close', r));
       if (wb !== browser) await wb.close();
     }));
+    if (process.env.SEGS) return void await browser.close();
     fs.writeFileSync(path.join(OUT, 'segs.txt'), [...Array(N).keys()].map(w => `file 'seg${w}.mp4'`).join('\n'));
     await new Promise(r => spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(OUT, 'segs.txt'), '-c', 'copy', path.join(OUT, 'video_noaudio.mp4')], { stdio: 'inherit' }).on('close', r));
     console.log('Gotowe w', ((Date.now() - t0) / 1000).toFixed(0), 's');
