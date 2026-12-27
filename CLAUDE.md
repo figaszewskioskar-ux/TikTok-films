@@ -208,3 +208,14 @@
 - **Story wrzucamy tylko jako story (relację) na Instagramie i TikToku.** To nie jest film: oddajemy sam plik 9:16 (ok. 15 s), **bez miniaturki, tytułu, opisu i hasztagów**.
 - Ważne rzeczy trzymamy z dala od góry i dołu ekranu (pasek profilu i pole odpowiedzi), zostawiamy miejsce na naklejkę z linkiem.
 - Miniaturkę, tytuł, opis i przypięty komentarz robimy tylko do filmów.
+
+## Hook, ręce i zakończenie (uwagi użytkownika, 27.12.2026 – obowiązuje w kolejnych filmach)
+- **Mocny hook 0–6 s:** już w pierwszej klatce dzieje się coś konkretnego (np. telefon z GPS „4 min do schroniska”, mgła połyka znak, z boku wchodzi dłoń potwora),
+  do tego krótki, prowokujący napis przez pierwsze 2 s i lekko kontrowersyjne zdanie lektora. Zawsze zgodnie z regulaminem i bezpiecznie dla młodszej widowni (jak w Momo).
+  Potem drugie zdanie: co spotkało kogoś, kto złamał zasadę (bez krwi i bez pokazywania krzywdy).
+- **Hook nigdy nie powtarza tekstu karty postaci.** Karta „TO JEST… <NAZWA>” zostaje obowiązkowo zaraz po hooku i ma osobny tekst.
+- **Ręce zawsze połączone z ciałem:** żadnych oderwanych, „latających” dłoni. Dłoń wchodząca z boku ma rękaw sięgający za krawędź kadru, a przy postaci widać ramię, rękaw i mankiet. Gest musi być czytelny (proszenie = otwarta dłoń wnętrzem do góry, nie „stop”; wskazujący palec nie może wyglądać jak broń).
+  Ruch ciekawy i płynny (np. palce przywołują). Sprawdzać na arkuszu kadrów wszystkie ujęcia z rękami. Wzór: `dlonMis`, `rekaZBoku`, `starzec` w `film/leg54/sety.js`.
+- **Klimat dreszczyku, bez gore** – dostępny też dla młodszych widzów.
+- **Komplet w każdym odcinku:** epilog „Mówi się, że…” z mocną puentą obrazem tuż przed głosowaniem A/B, stop-klatka Warsztatu 8–10 s z własną ceną (nigdy z progiem ceny), trzy osobne opisy (TikTok, YouTube Shorts, Instagram) z hasztagami, które się nie powtarzają.
+- Narracja trzyma jedną osobę (skoro hook mówi „kolega Kuby”, dalej też „Kuba”, a nie „ja”).
