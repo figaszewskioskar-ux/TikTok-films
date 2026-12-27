@@ -356,3 +356,6 @@ Tytuł, opis, hasztagi i przypięty komentarz: PUBLIKACJA_RUSALKA.txt
 
 
 LICZYRZEPA (31.12.2026, 11:30) – osobne opisy i hashtagi dla TikToka, YouTube Shorts i Instagrama: wideo/LEGENDY/PUBLIKACJA_LICZYRZEPA.txt
+
+
+ZŁOTA KACZKA (odcinek na zapas, plan 31.12.2026, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/LEGENDY/PUBLIKACJA_ZLOTA_KACZKA.txt

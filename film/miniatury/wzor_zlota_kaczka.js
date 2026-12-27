@@ -1,0 +1,12 @@
+// miniaturka ZŁOTA KACZKA: zalany loch, korona, zęby z monet, Kuba ze łzami – node film/miniatury/render.js leg53 wyjscie.jpg "$(cat film/miniatury/wzor_zlota_kaczka.js)"
+EP.capY = 5000; const lt = 2.6;
+loch(c, lt, { hor: 1040 }); kupka(c, 1010, 1760, 1.3, 26, 3);
+mrok(c, 'rgb(74,60,54)', [[620, 1000, 820, '255,214,130', 1.0], [200, 1500, 620, '255,200,120', .6]]);
+wSwietle(c, k => { k.save(); k.translate(640, 1050); k.scale(1.86, 1.86); k.lineCap = 'round'; for (const [w, q] of [[150, '#7A4C10'], [138, '#C88A24'], [76, '#E8B23C']]) { k.strokeStyle = q; k.lineWidth = w; k.beginPath(); k.moveTo(0, 60); k.quadraticCurveTo(26, 260, -14, 620); k.stroke(); } glowaK(k, lt, { mrug: 1, look: -.35, lookY: .35, tilt: .05, ot: .62, oczy: 1 }); k.restore(); }, { x: 640, w: 480, sw: -1, sila: .2, gr: 9, kontur: 'rgba(255,240,180,.8)' });
+for (const sx of [-1, 1]) blask(c, 640 + sx * 108, 1005, 130, ZL, .16);
+[[930, 1430, .5, .5, 1], [820, 1500, .42, .8, 3], [1000, 1250, .36, .35, 0], [470, 1330, .4, .7, 2]].forEach(([x, y, s, o, k]) => dukat(c, x, y, s, { kto: k, obr: o, rot: o - .5, blysk: .5 }));
+wSwietle(c, k => KG ? toon(k, 262, 2500, 1.34, Object.assign({}, KG, { t: lt, expr: 'shock', tears: true, look: .8, lookY: -.5, tilt: -.06 })) : 0, { x: 262, w: 420, sw: 1, sila: .32, kontur: 'rgba(255,215,130,.95)', gr: 9 });
+kino(c, lt, { bloom: .26, vig: .28, grain: .02 });
+c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 18; fillRR(c, 170, 296, 740, 84, 42, '#FFD23F'); c.shadowColor = 'transparent'; txt(c, 'POLSKIE LEGENDY GROZY', 540, 338, 50, '#14161B', 900); c.restore();
+c.save(); c.translate(540, 530); c.rotate(-.025); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 34; c.shadowOffsetY = 14; fillRR(c, -440, -88, 880, 176, 26, lg(c, 0, -88, 0, 88, [[0, '#E3202F'], [1, '#A80E1C']])); c.shadowColor = 'transparent'; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 6; rr(c, -426, -74, 852, 148, 18); c.stroke(); txt(c, 'ZŁOTA KACZKA', 0, 6, 94, '#FFF', 900); c.restore();
+c.save(); c.translate(700, 1486); c.rotate(-.03); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; c.shadowOffsetY = 10; c.fillStyle = '#FFF'; c.beginPath(); c.moveTo(-60, -80); c.lineTo(0, -180); c.lineTo(40, -80); c.fill(); fillRR(c, -230, -96, 460, 192, 60, '#FFF'); c.shadowColor = 'transparent'; fillRR(c, -230, -96, 460, 192, 60, '#FFF'); txt(c, 'MASZ MOŻE', 0, -38, 62, '#D01828', 900); txt(c, 'DROBNE?', 0, 42, 82, '#D01828', 900); c.restore();

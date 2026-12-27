@@ -128,7 +128,7 @@ for name, s0, s1 in SCENES:
             n = o if o <= 1.5 else max(o * SQUEEZE, 1.5)
         else:
             x = ss[j - 1]
-            n = max(o * SQUEEZE, x['dur'] + (0.5 if j == len(olds) - 2 else 0.22))
+            n = max(o * SQUEEZE, x['dur'] + (getattr(cfg, 'GAPY', {}).get(name, 0.5) if j == len(olds) - 2 else 0.22))
         news.append(news[-1] + n)
     knots = [[round(o, 4), round(n, 4)] for o, n in zip(olds, news)]
     timeline.append({'name': name, 'oStart': s0, 'oEnd': s1, 'start': round(t, 3), 'end': round(t + news[-1], 3), 'knots': knots})
