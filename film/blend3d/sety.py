@@ -54,12 +54,22 @@ def blok(kolumny=range(-4, 5), pietra=5, pomin=(), swiatla=True):
     for p in range(pietra): pudlo('fugah', len(list(kolumny)) * 3, .012, .022, fg, ((min(kolumny) + max(kolumny)) * 1.5, -.0035, PARTER + p * PIETRO), faz=0)
     if pietra >= 4: [antena(c * 3 + (hsh(c + 40) - .5) * 1.6, .6, PARTER + pietra * PIETRO + .1, c + 20) for c in kolumny]
     pudlo('dach', len(list(kolumny)) * 3 + .4, .7, .22, m_tynk('#6f695f'), ((min(kolumny) + max(kolumny)) * 1.5, .1, PARTER + pietra * PIETRO + .1), faz=.02)
-def donica(x, y, z, s=0, sk=1.):
-    g = pusty('don', None, (x, y, z)); g.scale = (sk,) * 3; toczone('d', [(0, 0), (.055, 0), (.075, .12), (.085, .12), (.085, .15), (.07, .15), (.068, .12), (0, .12)], m_zwykly('#a9552f', .8, bump=.1), 28, rodzic=g); rs = np.random.RandomState(s); vv = []; F = []; K = []
-    for i in range(70): a = rs.rand() * 6.28; r = .13 * rs.rand() ** .5; c = V(math.cos(a) * r, math.sin(a) * r, .16 + .16 * rs.rand() * (1 - r * 3)); n = nrm(V(math.cos(a) * .6, math.sin(a) * .6, 1) + rs.randn(3) * .3); u = nrm(np.cross(n, V(.3, 1, .2))) * .035; w = np.cross(n, u); q = len(vv); vv += [c + u * math.cos(t) + w * math.sin(t) for t in np.arange(7) * 2 * pi / 7]; F.append(tuple(range(q, q + 7)))
-    siatka('l', vv, F, m_zwykly('#4f8a3f', .55), rodzic=g); kf = m_zwykly(['#e0354a', '#f07a9a', '#f4efe2', '#e85a2a'][s % 4], .6)
-    for i in range(7): a = rs.rand() * 6.28; r = .10 * rs.rand() ** .5; c = V(math.cos(a) * r, math.sin(a) * r, .30 + .05 * rs.rand()); [kula('p', .017, kf, g, c + rs.randn(3) * .016, seg=10) for _ in range(9)]; rura('lod', [(c[0] * .4, c[1] * .4, .13), tuple(c)], .003, m_zwykly('#4f8a3f', .55), 6, rodzic=g)
-    return g
+def donica(x, y, z, s=0, sk=1., doniczka=True):
+    """pelargonia: karbowane liście i kwiatostany z pięciopłatkowych kwiatków"""
+    g = pusty('don', None, (x, y, z)); g.scale = (sk,) * 3; rs = np.random.RandomState(s)
+    if doniczka: toczone('d', [(0, 0), (.055, 0), (.075, .12), (.085, .12), (.085, .15), (.07, .15), (.068, .12), (0, .12)], m_zwykly('#a9552f', .8, bump=.1), 28, rodzic=g)
+    B = [[], []]; FF = [[], []]
+    def platek(k, c, n, r, zab, wkl):
+        n = nrm(n); u = nrm(np.cross(n, V(.3, 1, .2) + rs.randn(3) * .1)); w = np.cross(n, u); t = np.arange(20) * 2 * pi / 20; q = len(B[k]); rr = r * (1 + zab * np.cos(t * 7)) * (1 - .35 * np.exp(-((t - pi) / .35) ** 2)); fal = wkl * r * (.5 + .35 * np.cos(t * 7)); B[k] += [c - n * wkl * r * .3] + list(c + (np.cos(t) * rr * .55)[:, None] * u + (np.sin(t) * rr * .55)[:, None] * w) + list(c + (np.cos(t) * rr)[:, None] * u + (np.sin(t) * rr)[:, None] * w + fal[:, None] * n); FF[k] += [(q, q + 1 + i, q + 1 + (i + 1) % 20) for i in range(20)] + [(q + 1 + i, q + 21 + i, q + 21 + (i + 1) % 20, q + 1 + (i + 1) % 20) for i in range(20)]
+    for i in range(80): a = rs.rand() * 6.28; r = .135 * rs.rand() ** .5; c = V(math.cos(a) * r, math.sin(a) * r, .15 + .16 * rs.rand() * (1 - r * 3) - (.05 * rs.rand() if r > .1 else 0)); platek(i % 2, c, V(math.cos(a) * .7, math.sin(a) * .7, 1) + rs.randn(3) * .3, .026 + .016 * rs.rand(), .07, .35)
+    for k, kol in ((0, '#3f7a35'), (1, '#5c9445')): siatka('l', B[k], FF[k], m_zwykly(kol, .5, szumk=.25, sk=60), rodzic=g)
+    K = [[], []]; kf = m_zwykly(['#d8283c', '#ec6f92', '#f1ebe0', '#e2562a'][s % 4], .5, szumk=.1)
+    for i in range(7):
+        a = rs.rand() * 6.28; r = .105 * rs.rand() ** .5; c = V(math.cos(a) * r, math.sin(a) * r, .30 + .06 * rs.rand()); rura('lod', krzywa([(c[0] * .4, c[1] * .4, .12), (c[0] * .75, c[1] * .75, .22), tuple(c)], 8), .0024, m_zwykly('#5a8a45', .55), 6, rodzic=g)
+        for j in range(17):
+            n = nrm(rs.randn(3) + V(0, 0, .7)); p = c + n * .022; u = nrm(np.cross(n, V(.2, 1, .3))); w = np.cross(n, u)
+            for f in range(5): t = f * 1.2566 + j; d = u * math.cos(t) + w * math.sin(t); e = np.cross(n, d); q = len(K[0]); K[0] += [p, p + d * .008 + e * .0055 + n * .002, p + d * .0150 + e * .0035 + n * .001, p + d * .0150 - e * .0035 + n * .001, p + d * .008 - e * .0055 + n * .002]; K[1].append((q, q + 1, q + 2, q + 3, q + 4))
+    siatka('kw', K[0], K[1], kf, rodzic=g, gladka=False); return g
 def balkon(x, z0, i):
     b = m_tynk('#9d9585'); pudlo('plyta', 2.7, 1.0, .14, b, (x, -.5, z0 + .02), faz=.015); k = ['#b0603f', '#4f7f8a', '#c9a24a', '#7f9a5a'][i % 4]; m = m_zwykly(k, .5, szumk=.18, bump=.08); r = m_zwykly('#6a6660', .5, met=.4)
     n = 90; u = np.linspace(-1.33, 1.33, n); X = np.repeat(x + u, 2); Y = np.repeat(-.97 + .014 * np.sin(u * 60), 2); Z = np.tile([z0 + .16, z0 + .98], n); siatka('blacha', np.stack([X, Y, Z], -1), siec(n, 2), m)
@@ -184,7 +194,7 @@ def oswietlenie(slonce=1.1, niebo=1.25):
 # ---------- mieszkanie Haliny ----------
 PZ = PARTER + PIETRO; PX0, PX1, PY1 = -5.1, -1.0, 4.3; SUF = PZ + 2.6
 def pokoj(swiatlo=1., umeblowanie=True):
-    tap = m_obraz('tapeta.png', .85, (2.2, 1.5)); biel = m_zwykly('#e9e1cf', .8); d = m_zwykly('#7a4b2a', .35, szumk=.22, lak=.35, bump=.12, sk=5)
+    tap = m_obraz('tapeta.png', .85, (2.2, 1.5)); biel = m_zwykly('#e9e1cf', .8); d = m_zwykly('#5d4334', .35, szumk=.18, lak=.35, bump=.12, sk=5)
     plaszcz('sc_t', [(PX0, PY1, PZ), (PX1, PY1, PZ), (PX1, PY1, SUF), (PX0, PY1, SUF)], tap); plaszcz('sc_l', [(PX0, .3, PZ), (PX0, PY1, PZ), (PX0, PY1, SUF), (PX0, .3, SUF)], tap); plaszcz('sc_p', [(PX1, PY1, PZ), (PX1, .3, PZ), (PX1, .3, SUF), (PX1, PY1, SUF)], tap); plaszcz('suf', [(PX0, .3, SUF), (PX0, PY1, SUF), (PX1, PY1, SUF), (PX1, .3, SUF)], biel)
     ow, oh, ox, oz = OKH['w'], OKH['h'], OKH['x'], OKH['z'] + OKH['h'] / 2; y = .305
     for a, b, c, e in ((PX0, ox - ow / 2, PZ, SUF), (ox + ow / 2, PX1, PZ, SUF), (ox - ow / 2, ox + ow / 2, PZ, oz - oh / 2), (ox - ow / 2, ox + ow / 2, oz + oh / 2, SUF)): plaszcz('sc_o', [(b, y, c), (a, y, c), (a, y, e), (b, y, e)], tap, uv=((b / 4, (c - PZ) / 2.6), (a / 4, (c - PZ) / 2.6), (a / 4, (e - PZ) / 2.6), (b / 4, (e - PZ) / 2.6)))

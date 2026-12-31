@@ -1,0 +1,3 @@
+#!/bin/bash
+# kolejka próbnych kadrów na 4 procesach: pq.sh "S01:.5 S02:.4,.8" …
+printf '%s\n' "$@" | xargs -P 4 -I{} bash -c 'q="{}"; U="${q#*:}" TR=1 ./pr.sh "${q%%:*}"' > pq.log 2>&1; echo koniec >> pq.log

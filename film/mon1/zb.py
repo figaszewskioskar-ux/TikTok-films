@@ -1,0 +1,3 @@
+"""zbliżenie: zb.py ujęcie ułamek x0 y0 x1 y1 (ułamki kadru od góry) plik"""
+import sys; from ujecia import *
+n = sys.argv[1]; u, x0, y0, x1, y1 = map(float, sys.argv[2:7]); a, b, f = U[n]; czysto(); W_ = int(700 / (x1 - x0)); ustawienia(W_, W_ * 16 // 9, 10); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = 2; an, R, op = f(); s = bpy.context.scene; an(a + (b - a) * u); s.render.use_border = s.render.use_crop_to_border = True; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = x0, x1, 1 - y1, 1 - y0; zrob('/tmp/claude-0/s/730368322119/scratchpad/' + sys.argv[7])

@@ -78,13 +78,12 @@ def nakl(im, t):
 def hak(im, t):
     d = ImageDraw.Draw(im); k = 1 + .12 * math.exp(-t * 7) + .012 * math.sin(t * 40); f = lambda r: F(int(r * k), 400, 'Bungee-Regular'); tx(d, 540, 420, 'CAŁY BLOK', f(118), '#ffd95a', 13); tx(d, 540, 545, 'TO SŁYSZY!', f(118), '#ffffff', 13)
 def tytul(im, t, a):
-    d = ImageDraw.Draw(im, 'RGBA'); u = t - a; k = g(u / .16); z = lambda q: tuple(int(v * S) for v in q)
-    for x, y, sx, sy in ((70, 330, 1, 1), (1010, 330, -1, 1), (70, 1590, 1, -1), (1010, 1590, -1, -1)): d.line(z((x, y, x + 90 * sx, y)), fill='#f4eee0', width=int(7 * S)); d.line(z((x, y, x, y + 90 * sy)), fill='#f4eee0', width=int(7 * S))
-    if u % .8 < .5: d.ellipse(z((110, 372, 146, 408)), fill='#ff3b30')
-    tx(d, 162, 391, 'REC  21:08', F(44, 700), '#f4eee0', 4, 'lm'); y = 575
-    d.rounded_rectangle(z((70, y - 135 * k, 1010, y + 135 * k)), int(28 * S), fill=(20, 16, 14, 225), outline='#ffd95a', width=int(6 * S))
-    if k > .8: tx(d, 540, y - 42, 'MONITORING', F(104, 400, 'Bungee-Regular'), '#fff7e6', 0); tx(d, 540, y + 66, '24/7', F(92, 400, 'Bungee-Regular'), '#ff5a48', 0)
-    if u > .45: j = g((u - .45) / .2); d.rounded_rectangle(z((540 - 340 * j, 725, 540 + 340 * j, 810)), int(42 * S), fill='#ffd95a'); j > .9 and d.text((540 * S, 770 * S), 'Stara gwardia pamięta', font=F(58, 700), fill='#241a12', anchor='mm')
+    """tytuł tylko jako nakładka na akcję (pierwsze ~2,6 s ujęcia)"""
+    tn = nowy(t) - nowy(a); u = tn; d = ImageDraw.Draw(im, 'RGBA'); k = g(u / .16) * (1 - g((u - 2.5) / .18)); z = lambda q: tuple(int(v * S) for v in q)
+    if k < .02: return
+    d.rounded_rectangle(z((540 - 455 * k, 322, 540 + 455 * k, 446)), int(26 * S), fill=(20, 16, 14, 235), outline='#ffd95a', width=int(6 * S))
+    if k > .85: q = F(76, 400, 'Bungee-Regular'); w1, w2 = q.getlength('MONITORING '), q.getlength('24/7'); x = W / 2 - (w1 + w2) / 2; d.text((x, 384 * S), 'MONITORING ', font=q, fill='#fff7e6', anchor='lm'); d.text((x + w1, 384 * S), '24/7', font=q, fill='#ff5a48', anchor='lm')
+    if u > .4 and k > .5: j = g((u - .4) / .2) * k; d.rounded_rectangle(z((540 - 330 * j, 462, 540 + 330 * j, 540)), int(39 * S), fill='#ffd95a'); j > .9 and d.text((540 * S, 503 * S), 'Stara gwardia pamięta', font=F(56, 700), fill='#241a12', anchor='mm')
 def pytanie(im, t, a):
     d = ImageDraw.Draw(im, 'RGBA'); u = t - a; z = lambda q: tuple(int(v * S) for v in q); k = g(u / .18); d.rounded_rectangle(z((60, 350 + 20 * (1 - k), 1020, 640 + 20 * (1 - k))), int(34 * S), fill=(24, 18, 15, 235), outline='#ffd95a', width=int(6 * S)); tx(d, 540, 445, 'Czym TY dostałeś w łeb?', F(82), '#ffd95a', 0); u > .35 and tx(d, 540, 560, 'Pisz w komentarzu', F(62, 700), '#fff', 0)
     if u > 1.1: k = g((u - 1.1) / .2); d.rounded_rectangle(z((540 - 400 * k, 670, 540 + 400 * k, 760)), int(44 * S), fill='#ff9ec4'); k > .9 and d.text((540 * S, 717 * S), 'Kogo mamy obserwować?', font=F(58, 700), fill='#241a12', anchor='mm')
@@ -111,7 +110,7 @@ def klatka(i):
     k = max(k, 1 + 2 * max(abs(kx), abs(ky))); w, h = im.size; cw, ch = w / k, h / k; cx, cy = w * (zx + kx), h * ((zy if zy is not None else (.46 if not lo else .5)) + ky); x0 = min(max(0, cx - cw / 2), w - cw); y0 = min(max(0, cy - ch / 2), h - ch); im = im.resize((W, H), Image.LANCZOS, (x0, y0, x0 + cw, y0 + ch))
     if w < W: im = im.filter(ImageFilter.UnsharpMask(1.6 * S, 55, 2))
     if o.get('para'): d = Image.new('L', (W // 4, H // 4), 0); q = ImageDraw.Draw(d); [(lambda f: q.ellipse(((.80 - .06 * f + .02 * math.sin(f * 7 + j)) * W / 4 - 6 - 26 * f, (.42 - .30 * f) * H / 4 - 6 - 26 * f, (.80 - .06 * f + .02 * math.sin(f * 7 + j)) * W / 4 + 6 + 26 * f, (.42 - .30 * f) * H / 4 + 6 + 26 * f), fill=int(120 * (1 - f) * min(1, f * 6))))(((t * .55 + j / 9) % 1)) for j in range(9)]; d = d.filter(ImageFilter.GaussianBlur(9 * S * 1.5)).resize((W, H)); im.paste((255, 246, 236), (0, 0, W, H), d)
-    x = np.asarray(im).astype('f4'); bl = np.asarray(Image.fromarray(np.clip((x - 190) * 3, 0, 255).astype('u1')).resize((W // 6, H // 6)).filter(ImageFilter.GaussianBlur(7 * S)).resize((W, H))).astype('f4'); x = x + bl * .16; x = (x - 128) * 1.05 + 128; m = x.mean(-1, keepdims=True); x = m + (x - m) * 1.06; x = x * WIN
+    x = np.asarray(im).astype('f4'); bl = np.asarray(Image.fromarray(np.clip((x - 190) * 3, 0, 255).astype('u1')).resize((W // 6, H // 6)).filter(ImageFilter.GaussianBlur(7 * S)).resize((W, H))).astype('f4'); x = x + bl * .16; x = (x - 128) * 1.05 + 128; m = x.mean(-1, keepdims=True); x = (m + (x - m) * 1.05) * np.array([.985, 1., 1.02], 'f4'); x = x * WIN
     if lo: x = x * LOR * (1 - .45 * LOR2)
     x += ZI[i % 6]; im = Image.fromarray(np.clip(x, 0, 255).astype('u1'))
     if lo: nakl(im, t)
@@ -121,7 +120,7 @@ def klatka(i):
         for j in range(5): q = t * 5 + j * 1.257; px, py = 540 + 250 * math.cos(q), 330 + 55 * math.sin(q); R = 30 if math.sin(q) > 0 else 21; d.polygon([((px + R * (1 if v % 2 == 0 else .45) * math.sin(v * math.pi / 5 + q)) * S, (py - R * (1 if v % 2 == 0 else .45) * math.cos(v * math.pi / 5 + q)) * S) for v in range(10)], fill='#ffd95a', outline='#7a4a10')
     if o.get('dzwon') and (t - 85.3) % .62 < .42 and t > 85.3:
         d = ImageDraw.Draw(im); [d.arc([v * S for v in (540 - R, 800 - R, 540 + R, 800 + R)], a_, a_ + 50, fill='#ffd95a', width=int(9 * S)) for R in (330 + 12 * math.sin(t * 60), 400 + 12 * math.sin(t * 60)) for a_ in (-25, 155)]
-    if o.get('plansza') == 'tytul': tytul(im, t, a)
+    if n == 'S03': (tytul(im, t, a), napisy(im, t))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t))
     else: napisy(im, t)
     return im

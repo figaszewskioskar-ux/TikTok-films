@@ -162,7 +162,10 @@ class Czlowiek:
     def brwi(s, kol, n=420, dl=.012, wys=.98, szer=(.22, 1.75), gr=.10, luk=.16, r=.00022, zak=.0, sied=5):
         rs = np.random.RandomState(sied); e = s.C.oko; q = e[0]; L = []
         for z in (-1, 1):
-            for i in range(n): t = rs.rand(); x = lerp(*szer, t); h = wys + luk * math.sin(t * pi * .8) - .25 * max(0, t - .7) + rs.randn() * gr * (1.05 - .65 * t); p, no = s.skoraP(z * x * q, e[2] + h * q); u = nrm(V(z * (.30 + 1.0 * t), 0, .95 - 1.35 * t) + rs.randn(3) * .16); u = nrm(u - (u @ no) * no); l = dl * (.6 + .7 * rs.rand()); L.append([p - no * .0006, p + u * l * .4 + no * l * .22, p + u * l * .8 + no * l * .26, p + u * l + no * l * (.16 - zak) + V(z * .1, 0, -.12) * l])
+            for i in range(n):
+                t = rs.rand(); wj = min(1, t / .22)
+                if rs.rand() > .25 + .75 * wj: t += .2 * rs.rand()
+                t -= .10 * rs.rand() ** 3 * (t < .15); x = lerp(*szer, t); h = wys + luk * math.sin(t * pi * .8) - .25 * max(0, t - .7) + rs.randn() * gr * (1.05 - .65 * t); p, no = s.skoraP(z * x * q, e[2] + h * q); u = nrm(V(z * (.30 + 1.0 * t), 0, .95 - 1.35 * t) + rs.randn(3) * .16); u = nrm(u - (u @ no) * no); l = dl * (.6 + .7 * rs.rand()) * (.55 + .45 * min(1, max(0, t) / .2)); L.append([p - no * .0006, p + u * l * .4 + no * l * .22, p + u * l * .8 + no * l * .26, p + u * l + no * l * (.16 - zak) + V(z * .1, 0, -.12) * l])
         s.wlosyT('brwi', L, r, m_wlos(kol))
     def rzesy(s, kol='#1a1210', dl=1.):
         for k in ('helper-l-eyelashes-1', 'helper-l-eyelashes-2', 'helper-r-eyelashes-1', 'helper-r-eyelashes-2'):
@@ -225,12 +228,12 @@ class Czlowiek:
             if q in s.st['rece']: s.ramie_(z, q, *s.st['rece'][q], R, B0)
         if s.nogi_: s.nogi_(R)
         G = C.poza(R, TT); Rh, th = G['head']; s.gw.matrix_basis = Matrix(np.vstack([np.c_[Rh, Rh @ s.hc + th], [0, 0, 0, 1]]).tolist()); Rj, tj = G['jaw']; X = Rh.T @ Rj; s.zebo[1].matrix_basis = Matrix(np.vstack([np.c_[X, Rh.T @ (Rj @ s.hc + tj - th) - s.hc], [0, 0, 0, 1]]).tolist())
-        P = C.skin(v, C.W, G); s.vp = P; ustaw(s.cialo, P[s.uz]); u = np.unique(C.sciany('helper-tongue')[0]); ustaw(s.jez, P[u])
+        P = C.skin(v, C.W, G); s.vp = P; kl = getattr(s, 'klamp', None) or (lambda x: x); ustaw(s.cialo, kl(P[s.uz])); u = np.unique(C.sciany('helper-tongue')[0]); ustaw(s.jez, P[u])
         for q in s.ub:
             x = C.skin(q['v'], q['W'], G)
             for _ in range(3): x = x + (q['A'] @ x - x) * np.where(q['br'], 0, .35)[:, None]
-            ustaw(q['o'], x)
-        for q in s.pin: ustaw(q['o'], C.skin(q['v'], q['W'], G))
+            ustaw(q['o'], kl(x))
+        for q in s.pin: ustaw(q['o'], kl(C.skin(q['v'], q['W'], G)))
         dv = v - C.v
         for q in getattr(s, 'wl', []): x = q['K'] + (dv[q['i']] * q['w'][..., None]).sum(1)[:, None]; q['o'].data.position_data.foreach_set('vector', x.astype('f').ravel()); q['o'].data.update_tag()
         for o, f in getattr(s, 'rz', []): o.data.position_data.foreach_set('vector', (f(v) - s.hc).astype('f').ravel()); o.data.update_tag()
