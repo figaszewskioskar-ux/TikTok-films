@@ -22,3 +22,8 @@ film/mon*/klatki/
 film/mon*/proby/
 film/mon*/tmp/
 film/ludzie/tex/
+
+# pliki robocze serii Monitoring
+film/mon*/*.log
+film/mon*/dzwiek.wav
+film/mon*/out_surowy.wav

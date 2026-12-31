@@ -1,0 +1,41 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:A;src:url(anton-latin-ext-400-normal.woff2);unicode-range:U+0100-02AF}@font-face{font-family:A;src:url(anton-latin-400-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{overflow:hidden;background:#050203;position:relative}
+.w,.w>*{position:absolute}.w{inset:0;overflow:hidden}
+.swiat{border-radius:50%}
+h1{font:400 100px/1 A;white-space:nowrap;text-align:center}
+.p{color:#f7f1ea;text-shadow:0 .04em .25em #000,0 0 .5em rgba(0,0,0,.8)}.o{color:#e8192c;text-shadow:0 .04em .25em #000,0 0 .35em rgba(255,30,50,.55)}
+.s{font:400 40px/1 A;color:#d9cfc9;letter-spacing:.14em;white-space:nowrap;text-shadow:0 2px 14px #000}
+img.o1{mix-blend-mode:screen}
+</style></head><body><script>
+const V=new URLSearchParams(location.search).get('v')==='1',W=V?1080:2560,H=V?1920:1440;document.body.style.cssText=`width:${W}px;height:${H}px`;
+let z=7;const R=()=>(z=(z*16807)%2147483647)/2147483647;
+// sylwetki własnego projektu; każda stoi stopami w (0,0), jednostka = wysokość 100
+const F={
+ kapelusz:'M-4 0L-7 -40Q-10 -62 -6 -76L-5 -80Q-6 -84 -4 -87L-15 -88Q-16 -91 -8 -91L-6 -98Q0 -101 6 -98L8 -91Q16 -91 15 -88L4 -87Q6 -84 5 -80L6 -76Q11 -62 12 -44L14 -30L11 -29L8 -44L9 -20L12 0Z M-6 -76Q-13 -60 -13 -40L-15 -26L-12 -26L-8 -42Z',
+ rogi:'M-6 0L-5 -36L-9 -58Q-10 -70 -3 -73Q-6 -78 -4 -82L-9 -88L-15 -90L-13 -92L-9 -91L-11 -99L-9 -100L-6 -91L-2 -86L2 -86L6 -91L9 -100L11 -99L9 -91L13 -92L15 -90L9 -88L4 -82Q6 -78 3 -73Q10 -70 9 -58L5 -36L6 0L2 0L0 -30L-2 0Z M-8 -68Q-17 -52 -15 -34L-20 -14L-17 -16L-16 -9L-14 -16L-12 -10L-12 -34Q-12 -48 -6 -60Z M8 -68Q17 -52 15 -34L20 -14L17 -16L16 -9L14 -16L12 -10L12 -34Q12 -48 6 -60Z',
+ wlosy:'M-17 0Q-12 -30 -8 -48Q-13 -58 -11 -74Q-9 -90 0 -91Q9 -90 11 -74Q14 -58 9 -48Q13 -30 18 0Q12 -3 8 1Q3 -4 -2 1Q-8 -4 -17 0Z M-8 -62L-27 -56L-39 -61L-34 -56L-40 -54L-33 -52L-36 -47L-28 -51L-8 -50Z M8 -62L27 -56L39 -61L34 -56L40 -54L33 -52L36 -47L28 -51L8 -50Z',
+ worek:'M-7 0L-6 -34L-11 -58Q-10 -70 -4 -72L-4 -78L-16 -80Q-14 -84 -7 -84L-5 -93Q0 -96 5 -93L7 -84Q14 -84 16 -80L4 -78L4 -72Q8 -71 10 -66Q24 -76 29 -60Q34 -40 22 -34Q14 -32 10 -42L7 -34L8 0L3 0L0 -30L-2 0Z',
+ kaptur:'M-9 0L-7 -30L-14 -34L-13 -66Q-13 -78 -8 -80Q-10 -100 0 -100Q10 -100 8 -80Q13 -78 13 -66L14 -34L7 -30L9 0L2 0L0 -26L-2 0Z',
+ kot:'M-70 60L-60 0Q-66 -40 -48 -62Q-52 -78 -46 -100L-26 -84Q0 -92 26 -84L46 -100Q52 -78 48 -62Q66 -40 60 0L70 60Z'};
+const T=V?[['kot',540,1500,1000,.30],['kapelusz',120,1800,900,.8],['rogi',965,1800,930,.8],['wlosy',350,1850,480,.95],['worek',735,1850,490,.95],['kaptur',505,1880,300,1],['kaptur',592,1880,255,1]]
+ :[['kot',1280,1130,760,.26],['kapelusz',250,1290,980,.55],['rogi',2310,1290,1010,.55],['wlosy',610,1330,640,.8],['worek',1960,1330,660,.8],['kaptur',60,1370,480,1],['kaptur',2500,1370,470,1],['kaptur',920,1350,400,.9],['kaptur',1010,1350,350,.9],['kapelusz',1620,1340,430,.9]];
+const oczy=(k)=>({kapelusz:-83.5,rogi:-79.5,wlosy:-76,worek:-79.5,kaptur:-86,kot:-62})[k];
+let g='';for(const[k,x,y,h,a]of T){const s=h/100,e=k==='kot'?20:1.7;g+=`<g transform="translate(${x} ${y}) scale(${s})" opacity="${a}"><path d="${F[k]}" fill="#0a0304" stroke="#b3182a" stroke-opacity=".55" stroke-width="${.9/s*2.2}" filter="url(#m)"/><path d="${F[k]}" fill="#0a0304"/>`+(k==='kot'?'':`<circle cx="${-e}" cy="${oczy(k)}" r=".62" fill="#ff3040" filter="url(#z)"/><circle cx="${e}" cy="${oczy(k)}" r=".62" fill="#ff3040" filter="url(#z)"/>`)+'</g>'}
+let py='';for(let i=0;i<(V?120:170);i++){const r=.6+R()*2.6;py+=`<circle cx="${R()*W}" cy="${R()*H}" r="${r}" fill="${R()<.5?'#ff5a4a':'#ff9a80'}" opacity="${.12+R()*.5}"/>`}
+const cy=V?760:650,E=V?1130:600; // E = szerokość obrazka z oczami
+const D=(css,h)=>`<div style="${css}">${h||''}</div>`;
+document.body.innerHTML='<div class="w">'+
+ D(`inset:0;background:radial-gradient(ellipse ${V?900:1500}px ${V?900:760}px at 50% ${V?82:52}%,#8d0f1f 0,#4a0711 34%,#1c0408 66%,#070203 100%)`)+
+ D(`inset:0;opacity:.75;mix-blend-mode:screen`,`<svg width="${W}" height="${H}"><filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="${V?'.0022 .0048':'.0013 .0040'}" numOctaves="5" seed="11"/><feColorMatrix values="0 0 0 0 .62  0 0 0 0 .07  0 0 0 0 .10  2.6 0 0 0 -1.15"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`)+
+ D('inset:0',`<svg width="${W}" height="${H}"><defs><filter id="m" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation=".35"/></filter><filter id="z" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation=".28"/></filter></defs>${g}</svg>`)+
+ D(`left:0;right:0;bottom:0;height:${V?230:360}px;background:linear-gradient(0deg,#050203 30%,rgba(5,2,3,.75) 62%,transparent)`)+
+ D(`inset:0;background:radial-gradient(ellipse ${V?760:1000}px ${V?560:330}px at 50% ${V?41:50}%,rgba(8,2,4,.93) 0,rgba(8,2,4,.74) 55%,transparent 100%)`)+
+ D('inset:0',`<svg width="${W}" height="${H}">${py}</svg>`)+
+ D(`inset:0;box-shadow:inset 0 0 ${V?200:380}px ${V?30:90}px #030102`)+
+ (V?`<img class="o1" src="../../wideo/LOGO/PROFILOWE_OCZY.png" style="width:${E}px;left:${(W-E)/2}px;top:0px">
+ <h1 class="p" style="left:0;width:100%;top:880px;font-size:252px">PROTOKÓŁ</h1><h1 class="o" style="left:0;width:100%;top:1126px;font-size:282px">OCALENI</h1>`
+ :`<img class="o1" src="../../wideo/LOGO/PROFILOWE_OCZY.png" style="width:700px;left:455px;top:367px">
+ <h1 class="p" style="left:1190px;top:560px;font-size:166px;width:850px;text-align:left;letter-spacing:.035em">PROTOKÓŁ</h1><h1 class="o" style="left:1190px;top:722px;font-size:184px;width:850px;text-align:left;letter-spacing:.035em">OCALENI</h1>`)+
+ D('inset:0;opacity:.16;mix-blend-mode:overlay',`<svg width="${W}" height="${H}"><filter id="q"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#q)"/></svg>`)+'</div>';
+</script></body></html>

@@ -1,0 +1,2 @@
+const{chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const L=path.join(__dirname,'../../wideo/LOGO/');
+for(const[v,w,h,n]of[[1,1080,1920,'BANER_KANALU_PION_1080x1920'],[0,2560,1440,'BANER_KANALU_POZIOM_2560x1440']]){const p=await b.newPage({viewport:{width:w,height:h}});await p.goto('file://'+__dirname+'/baner_kanalu.html?v='+v);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(400);await p.screenshot({path:L+n+'.png'})}await b.close()})();
