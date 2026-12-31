@@ -4,7 +4,7 @@ const mow = t => { $('lob').textContent = t; $('lob').hidden = !t; };
 let nr = 0;
 async function wczytaj() {
   if (!ses) return; const n = S.dni, ja = ++nr; $('odsw').classList.add('kr'); if (!S.dane) $('w').classList.add('lad');
-  try { const d = uloz(await funkcja('po_panel', { ile: n }), n); if (ja !== nr || !ses) return; S.dane = d; info(''); $('w').classList.remove('lad'); $('sw').textContent = 'Dane z ' + new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); rysuj(); }
+  try { const d = uloz(await funkcja('po_panel', { ile: n }), n); if (ja !== nr || !ses) return; S.dane = d; if (!PA) partnerzy(); info(''); $('w').classList.remove('lad'); $('sw').textContent = 'Dane z ' + new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); rysuj(); }
   catch (e) { if (ja !== nr || !ses) return; info(e.kod === 403 || /brak dostepu/.test(e.message) ? 'To konto nie ma dostępu do panelu.' : e.message, true); $('sw').textContent = S.dane ? 'Dane mogą być nieaktualne' : 'Brak danych'; }
   finally { if (ja === nr) $('odsw').classList.remove('kr'); }
 }
