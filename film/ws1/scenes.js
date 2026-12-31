@@ -1,0 +1,17 @@
+// WSTAWKA 1 „Telefon”: telefon 3D wpada w kadr, z ekranu wylatuje zawartość paczki, na końcu cena i link w profilu
+window.EP = { badge: '', loop: false, vignette: 0, hud: 'none', captions: false, cut: 'none', bio: false, images: { avatar: 'reklama3d/img/avatar.png' }, hl: [], hideHud: () => true, cues() { } };
+const S = []; const SCN = [['hak', 1.7], ['paczka', 2.7], ['cena', 2.4]];
+const TSK = {}; { let t = 0; for (const [n, d] of SCN) { TSK[n] = { start: +t.toFixed(2), end: +(t + d).toFixed(2) }; t += d; } }
+const SCW = (name, draw) => S.push(Object.assign({ name, noDip: true, draw }, TSK[name]));
+// 1. telefon wpada z głębi w obrocie i uderza; na ekranie leci horror
+SCW('hak', (c, t) => { const A = SETW(), T = TEL(), k = clamp(t / .42), e = 1 - Math.pow(1 - k, 3), u = t - .40; T.rys(t, 0); T.g.position.set(0, 1.0 + .5 * (1 - e), lerp(-9, 0, e)); T.g.rotation.set(.9 * (1 - e) - .05 * Math.exp(-6 * Math.max(0, u)), (1 - e) * 9.4 - .22 + .13 * t, .5 * (1 - e) + .03 * Math.sin(t * 2)); T.g.scale.setScalar(1); graW(A, T.g); A.set(t, u); look3(A.cam, .15 * Math.sin(t), 1.25, 4.35 - .25 * t, 0, 1.18, 0); shake3(A.cam, t, u > 0 ? .28 * Math.exp(-7 * u) : 0); rend(c, A, { bloom: .75, vig: .4, sat: 1.15, ab: u > 0 ? .10 * Math.exp(-6 * u) : 0 });
+  napis(c, 300, [['CHCESZ ROBIĆ', 116, '#fff'], ['TAKIE FILMY?', 126, '#FFD23F']], pop3(t, .10, .26), { r: -.025 }); });
+// 2. z ekranu wylatują rzeczy z paczki, jedna po drugiej wprost do kamery
+SCW('paczka', (c, t) => { const A = SETW(), T = TEL(), P = PACZKA3(); T.rys(t + 1.6, 0); T.g.position.set(0, 1.0, -.25); T.g.rotation.set(0, .02 + .12 * Math.sin(t * 2.6), 0); let u = -1, n = 0; RZE.forEach(([, , a], i) => { if (t >= a + .02) { n = i; u = t - a - .02; } }); const D = [];
+  RZE.forEach(([, j, a], i) => { const v = t - a; if (v < 0) return; const g = P[j].userData.o, q = grp(g), in_ = ease3(v / .26), wy = i < n ? ease3((t - RZE[i + 1][2]) / .28) : 0, kr = Math.PI * 2 * (1 - in_); P[j].userData.an(g, t); q.position.set(lerp(0, (i % 2 ? -1 : 1) * 2.1, wy), lerp(1.0, 1.02, in_) + .02 * Math.sin(t * 5) + wy * .5, lerp(-.2, 1.25, in_) - wy * .4); q.rotation.y = kr + wy * 3; q.scale.setScalar(lerp(.2, 3.35, in_) * (1 + .12 * Math.sin(Math.PI * clamp(v / .3)))); if (wy < .99) D.push(q); });
+  graW(A, T.g, ...D); A.set(t + 1.6, u); look3(A.cam, .1 * Math.sin(t * 2), 1.22, 4.0, 0, 1.16, 0); shake3(A.cam, t, .12 * Math.exp(-9 * u)); rend(c, A, { bloom: .55, vig: .4, sat: 1.12, ab: .05 * Math.exp(-8 * u) });
+  napis(c, 330, [[RZE[n][0], RZE[n][0].length > 11 ? 104 : 142, n % 2 ? '#FFD23F' : '#fff']], pop3(t, RZE[n][2], .2), { r: n % 2 ? .02 : -.02 }); });
+// 3. telefon się odwraca, a na ekranie jest Warsztat, cena i „link w profilu”
+SCW('cena', (c, t) => { const A = SETW(), T = TEL(), e = 1 - Math.pow(1 - clamp(t / .4), 3), u = t - .30; T.rys(t - .15, 1); T.g.position.set(0, .98 + .015 * Math.sin(t * 3), lerp(-.25, .15, e)); T.g.rotation.set(0, (1 - e) * -6.28 + .10 * Math.sin(t * 2.2) - .06, .02 * Math.sin(t * 1.7)); graW(A, T.g); A.set(t + 4, t > 1.05 ? t - 1.05 : u); look3(A.cam, 0, 1.12, 3.95 - .14 * t, 0, 1.06, 0); shake3(A.cam, t, (u > 0 ? .16 * Math.exp(-8 * u) : 0) + (t > 1.05 ? .1 * Math.exp(-9 * (t - 1.05)) : 0)); rend(c, A, { bloom: .5, vig: .4, sat: 1.12 });
+  napis(c, 235, [['ZACZNIJ DZIŚ', 112, '#fff']], pop3(t, .35, .25), { r: -.02 }); });
+for (const sc of S) { const d0 = sc.draw; sc.draw = (c, lt) => { c.setTransform(1, 0, 0, 1, 0, 0); d0(c, lt); }; }

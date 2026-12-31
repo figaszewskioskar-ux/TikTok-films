@@ -11,7 +11,10 @@ async function siec(sc, tresc, tok) {
 }
 const bilet = (d) => ({ a: d.access_token, r: d.refresh_token, k: Date.now() + ((d.expires_in || 3600) - 60) * 1000 });
 let odn = null;
-const odnow = () => odn ??= siec('/auth/v1/token?grant_type=refresh_token', { refresh_token: ses.r }).then(d => trzymaj(bilet(d))).catch(e => { if (e.kod === 400 || e.kod === 401 || e.kod === 403) { wyloguj(); mow('Sesja wygasła. Wpisz hasło jeszcze raz.'); } throw e; }).finally(() => odn = null);
+// druga karta mogła już odświeżyć logowanie: wtedy bierzemy jej nowszy bilet, zamiast wylogowywać
+const zapisana = () => { for (const m of ['localStorage', 'sessionStorage']) try { const s = JSON.parse(window[m].getItem(LUZ)); if (s) return s; } catch { } };
+const odnow = () => { const z = zapisana(); if (z && z.r !== ses.r && z.k > Date.now()) { ses = z; return Promise.resolve(); } return odnow2(); };
+const odnow2 = () => odn ??= siec('/auth/v1/token?grant_type=refresh_token', { refresh_token: ses.r }).then(d => trzymaj(bilet(d))).catch(e => { const z = zapisana(); if (z && z.r !== ses.r) { ses = z; return; } if (e.kod === 400 || e.kod === 401 || e.kod === 403) { wyloguj(); mow('Sesja wygasła. Wpisz hasło jeszcze raz.'); } throw e; }).finally(() => odn = null);
 async function zlecenie(sc, dane) {
   if (!ses) throw new Blad('Zaloguj się jeszcze raz.', 401); if (Date.now() > ses.k) await odnow();
   try { return await siec(sc, dane, ses.a); } catch (e) { if (e.kod !== 401) throw e; await odnow(); return siec(sc, dane, ses.a); }
