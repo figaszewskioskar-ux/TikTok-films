@@ -227,7 +227,9 @@ def _():
 @uj('S35', 65.02, 66.02)
 def _():
     d = dol(); sw_mar(); kamera((MX - .30, MY + 1.7, 1.50), (MX - .02, MY, 1.62), 52, (MX, MY + .05, 1.68), 2.4); lampa('AREA', (MX - .2, MY + 1.8, 2.2), 8, '#ffe0b0', .5, (MX, MY, 1.6)); L = piorka(9)
-    def a(t): d.mariusz(t, 'glowa', pitch=-.02, roll=.08, brew=.1, brewk=-.8, squint=.45); lec_piorka(L, (MX, MY + .1, 1.95), t - UD)
+    def a(t):
+        m = usta('M', t); b = 1 - gladko((t - 65.86) / .10); m['open'] = min(1.15, m.get('open', 0) * 1.45 + .20 * b); m['wide'] = max(m.get('wide', 0), .75 * b); w = t - 65.02
+        d.mariusz(t, 'glowa', pitch=-.06 - .16 * math.exp(-w * 5) + .10 * b * fala(t, 13), yaw=.16 * b * fala(t, 9), roll=.08 + .16 * b * fala(t, 8, 1), brew=.25, brewk=-1.3, squint=.45 + .55 * b, spoj=(.35 * fala(t, 9), .25 * fala(t, 9, 1.6)), us=m); lec_piorka(L, (MX, MY + .1, 1.95), t - UD)
     return a, [d.M.g] + L, dict(ruch=(1.0, 1.10), gwiazdki=1)
 dwa('S36', 66.02, 68.10, lambda p, t: p.halina(t, 'wskaz', yaw=.22, pitch=.12 + .04 * fala(t, 15), brew=.5, squint=.35, usm=.6, spoj=(.2, 0), wsk=(.3, -.8, -.4)), lambda p, t: p.zdzisiek(t, yaw=.1, pitch=.24, brew=.8, szer=.4, us=dict(open=.25, round=.7)))
 solo('S37', 68.10, 70.55, 'h', lambda p, t: p.halina(t, 'zlozone' if t < 69.3 else 'macha', yaw=klucz(t, (68.7, .05), (69.1, .34)), pitch=-.04, brew=.5, squint=.3, usm=.45, spoj=(.2, .2)), kH)
