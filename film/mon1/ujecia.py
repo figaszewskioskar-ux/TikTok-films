@@ -34,7 +34,7 @@ def lorn(rece, siku=0, mm=75, cel=(MX, MY, 1.45), ruchy=None, **k):
 def _():
     d = lorn('woła', mm=78, cel=(MX, MY, 1.38))
     def a(t):
-        o = (max(1 - gladko((t - .48) / .14), .8 * gladko((t - 1.0) / .12)) * (.8 + .2 * abs(fala(t, 19)))); d.mariusz(t, 'macha' if 0 else 'woła', pitch=-.55, yaw=-.35, us=dict(open=o, wide=.25), squint=.35 * o, brew=.5, skok=.03 * abs(fala(t, 7)))
+        o = (max(1 - gladko((t - .48) / .14), .8 * gladko((t - 1.0) / .12)) * (.8 + .2 * abs(fala(t, 19)))); d.mariusz(t, 'macha' if 0 else 'woła', pitch=-.55, yaw=-.35, us=dict(open=1.12 * o, wide=.25), squint=.35 * o, brew=.5, skok=.05 * abs(fala(t, 7)))
     return a, [d.M.g], dict(lornetka=1, ruch=(1.12, 1.0, 1))
 @uj('S02', 1.95, 4.96)
 def _():
@@ -68,8 +68,9 @@ def _():
 def _():
     pokojN(); H = Halina(); H.g.location = (OX + .05, .78, ZH); H.g.rotation_euler = (0, 0, pi); [setattr(o.data, 'energy', o.data.energy * .42) for o in bpy.data.objects if o.type == 'LIGHT']; lampa('AREA', (OX - 1.0, 2.6, PZ + 2.0), 9, '#ffd9a8', .8, (OX, .8, PZ + 1.5)); kamera((OX + .42, 2.55, PZ + 1.52), (OX + .04, .78, PZ + 1.40), 48, (OX, .8, PZ + 1.55), 2.4)
     def a(t):
-        m = usta('H', t); e = m.get('open', 0); H.g.location = (OX + .05, .78, ZH + .012 * e + .004 * fala(t, 2)); H.g.rotation_euler = (.05 * e, 0, pi + .05 * fala(t, 1.5)); k = gladko((t - 11.9) / .3); H.glowa(yaw=.18 + .05 * fala(t, 5) * e, pitch=.02 - .06 * e, roll=.06 * fala(t, 2.3), usta=m, brew=.3 + .3 * e, spoj=(.1, 0), mrug=mrug(t, 1)); g = .03 * fala(t, 8) * (.3 + e)
-        H.reka('p', (-.27, -.24, -.10 + g), 'otwarta' if k > .5 else 'plask', (-.35, -.5, .7), (0, 1, .5), (-.8, .4, -.8)); H.reka('l', (.30, -.16, -.34), 'piesc', (-1, .2, 0), (.2, -.9, .3), (.8, .8, .1))
+        m = usta('H', t); E = energia('H', t); A = energia('H', t, .08); N = lambda f, z: szum1(t, f, z + 60); k = klucz(t, (10.3, 0.), (10.6, 1.), (11.55, 1.), (11.85, 0.), (12.5, 0.), (12.75, 1.)); H.g.location = (OX + .05 + .03 * N(.9, 1), .78 + .04 * E, ZH + .012 * A + .004 * fala(t, 2)); H.g.rotation_euler = (.04 * E + .05 * A, .05 * N(.9, 2), pi + .14 * N(1.1, 3))
+        H.glowa(yaw=.16 + .20 * E * N(2.2, 4), pitch=.0 + .14 * A - .12 * E, roll=.05 * fala(t, 1.3) + .13 * E * N(1.8, 5), usta=m, brew=.3 + .5 * E + .2 * A, brewk=.35 * E, spoj=(.1, 0), mrug=mrug(t, 1), szer=.35 * A)
+        H.reka('p', (-.27 - .03 * k, -.26 - .06 * A, -.16 + .16 * k + .05 * A), 'otwarta', (-.25 + .3 * N(2.6, 6) * E, -.5 - .5 * A, .8), (.1 - .5 * k, 1 - .6 * k, .5), (-.8, .4, -.8)); H.reka('l', (.30, -.16, -.34 + .01 * A), 'piesc', (-1, .2, 0), (.2, -.9, .3), (.8, .8, .1))
     return a, [H.g], dict(ruch=(1.0, 1.06))
 # ---------- OKNO: RAZEM ----------
 def dwa(n, a, b, h, z, kam=kDwa, **o):
@@ -91,7 +92,8 @@ def solo(n, a, b, kto, f, kam, **o):
 dwa('S07', 13.30, 16.25, lambda p, t: p.halina(t, 'zlozone' if t < 15.1 else 'walki', yaw=klucz(t, (13.3, .28), (14.8, .28), (15.05, .42)), pitch=klucz(t, (14.8, .22), (15.05, .02)), brew=.2, spoj=(.25, 0), usm=.15 * (t > 15.4)), lambda p, t: p.zdzisiek(t, yaw=klucz(t, (13.3, -.05), (14.9, -.05), (15.2, -.45)), pitch=klucz(t, (14.9, .22), (15.2, .02)), brew=.25, spoj=(-.1, 0)))
 @uj('S08', 16.25, 18.52)
 def _():
-    d = dol(); d.s = 1; sw_mar(); pokoj(); blok(range(-2, 1), 2, pomin=((-1, 1),)); p = Para('hz'); lampa('AREA', (OX, 1.6, PZ + 2.2), 8, '#ffd9a8', .8, (OX, 0, OZ + .5)); d.x, d.y, d.rot = OX + .02, -6.6, pi; kamera((OX + .0, 1.55, OZ + 1.16), (OX + .0, -6.6, .75), 38, (OX, -6.6, 1.4), 3.2)
+    d = dol(); d.s = 1; sw_mar(); pokoj(); blok(range(-2, 1), 2, pomin=((-1, 1),)); p = Para('hz'); lampa('AREA', (OX, 1.6, PZ + 2.2), 8, '#ffd9a8', .8, (OX, 0, OZ + .5)); d.x, d.y, d.rot = OX + .02, -6.6, pi; lampa('AREA', (OX - 2, -8.6, 4.2), 260, '#ffe9cf', 1.6, (OX, -6.6, 1.1)); kamera((OX + .0, 2.35, OZ + 1.46), (OX + .0, -6.6, 2.22), 100, (OX, -6.6, 1.4), 4.)
+    [setattr(o, 'hide_render', True) for g in bpy.data.objects if g.name.startswith('zyr') for o in g.children_recursive]
     def a(t): p.halina(t, 'wskaz', yaw=.25, pitch=.22, wsk=(.3, -.8, -.4)); p.zdzisiek(t, yaw=.1, pitch=.25); d.mariusz(t, 'glowa', pitch=-.3, us=dict(open=.15 * abs(fala(t, 6))))
     return a, [p.H.g, p.Z.g, d.M.g], dict(ruch=(1.0, 1.06))
 solo('S09', 18.52, 19.75, 'z', lambda p, t: p.zdzisiek(t, yaw=-.35, pitch=.0, roll=.10, brew=.7, brewk=.3, spoj=(-.3, 0)), kZ)
@@ -175,7 +177,7 @@ dwa('S23', 46.30, 47.85, szturcha, spi, ruch=(1.0, 1.10))
 solo('S24', 47.85, 48.58, 'z', lambda p, t: p.zdzisiek(t, 'lornetka', yaw=.05, pitch=klucz(t, (47.85, .02), (47.95, .18)), brew=.35), kZ)
 @uj('S25', 48.58, 49.60)
 def _():
-    d = lorn('g', mm=165, cel=(MX - .38, MY + .08, .84)); lampa('AREA', (MX - .9, MY + 1.6, 2.0), 6, '#ffe6b8', .4, (MX - .38, MY + .1, .9))
+    d = dol(); sw_mar(1.15); kamera((MX - 1.5, MY + 4.6, 1.75), (MX - .34, MY + .08, .80), 105, (MX - .38, MY + .1, .9), 2.8); lampa('AREA', (MX - .9, MY + 1.6, 2.0), 6, '#ffe6b8', .4, (MX - .38, MY + .1, .9))
     def a(t): d.mariusz(t, 'dol', pitch=.3, yaw=.2); d.t.rotation_euler = (.06 * fala(t, 4), .06 * fala(t, 3.3), .25)
     return a, [d.M.g], dict(lornetka=1, ruch=(1.0, 1.15, 1), cel=1)
 solo('S26', 49.60, 52.68, 'h', lambda p, t: p.halina(t, 'wskaz' if t < 51.0 else 'macha', yaw=klucz(t, (50.9, .2), (51.2, .34)), pitch=klucz(t, (50.9, .16), (51.2, -.02)), brew=.55, szer=.45, spoj=(.2, 0), wsk=(.2, -.75, -.4), wych=.03), lambda: kH(.20, 56))
