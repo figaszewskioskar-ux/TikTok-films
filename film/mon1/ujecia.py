@@ -8,7 +8,7 @@ Y_ = lambda n, *w: None
 MX, MY = .1, -5.6; ZH = PZ + 1.42
 # ---------- plany ----------
 def swiatla_okna(c=None, m=1.):
-    c = c or (OX, -.1, OZ + .5); lampa('AREA', V(*c) + V(-1.6, -2.0, .9), 26 * m, '#ffd2a0', .9, c); lampa('AREA', V(*c) + V(1.8, -1.2, .3), 13 * m, '#8fa8ff', 1.2, c)
+    c = V(*(c or (OX, -.1, OZ + .5))); lampa('AREA', c + V(-1.7, -1.9, 1.1), 30 * m, '#f3f4ff', .75, c); lampa('AREA', c + V(1.9, -1.0, .2), 9 * m, '#86a6ff', 1.1, c); lampa('AREA', c + V(.75, .95, .75), 13 * m, '#ffc98a', .45, c)
 def firanki(a=.95, b=.66, y=.24, **k):
     f = m_obraz('firanka.png', .9, (1, 1), alfa=True); return [zaslona('fir', OX + q * a, OX + q * b, OZ, OZ + 1.42, y, f, 5, .03, marsz=.35, **k) for q in (-1, 1)]
 def okno(kto='hz', szer=True, **k):
@@ -51,7 +51,7 @@ def _():
     oswietlenie(); podworko(); blok(pomin=((-1, 1),)); wejscie(); pokoj(); firanki(); p = Para('hz'); d = Dol(MX, MY); p.halina(1); p.zdzisiek(1); d.mariusz(1); kamera((.6, -15.4, 1.9), (-1.0, 0, 6.6), 25, False)
     return (lambda t: None), [], dict(stop=1, ruch=(1.0, 1.10), plansza='tytul')
 # ---------- MIESZKANIE ----------
-def pokojN(m=1.): tlo('#4a6cae', '#ffa878', 1.0); pokoj(); blok_daleki(-36); firanki()
+def pokojN(m=1.): tlo('#4a6cae', '#e2ae9c', 1.0); pokoj(); blok_daleki(-36); firanki()
 @uj('S05', 8.55, 10.30)
 def _():
     pokojN(); fx, fy = -4.05, 2.75; fotel(fx, fy, PZ, .75); stolik(-3.05, 3.25, PZ); termos(-3.15, 3.1, PZ + .725); r = pusty('siedzi', None, (fx, fy, PZ + 1.08)); r.rotation_euler = (-.16, 0, .75); Z = Zdzisiek(r); koc(r); k = kapec(Z.g); k.location = (.0, -.215, -.36); k.rotation_euler = (.95, .0, .35); k.scale = (1.15,) * 3
@@ -94,18 +94,28 @@ solo('S09', 18.52, 19.75, 'z', lambda p, t: p.zdzisiek(t, yaw=-.35, pitch=.0, ro
 solo('S10', 19.75, 21.70, 'h', lambda p, t: p.halina(t, 'broda' if 0 else 'macha', yaw=.32, pitch=.0, brew=.35, spoj=(.25, 0), usm=.1), kH)
 @uj('S11', 21.70, 24.02)
 def _():
-    tlo('#4a6cae', '#ffa878', .8); kx = 0; pudlo('parap', 1.6, .34, .04, lakier('#efe9da'), (0, 0, 0), faz=.01); c = czajnik((0, -.02, .02)); rama_okna(0, .62, 1.5, 1.25, .22); blok_daleki(-34); zaslona('zas', -.80, -.42, .0, 1.25, .12, m_tkanina('#e8b64a', 500., .3), 5, .025, 60); zaslona('zas', .80, .46, .0, 1.25, .12, m_tkanina('#e8b64a', 500., .3), 5, .025, 60); donica(.40, .0, .02, 5, .9); [pudlo('karton', .3, .22, .24, m_zwykly('#b98a58', .9, szumk=.1), (-.52, -.02, .14), (0, 0, .15), .004)]; toczone('kub', [(0, 0), (.035, 0), (.040, .09), (.036, .09), (.032, .008)], m_zwykly('#e9f0f2', .25, lak=.7), 32, (.22, -.06, .02))
+    tlo('#4a6cae', '#e2ae9c', .8); kx = 0; pudlo('parap', 1.6, .34, .04, lakier('#efe9da'), (0, 0, 0), faz=.01); c = czajnik((0, -.02, .02)); rama_okna(0, .62, 1.5, 1.25, .22); blok_daleki(-34); zaslona('zas', -.80, -.42, .0, 1.25, .12, m_tkanina('#e8b64a', 500., .3), 5, .025, 60); zaslona('zas', .80, .46, .0, 1.25, .12, m_tkanina('#e8b64a', 500., .3), 5, .025, 60); donica(.40, .0, .02, 5, .9); [pudlo('karton', .3, .22, .24, m_zwykly('#b98a58', .9, szumk=.1), (-.52, -.02, .14), (0, 0, .15), .004)]; toczone('kub', [(0, 0), (.035, 0), (.040, .09), (.036, .09), (.032, .008)], m_zwykly('#e9f0f2', .25, lak=.7), 32, (.22, -.06, .02))
     plaszcz('sc', [(-3, .3, -1), (-.75, .3, -1), (-.75, .3, 2), (-3, .3, 2)], m_zwykly('#d8c9a4', .8)); plaszcz('sc', [(.75, .3, -1), (3, .3, -1), (3, .3, 2), (.75, .3, 2)], m_zwykly('#d8c9a4', .8)); plaszcz('sc', [(-3, .3, -1), (3, .3, -1), (3, .3, 0), (-3, .3, 0)], m_zwykly('#d8c9a4', .8)); lampa('AREA', (-.9, -1.2, 1.3), 24, '#ffd6a0', .6, (0, 0, .1)); lampa('AREA', (1.0, -.7, .5), 5, '#8fb0ff', .5, (0, 0, .1)); kamera((.10, -1.15, .30), (.03, 0, .13), 62, (0, -.1, .1), 2.4)
     return (lambda t: None), [], dict(stop=1, ruch=(1.0, 1.18), para=1)
 def zesz(p, prawa='zesz_p.png'):
-    p.zz = Zeszyt(None, prawa); p.zz.g.location = (OX + .30, -.19, OZ + .245); p.zz.g.rotation_euler = (1.0, 0, pi - .05); p.ol = olowek(None); p.inne = [p.zz.g, p.ol]
+    p.zz = Zeszyt(None, prawa); p.zz.g.location = (OX + .30, -.225, OZ + .222); p.zz.g.rotation_euler = (.86, 0, pi - .05); p.ol = olowek(None); p.inne = [p.zz.g, p.ol]
+def zesz_os(p): m = np.array(p.zz.g.matrix_basis if not bpy.context.view_layer.update() else 0); return m[:3, :3] / np.linalg.norm(m[:3, 0]), m[:3, 3]
+def trzyma_zesz(p):
+    """lewa dłoń: palce pod okładką, kciuk na kartce, róg zeszytu w widełkach dłoni"""
+    A, c = zesz_os(p); X, Y, N = A[:, 0], A[:, 1], A[:, 2]; w, h = p.zz.w, p.zz.h; rog = c - X * w * .93 - Y * h * .40; f = plyta(c - N * .001, X, Y, N, w + .006, h / 2 + .005, .0085); y = nrm(X * .62 + Y * .62 - N * .05); n = rog - y * .062 - N * .032
+    P = p.Z; m = wsp(P); g = lambda q: f(q @ m[:3, :3].T + m[:3, 3])
+    if not hasattr(P, 'pam'): P.pam = {}
+    if 'zesz' not in P.pam: P.pam['zesz'] = zamknij(P, 'l', lok(P, n), lokd(P, y), lokd(P, -N), g, kc=.75, maxp=(.8, .7, .5), maxk=(.9, .6, .5), startk=(-.35, -.25, -.1))[0]
+    P.reka('l', lok(P, n), 'luz', lokd(P, y), lokd(P, -N), lokd(P, (1, .25, -.9)), palcowo=P.pam['zesz'])
 def pisze(p, t, tempo=1.):
-    c = V(OX + .30, -.20, OZ + .205); x = -.055 - .05 * ((t * .5) % 1) + .008 * fala(t, 17); k = V(OX + .30 + x * .6, -.165, OZ + .285 + .006 * fala(t, 23)); d = nrm(V(-.45, .55, .70)); p.ol.location = k; p.ol.rotation_mode = 'QUATERNION'; p.ol.rotation_quaternion = Vector(d).to_track_quat('Z', 'Y'); rekaS(p.Z, 'p', k + d * .055 + V(-.075, .03, -.01), 'pioro', (1, -.45, .1), (-.2, -.3, 1), (-1, .1, -.6)); rekaS(p.Z, 'l', (OX + .51, -.13, OZ + .235), 'luz', (-.75, -.45, .25), (.3, -.8, .5), (1, .2, -.6))
+    A, c = zesz_os(p); X, Y, N = A[:, 0], A[:, 1], A[:, 2]; k = c + X * (.050 + .045 * ((t * .5) % 1)) + Y * (.030 + .0025 * fala(t, 23)) + X * .002 * fala(t, 17) + N * (.0115 + .0012 * max(0, fala(t, 11))); d = pisz_(p.Z, 'p', lok(p.Z, k), lokd(p.Z, nrm(-X * .80 + Y * .45 - N * .22)), lokd(p.Z, nrm(N * .62 + X * .30 - Y * .65)), lokd(p.Z, (-1, .1, -.7))); d = wsp(p.Z)[:3, :3] @ d; p.ol.location = k; p.ol.rotation_mode = 'QUATERNION'; p.ol.rotation_quaternion = Vector(d).to_track_quat('Z', 'Y'); trzyma_zesz(p)
 dwa('S50', 200., 203.5, lambda p, t: p.halina(t, 'macha' if t > 201.2 else 'zlozone', yaw=klucz(t, (200., .0), (200.3, .18), (202.2, .45)), pitch=-.03, roll=.05, brew=.5, squint=.1, spoj=(klucz(t, (200., 0), (202.2, .3)), .1), usm=.15), lambda p, t: p.zdzisiek(t, yaw=-.35, pitch=.05 + .13 * max(0, fala(t, 6.5)) * (t > 201.4), brew=.3, squint=.2, spoj=(-.3, 0), usm=.25))
 def kartkuje(p, t):
-    f = ((t - 24.12) / .42); n = math.floor(f); p.zz.kartka(gladko(f - n) if 0 <= f < 2 else 0); q = gladko(f - n) if 0 <= f < 2 else 0; rekaS(p.Z, 'p', V(OX + .09 + .16 * math.sin(q * pi), -.13 - .02 * math.sin(q * pi), OZ + .245 + .06 * math.sin(q * pi)), 'szczypta', (.75, -.45, .35), (-.3, -.7, .6), (-1, .1, -.6)); rekaS(p.Z, 'l', (OX + .51, -.13, OZ + .235), 'luz', (-.75, -.45, .25), (.3, -.8, .5), (1, .2, -.6)); p.ol.location = (0, 5, -5)
+    f = ((t - 24.12) / .42); n = math.floor(f); q = gladko(f - n) if 0 <= f < 2 else 0; p.zz.kartka(q); A, c = zesz_os(p); X, Y, N = A[:, 0], A[:, 1], A[:, 2]; fi = q * pi; w = p.zz.w
+    brz = c + X * w * .96 * math.cos(fi) + N * (.014 + w * .90 * math.sin(fi)) - Y * .055; y = nrm(-X * .75 + Y * .55 - N * (.35 - .3 * math.sin(fi))); g = nrm(N * .8 + X * .35 - Y * .35); L = .118
+    rekaS(p.Z, 'p', brz - y * L + g * .040, 'szczypta', y, g, (-1, .1, -.6)); trzyma_zesz(p); p.ol.location = (0, 5, -5)
 def kZesz(): X = OX + .27; kamera((X - .30, -1.55, OZ + .80), (X - .01, -.05, OZ + .37), 54, (X + .05, -.10, OZ + .48), 2.8)
-dwa('S12', 24.02, 25.30, lambda p, t: p.halina(t, yaw=.5, pitch=.2, spoj=(.3, -.2), brew=-.3, brewk=-.4), lambda p, t: (p.zdzisiek(t, 'nic', yaw=.0, pitch=.42, spoj=(-.1, -.4), brew=.4), kartkuje(p, t)), kZesz, extra=zesz, szer=False)
+dwa('S12', 24.02, 25.30, lambda p, t: p.halina(t, yaw=.5, pitch=.2, spoj=(.3, -.2), brew=-.3, brewk=-.4), lambda p, t: (p.zdzisiek(t, 'nic', yaw=.0, pitch=.26, spoj=(-.1, -.5), brew=.4), kartkuje(p, t)), kZesz, extra=zesz, szer=False)
 dwa('S13', 25.30, 28.12, lambda p, t: p.halina(t, 'wskazL', yaw=.62, pitch=-.02, brew=-.2, brewk=-.9, squint=.15, spoj=(.3, 0), wych=.05, wsk=(.8, -.05, .28 + .08 * fala(t, 16))), lambda p, t: p.zdzisiek(t, yaw=-.32, pitch=.12 + .12 * gladko((t - 25.8) / .4), roll=.10, brew=.6, brewk=.7, spoj=(-.25, .1), usm=-.3), lambda: kBok(1))
 @uj('S14', 28.12, 30.25)
 def _():
@@ -119,7 +129,7 @@ def _():
     return a, [d.M.g, G.g], dict(ruch=(1.0, 1.08))
 def oknoM(kam):
     oswietlenie(); blok(range(-1, 3), 5, pomin=((1, 3),)); x, z = OKM['x'], OKM['z']; w = pusty('wn', None); [plaszcz('sc', P, m_obraz('tapeta.png', .85, (2, 1.4))) for P in ([(x - 1.6, 2.6, z - 1), (x + 1.6, 2.6, z - 1), (x + 1.6, 2.6, z + 1.7), (x - 1.6, 2.6, z + 1.7)], [(x - 1.6, .3, z - 1), (x - 1.6, 2.6, z - 1), (x - 1.6, 2.6, z + 1.7), (x - 1.6, .3, z + 1.7)], [(x + 1.6, 2.6, z - 1), (x + 1.6, .3, z - 1), (x + 1.6, .3, z + 1.7), (x + 1.6, 2.6, z + 1.7)])]; plaszcz('suf', [(x - 1.6, .3, z + 1.7), (x + 1.6, .3, z + 1.7), (x + 1.6, 2.6, z + 1.7), (x - 1.6, 2.6, z + 1.7)], m_zwykly('#e9e1cf', .8)); lampa('AREA', (x + .2, 1.3, z + 1.55), 60, '#ffd7a2', .8, (x, 1.2, z)); toczone('kl', [(.05, 0), (.16, -.12), (.17, -.13)], m_swieci('#ffe2ac', 3), 28, (x + .5, 1.9, z + 1.5)); rama_okna(x, z + .71, 1.5, 1.42, .10, otwarte=True); pudlo('parz', 1.64, .20, .03, m_zwykly('#b9b2a2', .5), (x, -.07, z - .005), faz=.006); f = m_obraz('firanka.png', .9, (1, 1), alfa=True); [zaslona('fir', x + q * .75, x + q * .50, z, z + 1.42, .24, f, 4, .03, marsz=.3) for q in (-1, 1)]; [donica(x + q * .60, -.05, z + .01, i + 2, .8) for i, q in enumerate((-1, 1))]; pudlo('regal', .9, .3, 1.5, m_zwykly('#6e3f22', .3, lak=.6, szumk=.3), (x - .8, 2.4, z + .1), faz=.01); obraz = pudlo('ob', .7, .04, .5, m_zwykly('#a8803a', .35, met=.5), (x + .7, 2.57, z + .8), faz=.012); pudlo('ob', .6, .045, .4, m_zwykly('#3f6f8a', .6, szumk=.5, sk=4), (x + .7, 2.565, z + .8), faz=0)
-    _O.TAB_H = [(z_, a, min(b, .085) if z_ < -.22 else b, c, y) for z_, a, b, c, y in TAB_H0]; M_ = Mama(); _O.TAB_H = TAB_H0; M_.g.location = (x, .10, z + .345); swiatla_okna((x, -.1, z + .5)); kam(x, z); return M_, x, z
+    M_ = Mama(); M_.g.location = (x, .10, z + .345); swiatla_okna((x, -.1, z + .5)); kam(x, z); return M_, x, z
 def mama(M_, x, z, t, reka=None, yaw=.0, pitch=.28, wych=0, **k):
     m = usta('A', t); e = m.get('open', 0); M_.g.location = (x, .13 - wych, z + .345 + .012 * e); M_.g.rotation_euler = (.20 + wych * .6 + .01 * fala(t, 1.4), 0, 0); M_.glowa(yaw=yaw + .04 * fala(t, 6) * e, pitch=pitch - .10 * e, roll=.03 * fala(t, 2), usta=m, brew=-.2 + .3 * e, brewk=-.8, squint=.1, mrug=mrug(t, 4), **k); rekaS(M_, 'l', (x + .10, -.10, z + .05), 'plask', (-.8, -.5, -.1), (0, -.2, 1), (1, .1, -.3))
     if reka: reka()
@@ -167,15 +177,15 @@ def _():
 solo('S26', 49.60, 52.68, 'h', lambda p, t: p.halina(t, 'wskaz' if t < 51.0 else 'macha', yaw=klucz(t, (50.9, .2), (51.2, .34)), pitch=klucz(t, (50.9, .16), (51.2, -.02)), brew=.55, szer=.45, spoj=(.2, 0), wsk=(.2, -.75, -.4), wych=.03), lambda: kH(.20, 56))
 solo('S27', 52.68, 53.78, 'z', lambda p, t: p.zdzisiek(t, yaw=0, pitch=.10, brew=-.7, brewk=-.8, squint=.45, spoj=(klucz(t, (52.72, -.45), (52.80, -.45), (52.86, 0)), 0), mrugn=0), lambda: kZ(-.05, 74), ruch=(1.0, 1.18))
 solo('S28', 53.78, 55.25, 'h', lambda p, t: p.halina(t, 'zlozone', yaw=.30, pitch=.05 + .10 * max(0, math.sin((t - 53.9) * 7)) * (t < 54.9), brew=.1, squint=.3, spoj=(.3, 0), usm=.35), kH)
-dwa('S29', 55.25, 57.10, lambda p, t: p.halina(t, yaw=.52, pitch=.22, spoj=(.2, -.3), brew=.2, usm=.1), lambda p, t: (p.zdzisiek(t, 'nic', yaw=.0, pitch=.40, spoj=(-.15, -.4), brew=.1, squint=.15), pisze(p, t)), kZesz, extra=zesz, szer=False)
+dwa('S29', 55.25, 57.10, lambda p, t: p.halina(t, yaw=.52, pitch=.22, spoj=(.2, -.3), brew=.2, usm=.1), lambda p, t: (p.zdzisiek(t, 'nic', yaw=.0, pitch=.24, spoj=(-.15, -.5), brew=.1, squint=.15), pisze(p, t)), kZesz, extra=zesz, szer=False)
 @uj('S30', 57.10, 59.98)
 def _():
-    oswietlenie(); pudlo('pod', 1.2, .8, .06, m_tkanina('#ffffff', 900., .2, .4, plik='poduszka.png', sk=(1.0, 1.)), (0, 0, -.045), faz=.02); z = Zeszyt(None, 'zesz_p00.png'); r = pusty('rk', None); D_ = Dlon('d', '#dfa283', 1.08, None, strona=1, rodzic=r); ol = olowek(None); im = [bpy.data.images.load(os.path.abspath(TU + f'/../blend3d/tex/zesz_p{i:02d}.png')) for i in range(33)]; n = [q for q in z.st[1].data.materials[0].node_tree.nodes if q.type == 'TEX_IMAGE'][0]; lampa('AREA', (-.5, .1, .7), 5.5, '#ffd6a0', .4, (0, 0, 0)); lampa('AREA', (.7, -.4, .5), 1.6, '#8fa8ff', .4, (0, 0, 0)); kamera((.09, -.36, .40), (.062, -.012, 0), 50, (.075, -.02, .01), 4.); PX = 900 / .150
+    oswietlenie(); pudlo('pod', 1.2, .8, .06, m_tkanina('#ffffff', 900., .2, .4, plik='poduszka.png', sk=(1.0, 1.)), (0, 0, -.045), faz=.02); z = Zeszyt(None, 'zesz_p00.png'); P_ = Zdzisiek(spodnie=False); P_.g.location = (.10, -.53, .33); P_.g.rotation_euler = (.12, 0, pi); P_.glowa(); ol = olowek(None); im = [bpy.data.images.load(os.path.abspath(TU + f'/../blend3d/tex/zesz_p{i:02d}.png')) for i in range(33)]; n = [q for q in z.st[1].data.materials[0].node_tree.nodes if q.type == 'TEX_IMAGE'][0]; lampa('AREA', (-.5, .1, .7), 5.5, '#ffd6a0', .4, (0, 0, 0)); lampa('AREA', (.7, -.4, .5), 1.6, '#8fa8ff', .4, (0, 0, 0)); kamera((.09, -.36, .40), (.062, -.012, 0), 50, (.075, -.02, .01), 4.); bpy.context.scene.camera.data.clip_start = .16; PX = 900 / .150
     def a(t):
         f = clamp((t - 57.2) / 2.45); i = int(f * 32); n.image = im[i]; L = [(0, 5, 4, .33), (5, 22, 5, .36), (22, 32, 6, .28)]; 
         for q0, q1, li, dl in L:
             if i <= q1: break
-        u = clamp((f * 32 - q0) / (q1 - q0)); X = (130 + u * dl * 1500) / 900 * .150; Y = .100 - (150 + li * 74 + 6) / 1200 * .200; k = V(X + .0012 * fala(t, 47), Y + .004 * fala(t, 39) + .004, .0125 + .001 * abs(fala(t, 20))); d = nrm(V(.42, -.50, .80)); ol.location = k; ol.rotation_mode = 'QUATERNION'; ol.rotation_quaternion = Vector(d).to_track_quat('Z', 'Y'); N_ = k + V(.085, -.075, .022); D_.set(tuple(N_), tuple(N_ + V(.16, -.20, .03)), 'pioro', nrm(V(-.62, .62, .05)), nrm(V(.35, .25, .9)), rl=(.031, .044))
+        u = clamp((f * 32 - q0) / (q1 - q0)); X = (130 + u * dl * 1500) / 900 * .150; Y = .100 - (150 + li * 74 + 6) / 1200 * .200; k = V(X + .0012 * fala(t, 47), Y + .004 * fala(t, 39) + .004, .0125 + .001 * abs(fala(t, 20))); d = wsp(P_)[:3, :3] @ pisz_(P_, 'p', lok(P_, k), lokd(P_, V(-.66, .72, -.16)), lokd(P_, V(.62, .30, .70)), lokd(P_, (1, -.2, -.3))); ol.location = k; ol.rotation_mode = 'QUATERNION'; ol.rotation_quaternion = Vector(d).to_track_quat('Z', 'Y')
     return a, [], dict(ruch=(1.0, 1.05), pelne=1)
 # ---------- SKARPETA ----------
 @uj('S31', 59.98, 61.50)
@@ -183,7 +193,12 @@ def _():
     M_, x, z = oknoM(lambda x, z: kamera((x - .75, -2.6, z - .25), (x - .06, 0, z + .42), 48, (x, -.05, z + .5), 2.4)); sk = skarpeta(None); sk.scale = (1.35,) * 3
     def a(t):
         k = klucz(t, (60.0, 0), (60.85, 1), (61.12, 2)); A, B, C = V(x - .30, -.16, z + .42), V(x - .30, .02, z + .88), V(x - .34, -.42, z + .62); n = A + (B - A) * min(k, 1) if k < 1 else B + (C - B) * (k - 1); leci = clamp((t - 61.10) / .40)
-        mama(M_, x, z, t, lambda: rekaS(M_, 'p', n, 'chwyt' if leci == 0 else 'otwarta', (-.1, -.35 if k < 1.3 else -.95, 1 if k < 1.3 else -.1), (0, 1, .4), (-1, .2, -.5)), yaw=-.12, wych=.05 * max(0, k - 1)); h = M_.D['p'].punkt((0, .07, -.035)); W = swiat(M_, h); sk.location = W if leci == 0 else V(x - .36, -.55, z + .68) + leci * V(-1.6, -1.2, .10) + V(0, 0, -.9 * leci ** 2); sk.rotation_euler = (leci * 6, leci * 3, .3)
+        y = nrm(V(.35, -.55 if k < 1.3 else -1., .35 if k < 1.3 else .1)); gb = nrm(V(-.75, -.45, .35))
+        def dl():
+            if leci == 0: skarpS(M_, 'p', sk, n, y, gb, (-1, .2, -.5), wah=-.35 * math.sin(clamp((t - 60.75) / .4) * pi))
+            else: rekaS(M_, 'p', n - y * .09, 'otwarta', nrm(V(.1, -1., .25)), (-.2, -.2, 1), (-1, .2, -.5))
+        mama(M_, x, z, t, dl, yaw=-.12, wych=.05 * max(0, k - 1))
+        if leci: sk.location = C + leci * V(-1.6, -1.2, .10) + V(0, 0, -.9 * leci ** 2); sk.rotation_mode = 'XYZ'; sk.rotation_euler = (leci * 6, leci * 3, .3)
     return a, [M_.g, sk], dict(ruch=(1.0, 1.04), pelne=0)
 @uj('S32', 61.50, 63.00)
 def _():
@@ -229,7 +244,7 @@ def _():
     return a, [p.H.g, p.Z.g] + q, dict(ruch=(1.0, 1.06))
 @uj('S43', 82.62, 85.25)
 def _():
-    tlo('#4a6cae', '#ffa878', .5); pokoj(.20); f = m_obraz('firanka.png', .9, (1, 1), alfa=True); zaslona('fir', OX - 1, OX + 1, PZ + .9, OZ + 1.42, .24, f, 14, .03, 200); blok_daleki(-36); H = Halina(); Z = Zdzisiek(); H.g.location = (OX - .23, .72, PZ + 1.0); Z.g.location = (OX + .24, .74, PZ + 1.02); lampa('AREA', (OX - .9, 2.0, PZ + 1.7), 9, '#ffcf98', .5, (OX, .7, PZ + 1.15)); lampa('AREA', (OX + .3, .35, PZ + 2.2), 12, '#8fa8ff', .5, (OX, .8, PZ + 1.1)); kamera((OX + .05, 2.15, PZ + 1.30), (OX, .7, PZ + 1.10), 50, (OX, .75, PZ + 1.2), 2.8)
+    tlo('#4a6cae', '#e2ae9c', .5); pokoj(.20); f = m_obraz('firanka.png', .9, (1, 1), alfa=True); zaslona('fir', OX - 1, OX + 1, PZ + .9, OZ + 1.42, .24, f, 14, .03, 200); blok_daleki(-36); H = Halina(); Z = Zdzisiek(); H.g.location = (OX - .23, .72, PZ + 1.0); Z.g.location = (OX + .24, .74, PZ + 1.02); lampa('AREA', (OX - .9, 2.0, PZ + 1.7), 9, '#ffcf98', .5, (OX, .7, PZ + 1.15)); lampa('AREA', (OX + .3, .35, PZ + 2.2), 12, '#8fa8ff', .5, (OX, .8, PZ + 1.1)); kamera((OX + .05, 2.15, PZ + 1.30), (OX, .7, PZ + 1.10), 50, (OX, .75, PZ + 1.2), 2.8)
     def a(t):
         m = usta('H', t); n = usta('Z', t); H.g.rotation_euler = (.12, 0, pi - .22); Z.g.rotation_euler = (.12, 0, pi + .22); H.glowa(yaw=-.25, pitch=.02, usta={**m, 'open': m.get('open', 0) * .6}, brew=.6, szer=.5, spoj=(-.4 + .1 * fala(t, 3), .1), mrug=mrug(t, 1)); k = gladko((t - 83.9) / .25); Z.glowa(yaw=.28, pitch=-.02, usta={**n, 'open': n.get('open', 0) * .6}, brew=.5 + .5 * k, brewk=.6, szer=.4 + .6 * k, spoj=(.4 - .6 * k, .1), mrug=mrug(t, 2) * (1 - k)); H.reka('p', (-.12, -.26, -.10), 'wskaz', (.25, -.1, 1), (0, 1, 0), (-1, .1, -.8)); H.reka('l', (.20, -.22, -.24), 'luz', (-.8, -.3, .4), (.2, -.9, .3), (1, .3, -.5)); Z.reka('l', (.16, -.24, -.18 + .01 * k), 'luz', (-.6, -.2, .8), (0, -1, .2), (1, .2, -.7)); Z.reka('p', (-.20, -.22, -.26), 'luz', (.8, -.3, .4), (-.2, -.9, .3), (-1, .3, -.5))
     return a, [H.g, Z.g], dict(ruch=(1.0, 1.08), ciemno=1)
@@ -248,7 +263,9 @@ def _():
 def przy(kam, sam=False):
     pokojN(); H = Halina(); g, s0 = unifon((UX, UY - .52 if not sam else UY + .55, UZ), -pi / 2, False); Z = None if sam else Zdzisiek(); lampa('AREA', (UX - 1.7, UY + 1.0, PZ + 1.9), 20, '#ffd9a8', .7, (UX - .4, UY, PZ + 1.5)); lampa('AREA', (UX - 1.2, UY - .9, PZ + 1.7), 6, '#8fa8ff', .6, (UX - .4, UY, PZ + 1.5)); s = sluch(None); kam(); return H, Z, s
 def sluchH(H, s, t, q='l'):
-    z = 1 if q == 'l' else -1; H.reka(q, (z * .205, -.115, .085), 'chwyt', (z * -.12, -.15, 1), (z * .9, -.4, .1), (z * 1, .1, -.7)); m = np.array(H.gl.g.matrix_world); e = m[:3, :3] @ V(z * 1.12, -.12, -.10) + m[:3, 3]; s.location = e - V(0, 0, .055); s.rotation_euler = (.20, 0, -pi / 2 + z * pi / 2)
+    """słuchawka przy uchu, dłoń obejmuje uchwyt"""
+    z = 1 if q == 'l' else -1; m = np.array(H.gl.g.matrix_world); A = np.stack([nrm(m[:3, i]) for i in range(3)], 1); e = H.ucho * V(z, 1, 1); W = lambda p: m[:3, 3] + A @ (np.array(p, float) - H.hc); d = nrm(V(-z * .30, -.62, -.95)); c = e + V(z * .030, 0, 0) + d * .088; os_ = nrm(A @ d); b = nrm(A @ V(z, 0, 0)); b = nrm(b - (b @ os_) * os_); a = np.cross(-os_, b); s.rotation_mode = 'QUATERNION'; s.rotation_quaternion = Matrix(np.stack([a, -b, -os_], 1).tolist() if np.linalg.det(np.stack([a, -b, -os_], 1)) > 0 else np.stack([-a, -b, -os_], 1).tolist()).to_quaternion(); C = W(c); s.location = C
+    chwycS(H, q, C + b * .013, os_, .0165, nrm(A @ V(z * .05, -.42, .90)), b, nrm(A @ V(z * .55, -.35, -1)), klucz='sluch', kc=.55, wzd=-.006)
 @uj('S46', 88.35, 89.72)
 def _():
     H, Z, s = przy(lambda: kamera((UX - 1.95, UY + .15, PZ + 1.50), (UX - .45, UY, PZ + 1.40), 48, (UX - .45, UY, PZ + 1.55), 2.8)); H.g.location = (UX - .42, UY + .24, ZH); Z.g.location = (UX - .46, UY - .24, ZH + .03)
@@ -260,7 +277,7 @@ def _():
     H, Z, s = przy(lambda: kamera((UX - 1.75, UY - .15, PZ + 1.58), (UX - .45, UY, PZ + 1.46), 56, (UX - .45, UY, PZ + 1.56), 2.6), True); H.g.location = (UX - .45, UY, ZH)
     def a(t):
         m = usta('H', t); e = m.get('open', 0); H.g.rotation_euler = (.03 * e, .02 * fala(t, 1.6), -pi / 2 - .10 + .04 * fala(t, 1.3)); H.g.location = (UX - .45, UY, ZH + .008 * e); H.glowa(yaw=.08 * fala(t, 1.5), pitch=-.02, roll=.12 + .04 * fala(t, 1.8), usta={**m, 'smile': m.get('smile', 0) + .55}, brew=.55, squint=.28, spoj=(-.1, .1), mrug=max(mrug(t, 1), gladko((t - 90.35) / .1) * (1 - gladko((t - 90.55) / .1)))); bpy.context.view_layer.update(); sluchH(H, s, t)
-        if t < 92.2: H.reka('p', (-.235, -.10 + .012 * fala(t, 6), .33 + .012 * fala(t, 6, 1)), 'szczypta', (.40, .15, .9), (-.8, -.5, .2), (-1, .1, -.6))
+        if t < 92.2: H.reka('p', (-.205, -.08 + .012 * fala(t, 6), .135 + .012 * fala(t, 6, 1)), 'szczypta', (.40, .10, .9), (-.8, -.5, .2), (-1, .1, -.6))
         else: H.reka('p', (-.24, -.26, -.06 + .02 * fala(t, 4)), 'otwarta', (-.2, -.4, .9), (0, 1, .3), (-.9, .3, -.8))
     return a, [H.g, s], dict(ruch=(1.0, 1.10))
 @uj('S48', 94.15, 98.3)

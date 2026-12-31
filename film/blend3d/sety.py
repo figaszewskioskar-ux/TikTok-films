@@ -156,13 +156,13 @@ def przechodzien(x, y, rot=0., pl='#5a4a7a', sp='#2f3440', wl='#3a2a20', rodz='c
 def kaluza(x, y, r=.6, s=1, z=.045):
     a = np.linspace(0, 2 * pi, 60, endpoint=False); q = r * (1 + .28 * np.sin(a * 2 + s) + .16 * np.sin(a * 3 + s * 2.3) + .08 * np.sin(a * 7 + s)); siatka('kal', np.stack([x + q * np.cos(a) * 1.35, y + q * np.sin(a) * .8, np.full(60, z)], -1), [tuple(range(60))], m_zwykly('#1c2230', .02, lak=1., szumk=.0), gladka=False)
 def pekniecia(n=46, s=3):
-    rs = np.random.RandomState(s); m = m_zwykly('#26221e', .95); tr = m_zwykly('#4f6a34', .9)
+    rs = np.random.RandomState(s); m = m_zwykly('#3b352e', .95); tr = m_zwykly('#4f6a34', .9)
     for i in range(n):
         if i % 2: p = V(rs.uniform(-1.4, 1.4), rs.uniform(-10, -1.8), 0)
         else: p = V(rs.uniform(-8, 8), rs.uniform(-6.9, -5.1), 0)
         a = rs.rand() * 6.3; L = [p]
-        for k in range(9): a += rs.randn() * .55; L.append(L[-1] + V(math.cos(a), math.sin(a), 0) * rs.uniform(.05, .13))
-        L = np.array(L); L[:, 2] = .0465; T = np.gradient(L, axis=0); N = nrm(np.stack([-T[:, 1], T[:, 0], 0 * T[:, 0]], -1)); w = np.linspace(.011, .002, 10)[:, None]; siatka('pek', np.stack([L - N * w, L + N * w], 1).reshape(-1, 3), siec(10, 2), m)
+        for k in range(9): a += rs.randn() * .75; L.append(L[-1] + V(math.cos(a), math.sin(a), 0) * rs.uniform(.02, .10))
+        L = np.array(L); L[:, 2] = .0465; T = np.gradient(L, axis=0); N = nrm(np.stack([-T[:, 1], T[:, 0], 0 * T[:, 0]], -1)); w = np.linspace(.0045, .0008, 10)[:, None]; siatka('pek', np.stack([L - N * w, L + N * w], 1).reshape(-1, 3), siec(10, 2), m)
         if i % 3 == 0:
             for k in range(9): b = rs.rand() * 6.3; o = L[3] + V(rs.randn() * .03, rs.randn() * .03, 0); siatka('kepka', np.array([o - V(.004, 0, 0), o + V(.004, 0, 0), o + V(math.cos(b) * .04, math.sin(b) * .04, .05 + .05 * rs.rand())]), [(0, 1, 2)], tr, gladka=False)
 def przewod(a, b, zwis=.5, r=.012): P = np.array([V(*a) + (V(*b) - V(*a)) * f - V(0, 0, 4 * zwis * f * (1 - f)) for f in np.linspace(0, 1, 24)]); rura('przew', P, r, m_zwykly('#15161a', .6), 6)
@@ -179,7 +179,7 @@ def szczegoly():
     for a, b in (((-2.3, -8.2, 4.35), (7.8, -8.2, 4.35)), ((-12, -8.2, 4.35), (-2.3, -8.2, 4.35)), ((-2.3, -8.2, 4.3), (-7, .0, 9.5)), ((-14, -16.6, 6.2), (14, -16.6, 6.2)), ((-14, -16.6, 5.9), (14, -16.6, 5.9))): przewod(a, b)
     [antena(-20 + i * 3.7, -36, 9.8, i) for i in range(12)]
 def oswietlenie(slonce=1.1, niebo=1.25):
-    tlo('#4a6cae', '#ffa878', niebo); lampa('SUN', (0, 0, 20), slonce, '#ffb07c', .16, None).rotation_euler = Vector((.62, .62, -.30)).to_track_quat('-Z', 'Y').to_euler()
+    tlo('#4a6cae', '#e2ae9c', niebo); lampa('SUN', (0, 0, 20), slonce, '#ffd2ae', .16, None).rotation_euler = Vector((.62, .62, -.30)).to_track_quat('-Z', 'Y').to_euler()
 
 # ---------- mieszkanie Haliny ----------
 PZ = PARTER + PIETRO; PX0, PX1, PY1 = -5.1, -1.0, 4.3; SUF = PZ + 2.6
@@ -195,7 +195,7 @@ def pokoj(swiatlo=1., umeblowanie=True):
     for i in range(9): pudlo('kal', .085, .10, .55, par, (ox - .4 + i * .1, .42, PZ + .42), faz=.03)
     rura('karn', [(ox - 1.25, .45, oz + oh / 2 + .12), (ox + 1.25, .45, oz + oh / 2 + .12)], .016, d, 12)
     if umeblowanie: meble()
-    lampa('AREA', (ox + .1, 1.7, SUF - .5), 105 * swiatlo, '#ffd7a2', .9, (ox, 1.6, PZ)); g = pusty('zyr', None, (ox + .1, 1.9, SUF)); rura('dr', [(0, 0, 0), (0, 0, -.32)], .008, m_zwykly('#c9b178', .3, met=.9), 8, rodzic=g); [toczone('kloszyk', [(.03, 0), (.06, -.03), (.10, -.10), (.105, -.13)], m_swieci('#ffe2ac', 3), 24, (math.cos(a) * .2, math.sin(a) * .2, -.34), g) for a in (0, 2.1, 4.2)]; [rura('ram', krzywa([(0, 0, -.30), (math.cos(a) * .1, math.sin(a) * .1, -.38), (math.cos(a) * .2, math.sin(a) * .2, -.34)], 8), .008, m_zwykly('#c9b178', .3, met=.9), 8, rodzic=g) for a in (0, 2.1, 4.2)]
+    lampa('AREA', (ox + .1, 1.7, SUF - .5), 58 * swiatlo, '#ffd7a2', .9, (ox, 1.6, PZ)); g = pusty('zyr', None, (ox + .1, 1.9, SUF)); rura('dr', [(0, 0, 0), (0, 0, -.32)], .008, m_zwykly('#c9b178', .3, met=.9), 8, rodzic=g); [toczone('kloszyk', [(.03, 0), (.06, -.03), (.10, -.10), (.105, -.13)], m_swieci('#ffedd2', 2.2), 24, (math.cos(a) * .2, math.sin(a) * .2, -.34), g) for a in (0, 2.1, 4.2)]; [rura('ram', krzywa([(0, 0, -.30), (math.cos(a) * .1, math.sin(a) * .1, -.38), (math.cos(a) * .2, math.sin(a) * .2, -.34)], 8), .008, m_zwykly('#c9b178', .3, met=.9), 8, rodzic=g) for a in (0, 2.1, 4.2)]
 def meble():
     ox = OKH['x']; d = m_zwykly('#6e3f22', .22, szumk=.3, lak=.7, bump=.08, sk=5); d2 = m_zwykly('#8a5530', .25, szumk=.3, lak=.7, bump=.08, sk=5); zl = m_zwykly('#c9a24a', .25, met=1.); Y = PY1 - .22; b = lambda *a, m=d, **k: pudlo('mebl', *a[:3], m, (a[3], a[4], PZ + a[5]), faz=.006, **k)
     b(3.7, .45, .08, ox, Y, .04); b(3.7, .45, .05, ox, Y, 2.12)

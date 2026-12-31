@@ -70,7 +70,7 @@ def okulary(g, kol='#7a3b2a', wys=.30, sz=.335, x0=.355, z0=.03, y0=-1.03, grub=
         e = 2 / 2.9; X = sz * np.sign(np.cos(w)) * np.abs(np.cos(w)) ** e; Z = wys * np.sign(np.sin(w)) * np.abs(np.sin(w)) ** e; Z = Z + .05 * (X / sz) * (Z > 0); P = np.stack([z * (x0 + X), y0 + .16 * ((x0 + X) / .7) ** 2, z0 + Z], -1); rura('opr', np.vstack([P, P[:2]]), grub, mt, 10, rodzic=g.g, gora=(0, 1, 0)); c = P.mean(0); siatka('szklo', np.vstack([[c - V(0, .02, 0)], P]), [(0, i + 1, (i + 1) % 56 + 1) for i in range(56)], m_szyba('#fdf6ee', .05), rodzic=g.g); q = P[np.argmax(P[:, 0] * z)]
         rura('zaus', krzywa([q + V(0, 0, .12), q + V(z * .10, .10, .12), V(z * .93, -.25, .16), V(z * .97, .15, .12)], 16), grub * .8, mt, 8, rodzic=g.g)
         if lan: 
-            K = krzywa([q + V(z * .05, .1, .1), V(z * .98, -.45, -.35), V(z * .92, -.2, -.85), V(z * .75, .35, -1.05), V(z * .3, .7, -1.0)], 44); [kula('kor', .021, m_zwykly('#e6c15a', .25, met=.9), g.g, p, seg=10) for p in K]
+            K = krzywa(s_lan(g, q, z) if lan is not True else [q + V(z * .05, .1, .1), V(z * .98, -.45, -.35), V(z * .92, -.2, -.85), V(z * .75, .35, -1.05), V(z * .3, .7, -1.0)], 44); [kula('kor', .021, m_zwykly('#e6c15a', .25, met=.9), g.g, p, seg=10) for p in K]
     rura('most', krzywa([(-.075, y0 + .01, z0 + .1), (0, y0 - .035, z0 + .14), (.075, y0 + .01, z0 + .1)], 8), grub * .9, mt, 8, rodzic=g.g, gora=(0, 1, 0))
 def rant(pp, P, r, mat): return rura('rant', P, r, mat, 10, rodzic=pp.g)
 def guzik(pp, p, n, r, mat): o = toczone('guz', [(0, 0), (r * .5, 0), (r * .6, r * .1), (r * .85, r * .25), (r, r * .12), (r, -r * .2), (0, -r * .2)], mat, 20, p, pp.g); o.rotation_euler = Vector(n).to_track_quat('Z', 'Y').to_euler(); return o

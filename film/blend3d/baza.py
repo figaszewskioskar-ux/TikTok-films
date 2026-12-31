@@ -190,7 +190,11 @@ def m_skora(sila_sss=.14):
     m.pb(kol=k, szor=.48, sss=sila_sss, sssr=(1., .35, .18), ssss=.12, norm=m.bump(p, .10, .02), spec=.38, lak=.04, lakr=.35); return m.m
 
 # ---------- światło, kamera, render ----------
+def chlodz(kol, k=.62):
+    """ciepłe barwy lamp przesunięte ku neutralnej bieli (mniej pomarańczy na skórze)"""
+    c = [int(kol[i:i + 2], 16) for i in (1, 3, 5)]; n = (255, 243, 226); return kol if c[0] - c[2] < 24 else '#%02x%02x%02x' % tuple(int(a + (b - a) * k) for a, b in zip(c, n))
 def lampa(typ, loc, moc, kol='#ffffff', roz=1., cel=None, rozy=None, kat=None, miek=None, rodzic=None):
+    kol = chlodz(kol)
     d = bpy.data.lights.new('l', typ); d.energy = moc; d.color = hexk(kol)[:3]
     if typ == 'AREA': d.size = roz; 
     if typ == 'AREA' and rozy: d.shape = 'RECTANGLE'; d.size_y = rozy

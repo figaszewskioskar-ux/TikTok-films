@@ -11,7 +11,7 @@ def dod(B, x, t, g=1., p=0., M=True):
     B[i:i + len(x), 0] += x * g * min(1, 1 - p); B[i:i + len(x), 1] += x * g * min(1, 1 + p)
 def norm(x, r=.12): e = np.sqrt((x[np.abs(x) > .02 * np.abs(x).max()] ** 2).mean()); return x * r / e
 echo = np.zeros(int(.5 * SR)); echo[0] = 1; [echo.__setitem__(int(d * SR), a) for d, a in ((.09, .22), (.17, .14), (.29, .08))]; pokoj = np.exp(-np.arange(int(.18 * SR)) / (.035 * SR)) * rs.randn(int(.18 * SR)) * .035; pokoj[0] = 1
-POZ = dict(H=.13, Z=.13, M=.115, A=.125, D=.115); PAN = dict(H=-.12, Z=.12, M=0, A=.1, D=.05)
+POZ = dict(H=.15, Z=.15, M=.125, A=.135, D=.13); PAN = dict(H=-.12, Z=.12, M=0, A=.1, D=.05)
 G = np.zeros((N, 2))
 for i, (t, y) in AU.items():
     w = O[i][2]; y = norm(gor(y, 90), POZ[w]); y = np.tanh(y * 1.6) / 1.6
