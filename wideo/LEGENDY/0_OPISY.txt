@@ -375,3 +375,5 @@ ZARAZ (plan 2.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i
 NUMEREK (plan 3.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_NUMEREK.txt
 
 HACHISHAKUSAMA (plan 3.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_HACHISHAKUSAMA.txt
+
+KOJARZYSZ TEGO KOTA? – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_KOJARZYSZ_KOTA.txt

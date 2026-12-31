@@ -1,0 +1,8 @@
+// miniaturka filmu o kanale kupującego: node film/miniatury/render.js film_marek wyjscie.jpg "$(cat film/miniatury/wzor_marek.js)"
+EP.capY = 5000; const lt = 2.6; window._T = 7;
+pokoj61(c, 2, { lampa: 1, szyld: false, okno: false }); swPk(c, 1); c.fillStyle = 'rgba(4,8,18,.35)'; c.fillRect(0, 0, W, H); blaskM(c, 1, 560, 960, 1150, 1);
+c.save(); c.translate(560, 965); c.rotate(-.03); c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 50; fillRR(c, -450, -330, 900, 760, 54, '#FFFFFF'); c.shadowColor = 'transparent'; rr(c, -430, -310, 860, 720, 40); c.clip(); c.drawImage(IMGS.marek, 886, 1070, 428, 358, -430, -310, 860, 720); c.restore();
+K61(c, lt, 225, 2150, 1.02, { expr: 'shock', tears: false, look: .7, lookY: -.9, tilt: -.05, noBlink: true, arms: 'down' }, { kontur: 'rgba(255,215,150,.95)', gr: 9 });
+c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 18; fillRR(c, 250, 318, 580, 84, 42, '#FFD23F'); c.shadowColor = 'transparent'; txt(c, 'PROTOKÓŁ OCALENI', 540, 361, 50, '#14161B', 900); c.restore();
+c.save(); c.translate(540, 516); c.rotate(-.025); c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 34; c.shadowOffsetY = 14; fillRR(c, -460, -84, 920, 168, 26, lg(c, 0, -92, 0, 92, [[0, '#E3202F'], [1, '#A80E1C']])); c.shadowColor = 'transparent'; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 6; rr(c, -446, -70, 892, 140, 18); c.stroke(); txt(c, 'ZNASZ TEGO KOTA?', 0, 6, 80, '#FFF', 900); c.restore();
+c.save(); c.translate(690, 1500); c.rotate(-.03); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 30; fillRR(c, -270, -92, 540, 184, 40, '#FFC53D'); c.shadowColor = 'transparent'; txt(c, '1,7 MLN', 0, -28, 96, '#14161B', 900); txt(c, 'wyświetleń w 4 dni', 0, 50, 48, '#14161B', 900); c.restore();
