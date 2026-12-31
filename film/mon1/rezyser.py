@@ -200,6 +200,14 @@ def bez_pora(d):
     for o in d.t.children:
         if o.name.startswith('por'): o.scale = (1e-4,) * 3
 def piorka(n=7):
-    m = m_zwykly('#aeb6c4', .8); return [siatka('pioro', [(-.012, 0, -.045), (.012, 0, -.045), (.018, 0, .01), (0, 0, .055), (-.018, 0, .01)], [(0, 1, 2, 3, 4)], m, gladka=False) for _ in range(n)]
+    """miękkie pióra: stosina i wygięta chorągiewka z postrzępionym brzegiem, trzy odcienie"""
+    rs = np.random.RandomState(5); L = []
+    for q in range(n):
+        m = m_zwykly(('#c9d0dc', '#8f99ab', '#eceff4')[q % 3], .85, mech=.5); g = pusty('pioro', None); K = 26; f = np.linspace(0, 1, K); sz = .0175 * np.sin(pi * np.clip(f * .93 + .07, 0, 1)) ** .62 * (1 - .25 * f); z = -.048 + .100 * f; wyg = .016 * (f - .4) ** 2 * 4; V_ = []
+        for u in (-1., -.55, 0., .55, 1.): V_.append(np.stack([u * sz * (1 - (.16 * rs.rand(K) if abs(u) == 1 else 0)) + .010 * (f - .2) ** 2, wyg + .30 * sz * u * u, z - abs(u) * .010 * f + .012 * abs(u)], 1))
+        siatka('chor', np.stack(V_, 1).reshape(-1, 3), siec(K, 5), m, rodzic=g, sub=1); P = np.stack([.010 * (f - .2) ** 2, wyg - .0006, z], 1); rura('stos', np.vstack([[(-.001, .006, -.072)], P[:-3]]), np.linspace(.0013, .0004, K - 2), m_zwykly('#f3eee2', .5), 6, rodzic=g)
+        for i in range(9): x = rs.uniform(-1, 1); p = V(x * .008, .004, -.046 + .010 * rs.rand()); rura('puch', krzywa([p, p + V(x * .010, .004, -.006), p + V(x * .016, .002, -.016 + .006 * rs.rand())], 5), .0004, m, 4, rodzic=g)
+        L.append(g)
+    return L
 def lec_piorka(L, c, e):
     for i, o in enumerate(L): a = i * 2.4; r = .10 + .30 * (1 - math.exp(-e * 5)) * (.5 + hsh(i)); o.location = V(*c) + V(math.cos(a) * r + .04 * fala(e, 6, i), math.sin(a) * r, .22 * (1 - math.exp(-e * 6)) * (1 + hsh(i + 4)) - .32 * e * (.6 + hsh(i + 7))) if e > 0 else V(0, 30, -5); o.rotation_euler = (e * 3 + i, .8 * fala(e, 6, i), i)
