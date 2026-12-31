@@ -15,6 +15,7 @@ def obrys(R):
     X = np.array(X) if X else np.zeros((1, 2)); return X.min(0), X.max(0)
 for n in L:
     a, b, f = U[n]; z = time.time(); czysto(); w, h, pr = (432, 768, 10) if tryb == 'probne' else (int(os.environ.get('SZ', 648)), int(os.environ.get('SZ', 648)) * 16 // 9, int(os.environ.get('PR', 8))); ustawienia(w, h, pr); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = int(os.environ.get('TR', 4)); r = f()
+    if os.environ.get('SZYBKO'): c_ = bpy.context.scene.cycles; c_.diffuse_bounces = c_.glossy_bounces = 1; c_.max_bounces = 3; c_.use_adaptive_sampling = False
     if r is None: continue
     an, R, op = r; s = bpy.context.scene; tb = time.time() - z
     if tryb == 'probne':

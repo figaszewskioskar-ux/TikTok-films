@@ -98,7 +98,7 @@ class Mariusz(Czlowiek):
             for z in zz:
                 y = np.interp(z, [C.jo['foot.L'][2], C.jo['lowerleg01.L'][2], C.jo['upperleg01.L'][2]], [C.jo['foot.L'][1], C.jo['lowerleg01.L'][1], C.jo['upperleg01.L'][1]]); L.append([s.promien((sg * 1., y + d, z), (-sg, 0, 0), .004 if abs(d) < .01 else .0025, b)[0] for d in (-.014, -.005, .005, .014)])
             s.przypnij('lampas', np.array(L).reshape(-1, 3), siec(70, 4) if sg < 0 else [q[::-1] for q in siec(70, 4)], bi, grub=.001)
-        s.ubranie('podkoszulek', lambda p, C: np.minimum(np.minimum(dekolt(p, .0, .05, -.006, -.004), .13 - np.abs(p[:, 0])), p[:, 2] + .3), .0035, m_ubr('#ece8df', fald=.2), 4, faldy=0); s.buty(); s.nogi()
+        s.ubranie('podkoszulek', lambda p, C: np.minimum(np.minimum(dekolt(p, .0, .05, -.006, -.004), .13 - np.abs(p[:, 0])), p[:, 2] + .3), .0035, m_ubr('#7d8388', fald=.2), 4, faldy=0); s.buty(); s.nogi()
         if wl: s.gotowe()
 def _stojka(s, u, P, mat, h=.040):
     L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; P = np.roll(P, -np.argmin(P[:, 2]), 0)[2:-1]; L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t = np.linspace(0, L_[-1], 90); P = np.stack([np.interp(t, L_, P[:, i]) for i in range(3)], 1)
