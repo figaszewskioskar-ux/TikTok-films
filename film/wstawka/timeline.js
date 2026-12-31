@@ -1,0 +1,2 @@
+window.TIMELINE = [{"name": "hak", "oStart": 0.0, "oEnd": 1.7, "start": 0.0, "end": 1.34, "knots": [[0.0, 0.0], [0.08, 0.08], [1.7, 1.3398]]}, {"name": "strona", "oStart": 1.7, "oEnd": 5.0, "start": 1.34, "end": 5.002, "knots": [[0.0, 0.0], [0.1, 0.1], [3.3, 3.6617]]}];
+window.LINES = [{"t": 0.08, "dur": 1.06, "text": "Chcesz robić takie filmy?", "who": "lektor"}, {"t": 1.44, "dur": 2.012, "text": "Wejdź na naszą stronę! Link... w bio.", "who": "lektor", "zd": [[0.0, 1.0, "Wejdź na naszą stronę!"], [1.16, 1.44, "Link..."], [1.7, 2.01, "w bio."]]}];
