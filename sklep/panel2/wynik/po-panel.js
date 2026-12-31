@@ -198,7 +198,7 @@ let wersja = null;
 async function nowsza() { try { const v = (await fetch(SB + '/storage/v1/object/public/panel/po-panel.js', { method: 'HEAD', cache: 'no-store' })).headers.get('last-modified'); if (v && wersja && v !== wersja && !S.leci.size && !$('gmh').value && !$('loh').value) location.reload(); else wersja ??= v; } catch { } }
 nowsza(); setInterval(() => { if (!document.hidden) nowsza(); }, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) nowsza(); });
 
-// ---- partnerzy: konto powstaje tylko z jednorazowego kodu od właściciela (10 minut), partner loguje się na /pages/partner ----
+// ---- partnerzy: konto powstaje tylko z jednorazowego kodu od właściciela (ważny dobę), partner loguje się na /pages/partner ----
 const PST = 'https://protokolocaleni.online/pages/partner', PLI = k => 'https://protokolocaleni.online/?p=' + k, kw = n => lz(+n, 2) + '\u00a0zł', dzp = t => new Date(t).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' });
 let PA = null, WN = [], NOWY = null;
 const licznikP = () => { $('lwn').hidden = !WN.length; $('lwn').textContent = WN.length; }, telp = t => t.replace(/(...)(?=.)/g, '$1 ');
@@ -210,7 +210,7 @@ const zapro = () => `Hej! Zapraszam Cię do programu partnerskiego Warsztatu Gro
 
 1. Załóż konto: ${linZ()}
 Kod: ${ZAP.kod}
-Działa raz i wygasa o ${new Date(ZAP.wygasa).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}. Ustaw login, hasło i e-mail.
+Działa raz, przez 24 godziny (do ${new Date(ZAP.wygasa).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}). Ustaw login, hasło i e-mail.
 
 2. Co znajdziesz w panelu:
 • Zacznij tutaj: 6 kroków na start
@@ -223,7 +223,7 @@ Działa raz i wygasa o ${new Date(ZAP.wygasa).toLocaleTimeString('pl-PL', { hour
 3. Następnym razem zaloguj się tutaj: ${PST}
 Nie pamiętasz hasła? Stuknij „Nie pamiętam hasła”, kod przyjdzie na e-mail.`;
 const haslop = p => `Nowe hasło do panelu partnera\n\n${PST}\nLogin: ${p.kod}\nHasło: ${p.haslo}`;
-setInterval(() => { const c = $('zcz'); if (!c || !ZAP) return; const s = Math.max(0, Math.round((new Date(ZAP.wygasa) - Date.now()) / 1000)); c.textContent = s ? `Wygasa za ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Ten kod wygasł. Utwórz nowy.'; if (!s) $('pan').querySelectorAll('.zdz').forEach(x => x.hidden = true); }, 1000);
+setInterval(() => { const c = $('zcz'); if (!c || !ZAP) return; const s = Math.max(0, Math.round((new Date(ZAP.wygasa) - Date.now()) / 1000)); c.textContent = s ? `Wygasa za ${s >= 3600 ? Math.floor(s / 3600) + ' godz. ' + Math.floor(s % 3600 / 60) + ' min' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')}` : 'Ten kod wygasł. Utwórz nowy.'; if (!s) $('pan').querySelectorAll('.zdz').forEach(x => x.hidden = true); }, 1000);
 async function kopiuj(t, ok) { try { await navigator.clipboard.writeText(t); znak(ok); } catch { info('Telefon nie pozwolił skopiować. Przytrzymaj tekst i skopiuj go ręcznie.', true); } }
 async function zakupyP() { try { const L = await funkcja('po_sprzedaz', {}); $('zkr').textContent = 'od początku: ' + kw(L.reduce((a, z) => a + (z.stan === 'oplacone' ? +z.kwota : 0), 0)); $('zkl').innerHTML = L.slice(0, 20).map(z => `<li><span>${dzp(z.kiedy)}, ${new Date(z.kiedy).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}${z.partner ? '<br>z linku: ' + esc(z.partner) + ', prowizja ' + kw(z.prowizja) : ''}</span><b>${kw(z.kwota)}</b></li>`).join('') || '<li><span>Jeszcze nic.</span></li>'; } catch { } }
 async function partnerzy() { zakupyP(); try { const d = await funkcja('po_pw_lista', {}); PA = d.partnerzy; WN = d.wnioski; licznikP(); rysujP(); } catch (e) { $('pal').innerHTML = `<p class="brak">${esc(e.message)}</p>`; } }

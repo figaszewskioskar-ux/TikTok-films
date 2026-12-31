@@ -288,7 +288,7 @@ create or replace function public.po_p_kto(t text) returns bigint language sql s
   select p.id from public.po_p_sesje s join public.po_partnerzy p on p.id = s.partner where s.skrot = public.po_p_skrot(t) and s.wygasa > now() and p.aktywny $$;
 
 create or replace function public.po_pw_zapros() returns json language plpgsql security definer set search_path = '' as $$
-declare k text := public.po_p_kod(); w timestamptz := now() + interval '10 minutes';
+declare k text := public.po_p_kod(); w timestamptz := now() + interval '1 day';
 begin
   if not public.po_ja() then raise exception 'brak dostepu' using errcode = '42501'; end if;
   delete from public.po_zaproszenia where wygasa < now() - interval '1 day';
