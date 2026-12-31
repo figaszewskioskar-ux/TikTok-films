@@ -1,0 +1,3 @@
+#!/bin/bash
+# przegląd: proby.sh wątki ujęcia…
+cd "$(dirname "$0")"; P=/opt/bl/v/bin/python; n=$1; shift; printf '%s\n' "$@" | xargs -P $n -n 1 sh -c "$P kadry.py probne \$0 2>&1 | grep -E '^S[0-9]|Error|line .* in _|line .* in a' | tail -4"

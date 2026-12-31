@@ -17,3 +17,8 @@ produkt/zestaw-3d/**/timeline.js
 film/*/n.log
 film/*/r.log
 __pycache__/
+
+film/mon*/klatki/
+film/mon*/proby/
+film/mon*/tmp/
+film/ludzie/tex/

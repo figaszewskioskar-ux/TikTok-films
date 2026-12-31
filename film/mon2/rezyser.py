@@ -1,0 +1,173 @@
+"""MONITORING 24/7, odc. 1: ustawienia aktorów w oknie i na dole (wspólne dla wszystkich ujęć)."""
+import sys, os, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'blend3d'))
+from sety import *
+OX, OZ = OKH['x'], OKH['z']; TU = os.path.dirname(os.path.abspath(__file__))
+def wsp(P):
+    bpy.context.view_layer.update(); return np.array(P.g.matrix_world)
+def swiat(P, p): m = wsp(P); return m[:3, :3] @ np.array(p, float) + m[:3, 3]
+def lok(P, p): m = np.linalg.inv(wsp(P)); return m[:3, :3] @ np.array(p, float) + m[:3, 3]
+def lokd(P, d): return wsp(P)[:3, :3].T @ np.array(d, float)
+def rekaS(P, q, n, poza, palce, grzb, lk): P.reka(q, lok(P, n), poza, lokd(P, palce), lokd(P, grzb), lokd(P, lk))
+MOWA = {}
+if os.path.exists(TU + '/mowa.json'): MOWA = json.load(open(TU + '/mowa.json'))
+def usta(kto, t):
+    """układ ust z czasów głosek nagrania; z = głośność 0..1"""
+    A = MOWA.get(kto, []); W = np.zeros(len(USTA) + 1); K = list(USTA) + ['press']; out = np.zeros(len(K)); sw = 0
+    for a, b, z, g in A:
+        c = (a + b) / 2; s = max(.045, (b - a) * .62); 
+        if abs(t - c) > .3: continue
+        w = math.exp(-((t - c) / s) ** 2); v = WIZ[wiz(z)] if z.strip() else {}; out += w * np.array([v.get(k, 0) * (g if k in ('open',) else 1) for k in K]); sw += w
+    if sw < 1e-3: return {}
+    d = dict(zip(K, out / max(sw, .55))); d['open'] = min(1.05, d['open'] * dict(M=1.4, A=1.3, Z=1.25, D=1.15).get(kto, 1.12)); return d
+def mowi(kto, t): return any(a - .05 <= t <= b + .05 for a, b, z, g in MOWA.get(kto, []) if z.strip())
+def mrug(t, s=0):
+    """mruganie co 2–4 s"""
+    k = int((t + s * 1.37) / 2.9); c = k * 2.9 + .4 + 2.0 * hsh(k + s * 17) - s * 1.37; return max(0, 1 - abs(t - c) / .09) if abs(t - c) < .09 else 0
+fala = lambda t, f, p=0.: math.sin(t * f + p)
+def klucz(t, *K):
+    """płynne przejście między kluczami (czas, wartość…)"""
+    for (a, *x), (b, *y) in zip(K[:-1], K[1:]):
+        if t < a: break
+        if t <= b: k = gladko((t - a) / max(1e-6, b - a)); r = [p + (q - p) * k for p, q in zip(x, y)]; return r if len(r) > 1 else r[0]
+    r = K[0][1:] if t < K[0][0] else K[-1][1:]; return list(r) if len(r) > 1 else r[0]
+
+import obsada as _O; TAB_H0, TAB_Z0 = _O.TAB_H, _O.TAB_Z
+def okt(T): return [(z, a, b if z > -.30 else min(b, .07), c, y) for z, a, b, c, y in T]
+class Para:
+    """Halina i Zdzisiek oparci w oknie"""
+    def __init__(s, kto='hz', hx=-.31, zx=.32):
+        s.H = s.Z = None; import obsada as O; O.TAB_H = okt(TAB_H0); O.TAB_Z = okt(TAB_Z0); z0 = OZ + .345; s.wg = []
+        if 'h' in kto: s.H = Halina(); s.H.g.location = (OX + hx, .10, z0); s.H.g.rotation_euler = (.20, 0, .05)
+        if 'z' in kto: s.Z = Zdzisiek(spodnie=False); s.Z.g.location = (OX + zx, .12, z0 + .01); s.Z.g.rotation_euler = (.17, 0, -.05)
+        s.hx, s.zx = hx, zx; s.pd = poduszka(OX, -.015, OZ + .058, 1.5, .32, .125, wg=((hx - .14, -.05, .10, .022), (hx + .16, -.05, .10, .022), (zx - .14, -.05, .10, .022), (zx + .16, -.05, .10, .022)))
+    def halina(s, t, rece='zlozone', yaw=0, pitch=.05, roll=0, spoj=(0, 0), brew=0, brewk=0, usm=0, squint=0, szer=0, wych=0., us=None, wsk=(-.2, -.75, -.35), **k):
+        P = s.H; m = usta('H', t) if us is None else us; e = m.get('open', 0); br = fala(t, 1.7); P.g.location = (OX + s.hx, .10 - wych, OZ + .345 + .004 * br + .012 * e); P.g.rotation_euler = (.20 + wych * .7 + .012 * fala(t, 1.1), .012 * fala(t, .9, 1), .05); m = {**m, 'smile': m.get('smile', 0) + usm}
+        P.glowa(yaw=yaw + .03 * fala(t, 1.3, 2) + .05 * e * fala(t, 7), pitch=pitch + .02 * fala(t, 1.9) - .07 * e, roll=roll + .025 * fala(t, 1.2, .5), usta=m, brew=brew + .35 * e, brewk=brewk, spoj=spoj, squint=squint, szer=szer, mrug=k.get('mrugn', mrug(t, 1))); X = OX + s.hx; zb = OZ + .152
+        if rece in ('zlozone', 'wskaz', 'broda', 'macha', 'walki'):
+            rekaS(P, 'l', (X - .02, -.175, zb + .004), 'plask' if rece == 'zlozone' else 'luz', (-1, .10, -.05), (.05, -.35, 1), (1, .1, -.5))
+            if rece == 'zlozone': rekaS(P, 'p', (X - .03 + .0, -.110, zb + .046 + .004 * e), 'luz', (1, -.28, -.12), (0, -.35, 1), (-1, .2, -.5))
+            elif rece == 'wskaz': d = nrm(V(*wsk)); rekaS(P, 'p', V(X - .10, -.10, OZ + .30) + d * .16 + V(0, 0, .015) * fala(t, 8), 'wskaz', d, (0, -.2, 1) if abs(d[2]) < .8 else (0, -1, .2), (-1, .3, -.9))
+            elif rece == 'broda': rekaS(P, 'p', (X - .10, -.14, OZ + .30), 'luz', (.5, .2, .9), (-.4, -.8, .2), (-.5, 0, -1))
+            elif rece == 'walki': rekaS(P, 'p', (X - .20, -.10 + .01 * fala(t, 6), OZ + .66 + .012 * fala(t, 6, 1)), 'szczypta', (.45, .15, .9), (-.8, -.5, .2), (-1, .1, -.6))
+            else: rekaS(P, 'p', (X - .24 + .05 * fala(t, 9), -.20, OZ + .42 + .02 * fala(t, 9, 1)), 'otwarta', (-.2 + .3 * fala(t, 9), -.3, 1), (.1, 1, .3), (-.7, .3, -1))
+        elif rece == 'wskazL': rekaS(P, 'p', (X - .02, -.150, zb + .012), 'luz', (1, .05, -.05), (.0, -.35, 1), (-1, .1, -.5)); d = nrm(V(*wsk)); rekaS(P, 'l', V(X + .14, -.24, OZ + .30) + d * (.03 + .02 * fala(t, 17)), 'wskaz', d, (0, -.35, 1), (.6, .2, -1))
+        elif rece == 'lornetka': s.lornety(P, X, t)
+    def lornety(s, P, X, t, dz=0.):
+        """lornetka przy oczach, obie dłonie na tubusach"""
+        if not hasattr(P, 'lor'): P.lor = lornetka(P.gl.g); P.lor.scale = (1 / P.R * 1.0,) * 3; P.lor.location = (0, -1.06, .06)
+        bpy.context.view_layer.update(); L = np.array(P.lor.matrix_world); r = nrm(L[:3, 0]); f = -nrm(L[:3, 1]); u = nrm(L[:3, 2]); c = L[:3, 3] + f * .075 + u * dz
+        for q, z in (('p', -1), ('l', 1)): rekaS(P, q, c + r * z * .108 - u * .058 - f * .035, 'chwyt', nrm(f * .30 + u * .75 - r * z * .30), nrm(r * z * .85 + f * .35 + u * .2), (z * .9, .1, -1))
+    def zdzisiek(s, t, rece='zlozone', yaw=0, pitch=.05, roll=0, spoj=(0, 0), brew=0, brewk=0, usm=0, squint=0, szer=0, wych=0., us=None, **k):
+        P = s.Z; m = usta('Z', t) if us is None else us; e = m.get('open', 0); P.g.location = (OX + s.zx, .12 - wych, OZ + .355 + .005 * fala(t, 1.3, 2)); P.g.rotation_euler = (.17 + wych * .7 + .01 * fala(t, .8), .01 * fala(t, .7, 3), -.05); m = {**m, 'smile': m.get('smile', 0) + usm}
+        P.glowa(yaw=yaw + .02 * fala(t, .9, 1), pitch=pitch + .018 * fala(t, 1.3, 1) - .05 * e, roll=roll + .02 * fala(t, .8, 2), usta=m, brew=brew + .22 * e, brewk=brewk, spoj=spoj, squint=squint, szer=szer, mrug=k.get('mrugn', mrug(t, 2))); X = OX + s.zx; zb = OZ + .155
+        if rece == 'lornetka': s.lornety(P, X, t); return
+        if rece == 'jedna': s.lornety(P, X, t)
+        rekaS(P, 'p', (X + .02, -.180, zb + .004), 'luz', (1, .10, -.05), (0, -.35, 1), (-1, .1, -.5))
+        if rece == 'zlozone': rekaS(P, 'l', (X + .03, -.110, zb + .050 + .004 * e), 'luz', (-1, -.28, -.12), (0, -.35, 1), (1, .2, -.5))
+        elif rece == 'wskaz': rekaS(P, 'l', (X + .13, -.24, OZ + .36 + .01 * fala(t, 5)), 'wskaz', (-.05, -.3, .95), (0, 1, .3), (1, .2, -.8))
+        elif rece == 'drapie': rekaS(P, 'l', (X + .17, .0, OZ + .67 + .012 * fala(t, 14)), 'szczypta', (-.45, .1, .9), (.8, -.4, .2), (1, .1, -.6))
+def siatka_reklamowka(rodzic=None):
+    """biała reklamówka bez nadruku z porem"""
+    g = pusty('rekl', rodzic); nu, nv = 40, 60; w = np.arange(nv) * 2 * pi / nv; h = np.linspace(0, 1, nu)[:, None]; r = np.interp(h, [0, .08, .3, .7, .92, 1], [.02, .11, .135, .125, .11, .095]) ; x = r * np.sign(np.cos(w)) * np.abs(np.cos(w)) ** .7 * 1.15; y = r * np.sin(w) * .62; f = .010 * np.sin(w * 7 + h * 6) + .006 * np.sin(w * 13 - h * 17); m = M('folia'); n = m.szum(16, 4, dist=1.2); tl = m.w('BsdfTranslucent'); tl.inputs[0].default_value = hexk('#f2f4f6'); q = m.pb(kol=hexk('#f2f4f6'), szor=.28, norm=m.bump(n, .7, .02), lak=.3); z = m.w('MixShader'); z.inputs[0].default_value = .35; m.t.links.new(q.outputs[0], z.inputs[1]); m.t.links.new(tl.outputs[0], z.inputs[2]); m.t.links.new(z.outputs[0], m.o.inputs[0])
+    siatka('torba', np.stack([x + f * np.cos(w), y + f * np.sin(w), np.repeat(-.52 + h * .34, nv, 1) + .008 * np.sin(w * 3) * (h > .9)], -1).reshape(-1, 3), siec(nu, nv, zv=True), m.m, rodzic=g)
+    for a in (-1, 1): P = krzywa([(-.085, a * .045, -.19), (-.055, a * .03, -.09), (0, a * .008, -.005), (.055, a * .03, -.09), (.085, a * .045, -.19)], 24); siatka('ucho', np.stack([P + V(0, 0, .0), P + np.outer(np.interp(np.linspace(0, 1, 24), [0, .5, 1], [.032, .012, .032]), V(0, 1, 0)) * a * -1 + V(0, 0, .003)], 1).reshape(-1, 3), siec(24, 2), m.m, rodzic=g)
+    pr = por(g); pr.location = (.02, 0, -.40); pr.rotation_euler = (.10, .16, 0); return g
+def por(rodzic=None):
+    g = pusty('por', rodzic); m = M('por'); c = m.w('TexCoord'); s = m.w('SeparateXYZ'); m.t.links.new(c.outputs['Object'], s.inputs[0]); n = m.szum(60, 2); k = m.rampa(m.math('ADD', m.math('MULTIPLY', s.outputs[2], 1.6), m.math('MULTIPLY', n.outputs[0], .10)), (.12, '#f6f3e4'), (.36, '#e4edc4'), (.55, '#7fae4e'), (.85, '#2f6a38')); m.pb(kol=k, szor=.35, lak=.3); toczone('lod', [(0, 0), (.022, .002), (.030, .02), (.025, .05), (.024, .20), (.026, .30), (.022, .36)], m.m, 24, rodzic=g, sub=1)
+    [rura('kor', krzywa([(math.cos(a) * .012, math.sin(a) * .012, .005), (math.cos(a) * .024, math.sin(a) * .024, -.02), (math.cos(a) * .02, math.sin(a) * .03, -.045)], 6), .0016, m_zwykly('#e6dcc0', .8), 5, rodzic=g) for a in np.arange(14) * .45]
+    for i in range(7):
+        a = i * 2.4; l = .26 + .10 * hsh(i); o = V(math.cos(a), math.sin(a), 0); P = krzywa([(0, 0, .27), o * .03 + V(0, 0, .36), o * (.07 + .03 * hsh(i + 3)) + V(0, 0, .27 + l * .75), o * (.16 + .05 * hsh(i + 8)) + V(0, 0, .27 + l * .92)], 16); si = np.cross(o, V(0, 0, 1)); w = np.interp(np.linspace(0, 1, 16), [0, .3, .8, 1], [.024, .026, .018, .003]); siatka('li', np.stack([P + si * w[:, None] * q + o * (abs(q) * .012) for q in (-1, -.5, 0, .5, 1)], 1).reshape(-1, 3), siec(16, 5), m.m, rodzic=g).modifiers.new('g', 'SOLIDIFY').thickness = .002
+    return g
+def skarpeta(rodzic=None):
+    """zawiązana skarpeta z kluczami w środku; środek układu = środek ciężkości"""
+    g = pusty('skarp', rodzic); m = M('skarpeta'); c = m.w('TexCoord'); s = m.w('SeparateXYZ'); m.t.links.new(c.outputs['UV'], s.inputs[0]); w = m.w('TexWave'); w.inputs['Scale'].default_value = 3.2; w.bands_direction = 'Y'; m.t.links.new(c.outputs['UV'], w.inputs[0]); mp = m.w('Mapping'); mp.inputs['Scale'].default_value = (18, 60, 1); m.t.links.new(c.outputs['UV'], mp.inputs[0]); w2 = m.w('TexWave'); w2.inputs['Scale'].default_value = 1.; m.t.links.new(mp.outputs[0], w2.inputs[0]); k = m.rampa(w.outputs[1], (.48, '#efe6d2'), (.52, '#c23a3a')); m.pb(kol=k, szor=.95, mech=.8, norm=m.bump(w2.outputs[1], .6, .002))
+    P = krzywa([(0, 0, .16), (0, 0, .11), (0, 0, .06), (0, -.004, 0), (0, -.02, -.055), (0, -.065, -.075), (0, -.125, -.075), (0, -.150, -.072)], 60); f = np.linspace(0, 1, 60); r = np.interp(f, [0, .10, .19, .24, .32, .5, .62, .8, .93, 1], [.040, .034, .014, .015, .036, .043, .046, .040, .033, .010]) * (1 + .03 * np.sin(np.arange(60) * 1.3)); siatka('sk', rura_v(P, r, 28, gora=(0, 1, 0)), siec(60, 28, zv=True) + [tuple(range(59 * 28, 60 * 28))], m.m, uv=np.stack(np.meshgrid(np.linspace(0, 1, 60), np.arange(28) / 28, indexing='ij'), -1)[..., ::-1].reshape(-1, 2), rodzic=g, sub=1); rura('sznur', [(math.cos(a) * .018, math.sin(a) * .018, .085 + .001 * a) for a in np.linspace(0, 19, 60)], .0035, m_zwykly('#d8c9a0', .8), 8, rodzic=g)
+    klucze(g); return g
+    zl = m_zwykly('#d8b45a', .22, met=1.); [(lambda k: (toczone('k', [(.010, -.002), (.018, -.002), (.018, .002), (.010, .002), (.010, -.002)], zl, 20, (0, 0, 0), k, (pi / 2, 0, 0)), pudlo('kt', .006, .003, .05, zl, (0, 0, -.040), faz=.001, rodzic=k), [pudlo('kz', .008, .003, .005, zl, (.006, 0, -.05 - q * .008), faz=.0005, rodzic=k) for q in range(2)]))(pusty('kl', g, (.012 * i - .006, .006 * i, .172 + .006 * i))).__class__ for i in range(0)]; return g
+class Dol:
+    """Mariusz pod klatką"""
+    def __init__(s, x=.1, y=-5.6, rot=pi, torba=True):
+        s.M = Mariusz(); s.x, s.y, s.rot = x, y, rot; s.M.g.location = (x, y, 1.5); s.M.g.rotation_euler = (0, 0, rot); s.t = siatka_reklamowka() if torba else None
+    def mariusz(s, t, rece='woła', yaw=0, pitch=-.45, roll=0, spoj=(0, 0), brew=.3, brewk=0, usm=0, squint=0, szer=0, siku=0., us=None, skok=0., **k):
+        P = s.M; m = usta('M', t) if us is None else us; e = m.get('open', 0); q = fala(t, 9.5) * siku; P.g.location = (s.x + .025 * q, s.y, 1.5 - .035 * siku + .01 * abs(fala(t, 9.5)) * siku + .006 * fala(t, 1.6) + skok); P.g.rotation_euler = (.0 + .10 * siku - .07 * e, .03 * q, s.rot + .06 * q); W = P.g.location.z
+        if siku: P.nogi((-.07, -.03, .03 * max(0, q)), (.07, .0, .03 * max(0, -q)), W, ap=.1 * max(0, q))
+        else: P.nogi((-.125, 0, 0), (.125, -.02, 0), W)
+        P.glowa(yaw=yaw + .02 * fala(t, 1.1), pitch=pitch - .10 * e + .015 * fala(t, 1.7), roll=roll + .02 * fala(t, 1.3), usta={**m, 'smile': m.get('smile', 0) + usm}, brew=brew + .3 * e, brewk=brewk, spoj=spoj, squint=squint, szer=szer, mrug=k.get('mrugn', mrug(t, 3))); b = (.40, .03, -.50 + .01 * fala(t, 2)) if not siku else (.36, -.05, -.46)
+        if rece != 'grzebie' and rece != 'trzyma_l': P.reka('l', b, 'piesc', (0, -.12, -1), (1, 0, 0), (.5, .8, 0))
+        if rece == 'woła': P.reka('p', (-.20, -.27, .055 + .01 * e), 'plask', (.30, -.25, 1), (-.75, .45, .1), (-1, .1, -.7))
+        elif rece == 'woła2': P.reka('p', (-.20, -.27, .055 + .01 * e), 'plask', (.30, -.25, 1), (-.75, .45, .1), (-1, .1, -.7)); 
+        elif rece == 'krocze': P.reka('p', (-.02, -.24, -.60), 'plask', (.25, .15, -1), (0, -1, -.1), (-1, .3, .2))
+        elif rece == 'glowa': P.reka('p', (-.19, -.06, .40), 'plask', (.75, .15, .55), (-.5, -.1, .9), (-1, -.1, -.3))
+        elif rece == 'skarpeta': P.reka('p', (-.17, -.36, -.08), 'chwyt', (.35, -.5, .8), (-.5, .8, .3), (-1, .2, -.8))
+        elif rece == 'dol': P.reka('p', (-.40, .02, -.52), 'luz', (.05, -.15, -1), (-1, 0, 0), (-.5, .8, 0))
+        elif rece == 'grzebie': P.reka('l', (.20, -.30, -.16), 'piesc', (-.2, -.6, -.6), (.6, -.3, .8), (1, .4, -.3)); P.reka('p', (-.02 + .02 * fala(t, 7), -.33, -.20 + .035 * fala(t, 6)), 'luz', (.35, -.05, -1), (-.6, -.7, 0), (-1, .3, .2))
+        elif rece == 'wskaz': P.reka('p', (-.22, -.42, .10), 'wskaz', (-.10, -.75, .55), (0, .5, .8), (-1, .2, -.8))
+        if s.t: d = P.D['l']; c = d.punkt((0, .055, -.030)); s.t.parent = P.g; s.t.location = c + V(0, 0, -.0); s.t.rotation_euler = (.06 * fala(t, 2.1) + (0 if not siku else .10 * q), .05 * fala(t, 1.7) + .07 * q, .25)
+
+def klucze(rodzic, z=.155):
+    zl = m_zwykly('#e0bb5a', .22, met=1.); sr = m_zwykly('#c9ced6', .22, met=1.); rura('kolko', [(math.cos(a) * .020, 0, z + math.sin(a) * .020) for a in np.linspace(0, 2 * pi, 30)], .0022, sr, 8, rodzic=rodzic)
+    for i, (r, k) in enumerate(((.5, zl), (-.35, sr), (1.3, zl))):
+        g = pusty('klucz', rodzic, (.018 * math.sin(r), .004 * i - .004, z + .018 * math.cos(r))); g.rotation_euler = (.1 * i, r, 0); toczone('gl', [(.007, -.0016), (.017, -.0016), (.017, .0016), (.007, .0016), (.007, -.0016)], k, 24, (0, 0, .014), g, (pi / 2, 0, 0)); pudlo('tr', .0065, .003, .042, k, (0, 0, .050), faz=.0008, rodzic=g); [pudlo('zb', .006, .0028, .0045, k, (.005, 0, .050 + q * .008), faz=.0005, rodzic=g) for q in range(3)]
+class Zeszyt:
+    """otwarty zeszyt RAPORTY: grzbiet w osi y, strony w górę (+z), czyta się od strony -y"""
+    def __init__(s, rodzic=None, prawa='zesz_p.png', sk=1.):
+        s.g = pusty('zeszyt', rodzic); s.g.scale = (sk,) * 3; w, h = .150, .200; s.w, s.h = w, h; ok = m_zwykly('#2f5d50', .5, szumk=.08)
+        for z in (-1, 1): pudlo('okl', w + .006, h + .010, .003, ok, (z * (w + .006) / 2, 0, -.004), (0, z * -.05, 0), .001, s.g)
+        siatka('nakl', np.array([[-q * (w + .004), (p - .5) * (h + .006), -.0062 - .0072 * q + .0036] for q in (0, 1) for p in (0, 1)]), [(0, 1, 3, 2)], m_obraz('zesz_ok.png', .5), uv=np.array([[q, p] for q in (0, 1) for p in (0, 1)], float), rodzic=s.g)
+        x = np.linspace(0, 1, 16); Z = .010 * np.sin(np.minimum(1, x * 2.2) * pi / 2) * (1 - .55 * x); s.st = {}
+        for z, p in ((-1, 'zesz_l.png'), (1, prawa)):
+            v = np.array([[z * w * a, (b - .5) * h, c + .001] for a, c in zip(x, Z) for b in (0, 1)]); uv = np.array([[(a if z > 0 else 1 - a), b] for a in x for b in (0, 1)]); s.st[z] = siatka('str', v, [q if z > 0 else q[::-1] for q in siec(16, 2)], m_obraz(p, .85), uv=uv, rodzic=s.g); siatka('blok', v - V(0, 0, .0035), [q if z > 0 else q[::-1] for q in siec(16, 2)], m_zwykly('#e6dfc8', .9), rodzic=s.g)
+        s.k = siatka('kartka', np.zeros((32, 3)), siec(16, 2), m_obraz('zesz_l.png', .85), uv=uv, rodzic=s.g); s.k.hide_render = True
+    def kartka(s, f):
+        """przewracana strona f 0..1 (z prawej na lewą)"""
+        s.k.hide_render = not 0 < f < 1
+        if s.k.hide_render: return
+        x = np.linspace(0, 1, 16); a = f * pi; b = a + .8 * math.sin(a) * (x - .5) * -1; dx = np.cumsum(np.cos(b)) / 16 * s.w; dz = np.cumsum(np.sin(b)) / 16 * s.w; ustaw(s.k, np.array([[p, (q - .5) * s.h, r + .010] for p, r in zip(dx, dz) for q in (0, 1)]))
+def olowek(rodzic=None):
+    g = pusty('olowek', rodzic); toczone('o', [(0, 0), (.0008, .002), (.0036, .014)], m_zwykly('#e6c9a0', .8), 8, rodzic=g); toczone('o', [(.0036, .014), (.0036, .15)], m_zwykly('#d8a52a', .35, lak=.5), 6, rodzic=g); toczone('o', [(.0038, .15), (.0038, .160), (.0036, .170), (0, .172)], m_zwykly('#d87a7a', .7), 10, rodzic=g); kula('gr', .0012, m_zwykly('#2a2a2e', .4), g, (0, 0, .001), seg=8); return g
+def kapec(rodzic=None):
+    g = pusty('kapec', rodzic); m = m_tkanina('#ffffff', 600., .4, 1., plik='kapec.png', sk=(1.2, 1.)); t = np.linspace(0, 1, 40); wx = np.interp(t, [0, .06, .2, .45, .75, .93, 1], [.006, .032, .038, .036, .046, .032, .004]); y = .14 - t * .28; w = np.linspace(0, 2 * pi, 29)[:-1]
+    siatka('podeszwa', np.stack([(wx[:, None] + .004) * np.sign(np.cos(w)) * np.abs(np.cos(w)) ** .5, np.repeat(y[:, None], 28, 1), np.tile(.008 + .008 * np.sin(w), (40, 1))], -1).reshape(-1, 3), siec(40, 28, zv=True), m_zwykly('#3a2f2a', .8), rodzic=g)
+    t2 = np.linspace(.42, 1, 26); wx2 = np.interp(t2, t, wx) + .003; h = np.interp(t2, [.42, .55, .8, .95, 1], [.066, .062, .045, .024, .008]); a = np.linspace(0, pi, 22); P = np.stack([wx2[:, None] * np.cos(a), np.repeat((.14 - t2 * .28)[:, None], 22, 1), .014 + h[:, None] * np.sin(a) ** .8], -1); o = siatka('wierzch', P.reshape(-1, 3), siec(26, 22), m, uv=np.stack(np.meshgrid(np.linspace(0, 1, 26), np.linspace(0, 1, 22), indexing='ij'), -1).reshape(-1, 2), rodzic=g); o.modifiers.new('g', 'SOLIDIFY').thickness = .005; rura('lamowka', P[0], .0055, m_zwykly('#e6dcc0', .95, mech=1.), 10, rodzic=g); kula('pompon', .016, m_zwykly('#d84a3a', 1., mech=1., bump=.8, sk=300), g, (0, -.045, .078)); return g
+def koc(rodzic): 
+    P = krzywa([(0, .02, -.50), (0, -.12, -.50), (0, -.34, -.50), (0, -.52, -.52), (0, -.60, -.62), (0, -.62, -.95)], 50); f = np.linspace(0, 1, 50); r = np.interp(f, [0, .2, .6, 1], [.13, .125, .115, .13]) * (1 + .04 * np.sin(f * 40)); v = rura_v(P, r, 60, sy=2.05, gora=(1, 0, 0)); v = v + .006 * np.sin(v[:, :1] * 60 + v[:, 1:2] * 35) * V(0, 0, 1); siatka('koc', v, siec(50, 60, zv=True), m_tkanina('#ffffff', 300., .6, .12, plik='koc.png', sk=(1.6, 2.2)), uv=np.stack(np.meshgrid(f, np.arange(60) / 60, indexing='ij'), -1).reshape(-1, 2), rodzic=rodzic, sub=1)
+def unifon(loc, rotz, sluchawka=True):
+    """biały unifon na ścianie; przód w stronę -Y po obrocie"""
+    g = pusty('unifon', None, loc); g.rotation_euler = (0, 0, rotz); b = m_zwykly('#ece6d6', .35, lak=.4); pudlo('baza', .095, .030, .215, b, (0, -.015, 0), faz=.012, rodzic=g, seg=4); pudlo('glosnik', .05, .004, .05, m_zwykly('#3a3732', .6), (.0, -.031, .055), faz=.004, rodzic=g); kula('guz', .011, m_zwykly('#8a8578', .4), g, (0, -.032, -.07), (1, .5, 1), 16); s = sluch(g) if sluchawka else None
+    if s: s.location = (0, -.045, 0)
+    return g, s
+def sluch(rodzic):
+    g = pusty('sluchawka', rodzic); b = m_zwykly('#f2ecdc', .3, lak=.5); P = krzywa([(0, 0, .095), (0, -.012, .06), (0, -.014, 0), (0, -.012, -.06), (0, 0, -.095)], 24); rura('uch', P, np.interp(np.linspace(0, 1, 24), [0, .2, .5, .8, 1], [.022, .015, .013, .015, .022]), b, 20, 1.25, rodzic=g, sub=1); [toczone('m', [(0, 0), (.022, 0), (.026, .006), (.024, .018), (0, .022)], b, 24, (0, .004, z), g, (-pi / 2, 0, 0)) for z in (-.088, .088)]; return g
+def kabel(P, r=.0035, kol='#e8e2d2', rodzic=None): return rura('kabel', krzywa(P, 40), r, m_zwykly(kol, .45), 8, rodzic=rodzic)
+def czajnik(loc):
+    g = pusty('czajnik', None, loc); r = m_zwykly('#d3231f', .14, lak=1., szumk=.03); cz = m_zwykly('#1f1c1c', .35, lak=.4); zl = m_zwykly('#d9d9dc', .15, met=1.); toczone('brz', [(0, 0), (.095, 0), (.112, .015), (.116, .05), (.104, .095), (.072, .128), (.052, .136), (.050, .139)], r, 56, rodzic=g, sub=1); toczone('pok', [(.054, .138), (.050, .146), (.025, .156), (0, .158)], r, 40, rodzic=g, sub=1); kula('gal', .013, cz, g, (0, 0, .170)); toczone('pas', [(.1165, .040), (.1175, .044), (.1165, .048)], zl, 56, rodzic=g); rura('dziob', krzywa([(.09, 0, .045), (.135, 0, .07), (.150, 0, .115), (.170, 0, .135)], 20), np.interp(np.linspace(0, 1, 20), [0, 1], [.026, .012]), r, 18, rodzic=g, sub=1); rura('rac', krzywa([(-.075, 0, .115), (-.085, 0, .19), (0, 0, .235), (.085, 0, .19), (.075, 0, .115)], 40), .008, zl, 12, rodzic=g); rura('rac2', krzywa([(-.055, 0, .222), (0, 0, .237), (.055, 0, .222)], 20), .014, cz, 14, rodzic=g); return g
+
+class GolabG:
+    """gołąb, który umie usiąść komuś na głowie i odlecieć"""
+    def __init__(s): s.g = golab(0, 0, 0, 0, False, 1.15); s.sk = [o for o in s.g.children if o.name.startswith('skrz')]; s.b = [(tuple(o.location), tuple(o.rotation_euler), tuple(o.scale)) for o in s.sk]; s.pior = []
+    def siad(s, P, t, dz=0.):
+        bpy.context.view_layer.update(); m = np.array(P.gl.g.matrix_world); c = m[:3, 3] + m[:3, :3] @ V(0, .10, 1.03); s.g.location = c + V(0, 0, dz); r = P.gl.g.matrix_world.to_euler(); s.g.rotation_euler = (.10 * max(0, fala(t, 5.3)), 0, r.z + .5 * math.floor(1.5 + 1.5 * fala(t, 1.7)) - .5); s.skrzydla(None); return c
+    def skrzydla(s, f):
+        for o, (l, r, k), q in zip(s.sk, s.b, (-1, 1)):
+            if f is None: o.location, o.rotation_euler, o.scale = l, r, k
+            else: o.location = (q * (.040 + .10 * math.cos(f)), .01, .125 + .10 * math.sin(f)); o.rotation_euler = (0, -q * f, 0); o.scale = (.14, .080, .010)
+    def lot(s, p, t, rot): s.g.location = p; s.g.rotation_euler = (.25, 0, rot); s.skrzydla(.25 + 1.05 * math.sin(t * 47))
+class Kot:
+    """rudy kot w marszu, z porem w pysku"""
+    def __init__(s, lup=True):
+        g = s.g = pusty('kotm', None); g.scale = (1.15,) * 3; m = m_zwykly('#d08038', .9, szumk=.35, mech=.6, sk=14); w = m_zwykly('#f4ead8', .9, mech=.6); rura('tul', krzywa([(0, .20, .235), (0, .10, .24), (0, -.06, .235), (0, -.17, .25)], 22), np.interp(np.linspace(0, 1, 22), [0, .06, .2, .5, .8, .94, 1], [.022, .058, .080, .072, .078, .060, .028]), m, 24, rodzic=g, sub=1); rura('szyja', krzywa([(0, -.09, .245), (0, -.16, .275), (0, -.235, .312)], 14), np.linspace(.064, .046, 14), m, 20, rodzic=g, sub=1); [rura('pas', krzywa([(.080 * math.sin(a), y_, .238 + .080 * math.cos(a)) for a in np.linspace(-1.5, 1.5, 9)], 24), .007, m_zwykly('#a85a22', .95, mech=.5), 8, .5, rodzic=g) for y_ in (.12, .055, -.01, -.07)]; gl = s.gl = pusty('kg', g, (0, -.235, .315)); kula('gl', 1, m, gl, (0, 0, 0), (.072, .062, .060), 24); kula('pys', 1, w, gl, (0, -.050, -.018), (.030, .020, .020), 14); kula('nos', .008, m_zwykly('#d87a7a', .5), gl, (0, -.070, -.008), seg=8); [toczone('ucho', [(.028, 0), (.017, .030), (0, .056)], m, 10, (q * .042, .008, .042), gl, (0, q * .25, 0)) for q in (-1, 1)]; [kula('ok', .013, m_zwykly('#c4e85a', .1, lak=1., ems=.8), gl, (q * .029, -.048, .012), seg=12) for q in (-1, 1)]; [kula('zr', 1, m_zwykly('#101010', .2), gl, (q * .030, -.060, .012), (.0035, .003, .010), 8) for q in (-1, 1)]
+        s.n = []
+        for q in (-1, 1):
+            for y in (-.13, .16): l = pusty('ln', g, (q * .045, y, .22)); rura('l', [(0, 0, 0), (0, .006, -.10), (0, 0, -.205)], np.interp(np.linspace(0, 1, 3), [0, .5, 1], [.044, .025, .021]), m, 14, rodzic=l, sub=1); kula('st', 1, w, l, (0, -.012, -.205), (.024, .034, .018), 12); s.n.append((l, q, y))
+        s.og = pusty('og', g, (0, .235, .25)); rura('ogon', krzywa([(0, 0, 0), (0, .09, .05), (0, .12, .16), (0, .08, .27)], 24), np.linspace(.026, .016, 24), m, 12, rodzic=s.og)
+        if lup: p = por(gl); p.rotation_euler = (0, pi / 2, .15); p.location = (-.27, -.072, -.034)
+    def idz(s, x, y, rot, f):
+        s.g.location = (x, y, .045 + .008 * abs(math.sin(f))); s.g.rotation_euler = (0, 0, rot); s.gl.rotation_euler = (.05 * math.sin(f * 2), 0, .10 * math.sin(f)); s.og.rotation_euler = (0, .25 * math.sin(f * .7), 0)
+        for l, q, y_ in s.n: l.rotation_euler = (.55 * math.sin(f + (0 if q * y_ > 0 else pi)), 0, 0)
+def bez_pora(d):
+    for o in d.t.children:
+        if o.name.startswith('por'): o.scale = (1e-4,) * 3
+def piorka(n=7):
+    m = m_zwykly('#aeb6c4', .8); return [siatka('pioro', [(-.012, 0, -.045), (.012, 0, -.045), (.018, 0, .01), (0, 0, .055), (-.018, 0, .01)], [(0, 1, 2, 3, 4)], m, gladka=False) for _ in range(n)]
+def lec_piorka(L, c, e):
+    for i, o in enumerate(L): a = i * 2.4; r = .10 + .30 * (1 - math.exp(-e * 5)) * (.5 + hsh(i)); o.location = V(*c) + V(math.cos(a) * r + .04 * fala(e, 6, i), math.sin(a) * r, .22 * (1 - math.exp(-e * 6)) * (1 + hsh(i + 4)) - .32 * e * (.6 + hsh(i + 7))) if e > 0 else V(0, 30, -5); o.rotation_euler = (e * 3 + i, .8 * fala(e, 6, i), i)

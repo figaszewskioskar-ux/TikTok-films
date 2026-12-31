@@ -1,0 +1,37 @@
+# (id, kto, tekst do nagrania, napis, pauza po kwestii)
+K = [
+ ('01', 'H', '[raspy, screaming whisper, panicked] Zdzisiek, kurwa, duchy!', 'Zdzisiek, k***a, duchy!', .45),
+ ('02', 'Z', '[raspy, sleepy] Jakie duchy? Renta dopiero piątego.', 'Jakie duchy? Renta dopiero piątego.', .25),
+ ('03', 'H', '[raspy, fast, scared] Rower! Tego łysego z trójki! Sam jedzie!', 'Rower! Tego łysego z trójki! Sam jedzie!', .9),
+ ('04', 'Z', '[raspy, slow, amazed] A niech mnie kule biją... Bez chłopa.', 'A niech mnie kule biją… Bez chłopa.', .2),
+ ('05', 'H', '[raspy, outraged] Za moich czasów rower bez chłopa to stał w piwnicy!', 'Za moich czasów rower bez chłopa to stał w piwnicy!', .3),
+ ('06', 'M', '[shouting far away, breathless] Mój rower! Ludzie! Łapać złodzieja!', 'Mój rower! Ludzie! Łapać złodzieja!', .3),
+ ('07', 'Z', '[raspy, calm] Jakiego złodzieja, jak nikogo nie ma?', 'Jakiego złodzieja, jak nikogo nie ma?', .2),
+ ('08', 'H', '[raspy, commanding] Dawaj zeszyty! Rowery, od osiemdziesiątego drugiego!', 'Dawaj zeszyty! Rowery, od osiemdziesiątego drugiego!', .4),
+ ('09', 'Z', '[raspy, muttering, reading a list slowly] Rowery... Rozwody... Rury... Renata.', 'Rowery… Rozwody… Rury… Renata.', .55),
+ ('10', 'H', '[angry, loud, clear articulation] Jaka znowu, kurwa, Renata?!', 'Jaka znowu, k***a, Renata?!', .3),
+ ('11', 'Z', '[raspy, embarrassed] Z drugiego piętra. Służbowo.', 'Z drugiego piętra. Służbowo.', .35),
+ ('12', 'H', '[raspy, suspicious] A herbatnik gdzie? Tu był herbatnik!', 'A herbatnik gdzie? Tu był herbatnik!', .25),
+ ('13', 'Z', '[raspy, innocent] To nie ja. To kot.', 'To nie ja. To kot.', .2),
+ ('14', 'H', '[raspy, sarcastic] Jasne, kot. Jak zginęła szynka na święta, to też był kot!', 'Jasne, kot. Jak zginęła szynka na święta, to też był kot!', .7),
+ ('15', 'M', '[shouting, out of breath] Stój! No stój! Ja mam kolana!', 'Stój! No stój! Ja mam kolana!', .3),
+ ('16', 'Z', '[raspy, dictating slowly] Dwudziesta druga jeden. Rower ucieka przed właścicielem.', 'Dwudziesta druga jeden. Rower ucieka przed właścicielem.', .2),
+ ('17', 'H', '[dry, clear articulation] I bardzo dobrze.', 'I bardzo dobrze.', .6),
+ ('18', 'H', '[whispering, scared, clear articulation] Zdzisiek! Toto ma głowę. Z blachy!', 'Zdzisiek! Toto ma głowę. Z blachy!', .45),
+ ('19', 'Z', '[raspy, whispering] Matko Boska Częstochowska... garnek!', 'Matko Boska Częstochowska… garnek!', .5),
+ ('20', 'A', '[screaming] Z drogi! Hamulce nie działają!', 'Z drogi! Hamulce nie działają!', .15),
+ ('21', 'M', '[screaming in shock] Maaamooo! Kurwa!', 'Maaamooo! K***a!', 1.3),
+ ('22', 'A', '[angry, scolding] Nie klnij! Tylko po mleko jechałam!', 'Nie klnij! Tylko po mleko jechałam!', .25),
+ ('23', 'H', '[raspy, shouting down] O dziesiątej w nocy, po mleko?', 'O dziesiątej w nocy, po mleko?', .2),
+ ('24', 'A', '[shouting up, proud] My w kolejce od piątej staliśmy i nikt nie płakał!', 'My w kolejce od piątej staliśmy i nikt nie płakał!', .35),
+ ('25', 'H', '[raspy, with respect] No... Swoja baba. Stara gwardia!', 'No… Swoja baba. Stara gwardia!', .3),
+ ('26', 'Z', '[raspy, dictating] Ciemny sweter. Po nocy nie widać. Fachowa robota.', 'Ciemny sweter. Po nocy nie widać. Fachowa robota.', .35),
+ ('27', 'H', '[raspy, satisfied] Pisz: sprawa zamknięta.', 'Pisz: sprawa zamknięta.', .6),
+ ('28', 'Z', '[raspy, hesitant] Halina... a gdzie twoja pelargonia?', 'Halina… a gdzie twoja pelargonia?', 1.1),
+ ('29', 'K', '[nervous, whispering] Dobry wieczór. Ja tylko... podlewam.', 'Dobry wieczór. Ja tylko… podlewam.', .35),
+ ('30', 'H', '[raspy, screaming with rage] Moja pelargonia! Łap go, kurwa, Zdzisiek!', 'Moja pelargonia! Łap go, k***a, Zdzisiek!', .3),
+ ('31', 'Z', '[raspy, resigned, sighing] W kapciach?', 'W kapciach?', .9),
+]
+WUL = ('kurwa', 'pierdolony')
+GLOSY = dict(H=('ny15MOyARAqlafkv8vfE', .5), Z=('o3G3wOQ1hQ513RtGHo6Z', .5), M=('JWUOwsYG4XgR9Od3eeon', .5), K=('mr1ubFaLs5xVrh1EqWtc', .5), A=('3U1eLgixPqHuRDH10Wyb', .0))
+WYTNIJ = {}

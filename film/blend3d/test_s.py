@@ -1,0 +1,10 @@
+import sys, time; from sety import *
+czysto(); ustawienia(540, 960, 24); q = sys.argv[1]; S = '/tmp/claude-0/s/730368322119/scratchpad/'; a = time.time(); oswietlenie()
+if q in 'abe': podworko(); blok(pomin=((-1, 1), (1, 3)) if 0 else ((-1, 1),)); wejscie(); pokoj()
+if q in 'cd': pokoj(); fotel(-4.2, 2.6, PZ, .7); stolik(-3.3, 2.9, PZ); termos(-3.2, 2.8, PZ + .725); paproc(-1.5, .8, PZ + .7, 1)
+if q == 'a': kamera((-1.5, -15, 3.2), (.2, 0, 5.2), 30, False)
+if q == 'b': kamera((-3.2, -.2, 5.4), (0, -5, .6), 26, False)
+if q == 'e': m = Mariusz(); m.g.location = (0, -4, 1.5); m.nogi(); m.reka('p', (-.17, -.24, -.02), 'plask', (.35, -.2, 1), (-.8, .5, .2), (-1, .2, -.6)); m.reka('l', (.33, -.03, -.58), 'piesc', (0, -.1, -1), (1, 0, 0), (.5, .7, 0)); m.glowa(pitch=-.3, usta=dict(open=1., wide=.2), brew=.6, squint=.4); kamera((.8, -8.2, 1.5), (.1, 0, 1.75), 42, (0, -4, 1.6), 2.)
+if q == 'c': kamera((-2.2, .5, 5.2), (-3.4, 4.2, 4.7), 26, False)
+if q == 'd': kamera((-3.6, 4.0, 5.3), (-3, 0, 5.1), 28, False)
+print('budowa', time.time() - a); a = time.time(); zrob(S + f's_{q}.png'); print('czas', time.time() - a)
