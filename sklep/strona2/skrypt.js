@@ -40,7 +40,6 @@ if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e)
 // kroki
 (function(){var o=$('kok'),B=Q('.kok button'),E=Q('.ek'),i=0,re=false;function p(n){i=n;B.forEach(function(b,j){b.setAttribute('aria-expanded',String(j===n))});E.forEach(function(e,j){e.classList.toggle('on',j===n)})}B.forEach(function(b,j){b.addEventListener('click',function(){re=true;o.classList.remove('gra');p(j)});b.querySelector('u').addEventListener('animationend',function(){if(!re)p((i+1)%4)})});wid(o,function(v){o.classList.toggle('gra',v&&!re&&!cicho)})})();
 // odliczanie do 31.12
-(function(){var K=Date.parse('2026-12-31T23:59:59+01:00');function f(){var e=K-Date.now();if(e<=0){$('pas').style.display='none';$('do').style.display='none';Q('[data-kr]').forEach(function(x){x.hidden=true});return}var s=Math.floor(e/1000),d=Math.floor(s/86400),P=function(n){return String(n).padStart(2,'0')};Q('[data-odl]').forEach(function(x){x.textContent=(x.closest('.odst')?'Zostało: ':'Zostało ')+d+' d '+P(Math.floor(s%86400/3600))+':'+P(Math.floor(s%3600/60))+':'+P(s%60)});setTimeout(f,1000)}f()})();
 // okna
 var ot=function(d){d.showModal?d.showModal():d.setAttribute('open','')};Q('dialog').forEach(function(d){d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-zam]'))d.close()})});
 var fv=$('fv');Q('[data-film]').forEach(function(b){b.addEventListener('click',function(){if(!fv.src)fv.src=fv.dataset.src;ot($('kin'));fv.play().catch(function(){})})});$('kin').addEventListener('close',function(){fv.pause()});$('fil').addEventListener('click',function(){if(!fv.src)fv.src=fv.dataset.src;ot($('kin'));fv.play().catch(function(){})});
@@ -55,7 +54,7 @@ function trw(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('w2c
 function pok(x){kroki.forEach(function(k){$(k).hidden=k!==x})}
 // kody są ustawione pod cenę 49,50 zł i działają do 31.12
 function kod(n){var x=(n*7919+4241)%104729,s='PO';for(var i=0;i<4;i++){s+=AZ[x%22];x=Math.floor(x/22)+n*13}return s}
-function autom(n){return n>=20&&n<=49&&GR===4950&&Date.now()<Date.parse('2026-12-31T23:59:59+01:00')}
+function autom(n){return n>=20&&n<=49&&GR===4950}
 function wys(f){var z=$('roz'),a=z.offsetHeight;f();if(cicho||!a||!z.animate)return;var b=z.offsetHeight;if(a!==b)z.animate([{height:a+'px'},{height:b+'px'}],{duration:380,easing:'cubic-bezier(.16,1,.3,1)'})}
 function etyk(n){Q('[data-cl]').forEach(function(x){x.innerHTML=x.closest('.dol')?'<b>Masz cenę '+n+' zł</b><small>dokończ zakup</small>':'Twoja cena: '+n+' zł'});Q('a.kup[href="#kup"]').forEach(function(a){if(a.closest('.okn')||a.id)return;a.dataset.moja=1;if(a.hasAttribute('data-kl'))a.querySelector('b').textContent=n+' zł';else a.textContent='Kup za '+n+' zł'})}
 R.addEventListener('click',function(e){var a=e.target.closest('[data-moja]');if(a&&!a.closest('dialog')){e.preventDefault();e.stopPropagation();ot(ok)}},true);
