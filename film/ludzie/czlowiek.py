@@ -16,7 +16,7 @@ class Czlowiek:
         C.warga = wm; no = normalne(v, F); s.no = no; pz = np.zeros(len(v))
         for z in 'LR':
             for i in range(1, 6):
-                b_ = f'finger{i}-3.{z}'; a, e = C.jo[b_], C.ko[b_]; L = np.linalg.norm(e - a); u = (e - a) / L; w = C.W[:, C.kn.index(b_)]; t = (v - a) @ u / L; dn = s.grz(z, i); q = (w > .85) & (t > .42) & (no @ dn > .62); pz[q] = 1
+                b_ = f'finger{i}-3.{z}'; a, e = C.jo[b_], C.ko[b_]; L = np.linalg.norm(e - a); u = (e - a) / L; w = C.W[:, C.kn.index(b_)]; t = (v - a) @ u / L; dn = s.grz(z, i); q = (w > .85) & (t > .42) & (no @ dn > .62); pz[q] = 1; sr = v[q].mean(0) if q.any() else a + u * L * .8; C.__dict__.setdefault('paz_', []).append((a, u, L, dn, np.cross(u, dn), np.ptp((v[w > .85] - a) @ np.cross(u, dn)) / 2, ((v[w > .85] - a) @ u).max()))
         C.pazn = pz
         if not os.path.exists(f'{TU}/tex/{n}_kol.png') or os.environ.get('SKORA') in ('1', n): rob(C, n, sk, N)
         s.vf = v.copy(); s.E = {}
@@ -148,9 +148,9 @@ class Czlowiek:
         R = np.array(R); 
         for _ in range(8): R[1:-1] = R[1:-1] * .5 + .25 * (R[:-2] + R[2:])
         nr = R.shape[1]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; uv = np.stack([np.repeat(L[:, None], nr, 1), np.tile(np.linspace(0, .07, nr), (m, 1))], -1).reshape(-1, 2) * getattr(s, 'uvk', 1.); return s.przypnij(n, R.reshape(-1, 3), siec(m, nr), mat, uv=uv, sub=1, grub=.0022)
-    def lamowka(s, n, u, P, r, mat, zam=True, od=.002):
-        L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t_ = np.linspace(0, L_[-1], 110); P = np.stack([np.interp(t_, L_, P[:, i]) for i in range(3)], 1)
-        for _ in range(10): P[1:-1] = P[1:-1] * .4 + .3 * (P[:-2] + P[2:])
+    def lamowka(s, n, u, P, r, mat, zam=True, od=.002, gl=10, m=110):
+        L_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t_ = np.linspace(0, L_[-1], m); P = np.stack([np.interp(t_, L_, P[:, i]) for i in range(3)], 1)
+        for _ in range(gl): P[1:-1] = P[1:-1] * .4 + .3 * (P[:-2] + P[2:])
         b = s.drzewo(u); h = [b.find_nearest(Vector(p)) for p in P]; no = np.array([np.array(q[1]) for q in h]); P = P + no * od; v = rura_v(P, r, 10, 1.); m = len(P); return s.przypnij(n, v, siec(m, 10, zv=True), mat, uv=np.stack([np.tile(np.arange(10) / 10 * .04, (m, 1)), np.tile(t_[:, None], (1, 10))], -1).reshape(-1, 2), sub=1)
     def wlosyT(s, n, K_, r, mat, zwez=.3):
         """włosy na twarzy (brwi, wąsy): w układzie głowy, jadą z mimiką"""

@@ -50,7 +50,7 @@ def czepiec(g, kol, mat, od=.02, kraw=None, rodz=None):
 def walki(g, kolw='#a79fb0'):
     """włosy naprawdę nawinięte na wałki"""
     kr = lambda A: np.interp(A, [0, 40, 70, 95, 130, 180], [40, 34, 14, 2, -22, -34]); mt = m_zwykly('#8b8396', .6, szumk=.25, bump=.5, sk=30); czepiec(g, None, mt, .025, kr); K = []; pl = [m_zwykly(q, .32, lak=.4, szumk=.02) for q in ('#f06a9c', '#58b7d8', '#f3a53c', '#8ac66a')]; rs = np.random.RandomState(2)
-    U = [(0, 52, 0), (0, 82, 0), (180, 66, 0), (180, 38, 0), (180, 12, 0)]; B = [(z * a, e, z * t) for z in (-1, 1) for a, e, t in ((58, 48, 58), (95, 52, 80), (62, 20, 70), (95, 24, 84), (128, 40, 110), (128, 10, 104), (100, -4, 88))]
+    U = [(0, 52, 0), (0, 82, 0), (180, 66, 0), (180, 38, 0), (180, 12, 0)]; B = [(z * a, e, z * t) for z in (-1, 1) for a, e, t in ((58, 48, 58), (95, 52, 80), (62, 30, 60), (98, 25, 84), (128, 40, 110), (128, 10, 104), (146, -14, 96))]
     for i, (az, el, t) in enumerate(U + B):
         d = kier(az, el); p = g.ksztalt(d[None])[0]; r = .135 if i < 5 else .115; L = .33 if i < 5 else .24; n = nrm(p); a = V(1, 0, 0) if i < 5 else nrm(np.cross(n, nrm(np.cross(V(1, 0, 0), n)) * math.cos(t * D2R) + V(1, 0, 0) * math.sin(t * D2R))) ; a = nrm(a - (a @ n) * n); b = np.cross(n, a); b = b if b[2] > 0 or i < 5 else -b; c = p + n * (r * .92); m = np.eye(4); m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = a, b, n, c
         W = pl[(i * 5 + 1) % 4]; pr = [(r * .80, -L), (r * .97, -L), (r * .99, -L + .03), (r * .93, -L + .04), (r * .93, L - .04), (r * .99, L - .03), (r * .97, L), (r * .80, L), (r * .78, -L)]; o = toczone('walek', pr, W, 28, rodzic=g.g); R0 = Matrix(((0, 0, 1, 0), (0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 0, 1))); o.matrix_basis = Matrix(m.tolist()) @ R0

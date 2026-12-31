@@ -276,7 +276,7 @@ def sluchH(H, s, t, q='l'):
     chwycS(H, q, C + b * .013, os_, .0165, nrm(A @ V(z * .05, -.42, .90)), b, nrm(A @ V(z * .55, -.35, -1)), klucz='sluch', kc=.55, wzd=-.006)
 @uj('S46', 88.35, 89.72)
 def _():
-    H, Z, s = przy(lambda: kamera((UX - 1.95, UY + .15, PZ + 1.50), (UX - .45, UY, PZ + 1.40), 48, (UX - .45, UY, PZ + 1.55), 2.8)); H.g.location = (UX - .42, UY + .24, ZH); Z.g.location = (UX - .46, UY - .24, ZH + .03)
+    H, Z, s = przy(lambda: kamera((UX - 1.95, UY + .15, PZ + 1.50), (UX - .45, UY, PZ + 1.38), 39, (UX - .45, UY, PZ + 1.55), 2.8)); H.g.location = (UX - .42, UY + .24, ZH); Z.g.location = (UX - .46, UY - .24, ZH + .03)
     def a(t):
         H.g.rotation_euler = (.04, 0, -pi / 2 + .25); Z.g.rotation_euler = (.06, 0, -pi / 2 - .28); k = gladko((t - 88.9) / .3); H.glowa(yaw=-.35 * k, pitch=.02, brew=.7, szer=.5, spoj=(-.3 * k, .1), usta=dict(open=.12 + .2 * k), mrug=mrug(t, 1)); Z.glowa(yaw=.35 * k, pitch=.05, roll=-.06, brew=.8, szer=.6, spoj=(.4 * k, 0), usta=dict(open=.15), mrug=mrug(t, 2)); bpy.context.view_layer.update(); sluchH(H, s, t); H.reka('p', (-.20, -.24, -.26), 'luz', (.8, -.3, .3), (-.1, -.9, .3), (-1, .3, -.5)); Z.reka('l', (.30, -.10, -.42), 'luz', (-.1, -.3, -1), (.9, 0, 0), (.6, .8, 0)); Z.reka('p', (-.30, -.10, -.42), 'luz', (.1, -.3, -1), (-.9, 0, 0), (-.6, .8, 0))
     return a, [H.g, Z.g, s], dict(ruch=(1.0, 1.05), fala=1)

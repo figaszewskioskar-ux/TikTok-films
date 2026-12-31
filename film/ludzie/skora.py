@@ -54,7 +54,7 @@ def rob(C, n, k, N=2048):
     # drobna starcza siateczka i pory
     fine = np.abs(S(P * V(1, 1, .45), 620, 2)); H -= (.42 * w + .06) * np.clip(.16 - fine, 0, 1) * 6 * .35 * (.45 + .55 * gl); cr = np.abs(S(P + 1.7, 230, 2)); H -= .42 * w * np.clip(.10 - cr, 0, 1) * 7 * .35; H += .10 * S(P, 1500, 1)
     # dłonie: kostki, ścięgna, żyły
-    zy = np.abs(S(P * V(1, 1, 1), 42, 1)); zz_ = np.exp(-(zy / .022) ** 2); reka_ = np.maximum(dl, pr * .8) * np.clip(No[..., 2] * 1.2 + .5, 0, 1); H += k.get('zyly', .9) * zz_ * reka_ * np.clip(1.2 - 1. * np.abs(S(P + 9, 20)) * 2, 0, 1); H -= 1.1 * w * np.clip(.12 - np.abs(S(P + 4, 330, 1)), 0, 1) * 5 * dl * .35
+    zy = np.abs(S(P * V(1, 1, 1), 42, 1)); zz_ = np.exp(-(zy / .034) ** 2); reka_ = np.maximum(dl, pr * .8) * np.clip(No[..., 2] * 1.2 + .5, 0, 1); H += .55 * k.get('zyly', .9) * zz_ * reka_ * np.clip(1.2 - 1. * np.abs(S(P + 9, 20)) * 2, 0, 1); H -= 1.1 * w * np.clip(.12 - np.abs(S(P + 4, 330, 1)), 0, 1) * 5 * dl * .35
     sk = np.array(hexk(k.get('skora', '#d9a888'))[:3], 'f4'); K = np.tile(sk, (len(P), 1)); mz = lambda kol, f: K.__setitem__(slice(None), K * (1 - np.clip(f, 0, 1)[..., None]) + np.array(hexk(kol)[:3], 'f4') * np.clip(f, 0, 1)[..., None]); g = lambda x, z, a, b: np.exp(-((X - x) / a) ** 2 - ((Z - z) / b) ** 2) * przod
     C1 = S(P, 26, 3); C2 = S(P + 5, 75, 3); mz('#b9795c', np.clip(C1 * 1.6 + .10, 0, .5) * .55); mz('#ecc9a6', np.clip(-C1 * 1.6, 0, .5) * .7); mz('#cf8a78', np.clip(C2 * 2, 0, 1) * .35)
     na = np.clip(.5 + 2.2 * C2, 0, 1); mz('#b5483c', k.get('rum', .5) * g(1.45, -1.25, .85, .62) * (.45 + .55 * na)); mz('#b0433a', k.get('nosr', .55) * g(0, -1.12, .42, .42) * (.5 + .5 * na)); nac = np.clip(.030 - np.abs(S(P + 8, 210, 2)), 0, 1) * 30; mz('#a03030', nac * .55 * (g(1.35, -1.2, .8, .55) + g(.35, -1.15, .3, .3)) * k.get('nacz', 1.))
@@ -64,11 +64,15 @@ def rob(C, n, k, N=2048):
     if k.get('zarost'):
         kz, sz_ = k['zarost']; ob = np.clip((1.75 - np.abs(Z + 2.35) * 1.05) * 2, 0, 1) * np.clip(-(No[..., 1]) + .75, 0, 1) * gl * np.clip((Zd := (-Z - .95 - .28 * np.clip(X - .8, 0, 2) * -1)) * 3, 0, 1) * (1 - np.exp(-((X / (st[0] * 1.05)) ** 4 + ((Z - st[1]) / .16) ** 4))); mz(kz, ob * sz_ * (.6 + .4 * na)); ob = ob * np.clip(1.15 - g(.35, -1.1, .75, .45) * 1.6 - np.clip((Z + 1.45) * 2 , 0, 1) * (X < 1.5), 0, 1); kr_ = np.clip(S(P, 2600, 1) * 9 - 2.6, 0, 1); mz('#efeae0' if k.get('siwy') else '#2c221d', kr_ * ob * .5); H += .10 * kr_ * ob
     if k.get('czaszka'): kz, sz_, lin = k['czaszka']; q = np.clip((Z - lin - .30 * np.cos(np.clip(X, 0, 3) * 1.0) + np.where(Y > 1.2, (Y - 1.2) * 1.1, 0)) * 3, 0, 1) * gl; mz(kz, q * sz_ * (.8 + .4 * np.clip(S(P, 1700, 1) + .5, 0, 1)))
-    mz('#b5665a', dl * np.clip(1 - np.abs(S(P + 2, 55, 1)) * 5, 0, 1) * .30); mz('#6d7f96', zz_ * reka_ * .40 * k.get('zyly', .9))
+    mz('#b5665a', dl * np.clip(1 - np.abs(S(P + 2, 55, 1)) * 5, 0, 1) * .30); mz('#8b8794', zz_ * reka_ * .20 * np.clip(.35 + 2.2 * S(P + 9, 20), 0, 1) * k.get('zyly', .9))
     # wargi: z grupy wierzchołków
     wa = raster_(np.repeat(C.warga[:, None], 3, 1), no, F, FT, T, N)[..., 0]; wa = np.clip((wa - .42) * 6 + .8 * C2, 0, 1); mz(k.get('warga', '#b06058'), wa * k.get('wargas', .6)); pw = np.abs(np.sin(P[..., 0] / r * 38 + 5 * A)) ** 3; H -= wa * .45 * pw * (w * .8 + .3); H *= (1 - wa * .35)
     if k.get('powieka'): mz(k['powieka'], np.clip(g(1.0, .28, .62, .20) * 1.5 - .15, 0, .75) * (.7 + .5 * C2))
-    if k.get('paznokiec'): pa = raster_(np.repeat(C.pazn[:, None], 3, 1), no, F, FT, T, N)[..., 0]; f = np.clip((pa - .45) * 8, 0, 1); mz(k['paznokiec'], f); H *= 1 - f
+    if k.get('paznokiec'):   # płytka paznokcia: gładka elipsa liczona z położenia piksela
+        f = np.zeros(len(P), 'f4'); sk_ = np.zeros(len(P), 'f4')
+        for a, u, L, dn, bk, sz_, kon in C.paz_:
+            d = P - a; t = d @ u; m = (t > 0) & (t < kon * 1.05) & (np.abs(d @ bk) < sz_ * 1.3) & (np.abs(d @ dn) < .02); dl_ = kon * .46; e_ = np.sqrt((np.abs(t - (kon - dl_ * .5 - .0004)) / (dl_ * .5)) ** 2.6 + (np.abs(d @ bk) / (sz_ * .80)) ** 2.6); q = np.clip((1.04 - e_) * 14, 0, 1) * np.clip((No @ dn - .12) * 8, 0, 1) * m; f = np.maximum(f, q); sk_ = np.maximum(sk_, np.clip(1 - np.abs(e_ - 1.10) * 9, 0, 1) * (No @ dn > .1) * m)
+        mz('#8a4038', sk_ * .35); mz(k['paznokiec'], f); H *= 1 - f
     else: f = 0
     chrop = .50 - .10 * g(0, -.9, .5, .7) - .06 * g(0, 1.4, 1.5, .7) + .10 * C2 + .06 * w * (1 - gl); chrop = chrop * (1 - f * .6) if k.get('paznokiec') else chrop; chrop = np.where(wa > .3, chrop - .12, chrop)
     # rozlanie poza wyspy UV
