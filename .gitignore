@@ -27,3 +27,6 @@ film/ludzie/tex/
 film/mon*/*.log
 film/mon*/dzwiek.wav
 film/mon*/out_surowy.wav
+film/mon*/tex/
+film/mon1/glosy_[BG]/
+film/mon*/*.sur.wav

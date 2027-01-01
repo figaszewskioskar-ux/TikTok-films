@@ -1,0 +1,178 @@
+"""Przebitki „kiedyś to było”: pudełko po zapałkach, jedna zapałka, obiad z zapachu, droga do szkoły, zamarznięte słowo, złodziej z kocem."""
+from ujecia_b import *; from rodzina import *; TX_ = TB + '/tex/'; SEP = dict(sepia=1, pelne=1)
+def izba(okno=True, sila=1.):
+    """drewniana izba: ściana z bali, nocne okno, świeca"""
+    tlo('#20304e', '#3a3040', .35); plaszcz('sc', [(-4, 1.7, -1), (4, 1.7, -1), (4, 1.7, 4), (-4, 1.7, 4)], m_obraz(TX_ + 'deski.png', .9, bump=.6), uv=((0, 0), (3.2, 0), (3.2, 2), (0, 2)))
+    if okno: x = 1.15; plaszcz('no', [(x - .42, 1.66, 1.75), (x + .42, 1.66, 1.75), (x + .42, 1.66, 2.75), (x - .42, 1.66, 2.75)], m_swieci('#4a6ea8', .35)); r = lakier('#cdbb96'); [pudlo('r', a, .07, c, r, (x + dx, 1.64, 2.25 + dz), faz=.01) for a, c, dx, dz in ((.08, 1.16, -.46, 0), (.08, 1.16, .46, 0), (1.0, .08, 0, .54), (1.0, .08, 0, -.54), (.045, 1.0, 0, 0), (.9, .045, 0, .12))]
+    lampa('AREA', (-1.9, -2.2, 3.1), 85 * sila, '#ffd9a0', .8, (0, .2, .7)); lampa('AREA', (2.2, -1.0, 2.6), 34 * sila, '#8fb0ff', .9, (0, .3, .6)); lampa('AREA', (0, 1.2, 3.0), 22 * sila, '#ffe0b0', .6, (0, .2, .7))
+def swieca(x, y, z, sk=1.):
+    g = pusty('sw', None, (x, y, z)); g.scale = (sk,) * 3; toczone('wosk', [(0, 0), (.05, 0), (.05, .28), (.042, .30), (0, .285)], m_zwykly('#efe2c0', .4, lak=.4), 28, rodzic=g); toczone('spod', [(0, 0), (.11, .0), (.12, .02), (.06, .012), (0, .012)], m_zwykly('#8d8f92', .35, met=.8), 32, rodzic=g); o = toczone('plom', [(0, 0), (.014, .015), (.016, .035), (.006, .075), (0, .09)], m_swieci('#ffb347', 14), 18, (0, 0, .31), g); l = lampa('POINT', (x, y - .05, z + .42 * sk), 14 * sk, '#ffb050', .06); return lambda t: (setattr(o, 'scale', (1, 1, 1 + .16 * math.sin(t * 17) + .1 * math.sin(t * 29))), setattr(l.data if hasattr(l, 'data') else l, 'energy', 14 * sk * (1 + .12 * math.sin(t * 13) + .08 * math.sin(t * 23))))
+def tylko_glowa(P, ubr=False):
+    """w łóżku: wszystko poniżej szyi schowane pod kołdrą"""
+    for o in P.g.children_recursive:
+        q = o.parent
+        while q and q != P.gw: q = q.parent
+        if q is None and o.type != 'EMPTY' and '_cialo' not in o.name and not o.name.startswith('jez'): o.hide_render = True
+    P.klamp = lambda v: np.where((v[:, 2] < -.05)[:, None], V(.25, .5, 1) * v * V(1, 1, 0) + V(0, .03, -.05) + V(0, 0, 1) * np.maximum(-.10, (v[:, 2:3] + .05) * .1), v)
+def rodzinka(sen=True):
+    m, o, d, c = MamaK_(), Tata(), Dziecko(), Dziecko(n='dziecko2', wl='#b08a50', sw='#9a5a4a', nos=1.1); czapka_nocna(o.gl, '#d8d2c0', '#48607a'); czapka_nocna(d.gl, '#e6dcc4', '#9a3a34'); czapka_nocna(c.gl, '#cfd8c8', '#50704c', opad=(-.55, .3, -.1)); return m, o, d, c
+class MamaK_(Mama):
+    def trwala(s, kol='#6d5444'): super().trwala(kol)
+def spi(P, t, f=0., yaw=0, pitch=0, roll=0, mr=1., **k): e = max(0, math.sin(t * 3.1 + f)); P.glowa(yaw=yaw, pitch=pitch + .03 * e, roll=roll, mrug=mr, usta=dict(open=.10 + .40 * e, round=.5 * (1 - e)), **k)
+def noga(P, kol=None):
+    """podudzie ze stopą wycięte z tej samej postaci; początek w kolanie, stopa w +Z"""
+    C = P.C; w = C_sum(C, C.W, [b for b in C.B if b.endswith('.R') and any(x in b for x in ('lowerleg', 'foot', 'toe'))]); F, FT = C.sciany(); q = (w[F] > .5).all(1); k, s_ = C.jo['lowerleg01.R'], C.jo['foot.R']; R_ = zz(s_ - k, V(0, 0, 1)); v = (C.v - k) @ R_.T; g = pusty('noga'); obiekt('noga', v, F[q], FT[q], C.d['T'], P.mat, g, 2); return g, np.linalg.norm(s_ - k)
+def koldra(X0, X1, Y0, Y1, z0, B, nx=90, ny=60, h=.13):
+    """kołdra z wybrzuszeniami nad śpiącymi; f(t) oddycha"""
+    gx, gy = np.meshgrid(np.linspace(X0, X1, nx), np.linspace(Y0, Y1, ny), indexing='ij'); m = m_obraz(TX_ + 'koldra.png', .95, bump=.3); uv = np.stack([(gx - X0) / (X1 - X0), (gy - Y0) / (Y1 - Y0)], -1).reshape(-1, 2); rs = np.random.RandomState(2); fz = rs.rand(8) * 6; o = siatka('koldra', np.stack([gx, gy, gx * 0], -1).reshape(-1, 3), siec(nx, ny), m, uv=uv, sub=1); o.modifiers.new('g', 'SOLIDIFY').thickness = .03
+    def f(t):
+        z = z0 + .012 * np.sin(gx * 23 + fz[0]) * np.sin(gy * 15 + fz[1]) + .010 * np.sin(gx * 9 + gy * 27 + fz[2])
+        for i, (x, y0, y1) in enumerate(B): z = z + (h + .035 * math.sin(t * 3.1 + i * 1.1)) * np.exp(-((gx - x) / .17) ** 2) * np.clip((gy - y0) / .2, 0, 1) * np.clip((y1 - gy) / .15 + .55, 0, 1)
+        e = np.minimum(np.minimum(gx - X0, X1 - gx), .12) / .12; z = z - .10 * (1 - np.clip(e, 0, 1)) ** 2; ustaw(o, np.stack([gx, gy, z], -1).reshape(-1, 3))
+    return f
+@sc('P05s')
+def _():
+    izba(); k = m_zwykly('#a98a5c', .85, szumk=.2, sk=12, bump=.3); W, D1 = 1.34, 1.35; pudlo('stol', 9, 7, .2, m_obraz(TX_ + 'deski.png', .6), (0, 0, -.1)); pudlo('dno', 2 * W, 3.0, .05, k, (0, -.10, .05), faz=.01); [pudlo('bok', .05, 3.0, .52, k, (q * W, -.10, .28), faz=.012) for q in (-1, 1)]; pudlo('tyl', 2 * W, .05, .52, k, (0, D1 + .05, .28), faz=.012)
+    et = m_obraz(TX_ + 'etykieta.png', .7); dr = m_zwykly('#5a2a20', 1., szumk=.5, sk=120, bump=.6); y0, y1 = -1.95, -.62; plaszcz('etg', [(-W - .06, y0, .62), (W + .06, y0, .62), (W + .06, y1, .62), (-W - .06, y1, .62)], et).modifiers.new('g', 'SOLIDIFY').thickness = .03; [pudlo('drs', .03, y1 - y0, .58, dr, (q * (W + .065), (y0 + y1) / 2, .32), faz=.004) for q in (-1, 1)]; pudlo('spd', 2 * W + .1, y1 - y0, .03, k, (0, (y0 + y1) / 2, .015), faz=0)
+    m, o, d, c = rodzinka(); [tylko_glowa(P) for P in (m, o, d, c)]; X = [-1.02, -.51, 0, .51, 1.02]; R0 = [(o, X[0]), (d, X[1]), (m, X[2]), (c, X[3]), (d, X[4])]; R1 = [(c, X[0] + .1), (d, X[1] + .03), (c, X[2] + .02), (d, X[3] - .02), (c, X[4] - .1)]; uz = set(); L = []; mpod = m_ubr('#e9e2d0', fald=.5); [pudlo('pod', 2.55, .40, .18, mpod, (0, y, z), (.5, 0, 0), faz=.08, seg=5) for y, z in ((1.16, .62), (.50, .44))]
+    for P, x, y, z in [(P, x, 1.00, .70) for P, x in R0] + [(P, x, .34, .50) for P, x in R1]:
+        if id(P) not in uz: uz.add(id(P)); P.g.location = (x, y, z); P.g.rotation_euler = (-.62, 0, 0); P.g.scale = (1.28,) * 3; L.append((P.g, x, y, z, None)); spi(P, 0)
+        else: L.append((None, x, y, z, P))
+    L = [(g or kopia(P, (x, y, z), (-.62, 0, 0), 1.28), x, y, z) for g, x, y, z, P in L]; kd = koldra(-W + .03, W - .03, -1.0, .34, .42, [(x + (.1 if x < 0 else -.1), -.9, .5) for x in X]); kd2 = koldra(-W + .04, W - .04, .60, .96, .60, [(x, .5, 1.1) for x in X], ny=16, h=.10); ng, l = noga(d); ng.scale = (1.35,) * 3; sw = swieca(-1.75, .6, 0, 2.6); mu = lampa('SPOT', (-.8, -4.2, 3.4), 190, '#ffe2b4', .3, (0, .3, .4), kat=.7)
+    kamera((.20, -3.75, 3.15), (0, .08, .50), 43, (0, .5, .5), 5.6); a0, b0 = CZ['P05s']
+    def a(t):
+        u = t - a0; [spi(P, t, i * 1.7, mr=1.) for i, P in enumerate((m, o, d, c))]; o.was(.25 * math.sin(t * 3.1), .25 * math.sin(t * 3.1 + .4), .02, t); r = .55 * math.sin(clamp((u - .7) / .35) * pi / 2) - 1.0 * gladko((u - 1.45) / .35)
+        for i, (g, x, y, z) in enumerate(L): q = clamp(r + .12 * math.sin(i * 3)) if 0 else r + .10 * math.sin(i * 2.7); g.location = (x + .05 * r, y, z + .02 * abs(math.sin(t * 9 + i)) * (abs(r) > .05)); g.rotation_euler = (-.62, q * .32, q * .55)
+        kd(t); kd2(t); ng.location = (.72, -1.85, .30); ng.rotation_euler = (1.18 + .10 * math.sin(t * 7), .25 * math.sin(t * 5), .15 + .2 * math.sin(t * 6)); sw(t)
+    return a, [], dict(ruch=(1.0, 1.08), **SEP)
+def zapalka(L=2.9, r=.17, zar=True):
+    d = m_obraz(TX_ + 'deski.png', .8, bump=.4); g = pusty('zap'); pudlo('pat', L, 2 * r, 2 * r, d, (0, 0, r), faz=.01, rodzic=g); m = M('glo'); n = m.szum(14, 5); m.pb(kol=m.rampa(n, (.4, '#151110'), (.62, '#4a2018')), szor=.95, em=m.rampa(n, (.55, '#000000'), (.66, '#ff5a14')), ems=3.2, norm=m.bump(n, .8, .02)); h = kula('lep', 1, m.m, g, (L / 2 + .12, 0, r + .01), (.34, .27, .28), 48); rura('zw', [(L / 2 - .34, 0, r), (L / 2 - .10, 0, r)], .004, m.m, 6, rodzic=g); pudlo('zweg', .34, 2 * r + .006, 2 * r + .006, m_zwykly('#1d1512', 1., szumk=.5, sk=30, bump=.5), (L / 2 - .15, 0, r), faz=.012, rodzic=g); return g
+def na_zapalce(kto, cam):
+    izba(); pudlo('stol', 9, 7, .2, m_obraz(TX_ + 'deski.png', .6), (0, 0, -.1)); z = zapalka(); m, o, d, c = rodzinka(); D_ = []; X = (.98, .50, .08, -.36, -.92); P5 = (o, d, None, c, m); H_ = {id(o): .62, id(m): .58, id(d): .42, id(c): .42}
+    for P, x in zip(P5, X):
+        if P: P.g.location = (x, .05, .33 + H_[id(P)]); P.g.rotation_euler = (-.05, 0, .1 * (x < 0) - .05)
+    bpy.context.view_layer.update(); [spi(P, 1.) for P in (c,)]; gk = kopia(c, (X[2], .07, .74), (-.05, 0, .12)); zl = lampa('POINT', (1.55, -.55, .62), 16, '#ff6a20', .12); B = [(x, -.9, .9) for x in X]
+    nx, ny = 110, 26; gx, f_ = np.meshgrid(np.linspace(-1.34, 1.24, nx), np.linspace(0, 1, ny), indexing='ij'); ob = siatka('koc', np.stack([gx, f_, gx * 0], -1).reshape(-1, 3), siec(nx, ny), m_obraz(TX_ + 'koldra.png', .95, bump=.3), uv=np.stack([(gx + 1.34) / 2.6, f_ * .45], -1).reshape(-1, 2), sub=1); ob.modifiers.new('g', 'SOLIDIFY').thickness = .02
+    def koc(t): y = np.interp(f_, [0, .35, .5, .75, 1], [.02, -.20, -.27, -.29, -.30]); zz_ = np.interp(f_, [0, .35, .5, .75, 1], [.72, .60, .50, .40, .30]) + .03 * np.sin(gx * 14 + 1) * f_ + .010 * math.sin(t * 3) * (1 - f_); [zz_.__iadd__(.07 * np.exp(-((gx - x) / .13) ** 2) * (1 - f_)) for x in X]; ustaw(ob, np.stack([gx, y + .025 * np.sin(gx * 19) * f_, zz_], -1).reshape(-1, 3))
+    return m, o, d, c, koc, zl
+@sc('P06s')
+def _():
+    m, o, d, c, koc, zl = na_zapalce(0, 0); kamera((.0, -5.6, 1.75), (.22, 0, .80), 44, (0, 0, .9), 5.6)
+    def a(t): s = .05 * math.sin(t * 40); m.glowa(roll=.22, pitch=.1, mrug=1, usta=dict(open=.15 + .2 * max(0, math.sin(t * 4)))); spi(c, t, 1, roll=-.28, yaw=.2); spi(d, t, 3, roll=.25); o.glowa(yaw=-.45, pitch=.05, roll=.02 + s * .3, brew=.3, brewk=-.5, us=0, usta=dict(wide=.5, open=.15 + .1 * math.sin(t * 40))); koc(t); zl.data.energy = 16 * (1 + .3 * math.sin(t * 7)) if hasattr(zl, 'data') else 0
+    return a, [], dict(ruch=(1.0, 1.10), **SEP)
+@sc('P08s')
+def _():
+    m, o, d, c, koc, zl = na_zapalce(0, 0); kamera((1.10, -3.1, 1.45), (1.12, 0, .82), 44, (1.0, 0, .9), 4.); a0 = CZ['P08s'][0]
+    def a(t): u = t - a0; c.glowa(mrug=1); m.glowa(mrug=1); b = math.sin(t * 2.6); o.glowa(yaw=-.50, pitch=.16, roll=.04 * b, mrug=.75 if u > 1.1 else .1, usm=0, usta=dict(smile=.9, open=.12), brew=.5); o.was(.2 + .10 * b, .2 - .1 * b, .0, t); d.glowa(yaw=.1, roll=.05 * math.sin(t * 44), pitch=.05, brewk=-1., brew=.3, usta=dict(wide=.8, open=.22 + .2 * (math.sin(t * 60) > 0))); [o.reka(q, (.24 if q == 'p' else .40, -.30, -.20 + .02 * b), 'otwarta', (.9, -.25, .45), (-.3, .2, 1) if q == 'p' else (-.3, -.9, .5)) for q in 'pl']; koc(t); zl.data.energy = 22 * (1 + .3 * math.sin(t * 7))
+    return a, [], dict(ruch=(1.0, 1.08), **SEP)
+# ---------- obiad
+def stol_(z=.62):
+    pudlo('blat', 2.5, .95, .06, m_obraz(TX_ + 'deski.png', .6, bump=.3), (0, -.55, z), faz=.012); [pudlo('noga', .09, .09, z, m_zwykly('#5c4129', .7), (q * 1.12, -.95, z / 2), faz=.01) for q in (-1, 1)]; plaszcz('pod', [(-4, -4, 0), (4, -4, 0), (4, 1.7, 0), (-4, 1.7, 0)], m_obraz(TX_ + 'deski.png', .8), uv=((0, 0), (2, 0), (2, 2), (0, 2)))
+def talerz(x, y, z, sk=1., rodzic=None): o = toczone('tal', [(0, .012), (.085, .012), (.10, .020), (.150, .036), (.152, .040), (.148, .042), (.10, .028), (.085, .020), (0, .020)], m_zwykly('#f1ece0', .18, lak=.9), 48, (x, y, z), rodzic); o.scale = (sk,) * 3; rura('pas', [(math.cos(a) * .128 * sk + x, math.sin(a) * .128 * sk + y, z + .0345 * sk) for a in np.linspace(0, 2 * pi, 40)], .0022, m_zwykly('#3e6a9a', .3), 6, rodzic=rodzic); return o
+def lyzka(x, y, z, r=.2): g = pusty('ly', None, (x, y, z)); g.rotation_euler = (0, 0, r); m = m_zwykly('#c9ccd0', .2, met=.95); kula('mis', 1, m, g, (0, .09, .004), (.022, .034, .006), 20); rura('trz', [(0, .06, .006), (0, -.02, .012), (0, -.10, .006)], .0042, m, 8, rodzic=g)
+def para_wst(n=7):
+    """smużki zapachu wpływające oknem"""
+    m = M('dym'); e = m.w('Emission'); e.inputs[0].default_value = (1, .86, .62, 1); e.inputs[1].default_value = 1.1; tr = m.w('BsdfTransparent'); mx = m.w('MixShader'); c = m.w('TexCoord'); s = m.w('SeparateXYZ'); m.t.links.new(c.outputs['UV'], s.inputs[0]); u, v = s.outputs[0], s.outputs[1]; bok = m.math('MULTIPLY', m.math('SINE', m.math('MULTIPLY', u, pi)), m.math('SINE', m.math('MULTIPLY', v, pi))); m.t.links.new(m.math('MULTIPLY', bok, .55), mx.inputs[0]); m.t.links.new(tr.outputs[0], mx.inputs[1]); m.t.links.new(e.outputs[0], mx.inputs[2]); m.t.links.new(mx.outputs[0], m.o.inputs[0]); O_s = [siatka('smuga', np.zeros((60, 3)), siec(20, 3), m.m, uv=np.stack(np.meshgrid(np.linspace(0, 1, 20), np.linspace(0, 1, 3), indexing='ij')[::-1], -1).reshape(-1, 2), sub=2) for _ in range(n)]
+    def f(t, moc=1.):
+        for i, o in enumerate(O_s): q = np.linspace(0, 1, 20); fz = i * 1.3; x = 1.25 - q * (1.5 + .5 * math.sin(fz)); y = 1.45 - q * (1.9 + .15 * i / n); z = 2.05 + .18 * math.sin(fz * 2) - q * .55 + .10 * np.sin(q * 9 - t * 3.4 + fz); w = .035 * moc + 1e-4; ustaw(o, np.stack([np.stack([x, y, z + k * w * (1 + q)], -1) for k in (-1, 0, 1)], 1).reshape(-1, 3))
+    return f
+def przy_stole():
+    izba(okno=False); stol_(); m, o, d, c = MamaK_(), Tata(), Dziecko(), Dziecko(n='dziecko2', wl='#b08a50', sw='#9a5a4a', nos=1.1); Z_ = .655
+    for P, x, z, r in ((o, -.74, 1.24, .16), (d, -.27, 1.05, .06), (c, .20, 1.05, -.04), (m, .68, 1.19, -.18)): P.g.location = (x, .02, z); P.g.rotation_euler = (.06, 0, r)
+    for x in (-.68, -.25, .20, .62): talerz(x, -.62, Z_, 1.15); lyzka(x + .20, -.64, Z_, -.1)
+    return m, o, d, c, swieca(-1.12, -.30, Z_, .95)
+def rece_stol(P, z=.66, dx=.15, y=-.34): [P.reka(q, lok(P, (P.g.location.x + s * dx, y, z + .03)), 'plask', lokd(P, (-s * .35, -1, -.05)), lokd(P, (0, -.1, 1)), lokd(P, (s, .3, -.4))) for q, s in (('p', -1), ('l', 1))]
+def okno_w_scianie(x=1.05, z=2.25):
+    r = lakier('#cdbb96'); plaszcz('no', [(x - .42, 1.66, z - .5), (x + .42, 1.66, z - .5), (x + .42, 1.66, z + .5), (x - .42, 1.66, z + .5)], m_swieci('#ffcf7a', 2.6)); [pudlo('r', a, .07, c, r, (x + dx, 1.64, z + dz), faz=.01) for a, c, dx, dz in ((.08, 1.16, -.46, 0), (.08, 1.16, .46, 0), (1.0, .08, 0, .54), (1.0, .08, 0, -.54))]; L = []
+    for q in (-1, 1): g = pusty('ok', None, (x + q * .43, 1.60, z)); pudlo('okien', .43, .035, 1.04, m_zwykly('#6f5136', .7, szumk=.3, sk=14, bump=.3), (-q * .215, 0, 0), faz=.008, rodzic=g); [pudlo('lis', .36, .02, .05, m_zwykly('#5a4029', .7), (-q * .215, -.022, h), faz=.004, rodzic=g) for h in (-.32, 0, .32)]; L.append((g, q))
+    return lambda k: [setattr(g, 'rotation_euler', (0, 0, q * 2.3 * (1 - k))) for g, q in L]
+@sc('P10s')
+def _():
+    m, o, d, c, sw = przy_stole(); ok = okno_w_scianie(); ok(0); dym = para_wst(); kamera((.0, -4.0, 2.05), (-.02, 0, 1.36), 44, (0, 0, 1.2), 5.6)
+    def a(t):
+        s = [max(0, math.sin(t * 7.5 + f)) for f in (0, .9, 1.9, 3.)]
+        for P, q, y in ((o, s[0], .75), (d, s[1], .55), (c, s[2], .40), (m, s[3], .18)): P.glowa(yaw=y, pitch=-.38 - .10 * q, mrug=.92, brew=.5, usta=dict(smile=.8)); P.g.location.y = .02 - .02 * q; rece_stol(P)
+        o.was(.3 * s[0], .3 * s[0], .03, t); dym(t); sw(t)
+    return a, [], dict(ruch=(1.0, 1.08), **SEP)
+@sc('P11s')
+def _():
+    m, o, d, c, sw = przy_stole(); ok = okno_w_scianie(); dym = para_wst(); kamera((.0, -4.0, 2.05), (-.02, 0, 1.36), 44, (0, 0, 1.2), 5.6); z0 = SL('11', 2) + .15
+    def a(t):
+        k = clamp((t - z0) / .16); ok(k + .05 * math.exp(-max(0, t - z0 - .16) * 12) * math.sin(max(0, t - z0) * 60) * (k >= 1)); dym(t, 1 - clamp((t - z0) / .25)); u = t - z0 - .16; p = gladko((u - .25) / .55)
+        for i, (P, y) in enumerate(((o, .75), (d, .55), (c, .40), (m, .18))): h = math.exp(-max(0, u) * 8) * (u > 0); P.glowa(yaw=y * (1 - p), pitch=lerp(-.38, .30, p) - .1 * h, mrug=.92 * (u < 0) + .35 * p * (u > 0), szer=.9 * (0 < u < .5), brew=.6 * (1 - p), brewk=-.9 * p, usta=dict(smile=.8 * (1 - clamp(u / .1)) - .9 * p)); rece_stol(P)
+        o.was(.3 - .75 * p, .3 - .75 * p, 0, t); sw(t)
+    return a, [], dict(ruch=(1.06, 1.0), uderz=z0 + .16, **SEP)
+@sc('P12s')
+def _():
+    m, o, d, c, sw = przy_stole(); okno_w_scianie()(1); tal = talerz(0, 0, 0, 1.25); kamera((.14, -3.1, 1.75), (.20, 0, 1.28), 44, (.5, 0, 1.2), 4.5); t1 = SL('12', 9) - .05
+    def a(t):
+        b = clamp((t - CZ['P12s'][0] - .3) / .2) * (t < t1 - .1) * (.75 + .25 * math.sin(t * 9)); T = 0; w = gladko((t - t1) / .25); m.glowa(yaw=lerp(-.25, -.85, w), pitch=lerp(.28, .08, w), brew=.4 + .3 * w, mrug=mrug(t, 1), usta=dict(round=1. * b, open=.22 * b + w * (.15 + .5 * abs(math.sin(t * 11)) * (t < t1 + 1.3)), smile=.5 * w)); m.g.rotation_euler = (.06 + .06 * b, 0, -.20); tal.location = (.42, -.42, 1.04 + .01 * math.sin(t * 3)); tal.rotation_euler = (.25, .05, 0)
+        m.reka('l', lok(m, (.64, -.36, 1.005)), 'otwarta', lokd(m, (-1, -.35, .15)), lokd(m, (.1, -.15, -1)), lokd(m, (1, .2, -.6))); m.reka('p', lok(m, (.28, -.26, 1.02) if w < .5 else (.26, -.28, 1.06 + .05 * math.sin(t * 8))), 'otwarta', lokd(m, (.2, -1, .15) if w < .5 else (-.3, -.5, .9)), lokd(m, (.1, -.15, -1) if w < .5 else (0, 1, .4)), lokd(m, (-1, .2, -.6)))
+        for i, (P, y) in enumerate(((o, .75), (d, .70), (c, .62))): h = .05 * math.sin(t * 5 + i); P.glowa(yaw=y, pitch=.10 + h, szer=.8, brew=.6, mrug=mrug(t, i), usta=dict(smile=.4, open=.25 + .15 * w)); rece_stol(P)
+        o.was(.15, .15 + .1 * math.sin(t * 6), 0, t); sw(t)
+    return a, [], dict(ruch=(1.0, 1.10), **SEP)
+# ---------- droga do szkoły
+def zbocze():
+    """śnieżny stok (płaski w scenie, stromy dzięki przechyłowi kamery)"""
+    tlo('#8fa3bd', '#e4dccf', 1.0); n = 130; gx, gy = np.meshgrid(np.linspace(-7, 7, n), np.linspace(-4, 9, n), indexing='ij'); z = .10 * np.sin(gx * 1.7 + 1) * np.cos(gy * 1.3) + .05 * np.sin(gx * 5 + gy * 3) + .5 * np.clip((gy - 2.5) / 6, 0, 1) ** 2 * 3; z = z * np.clip(np.abs(gy) / .8, .15, 1); m = M('snieg'); f = m.szum(70, 4); f2 = m.szum(7, 3); m.pb(kol=m.mix(m.rampa(f2, (.4, (0, 0, 0, 1)), (.65, (1, 1, 1, 1))), '#e8edf5', '#c7d3e6'), szor=.75, sss=.15, ssss=.03, norm=m.bump(f, .35, .01)); siatka('sn', np.stack([gx, gy, z], -1).reshape(-1, 3), siec(n, n), m.m, sub=1)
+    lampa('SUN', (0, 0, 9), 2.0, '#fff0d8', .1, None).rotation_euler = Vector((.5, .8, -.9)).to_track_quat('-Z', 'Y').to_euler(); lampa('AREA', (-1.5, -2.8, 2.4), 60, '#fff0dc', 1.2, (0, 0, .6))
+def tablica(x, y, plik, r=0, h=1.35):
+    g = pusty('tab', None, (x, y, 0)); g.rotation_euler = (0, r, 0); d = m_zwykly('#5c4129', .8, szumk=.3, sk=12, bump=.4); pudlo('sl', .07, .06, h, d, (0, .03, h / 2), faz=.01, rodzic=g); pudlo('dsk', .92, .035, .57, d, (0, 0, h - .18), faz=.01, rodzic=g); plaszcz('nap', [(-.45, -.019, h - .45), (.45, -.019, h - .45), (.45, -.019, h + .09), (-.45, -.019, h + .09)], m_obraz(TX_ + plik, .8), rodzic=g); kula('czsn', 1, m_zwykly('#eef2f8', .8), g, (0, 0, h + .12), (.47, .07, .045), 24); return g
+class NaRekach(Dziecko):
+    """chłopiec bez nóg (nogi ma akurat brat): nogawki zawiązane na supeł"""
+    def __init__(s): super().__init__(n='dziecko', nogi=True)
+    def gotowe(s):
+        C = s.C; nn = C_sum(C, C.W, [b for b in C.B if any(x in b for x in ('leg', 'foot', 'toe'))]) > .5; s.zakr |= nn; super().gotowe()
+        for o in s.ub:
+            if 'spodnie' in o['o'].name: o['o'].hide_render = True
+        ms = m_ubr('#5d5348', fald=.9, mech=.5)
+        for q in (-1, 1): h = C.jo['upperleg01.L']; P = krzywa([(q * .055, h[1], h[2] + .05), (q * .062, h[1] - .01, h[2] - .05), (q * .066, h[1] - .01, h[2] - .12), (q * .060, h[1], h[2] - .165), (q * .075, h[1], h[2] - .20), (q * .11, h[1] - .01, h[2] - .25)], 40); r = np.interp(np.linspace(0, 1, 40), [0, .25, .5, .62, .70, .80, 1], [.088, .080, .062, .030, .022, .040, .062]) * (1 + .05 * np.sin(np.arange(40) * 1.1)); s.przypnij('nogawka', rura_v(P, r, 24, gora=(0, 1, 0)), siec(40, 24, zv=True), ms, grub=.004, kosci=['root'] if 'root' in C.kn else ['pelvis.L', 'pelvis.R']); rura_ = [(q * .070 + math.cos(a) * .034, h[1] + math.sin(a) * .034, h[2] - .178 + .008 * math.sin(a * 2)) for a in np.linspace(0, 2 * pi, 22)]; s.przypnij('supel', rura_v(np.array(rura_), .016, 10), siec(22, 10, zv=True), ms, kosci=['root'] if 'root' in C.kn else ['pelvis.L', 'pelvis.R'])
+        pk = m_ubr('#7a5230', fald=.5); s.przypnij('tornister', (lambda o: (np.array([v.co[:] for v in o.data.vertices]), bpy.data.objects.remove(o))[0])(pudlo('tt', .24, .11, .25, None, (0, .135, -.20), faz=.02)), [], pk) if 0 else None
+def czapka_zim(g, kol='#a5443a', kol2='#e9dfc8'):
+    kr = lambda A: np.interp(A, [0, 60, 100, 180], [30, 24, 4, -18]); O_.czepiec(g, None, m_ubr(kol, wys='dzian_h.png', sila=1., odl=.01, mech=.8), .05, kr); R_ = np.array([g.ksztalt(kier(q, kr(abs(q)) + 2)[None])[0] for q in np.linspace(-180, 180, 60)]); rura('otok', R_ + nrm(R_) * .05, .07, m_ubr(kol2, mech=.9), 12, rodzic=g.g); rs = np.random.RandomState(1); t = g.ksztalt(kier(0, 88)[None])[0] + V(0, 0, .12); wlosy('pomp', np.array([[t, t + d * .10, t + d * .19] for d in nrm(rs.randn(700, 3))]), .012, m_wlos(kol2, .5), g.g)
+def na_rekach(P, t, x, y, krok=5.2, **k):
+    """stoi na dłoniach, głowa w dół przy śniegu; ręce na zmianę w przód"""
+    C = P.C; s = math.sin(t * krok); P.g.rotation_euler = (.14 + .03 * math.sin(t * krok * 2), pi + .09 * s, 0); H = .54 + .015 * abs(s); P.g.location = (x, y, H); P.glowa(**k)
+    for q, z in (('p', 1), ('l', -1)): w = s * z; n = V(x + (.19 if q == 'p' else -.19) * 1.0, y - .06 - .09 * w, .055 + .07 * max(0, math.cos(t * krok) * z)); P.reka(q, lok(P, n), 'otwarta', lokd(P, (0, -1, -.12)), lokd(P, (0, -.1, 1)), lokd(P, ((.8 if q == 'p' else -.8), .7, .2)))
+def _kam_zb(kat, c=(0, -4.2, .95), cel=(0, 0, .85), mm=42): kamera(c, cel, mm, cel, 5.6, roll=kat)
+@sc('P14s')
+def _():
+    zbocze(); tablica(-1.10, .55, 't_szkola.png', -.06); tablica(1.15, .75, 't_dom.png', .05); P = NaRekach(); czapka_zim(P.gl); _kam_zb(-.85, (0, -5.0, 1.2), (.05, 0, .72), 44); a0 = CZ['P14s'][0]
+    def a(t): na_rekach(P, t, .55 - .32 * (t - a0), -.25, 7., yaw=.1, pitch=-.35, brew=.3, brewk=-.7, usta=dict(wide=.7, open=.25), squint=.3)
+    return a, [], dict(ruch=(1.0, 1.08), snieg=1, **SEP)
+@sc('P16s')
+def _():
+    zbocze(); tablica(-1.35, 1.1, 't_szkola.png', -.06); P = NaRekach(); czapka_zim(P.gl); B = Dziecko(n='dziecko2', wl='#b08a50', sw='#9a5a4a', nos=1.1); czapka_zim(B.gl, '#4e6c8c'); B.buty(kol='#5a3a26', pod='#2c1f18', szn='#d9c7a0', dl=.19, sk=.9); _kam_zb(-.58, (.16, -3.6, 1.05), (.20, 0, .72), 44); a0, b0 = CZ['P16s']; t2 = SL('16', 7) - .1
+    def a(t):
+        u = t - a0; g = gladko((t - t2) / .3); na_rekach(P, t, .12 - .10 * u, -.25, 6., yaw=lerp(0, .5, g), pitch=-.25, roll=.08 * math.sin(t * 6), brew=.5, brewk=-.9 * (1 - g) + .7 * g, squint=.3 * g, usta=dict(wide=.6 * (1 - g), open=.25, smile=-.6 * g)); x = 1.35 - .72 * clamp((t - t2) / (b0 - t2)) * 1.0; f = (t - t2) * 8.5; W = .99 + .02 * abs(math.sin(f)); B.g.location = (x, .42, W); B.g.rotation_euler = (.04, 0, -.55); s = math.sin(f); B.nogi((-.07, -.16 * s, .10 * max(0, math.cos(f))), (.07, .16 * s, .10 * max(0, -math.cos(f))), W, ap=-.2 * s, al=.2 * s); B.glowa(yaw=-.25, pitch=.10 + .05 * s, roll=.06 * s, brew=.7, squint=.3, usta=dict(smile=1., open=.3)); [B.reka(q, (z * .20, -.06 - .13 * s * z, -.30), 'piesc', (0, -.4, -1), (z, 0, 0), (z * .6, .8, 0)) for q, z in (('p', -1), ('l', 1))]
+    return a, [], dict(ruch=(1.0, 1.06), snieg=1, **SEP)
+# ---------- zamarznięte słowo
+def slowo(tekst='K***A\nMAĆ!', sk=.30):
+    """przekleństwo z lodu (zawsze wykropkowane)"""
+    c = bpy.data.curves.new('sl', 'FONT'); c.body = tekst; c.font = bpy.data.fonts.load(os.path.abspath(TB + '/../mon1/fonty/Bungee-Regular.ttf')); c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.size = 1; c.extrude = .17; c.bevel_depth = .025; c.bevel_resolution = 2; c.space_line = .82; m = M('lod'); p = m.pb(kol=hexk('#bfe3ff'), szor=.10, lak=1., sss=.35, ssss=.08, norm=m.bump(m.szum(5, 4), .6, .05)); c.materials.append(m.m); g = pusty('slowo'); o = bpy.data.objects.new('sl', c); bpy.context.collection.objects.link(o); o.parent = g; o.rotation_euler = (pi / 2, 0, 0); mz = m_zwykly('#eaf5ff', .15, lak=1.); rs = np.random.RandomState(3)
+    for i in range(9): x = rs.uniform(-1.5, 1.5); l = .12 + .22 * rs.rand(); toczone('sopel', [(0, -l), (.018, -l * .6), (.04, -.02), (.03, .03), (0, .04)], mz, 10, (x, 0, -.78 + .05 * rs.rand()), g)
+    g.scale = (sk,) * 3; return g
+@sc('P17s')
+def _():
+    zbocze(); P = Tata(); czapka_zim(P.gl, '#4a4238', '#8d7a5c'); P.g.location = (-.62, .15, 1.5); P.g.rotation_euler = (0, 0, .45); P.nogi((-.12, 0, 0), (.12, 0, 0), 1.5); W = slowo(sk=.30); kamera((.15, -4.4, 1.75), (.10, 0, 1.38), 44, (0, 0, 1.5), 5.6); drzewo(2.4, 4.5, 5, 3, 1) if 0 else None; a0 = CZ['P17s'][0]; t1 = SL('17', 3) - .02; t2 = SL('17', 7) - .15; lampa('AREA', (1.9, -1.4, 2.6), 40, '#bcd8ff', .7, (.5, 0, 1.3))
+    def a(t):
+        k = clamp((t - t1) / .28); o = k * (1 - clamp((t - t2 - .1) / .25)); d = .03 * math.sin(t * 55); P.glowa(yaw=.35 - .1 * o + d * .4, pitch=lerp(.25, -.12, k) + .12 * clamp((t - t2) / .4), roll=d * .5, brew=.6 * k, brewk=.9 * o - .6 * (1 - o) * (t > t2), szer=.8 * (t > t2), usta=dict(open=1.1 * o, wide=.4 * o, round=.5 * (t > t2 + .3))); P.was(.3 * o, .3 * o, .05 + .15 * o, t); P.g.rotation_euler = (-.06 * o + .05 * (1 - k), d * .3, .45); [P.reka(q, (z * .33, -.16, -.25 + .12 * o), 'piesc', (z * .1, -.7, .4), (z, .2, .5), (z * .8, .5, -.5)) for q, z in (('p', -1), ('l', 1))]
+        s = gladko((t - t1 - .05) / .45); x = lerp(-.28, .62, s); z = lerp(1.62, 1.78, s); u = t - t2; r = .10 * math.sin(t * 20) * (1 - s)
+        if u > 0: z = max(.36, z - 4.6 * u * u) if u < .55 else .36 + .10 * abs(math.sin((u - .55) * 11)) * math.exp(-(u - .55) * 5); r = -.16 * clamp(u / .5) + .06 * math.sin(u * 30) * math.exp(-u * 4)
+        W.location = (x, -.55, z); W.scale = (.005 + .29 * s * (1 + .15 * math.sin(s * pi)),) * 3; W.rotation_euler = (-.10, r, -.12)
+    return a, [], dict(ruch=(1.0, 1.06), uderz=t2 + .56, snieg=1, **SEP)
+# ---------- złodziej z litości
+@sc('P23s')
+def _():
+    izba(okno=False, sila=.75); d_ = m_zwykly('#4a3322', .8, szumk=.3, sk=14, bump=.4); x = .95; plaszcz('dziura', [(x - .5, 1.68, 0), (x + .5, 1.68, 0), (x + .5, 1.68, 2.15), (x - .5, 1.68, 2.15)], m_swieci('#7ea6dc', 1.1)); [pudlo('fut', a, .12, c, d_, (x + dx, 1.64, z), faz=.01) for a, c, dx, z in ((.12, 2.2, -.55, 1.1), (.12, 2.2, .55, 1.1), (1.25, .14, 0, 2.22))]; plaszcz('pod', [(-4, -4, 0), (4, -4, 0), (4, 1.7, 0), (-4, 1.7, 0)], m_obraz(TX_ + 'deski.png', .8), uv=((0, 0), (2, 0), (2, 2), (0, 2))); lampa('AREA', (x, 1.4, 1.6), 30, '#8fb6f0', .8, (0, -.4, .3))
+    m, o, d, c = MamaK_(), Tata(), Dziecko(), Dziecko(n='dziecko2', wl='#b08a50', sw='#9a5a4a', nos=1.1); czapka_nocna(o.gl, '#d8d2c0', '#48607a'); mp = m_ubr('#d8cdb4', fald=.6); X = (-.98, -.46, -.02, .46)
+    for P, x_ in zip((o, d, c, m), X): tylko_glowa(P); P.g.location = (x_, -.42, .30); P.g.rotation_euler = (-.75, 0, 0); pudlo('pod', .46, .34, .14, mp, (x_, -.28, .16), (.35, 0, 0), faz=.06, seg=5)
+    Z = Zlodziej(); nx, ny = 70, 50; gx, gy = np.meshgrid(np.linspace(-1.3, .80, nx), np.linspace(0, 1, ny), indexing='ij'); kc = siatka('koc', np.stack([gx, gy, gx * 0], -1).reshape(-1, 3), siec(nx, ny), m_obraz('koc.png', .95, bump=.3), uv=np.stack([(gx + 1.3) / 2.1, gy], -1).reshape(-1, 2), sub=1); kc.modifiers.new('g', 'SOLIDIFY').thickness = .025; kamera((.10, -4.15, 2.15), (.02, -.1, .80), 42, (0, -.1, .8), 5.6); a0, b0 = CZ['P23s']; t2 = SL('23', 9) + .1; pr = m_ubr('#8f8468', fald=.8); [kula('cialo', 1, pr, None, (x_, -.95, .10), (.20, .50, .15), 32) for x_ in X]; kr = kula('lza', .020, m_szyba('#dff0ff', .5), Z.gl.g, (0, 0, 0), (1, .8, 1.5), 16); kr.scale = (.045,) * 3
+    def a(t):
+        u = t - a0; w = gladko(u / 1.1); k = gladko((t - t2) / .75); x_ = lerp(1.15, .98, w); y = lerp(1.0, .02, w); Wz = 1.5 - .17 * k; Z.g.location = (x_, y, Wz); Z.g.rotation_euler = (.25 * k, 0, lerp(-.15, -.62, w)); s = math.sin(u * 9) * (1 - w); Z.nogi((-.13, -.10 * s, .08 * max(0, math.cos(u * 9)) * (1 - w)), (.13, .10 * s, .08 * max(0, -math.cos(u * 9)) * (1 - w)), Wz); Z.glowa(yaw=-.25, pitch=.32, roll=.10, brew=.5, brewk=-1., squint=.1, usta=dict(smile=-.9 + .6 * k, open=.10, round=.3), spoj=(-.1, -.3))
+        e = (Z.C.oko - Z.hc) / Z.R; f = (t * .9) % 1; kr.location = (-e[0] * 1.12, e[1] - .16 - .04 * f, e[2] - .20 - .42 * f)
+        [Z.reka(q, lok(Z, (lerp(.72, .55, k) + (-.16 if q == 'p' else .12), lerp(y - .42, -.72, k), lerp(1.12, .78, k))), 'chwyt', lokd(Z, (-.3, -1, -.1)), lokd(Z, (0, -.1, 1)), lokd(Z, (-1 if q == 'p' else 1, .5, -.3))) for q in 'pl']
+        A = np.stack([.66 + (gx + .25) * .22, np.full_like(gy, y - .48) - .05 * np.sin(gx * 14), 1.10 - gy * .62], -1); zk = .20 + .15 * sum(np.exp(-((gx - q) / .17) ** 2) for q in X) + .01 * np.sin(gx * 19 + gy * 9); ed = np.clip(np.minimum(gx + 1.3, .80 - gx) / .1, 0, 1); B = np.stack([gx, -.58 - gy * 1.05, np.maximum(.03, zk * (.35 + .65 * ed) * np.interp(gy, [0, .1, .8, 1], [1, 1, .9, .15]))], -1); q = np.clip(k * 1.6 - (gx - gx.max()) / (gx.min() - gx.max()) * .6, 0, 1)[..., None]; q = q * q * (3 - 2 * q); ustaw(kc, (A + (B - A) * q + V(0, 0, 1) * .35 * np.sin(pi * q)).reshape(-1, 3))
+        for i, P in enumerate((o, d, c, m)): zi = (1 - k) * .03 * math.sin(t * 46 + i); P.glowa(yaw=zi + .1 * math.sin(i * 2), roll=zi, mrug=1, usta=dict(wide=.7 * (1 - k), smile=.9 * k, open=.18))
+        o.was(.1, .1, .1 * (1 - k), t)
+    return a, [], dict(ruch=(1.0, 1.10), **SEP)

@@ -9,7 +9,11 @@ class Gl: pass
 EK = dict(otw='mouth-open', part='mouth-parling', retr='mouth-retraction', purs='mouth-pursing', prot='mouth-protusion', smi='mouth-corner-puller', elev='mouth-elevation', depr='mouth-depression', comp='mouth-compression', upr='mouth-upward-retraction', platy='neck-platysma', nosu='nose-compression')
 class Czlowiek:
     def __init__(s, n, ksz, sk, rodzic=None, glowa=1.35, skala=1., oko=1., teczowka='#5f8f5a', tex=None, N=int(os.environ.get('NT', 2048)), nos_el=.5, zeby='#d9c9a0', sub=2, brak=(), bial='#efe6da', rzesy=None):
-        s.n = n; C = s.C = Cialo(ksz, skala, glowa); d = C.d; F, FT = C.sciany(); s.F0, s.FT0 = F, FT; s.g = pusty(n, rodzic); v = C.v
+        s.n = n; C = s.C = Cialo(ksz, skala, glowa); d = C.d; F, FT = C.sciany(); s.F0, s.FT0 = F, FT; s.g = pusty(n, rodzic); v = C.v; s.lup = np.ones(len(v))
+        if getattr(s, 'LUPA', None):   # oczy powiększone jak za grubymi szkłami: rozepchnięcie okolicy oka od jego środka
+            m_, zas = s.LUPA; e_ = v[C.g('helper-l-eye')]; c_ = (e_.max(0) + e_.min(0)) / 2; r_ = np.ptp(e_[:, 0]) / 2
+            for q_ in (1, -1):
+                c1 = c_ * V(q_, 1, 1); d_ = v - c1; k_ = np.hypot(d_[:, 0], d_[:, 2]) / (r_ * zas); f_ = np.where((d_[:, 1] < r_ * 1.6) & (C.gm > .9), 1 + (m_ - 1) * np.clip(1 - k_ ** 2, 0, 1) ** 1.3, 1.); ok_ = np.zeros(len(v), bool); ok_[C.g('helper-l-eye' if q_ > 0 else 'helper-r-eye')] = True; f_[ok_] = 1 + (m_ - 1) * .93; v[:] = c1 + d_ * f_[:, None]; s.lup = np.maximum(s.lup, f_)
         eL = v[C.g('helper-l-eye')]; C.oko = (eL.max(0) + eL.min(0)) / 2; s.r_o = np.ptp(eL[:, 0]) / 2; b = v[C.g('body')]; gm = C.gm[C.g('body')] > .9; hb = b[gm]; C.ucho = np.abs(hb[:, 0]).max(); hu = hb[hb[:, 0] > C.ucho * .90]; s.ucho = V(C.ucho * .93, hu[:, 1].mean(), hu[:, 2].mean()) * .90; top = hb[:, 2].max(); prz = hb[np.abs(hb[:, 2] - C.oko[2] - .03) < .02][:, 1]; s.hc = V(0, (prz.min() + prz.max()) / 2, C.oko[2] - .012); s.R = (prz.max() - prz.min()) / 2 * .98
         wm = np.zeros(len(v)); 
         for q in ('mouth/mouth-lowerlip-volume-incr', 'mouth/mouth-upperlip-volume-incr'): i, dv = cel(q); m = np.linalg.norm(dv, axis=1); wm[i] = np.maximum(wm[i], np.clip(m / m.max() * 1.8, 0, 1))
@@ -22,7 +26,7 @@ class Czlowiek:
         s.vf = v.copy(); s.E = {}
         def E(k, *L):
             i, w = [], []
-            for q in L: a, b_ = cel('expr/' + q); i.append(a); w.append(b_ * (1 + (glowa - 1) * C.gm[a])[:, None] * skala)
+            for q in L: a, b_ = cel('expr/' + q); i.append(a); w.append(b_ * (1 + (glowa - 1) * C.gm[a])[:, None] * skala * s.lup[a][:, None])
             s.E[k] = (np.concatenate(i), np.concatenate(w))
         for k, q in EK.items(): E(k, q)
         for z, p in (('L', 'left'), ('P', 'right')):
