@@ -7,21 +7,26 @@ def rocks():
     """replace the painted rock of giant.py by CC0 photo texture + moss"""
     gr = ('#3fa01f', '#86d82a'); pbr('giant', 'rock', '#f0cf98', .075, .62, .9, (.8, 1.), 0, True, (*gr, 1.08)); pbr('giant2', 'rock', '#f4dcae', .075, .7, .8, (.8, 1.), 0, True, (*gr, 1.3)); pbr('cliff', 'rock', '#f6d6a0', .05, .55, 1., (.8, 1.), 0, True, (*gr, .76)); pbr('lawn', 'grass', '#6fd028', .25, .5, .8, (.9, 1.), 0, True)
 def cloudm():
+    """cumulus: white sunlit tops, blue-grey belly, rim that melts into the air"""
     if 'cloud2' in MATS: return MATS['cloud2']
-    m = bpy.data.materials.new('cloud2'); m.use_nodes = True; t = m.node_tree; L = t.links.new; b = t.nodes['Principled BSDF']; N = lambda x: t.nodes.new('ShaderNode' + x); b.inputs['Base Color'].default_value = hexk('#c3cde4'); b.inputs['Roughness'].default_value = 1.; b.inputs['Specular IOR Level'].default_value = 0; b.inputs['Emission Color'].default_value = hexk('#b1b6c9'); b.inputs['Emission Strength'].default_value = .22
-    f, n, g, a, r, tr, mx = N('LayerWeight'), N('TexNoise'), N('NewGeometry'), N('Math'), N('MapRange'), N('BsdfTransparent'), N('MixShader'); n.inputs['Scale'].default_value = .8; n.inputs['Detail'].default_value = 6; L(g.outputs['Position'], n.inputs[0]); a.operation = 'MULTIPLY_ADD'; L(n.outputs[0], a.inputs[0]); a.inputs[1].default_value = .9; L(f.outputs['Facing'], a.inputs[2]); r.inputs[1].default_value = .92; r.inputs[2].default_value = 1.34; L(a.outputs[0], r.inputs[0]); o = t.nodes['Material Output']; L(r.outputs[0], mx.inputs[0]); L(b.outputs[0], mx.inputs[1]); L(tr.outputs[0], mx.inputs[2]); L(mx.outputs[0], o.inputs[0]); MATS['cloud2'] = m; return m
+    m = bpy.data.materials.new('cloud2'); m.use_nodes = True; t = m.node_tree; L = t.links.new; b = t.nodes['Principled BSDF']; N = lambda x: t.nodes.new('ShaderNode' + x); b.inputs['Roughness'].default_value = 1.; b.inputs['Specular IOR Level'].default_value = 0
+    c, sp, g, n, ad, cr, lw, al, tr, mx, bu = N('TexCoord'), N('SeparateXYZ'), N('NewGeometry'), N('TexNoise'), N('Math'), N('ValToRGB'), N('LayerWeight'), N('Math'), N('BsdfTransparent'), N('MixShader'), N('Bump'); mr = N('MapRange')
+    L(c.outputs['Object'], sp.inputs[0]); n.inputs['Scale'].default_value = 7.; n.inputs['Detail'].default_value = 7; L(c.outputs['Object'], n.inputs[0]); ad.operation = 'MULTIPLY_ADD'; L(n.outputs[0], ad.inputs[0]); ad.inputs[1].default_value = .22; L(sp.outputs[2], ad.inputs[2])
+    e = cr.color_ramp.elements; e[0].position = .12; e[0].color = hexk('#6c86c8'); e[1].position = .98; e[1].color = hexk('#c2cce4'); q = e.new(.52); q.color = hexk('#9cb1de'); L(ad.outputs[0], cr.inputs[0]); L(cr.outputs[0], b.inputs['Base Color']); L(cr.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .10
+    bu.inputs['Strength'].default_value = .6; bu.inputs['Distance'].default_value = .5; L(n.outputs[0], bu.inputs['Height']); L(bu.outputs[0], b.inputs['Normal'])
+    lw.inputs[0].default_value = .5; al.operation = 'MULTIPLY_ADD'; L(n.outputs[0], al.inputs[0]); al.inputs[1].default_value = .7; L(lw.outputs['Facing'], al.inputs[2]); mr.inputs[1].default_value = .98; mr.inputs[2].default_value = 1.26; L(al.outputs[0], mr.inputs[0]); L(mr.outputs[0], mx.inputs[0]); L(b.outputs[0], mx.inputs[1]); L(tr.outputs[0], mx.inputs[2]); L(mx.outputs[0], t.nodes['Material Output'].inputs[0]); MATS['cloud2'] = m; return m
 CL = []
 def cloud(i):
-    """cauliflower cloud ~2 units wide, flat underneath"""
+    """big rounded cumulus ~2 units wide: a few large domes carrying smaller ones"""
     if CL: return CL[i % len(CL)]
-    for k in range(5):
-        g = np.random.default_rng(k + 20); B = []
-        for j in range(8): a = g.random() * 6.28; q = g.random() ** .6 * .72; B.append((Vector((q * 1.15 * cos(a), q * .8 * sin(a), .10 + .30 * (1 - q) * g.random())), .30 + .20 * (1 - q)))
+    for k in range(6):
+        g = np.random.default_rng(k + 40); B = []; n0 = 6 + k % 3
+        for j in range(n0): a = j * 6.28 / n0 + g.random(); q = (.25 + .55 * g.random()) * (j > 0); B.append((Vector((q * 1.1 * cos(a), q * .75 * sin(a), .16 + .34 * (1 - q) * (.5 + .5 * g.random()))), .27 + .20 * (1 - q)))
         for c, r in list(B):
-            for j in range(13):
-                d = Vector((g.normal(), g.normal(), abs(g.normal()) * .9 + .05)).normalized(); r1 = r * (.30 + .20 * g.random()); c1 = c + d * r * .86; B.append((c1, r1))
-                for i_ in range(5): e_ = (d * .8 + Vector((g.normal(), g.normal(), g.normal())) * .7).normalized(); B.append((c1 + e_ * r1 * .84, r1 * (.30 + .20 * g.random())))
-        b = bmesh.new(); [bmesh.ops.create_icosphere(b, subdivisions=3 if r > .28 else 2, radius=r, matrix=T(*c)) for c, r in B]; m = bpy.data.meshes.new('cl'); b.to_mesh(m); b.free(); o = put(bpy.data.objects.new('cl', m)); d = o.modifiers.new('r', 'REMESH'); d.mode = 'VOXEL'; d.voxel_size = .022; s = o.modifiers.new('s', 'SMOOTH'); s.iterations = 4; e = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(e)); bpy.data.objects.remove(o); m2.polygons.foreach_set('use_smooth', np.ones(len(m2.polygons), bool)); m2.materials.clear(); m2.materials.append(cloudm()); m2.update(); CL.append(m2)
+            for j in range(8):
+                d = Vector((g.normal(), g.normal(), abs(g.normal()) * 1.1 + .05)).normalized(); r1 = r * (.40 + .24 * g.random()); c1 = c + d * r * .80; B.append((c1, r1))
+                for i_ in range(3): e_ = (d + Vector((g.normal(), g.normal(), g.normal())) * .6).normalized(); B.append((c1 + e_ * r1 * .84, r1 * (.34 + .2 * g.random())))
+        b = bmesh.new(); [bmesh.ops.create_icosphere(b, subdivisions=3 if r > .2 else 2, radius=r, matrix=T(*c)) for c, r in B]; m = bpy.data.meshes.new('cl'); b.to_mesh(m); b.free(); o = put(bpy.data.objects.new('cl', m)); d = o.modifiers.new('r', 'REMESH'); d.mode = 'VOXEL'; d.voxel_size = .024; s = o.modifiers.new('s', 'SMOOTH'); s.iterations = 5; e = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(e)); bpy.data.objects.remove(o); m2.polygons.foreach_set('use_smooth', np.ones(len(m2.polygons), bool)); m2.materials.clear(); m2.materials.append(cloudm()); m2.update(); CL.append(m2)
     return CL[i % len(CL)]
 LINK = []
 def chain(P, k=1.2, walk=False, w=2.2):
@@ -86,37 +91,63 @@ def hand(m, sd):
         gi.blob(nail, T(*(p2 + d * (w * .78) + up * .2)) @ R_ @ Sc(w * .58, w * .30, w * .62), .5, .01, seg=4, p=3.)
 def far_houses():
     V = [kit.house(90 + i, c, '#fff6e6', k) for i, (c, k) in enumerate((('#e8452f', 'cot'), ('#2b9fd8', 'two'), ('#ffb52e', 'cot')))]; return V
-LAND = Vector((-3.15, -.15, 38.3))
-def landing():
-    """small round wooden landing in the near corner: Milo's look-out, tied to the left hand by a chain with a plank path"""
-    L_ = LAND; K = Kit(61); bd, b2, ps = wood_('#eab268'), wood_('#a8662f'), wood_('#9a5f2c'); rr = 1.62; N = 12
-    for i in range(int(2 * rr / .30)): x = -rr + (i + .5) * .30; h = (max(0, rr ** 2 - x * x)) ** .5; (h > .2) and K.box(.285, 2 * h, .09, bd, T(x, 0, -.045), .014)
-    for z, q, h, w in ((-.20, rr + .02, .24, .14), (-.52, rr * .86, .18, .2)):
-        for i in range(N): K.box(2 * q * math.tan(pi / N) + .04, w, h, b2, R('Z', i * 2 * pi / N) @ T(0, -q, z), .025)
-    K.lathe([(rr * .4, -1.2), (rr * .97, -.15)], wood_('#7a4a24'), None, N, False)
-    for i in range(N):
-        a, b = [(j - .5) * 2 * pi / N for j in (i, i + 1)]; A, B = [Vector((rr * .95 * cos(x), rr * .95 * sin(x), 0)) for x in (a, b)]; K.box(.11, .11, .62, ps, T(*A), .018, 'b'); K.ball(.075, ps, T(*A) @ T(0, 0, .65), 8); (i not in (2,)) and [K.beam(A + Vector((0, 0, z)), B + Vector((0, 0, z)), .05, .06, ps) for z in (.28, .52)]
-    K.obj(None, T(*L_)); inst(parts()['barrel'], T(L_.x - 1.0, L_.y + .55, L_.z) @ Sc(.72, .72, .72)); inst(parts()['crate'], T(L_.x - 1.05, L_.y - .35, L_.z) @ R('Z', .4) @ Sc(.7, .7, .7)); chain(curve(L_ + Vector((.45, 1.9, -.95)), (-HAND.x + 4, HAND.y - 12, HAND.z + 1.2), 1.5), .42, True, 1.1)
 def sea():
     """a thick floor of cumulus up to the horizon; the giant rises out of it"""
-    mesh([(-900, -60, -22), (900, -60, -22), (900, 1400, -22), (-900, 1400, -22)], [(0, 1, 2, 3)], mat('#dfe6f6', 1., .25, name='floor')); c = 0
-    for y0, y1, st, s0, s1, z in ((-2, 130, 12.5, 11, 16, -17), (130, 300, 26, 22, 32, -18), (300, 640, 52, 44, 66, -18), (640, 1300, 110, 90, 140, -20)):
+    mesh([(-900, -60, -22), (900, -60, -22), (900, 1400, -22), (-900, 1400, -22)], [(0, 1, 2, 3)], mat('#9db4e2', 1., .1, name='floor')); c = 0
+    for y0, y1, st, s0, s1, z in ((-2, 70, 10, 8, 15, -17.5), (70, 130, 16, 13, 22, -19), (130, 300, 32, 24, 42, -20), (300, 640, 60, 46, 78, -46), (640, 1300, 120, 80, 120, -62)):
         y = y0
         while y < y1:
             hw = 26 + .62 * (y + 9) + st; x = -hw + st * rnd(c)
             while x < hw:
-                c += 1; s = lerp(s0, s1, rnd(c * 3)); px, py = x + st * .4 * (rnd(c + 7) - .5), y + st * .4 * (rnd(c + 9) - .5); inst(cloud(c), T(px, py, z + s * .22 * (rnd(c * 5) - .5) - (5 if py < 34 else 0)) @ R('Z', c * 1.9) @ Sc(s, s, s * lerp(.55, .95, rnd(c + 31)))); x += st
+                c += 1; s = lerp(s0, s1, rnd(c * 3)); px, py = x + st * .4 * (rnd(c + 7) - .5), y + st * .4 * (rnd(c + 9) - .5); inst(cloud(c), T(px, py, z + s * .22 * (rnd(c * 5) - .5) - (6 if py < 34 else 13 if abs(px) < 62 and 82 < py < 165 else 2 if py < 80 else 0)) @ R('Z', c * 1.9) @ Sc(s, s, s * lerp(.75, 1.15, rnd(c + 31)))); x += st
             y += st * .8
-    for i in range(7): s = 30 + 26 * rnd(i + 900); inst(cloud(i), T(lerp(-300, 300, (i + .5 * rnd(i)) / 6.5), 480 + 90 * rnd(i + 4), 118 + 70 * rnd(i + 2)) @ Sc(s, s * .8, s * .55))
-def mountains():
-    for a in ((-104, 210, 17, 66, 1), (112, 235, 20, 84, 2), (-62, 330, 19, 76, 5), (78, 380, 24, 96, 6), (-190, 400, 34, 104, 10), (200, 430, 34, 112, 11), (14, 520, 30, 92, 9)): gi.cliff(*a, z0=-60, tr=12 if a[1] < 260 else 9)
-    gi.fall(-88, 200, 56, 6, 110); gi.fall(94, 226, 72, 7, 130)
+    for x, y, z, s in ((-150, 430, 150, 74), (-60, 620, 205, 60), (165, 470, 172, 88), (70, 700, 150, 52), (262, 640, 120, 80), (-265, 640, 112, 70)): i = int(abs(x)); inst(cloud(i), T(x, y, z) @ R('Z', i) @ Sc(s, s * .8, s * .72)); inst(cloud(i + 2), T(x + s * .8, y + 20, z - s * .08) @ Sc(s * .55, s * .5, s * .42))
+CAM = dict(pos=Vector((0, -8.5, 48)), pitch=18., f=1120.)
+def at(px, py, t):
+    """world point that shows up at pixel (px, py) of a 1080x1920 frame, t metres deep"""
+    a = math.radians(CAM['pitch']); u, v = (px - 540) / CAM['f'], (960 - py) / CAM['f']; return CAM['pos'] + Vector((u, cos(a) + v * sin(a), -sin(a) + v * cos(a))) * t
+def proto(f):
+    """build something once, off stage; show it many times"""
+    c = bpy.data.collections.new('proto'); old = CUR['col']; CUR['col'] = c; f(); CUR['col'] = old; return c
+def show(c, M): o = put(bpy.data.objects.new('p', None), None, M); o.instance_type = 'COLLECTION'; o.instance_collection = c; return o
+TQ, RD, PK, VI, OR, YE, GR, BL = '#12c2bc', '#f0362a', '#ff3f8e', '#9a48ee', '#ff8418', '#ffbe1e', '#35b84a', '#2f7cf4'
+# px, py, depth, radius, colour set
+NET = dict(n1=(5, 1235, 60, 10, 0), n2=(1020, 1420, 50, 8.5, 1), m1=(70, 905, 112, 10.5, 2), m2=(1015, 1020, 90, 9.5, 3), m3=(985, 745, 150, 12.5, 4), m4=(95, 665, 165, 12.5, 5), f1=(318, 585, 215, 15, 1), f2=(790, 600, 225, 16, 0), f3=(1000, 520, 300, 19, 2), f4=(130, 500, 320, 19, 3),
+    g1=(440, 488, 390, 21, 4), g2=(655, 492, 400, 22, 5), g3=(868, 462, 450, 23, 1), g4=(285, 448, 500, 25, 0), g5=(548, 425, 560, 27, 3), g6=(745, 412, 600, 27, 4), g7=(40, 425, 520, 25, 2), g8=(960, 405, 660, 30, 5), g9=(400, 395, 700, 30, 1))
+LINKS = (('n1', 'm1', 1.5, 1), ('m1', 'm4', 1.9, 0), ('m4', 'f1', 2.2, 0), ('n2', 'm2', 1.35, 1), ('m2', 'm3', 1.6, 1), ('m3', 'f2', 2.2, 0), ('f2', 'f3', 2.6, 0), ('f1', 'f4', 2.6, 0), ('f1', 'g1', 3.0, 0), ('g1', 'g2', 3.4, 0), ('f2', 'g2', 3.2, 0), ('f3', 'g3', 3.4, 0), ('f4', 'g7', 3.6, 0), ('g1', 'g4', 3.6, 0), ('g2', 'g5', 4, 0), ('g3', 'g6', 4, 0), ('g3', 'g8', 4.4, 0), ('g4', 'g9', 4.6, 0))
+SPIRES = ((15, 270, 262, 30, 1), (1085, 215, 285, 30, 2), (262, 330, 520, 26, 5), (860, 300, 560, 32, 6), (590, 350, 800, 36, 9), (-60, 420, 480, 40, 10), (1150, 430, 560, 40, 11))
+def rim(a, b, r): d = (b - a); d.z = 0; d.normalize(); return a + d * (r + .3) - Vector((0, 0, .7))
+def ladder(a, b, w=.9):
+    K = Kit(33); ps = wood_('#c98a45'); d = (b - a).normalized(); x = d.cross(Vector((0, 0, 1))).normalized() * w / 2; [K.beam(a + x * s, b + x * s, .16, .16, ps) for s in (-1, 1)]; n = int((b - a).length / .55); [K.beam(a + d * .55 * i - x, a + d * .55 * i + x, .12, .09, ps) for i in range(1, n)]; K.obj()
+def pier():
+    """Milo's wooden pier in the near corner.  local frame: he stands at the origin and looks along -y"""
+    e = empty(); K = Kit(61); bd, b2, ps = wood_('#eab268'), wood_('#a8662f'), wood_('#9a5f2c'); P = parts()
+    for i in range(17): x = -2.55 + i * .32; K.box(.316, 3.9 + .1 * rnd(i * 5), .08, bd, T(x, -.55 + .03 * (-1) ** i, -.04), .014)
+    for y in (1.15, 0, -1.2): K.box(5.5, .18, .2, b2, T(0, y, -.19), .03)
+    K.box(5.5, .12, .26, b2, T(0, 1.44, -.1), .025); px = (-2.5, -1.25, 0., 1.25, 2.5)
+    for x in px: K.box(.15, .15, .92, ps, T(x, 1.28, 0), .025, 'b'); K.ball(.105, ps, T(x, 1.28, .97), 10)
+    for y in (.1, -1.1): K.box(.15, .15, .92, ps, T(2.5, y, 0), .025, 'b'); K.ball(.105, ps, T(2.5, y, .97), 10)
+    for z in (.42, .78): [K.beam(Vector((a, 1.28, z)), Vector((b, 1.28, z)), .07, .09, ps) for a, b in zip(px, px[1:])]; K.beam(Vector((2.5, 1.28, z)), Vector((2.5, .1, z)), .07, .09, ps); K.beam(Vector((2.5, .1, z)), Vector((2.5, -1.1, z)), .07, .09, ps)
+    K.box(1.3, .26, .24, b2, T(1.45, 1.06, .12), .02)
+    for i in range(9): x = .92 + i * .132; K.ball(.085, mat('#4fae3a', .9), T(x, 1.04 + .05 * (-1) ** i, .28), 8); K.ball(.075, mat(FL[i % 5], .9), T(x, 1.0 + .07 * (-1) ** i, .40 + .03 * (i % 3)), 8)
+    K.obj(e); inst(P['barrel'], T(-1.75, .72, 0) @ Sc(.85, .85, .85), e); inst(P['crate'], T(-2.1, -.25, 0) @ R('Z', .35) @ Sc(.75, .75, .75), e); return e
 def build():
-    rocks(); g = body(); n = 0; sch = kit.house(3, '#2b9fd8', '#fff3df', 'sch', '#d8402f'); bak = kit.house(4, '#ff9a1f', '#ffe9c4', 'bak', '#8a5228'); mil = kit.house(21, '#35b04a', '#fff6e6', 'two', '#d8402f')
-    for x in list(g.h.children):            # the forest on his head makes room for a town
-        if x.type == 'EMPTY' and x.matrix_basis.translation.z > 20: [bpy.data.objects.remove(c, do_unlink=True) for c in list(x.children)]
-    TQ, RD, PK, VI, OR, YE, GR = '#12c2bc', '#f0362a', '#ff3f8e', '#9a48ee', '#ff8418', '#ffbe1e', '#35b84a'; W_ = lambda c, t, q: kit.house(q, c, '#fff3df', 'big', t); hp = HAND + Vector((0, 0, 1.9))
-    for a in ((T(-hp.x, hp.y, hp.z), HR, (TQ, RD, '#2f7cf4', YE, TQ), sch, (14, 6), 1, 8, .86, None, W_(RD, '#ffbe1e', 31)), (T(hp.x, hp.y, hp.z), HR, (PK, OR, VI, RD, YE), bak, (14, 6), 2, 8, .86, 3, W_(VI, '#12c2bc', 32)), (T(27.5, 90, 17.2), 8.6, (VI, TQ, PK, OR, '#2f7cf4'), mil, (10, 4), 4, 5, .74, 3, W_(TQ, '#f0362a', 33)), (T(0, 88, 41.2), 10.2, (RD, YE, TQ, PK, VI), None, (11, 5), 3, 5, .80, 4, W_(OR, '#2f7cf4', 34))): n += town(*a)[1]
-    hx, hy, hz = hp; PR = [0, 0, 0]
-    for A, B, sag, k, w in (((-hx + 12, hy + 1, hz - 1.9), (hx - 12, hy + 1, hz - 1.9), .5, 1.0, 2.6), ((-33, 85, 15), (-hx - 8, hy + 9.5, hz - .9), 2.2, 1.4, 0), ((29, 81.5, 15.8), (hx + 7, hy + 10.5, hz - 1.), 2.2, 1.25, 2.4), ((10.6, 86, 40), (24, 84, 17.), 3.4, 1.15, 0), ((-10.6, 85, 40), (-30, 84, 15.5), 5., 1.25, 0), ((-hx + 7.5, hy - 10.4, hz - 1.2), (hx - 7.5, hy - 10.4, hz - 1.2), 3.6, 1.05, 0)): at = chain(curve(A, B, sag), k, bool(w), w or 2)
-    landing(); sea(); mountains(); return g, at, n
+    rocks(); old = set(bpy.context.scene.collection.objects); n = 0
+    sets = ((TQ, RD, BL, YE, TQ), (PK, OR, VI, RD, YE), (VI, TQ, PK, OR, BL), (RD, YE, TQ, PK, VI), (BL, PK, OR, GR, VI), (OR, VI, RD, TQ, YE)); tw = (RD, TQ, YE, VI, OR, PK); wl = ('#ffe9c4', '#fff6e6', '#f4f1ff', '#ffe0d0', '#fff3df', '#ffe9c4'); sch = kit.house(3, '#2b9fd8', '#fff3df', 'sch', '#d8402f'); bak = kit.house(4, '#ff9a1f', '#ffe9c4', 'bak', '#8a5228'); mil = kit.house(21, '#35b04a', '#fff6e6', 'two', '#d8402f'); lm = (sch, bak, mil, None, mil, bak); W_ = [kit.house(31 + i, tw[i], wl[i], 'big', YE if i % 2 else BL) for i in range(6)]; cnt = []
+    PR = [proto(lambda i=i: cnt.append(town(T(0, 0, 0), 10, sets[i], lm[i], (13, 6, 2), i + 1, 11, .80, (3, None, 4)[i % 3], W_[i])[1])) for i in range(6)]
+    # the sleeping giant, middle distance
+    g = body(); g.h.matrix_basis = T(0, 0, 6) @ g.h.matrix_basis; gi.blob(gi.rock('giant'), T(0, 92, 8) @ Sc(13, 10, 11), .35, .2); hp = HAND + Vector((0, 0, 1.9)); s = HR / 10; [show(PR[i], T(sd * hp.x, hp.y, hp.z) @ Sc(s, s, s)) for i, sd in ((0, -1), (1, 1))]; n += cnt[0] + cnt[1]
+    G = empty(); G.name = 'GIANT'; [setattr(o, 'parent', G) for o in bpy.context.scene.collection.objects if o not in old and o.parent is None and o is not G]; GM = T(*(at(553, 765, 138) - Vector((0, 88, 24)))); G.matrix_basis = GM
+    Q = {k: (at(*v[:3]), v[3]) for k, v in NET.items()}
+    for i, (k, v) in enumerate(NET.items()): q = v[3] / 10; show(PR[v[4]], T(*Q[k][0]) @ R('Z', .5 * (rnd(i * 7) - .5)) @ Sc(q, q, q)); n += cnt[v[4]]
+    for a, b, k, w in LINKS: (A, ra), (B, rb) = Q[a], Q[b]; p, q = rim(A, B, ra), rim(B, A, rb); chain(curve(p, q, (q - p).length * .10), k, bool(w), 2.4)
+    H = lambda x, y, z: GM @ Vector((x, y, z))
+    # the giant is part of the net: wrists and shoulders hold chains, a plank path between his hands
+    for p, q, k, sag, w in ((rim(Q['m1'][0], H(-16, 47, 14), 10.5), H(-29, 50, 13.6), 1.6, 3, 1), (rim(Q['m2'][0], H(16, 47, 14), 10), H(29, 47, 13.6), 1.5, 4, 0), (H(-7.6, 48, 13), H(7.6, 48, 13), 1.1, .6, 1), (rim(Q['m3'][0], H(30, 90, 15), 11), H(31, 90, 14), 2.0, 5, 0), (rim(Q['m4'][0], H(-30, 90, 15), 11), H(-31, 90, 14), 2.0, 5, 0)): chain(curve(p, q, sag), k, bool(w), 2.6)
+    # giant chains across the sky, bolted to the spires, and the ones the towns hang on
+    for p, q, k, sag in ((at(-60, 205, 66), at(1140, 120, 80), 1.55, 8), (at(-60, 330, 150), at(1060, 290, 260), 2.3, 16), (at(1140, 560, 70), Q['m2'][0] + Vector((7, 3, -.5)), 1.6, 3), (at(-80, 760, 58), Q['n1'][0] + Vector((4, 8, -.5)), 1.5, 2), (at(1160, 1130, 46), Q['n2'][0] + Vector((2, 7, -.5)), 1.35, 1.5), (at(30, 380, 250), Q['f1'][0] + Vector((-6, -5, -1)), 2.8, 6), (at(1040, 330, 270), Q['f2'][0] + Vector((7, -6, -1)), 2.8, 8), (at(-60, 1560, 40), at(310, 2000, 30), 1.2, 1)): chain(curve(p, q, sag), k)
+    ladder(Q['n2'][0] + Vector((-5.5, -6.8, -.6)), at(790, 2000, 34)); ladder(Q['n1'][0] + Vector((6, 7.5, -.5)), Q['m1'][0] + Vector((-3, -11, -.8))) if 0 else None
+    sea()
+    for px, py, t, r, k in SPIRES: p = at(px, py, t); gi.cliff(p.x, p.y, r, p.z, k, z0=-60, tr=16)
+    for px, t, r, dx, w in ((15, 262, 30, .55, 8), (1085, 285, 30, -.5, 7), (860, 560, 32, .2, 10)): p = at(px, 400, t); z = at(px, {15: 270, 1085: 215, 860: 300}[px], t).z; gi.fall(p.x + dx * r, p.y - r * 1.02, z - 3, w, z + 30)
+    return g, pier(), n
