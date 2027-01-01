@@ -14,3 +14,6 @@ def MUSIC(c): return c['15']['a'], c['19']['a'], 0
 def RAIN(c): return []
 BPM = 92; CAP = dict(MAXN=1, SIZE=88, HI='#e1fd00', EDGE=9, FONT='Montserrat-Black.ttf', POP=.20, BASE=1427); CALM = True
 STILLS = []; TEST = [('01', 1.0), ('09', 1.2), ('22', 2.0)]
+_T = {'01': '[excited] ', '02': '[whispers] ', '03': '[gasps] ', '04': '[cheerful] ', '05': '[laughs] ', '06': '[whispers] ', '07': '[amused] ', '08': '[nervous] ', '09': '[gasps] ', '10': '[whispers] ', '11': '[excited] ', '12': '[scared] ', '13': '[laughs] ', '14': '[shy] ', '15': '[calm] ', '16': '[warmly] ', '17': '[warmly] ', '18': '[softly] ', '19': '[curious] ', '20': '[sad] ', '21': '[excited] ', '22': '[amazed] ', '23': '[whispers] '}
+EXPR = {i: _T[i] + t if i in ('01', '03', '08', '11', '12', '13', '15', '19', '22') else t for i, t, *_ in LINES}
+SPLIT = {'02': [6], '03': [2], '04': [2, 8], '05': [8, 14], '06': [4], '07': [5], '08': [6, 9], '10': [3, 6], '11': [2], '12': [6, 8], '13': [6], '14': [3], '16': [10, 17], '17': [4, 7], '18': [3, 6], '23': [6]}   # phrases that must land on the picture

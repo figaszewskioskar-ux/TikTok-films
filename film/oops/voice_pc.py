@@ -5,7 +5,7 @@ import os, sys, json, re, time, base64, hashlib, subprocess, glob, math, importl
 KEY = os.environ.pop('ELEVENLABS_API_KEY', '').strip()
 import numpy as np, soundfile as sf, imageio_ffmpeg
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); OUT = os.environ.get('OOPS_OUT') or ('C:\\film_en' if os.name == 'nt' else H + '/out'); EP = os.environ.get('EP', 'ep01'); SR = 24000; FF = imageio_ffmpeg.get_ffmpeg_exe(); VD = os.path.join(OUT, 'voices')
-VOICES = dict(liam='TX3LPaxmHKxFdv7VOQHJ', jessica='cgSgspJ2msm6clMCkdW9', laura='FGY2WhTYpPnrIDTdsKH5'); TEMPO = float(os.environ.get('TEMPO', 1.10)); MODEL = 'eleven_v3'; SET = dict(stability=.5, similarity_boost=.8)
+VOICES = dict(liam='TX3LPaxmHKxFdv7VOQHJ', jessica='cgSgspJ2msm6clMCkdW9', laura='FGY2WhTYpPnrIDTdsKH5', mark='Ke48uAiVVsH3M4p3eph9'); TEMPO = float(os.environ.get('TEMPO', 1.10)); MODEL = 'eleven_v3'; SET = dict(stability=.5, similarity_boost=.8)
 def stop(m): print('\n' + m, flush=True); sys.exit(1)
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k): return None          # the key goes to api.elevenlabs.io and nowhere else
