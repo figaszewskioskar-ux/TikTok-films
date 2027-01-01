@@ -3,6 +3,12 @@ from .core import *
 sin = math.sin; cos = math.cos
 def local(h, pos, rx=0., ry=0., rz=0.): return h.M_root() @ T(*pos) @ R('Z', rz) @ R('X', rx) @ R('Y', ry)
 def put_umb(u, M): u.M = M; u.root.matrix_basis = M
+def on_head(h, z=.0):
+    """matrix of the spot on top of the head (for things that land there)"""
+    a = h.p['head']; return h.M_root() @ h.M_body() @ T(0, 0, h.torso) @ R('Z', a[1]) @ R('X', a[0]) @ R('Y', a[2]) @ T(0, 0, h.head[2] + z)
+def sit_fish(s, t, h, t0=-9., z=.06):
+    """running gag: a fish that lives on Grandpa's cap"""
+    f = s.p['fish']; q = t - t0; b = abs(sin(q * 9)) * .05 * math.exp(-1.2 * max(0, q % 1.6)); f.root.matrix_basis = on_head(h, z) @ T(0, 0, b) @ R('Y', .12 * sin(q * 13)) @ Sc(1.15, 1.15, 1.15); f.tail.matrix_basis = T(.13, 0, .08) @ R('Z', .7 * sin(q * 15)) @ T(.03, 0, 0)
 def idle(h, t, k=1.):
     a = t * 2.2 + h.seed; h.p['sq'] = 1 + .010 * k * sin(a); hd = h.p['head']; h.p['head'] = (hd[0] + .02 * k * sin(a * .7), hd[1] + .03 * k * sin(a * .43), hd[2] + .015 * k * sin(a * .6))
 def walk(h, t, a, b, T_, rate=1.9, arms=True, run=False):

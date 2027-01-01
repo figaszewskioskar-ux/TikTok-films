@@ -33,6 +33,18 @@ def montage(OUT, FR, step, log):
         print('\nTen koder nie dziala, probuje nastepny', flush=True)
     if not ok: raise RuntimeError('Kodowanie filmu nie udalo sie')
     os.replace(tmp, out); return out
+def reuse(OUT, FR):
+    """new package, same film: take over finished frames of every shot that did not change"""
+    import shutil; p = f'{H}/episodes/{EP}_reuse.json'
+    if not os.path.exists(p): return
+    R = json.load(open(p)); O = os.path.join(OUT, f"frames_{EP}_{R['old']}"); n = 0
+    if not os.path.isdir(O): return
+    for c in CUES:
+        if c['id'] in R['changed']: continue
+        for i in range(math.ceil(c['a'] * FPS - 1e-6), math.ceil(c['b'] * FPS - 1e-6)):
+            a, b = f'{O}/{i:05d}.jpg', f'{FR}/{i:05d}.jpg'
+            if os.path.exists(a) and not os.path.exists(b): shutil.copy2(a, b); n += 1
+    print(f'Przejete gotowe klatki z poprzedniej paczki: {n}', flush=True)
 def extras(OUT, st, D, shoot):
     """cover and Story card: two clean high-quality stills + lettering"""
     import bpy, numpy as np; from PIL import Image, ImageDraw, ImageFont; import importlib; X = importlib.import_module(f'episodes.{EP}_story').STILLS; bpy.context.scene.eevee.taa_render_samples = 32
@@ -46,7 +58,7 @@ def extras(OUT, st, D, shoot):
 def main(OUT, shoot, gpu_name):
     import hashlib, glob, bpy; from lib.stage import Stage, avatar
     if not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
-    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
+    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
     C = dict(samples=int(os.environ.get('PROBKI', 12)), step=int(os.environ.get('CO', 2)))      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
     ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in range(0, NF, step) if not os.path.exists(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {math.ceil(NF / step)} ({C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
     for k, i in enumerate(todo):

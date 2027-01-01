@@ -8,7 +8,7 @@ In this town, one hand is never enough. ☂️ Who would hold the other side of 
 
 ## YouTube Shorts
 Title: In This Town, Umbrellas Only Open for Two ☂️ #shorts
-Nia wants her brand-new umbrella all to herself. Then she meets the grumpiest man in town, and his umbrella has not opened in ten years.
+Nia wants her umbrella all to herself. Oops! It will not open. Watch for the fish on Grandpa's hat! 🐟
 Would you share with Mr. Crank? YES or NO?
 #3danimation #shortstory #cartoon #wholesome
 
@@ -16,7 +16,7 @@ Would you share with Mr. Crank? YES or NO?
 He waited ten years for somebody to take the other side. ❤️‍🩹☂️ Send this to the person you'd share an umbrella with.
 #animation #kindness #reelsofinstagram #familytime #3dart
 
-**Pinned comment:** Be honest: did you feel sorry for Mr. Crank or for the worm? 🪱
+**Pinned comment:** Be honest: how many times did you see the fish? 🐟
 
 ---
 # Channel

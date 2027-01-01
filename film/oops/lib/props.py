@@ -60,6 +60,10 @@ def worm(s):
 def worm_pose(s, t, lean=0., **f):
     for i, o in enumerate(s.seg): o.matrix_basis = T(lean * (i / 4) ** 2 + .008 * math.sin(t * 9 + i), 0, .03 + i * .046)
     s.h.matrix_basis = T(lean * 1.25 + .008 * math.sin(t * 9 + 5), 0, .03 + 5 * .046) @ R('Y', lean * 2); s.face.draw(**f)
+def fish(s):
+    o = mat('#ff8a1f', .35); w = mat('#fff3df', .4); k = mat('#1c1220', .25); box(.24, .10, .15, o, s.root, T(0, 0, .075), .045); box(.05, .105, .14, w, s.root, T(.0, 0, .075), .01); s.tail = box(.10, .04, .16, o, s.root, T(.16, 0, .08), .018); box(.08, .03, .07, o, s.root, T(.01, 0, .17), .012)
+    for sd in (-1, 1): ball(.034, mat('#ffffff', .3), s.root, T(-.075, sd * .047, .10), 12); ball(.018, k, s.root, T(-.088, sd * .072, .10), 10)
+def ring(s): a = np.linspace(0, 2 * pi, 29); [tube([(math.cos(x) * .20, math.sin(x) * .21, 0) for x in a[i * 7:i * 7 + 8]], .062, mat(('#ffd93b', '#ff5d5d')[i % 2], .35), s.root, seg=10) for i in range(4)]
 def puddle(s): a = np.arange(28) * 2 * pi / 28; r = .75 + .12 * np.sin(a * 3) + .07 * np.sin(a * 5 + 1); mesh([(x, y, 0) for x, y in zip(np.cos(a) * r, np.sin(a) * r * .7)], [list(range(28))], mat('#86bfe0', .05, spec=.8, name='pud'), s.root)
 def rays(s):
     """sunburst backdrop for covers and the avatar"""

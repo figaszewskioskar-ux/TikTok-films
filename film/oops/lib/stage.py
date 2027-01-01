@@ -6,7 +6,7 @@ class Stage:
         setup(w, h, samples); s.cam = camera(); s.sky = Sky(); s.town = town.Town(); s.c = {n: cast.make(n) for n in (who or cast.CAST)}; s.c['biscotti'] = cast.Pigeon(); s.rain = props.Rain(); s.burst = [props.Burst() for _ in range(3)]; s.splash = props.Splash(); s.u = {}; s.p = {}; U = props.Umbrella
         s.u.update(otto=U(['#3b5fc0', '#5f86e8'], shaft=1.12, rad=.92), nia=U(['#ff5fa2', '#fff0f6'], shaft=.86, rad=.62, handle='#12c4ba'), crank=U(['#8a8794', '#7a7785'], RAINBOW, 1.62, 1.20), tiny=U(['#ff9d3c', '#fff3df'], shaft=.50, rad=.30, handle='#a8683a'))
         for i, c in enumerate((['#ff6f59', '#fff3df'], ['#54c46a', '#d9f7c8'], ['#ffc93b', '#fff3df'], ['#b06cf0', '#e9d5ff'], ['#3fc1e8', '#e2f8ff'])): s.u[f'x{i}'] = U(c, shaft=1.28, rad=.92)
-        s.p.update(mop=props.Prop(props.mop), worm=props.Prop(props.worm), puddle=props.Prop(props.puddle), rays=props.Prop(props.rays)); s.reset()
+        s.p.update(mop=props.Prop(props.mop), worm=props.Prop(props.worm), puddle=props.Prop(props.puddle), rays=props.Prop(props.rays), fish=props.Prop(props.fish), ring=props.Prop(props.ring)); s.reset()
     def reset(s):
         for o in (*s.c.values(), *s.u.values(), *s.p.values(), *s.burst, s.splash): o.show(False)
         for n, c in s.c.items(): c.p = dict(cast.REST, f={}) if n != 'biscotti' else None or c.p

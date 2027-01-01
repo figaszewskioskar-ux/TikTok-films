@@ -29,15 +29,19 @@ def s02(s, T_, w):
         for h, sd in ((m, 1), (p, -1)): h.p['f'] = mixf(dict(lid=1, look=(.5 * sd, .1), sm=.5), dict(HAPPY, look=(.2 * sd, .6)), ss(t, tp, tp + .15)); h.p['sq'] = 1 + j; idle(h, t) if 0 else None
         s.burst[0].tick(t - tp, (0, -1.9, 1.9), 1.); s.shot((.1, -6.3, 1.25), (0, -1.6, 1.42), 30, (.05, -5.9, 1.3), None, t, T_)
     return f
-@shot('03', (0, 'strain', .6), (1.0, 'slip', .9), (1.28, 'splash', 1.), (1.9, 'grumble', .7))
+@shot('03', (0, 'strain', .6), (1.0, 'slip', .9), (1.28, 'splash', 1.), (1.55, 'splash_s', .8), (1.62, 'boing', .8), (2.12, 'squelch', 1.), (2.3, 'grumble', .6))
 def s03(s, T_, w):
-    s.use('square', 'otto', 'u_otto', 'puddle', rain=1); o, u = s.c['otto'], s.u['otto']; x0, y0 = -2.6, -2.2; s.p['puddle'].at((x0, y0 - .1, .012), k=1.6); tf = 1.28
+    s.use('square', 'otto', 'u_otto', 'puddle', 'fish', rain=1); o, u = s.c['otto'], s.u['otto']; x0, y0 = -2.6, -2.2; s.p['puddle'].at((x0, y0 - .1, .012), k=1.6); tf = 1.28
     def f(t):
         o.p.update(pos=(x0, y0, 0), yaw=-.25)
         if t < 1.: g = wrestle(o, u, t + .6, 1.2); o.p['f'] = strain(g, t)
         else:
             k = clamp((t - 1.) / (tf - 1.)); z = -.50 * k * k + .22 * sin(pi * k) * (k < 1); b = .05 * math.exp(-7 * (t - tf)) * sin(22 * (t - tf)) if t > tf else 0; o.p.update(pos=(x0, y0, z + max(0, b)), legs=(-1.30 * k, -1.38 * k), spread=.16 * k, lean=-.22 * sin(pi * k), sq=1 - .5 * abs(b), head=(.08 * ss(t, 1.5, 1.9), 0, 0), roll=0)
             put_umb(u, local(o, (.44, -.42, .66), .25, .45)); o.p['hl'] = u.grip(.12); o.p['hr'] = (-.44, -.30, .06); o.p['f'] = mixf(SHOCK, dict(GRUMP, look=(0, .0)), ss(t, 1.5, 1.8))
+        o.p['f'] = mixf(o.p['f'], dict(GRUMP, lid=.75, look=(0, .95), brow=.1), ss(t, 2.1, 2.25)) if t > 2.1 else o.p['f']
+        k = clamp((t - 1.58) / .52); E = on_head(o, .06)
+        if k >= 1: sit_fish(s, t, o, 2.1)
+        else: e = E.translation; s.p['fish'].show(k > 0); s.p['fish'].at((lerp(x0 + .75, e.x, k), lerp(y0 - .5, e.y, k), lerp(-.1, e.z, k) + 1.5 * k * (1 - k)), 0, 0, 7.5 * k, 1.15)
         u.shape(.02); s.splash.tick(t - tf, (x0, y0 - .3, .1), .9, .8); s.shot((x0 - 1.0, y0 - 4.6, 1.15), (x0, y0, 1.15), 30, None, (x0, y0, .85), t, T_ * .7)
     return f
 @shot('04', (0, 'birds', .5), (.55, 'whoosh', .7), ('brand-new', 'sparkle', .9), (1.3, 'giggle', .5))
@@ -70,11 +74,11 @@ def s08(s, T_, w):
     s.use('square', 'nia', 'u_nia', rain=.9); n, u = s.c['nia'], s.u['nia']
     def f(t): n.p.update(pos=(3.2, -2.2, 0), yaw=.45); g = wrestle(n, u, t * 1.3, 1.5, None, .12, .42); n.p['yaw'] = .45; n.p['f'] = strain(g, t); u.shape(.02 + .04 * g); c, q = front(n, 3.3, .1, 1.0, .95, -.15); s.shot(c, q, 30, front(n, 2.9, .1, 1.0, 1., -.15)[0], None, t, T_)
     return f
-@shot('09', (.2, 'boing', .7), (.62, 'boing', .7), (1.05, 'boing', .8))
+@shot('09', (.2, 'boing', .7), (.62, 'boing', .7), (1.02, 'splash_s', 1.), (1.1, 'gasp', .7))
 def s09(s, T_, w):
     s.use('square', 'nia', 'u_nia', rain=.9); n, u = s.c['nia'], s.u['nia']
     def f(t):
-        h = abs(sin(t * 7.4)); n.p.update(pos=(-3.6, -1.6, .20 * h), yaw=-.35, sq=1 - .10 * (1 - h) ** 2, f=dict(strain(h, t), look=(.5, .8)), head=(-.18, 0, 0), legs=(-.25 * h, .25 * h)); put_umb(u, local(n, (.24, -.34, .66 + .06 * h), .02, .42)); u.shape(.03 * h); n.p['hr'] = u.grip(.06); n.p['hl'] = u.grip(.34); c, q = front(n, 3.5, 0, .75, 1.05, .15); s.shot(c, q, 29, None, None, t, T_)
+        h = abs(sin(t * 7.4)); n.p.update(pos=(-3.6, -1.6, .20 * h), yaw=-.35, sq=1 - .10 * (1 - h) ** 2, f=dict(strain(h, t), look=(.5, .8)), head=(-.18, 0, 0), legs=(-.25 * h, .25 * h)); put_umb(u, local(n, (.24, -.34, .66 + .06 * h), .02, .42)); u.shape(.03 * h); n.p['hr'] = u.grip(.06); n.p['hl'] = u.grip(.34); e = on_head(n).translation; s.splash.tick(t - 1.0, (e.x + .05, e.y - .38, e.z - .22), .55, .75); n.p['f'] = mixf(n.p['f'], dict(lid=.04, brow=.4, bang=-.25, mw=.8, mo=.1, sm=-.5), ss(t, .98, 1.04)); c, q = front(n, 3.5, 0, .75, 1.05, .15); s.shot(c, q, 29, None, None, t, T_)
     return f
 @shot('10', (.15, 'splash_s', .5), ('please.', 'aww', .8))
 def s10(s, T_, w):
@@ -100,8 +104,8 @@ def s13(s, T_, w):
     return f
 @shot('14', ('worse.', 'thunder', .8), (0, 'rain_hit', 1.), ('Much', 'wind', .8))
 def s14(s, T_, w):
-    s.use('square', 'nia', 'biscotti', 'u_nia', 'puddle', rain=1); s.rainbox = (13., 15., 9.); n, u, b = s.c['nia'], s.u['nia'], s.c['biscotti']; s.p['puddle'].at((1.6, -3, .012), k=2.2); tb = w('worse.')
-    def f(t): q = t - tb; fl = (.8 * math.exp(-9 * q) + .6 * math.exp(-((q - .2) / .05) ** 2)) * (q > 0); n.p.update(pos=(0, -2.2, 0), head=(.1, 0, 0), f=dict(SAD, lid=.35), lean=.10, roll=.04 * sin(t * 9)); carry(n, u, 1, .35, -.2, 0, .2); u.shape(0); b.p.update(pos=(.75, -2.5, 0), yaw=-.3, f=dict(lid=.5), head=(.1, 0, 0)); s.shot((.6, -8.9, 5.2), (.1, -2.0, .55), 27, (.3, -8.0, 4.4), None, t, T_, .025); f.sky = dict(flash=min(1, fl))
+    s.use('square', 'nia', 'biscotti', 'u_nia', 'puddle', 'ring', rain=1); s.rainbox = (13., 15., 9.); n, u, b = s.c['nia'], s.u['nia'], s.c['biscotti']; s.p['puddle'].at((1.6, -3, .012), k=2.2); tb = w('worse.')
+    def f(t): q = t - tb; fl = (.8 * math.exp(-9 * q) + .6 * math.exp(-((q - .2) / .05) ** 2)) * (q > 0); n.p.update(pos=(0, -2.2, 0), head=(.1, 0, 0), f=dict(SAD, lid=.35), lean=.10, roll=.04 * sin(t * 9)); carry(n, u, 1, .35, -.2, 0, .2); u.shape(0); z = .05 + .03 * sin(t * 6); b.p.update(pos=(1.0 - .1 * t, -2.9, z), yaw=-.3 + .5 * sin(t * 2), f=SMUG, roll=.1 * sin(t * 5), wings=(.9, .9)); s.p['ring'].at((1.0 - .1 * t, -2.9, z + .13), b.p['yaw'], 0, .1 * sin(t * 5)); s.shot((.6, -8.9, 5.2), (.1, -2.0, .55), 27, (.3, -8.0, 4.4), None, t, T_, .025); f.sky = dict(flash=min(1, fl))
     return f
 @shot('15', (0, 'steps_run', 1.), (.7, 'splash_s', .6), (1.3, 'splash_s', .6), (1.9, 'whoosh', .5))
 def s15(s, T_, w):
@@ -113,8 +117,8 @@ def s15(s, T_, w):
     return f
 @shot('16', (.2, 'sad', .8), (1.6, 'coo', .5))
 def s16(s, T_, w):
-    s.use('square', 'nia', 'biscotti', 'u_nia', 'puddle', rain=1); s.p['puddle'].at((.3, -2.6, .012), k=1.8); n, u, b = s.c['nia'], s.u['nia'], s.c['biscotti']
-    def f(t): n.p.update(pos=(0, -2, 0), lean=.08, head=(.18, .05, .04 * sin(t * 1.5)), f=dict(SAD, look=(.1, -.6), lid=.75)); carry(n, u, 1, .30, -.2, 0, .18); u.shape(0); b.p.update(pos=(-.72, -2.2, 0), yaw=.5, head=(-.2, 0, .1), f=dict(lid=.8, tilt=-.2, look=(.5, .7), bang=-.3, brow=.2)); s.shot((0, -4.6, 1.05), (0, -2, 1.0), 30, (0, -7.6, 1.9), (0, -1, 1.25), t, T_)
+    s.use('square', 'nia', 'biscotti', 'u_nia', 'puddle', 'ring', rain=1); s.p['puddle'].at((.0, -2.6, .012), k=1.9); n, u, b = s.c['nia'], s.u['nia'], s.c['biscotti']
+    def f(t): n.p.update(pos=(0, -2, 0), lean=.08, head=(.18, .05, .04 * sin(t * 1.5)), f=dict(SAD, look=(.1, -.6), lid=.75)); carry(n, u, 1, .30, -.2, 0, .18); u.shape(0); b.p.update(pos=(-.72, -2.2, 0), yaw=.5, head=(-.2, 0, .1), f=dict(lid=.9, look=(.5, .7), brow=.2)); z = .05 + .02 * sin(t * 4); x = -1.5 + 1.7 * ss(t, .2, T_) * .55; b.p.update(pos=(x, -2.75, z), yaw=.35, roll=.08 * sin(t * 4), wings=(.9, .9)); s.p['ring'].at((x, -2.75, z + .13), .35, 0, .08 * sin(t * 4)); s.shot((0, -4.6, 1.05), (0, -2, 1.0), 30, (0, -7.6, 1.9), (0, -1, 1.25), t, T_)
     return f
 def crank_sit(s, t, **k):
     c, u = s.c['crank'], s.u['crank']; c.p.update(pos=(-39.72, .80, -.20), legs=(-.80, -.86), head=(.05, 0, 0)); c.p.update(k); put_umb(u, local(c, (-.36, -.40, .56), .04, -.26)); u.shape(.0); c.p['hr'] = u.grip(.14); c.p['hl'] = (.24, -.36, .10); return c, u
@@ -169,9 +173,9 @@ def s24(s, T_, w):
     return f
 @shot('25', (.2, 'sigh', .7), ('"Fine!', 'hmph', .9), ('help', 'whoosh', .6), (3.3, 'steps_run', .9))
 def s25(s, T_, w):
-    s.use('square', 'otto', 'baker', 'u_otto', 'puddle', rain=.9); o, b, u = s.c['otto'], s.c['baker'], s.u['otto']; tf, tr = w('"Fine!'), w('please'); s.p['puddle'].at((.1, -2.3, .012), k=1.5); te = T_ - .35
+    s.use('square', 'otto', 'baker', 'u_otto', 'puddle', 'fish', rain=.9); o, b, u = s.c['otto'], s.c['baker'], s.u['otto']; tf, tr = w('"Fine!'), w('please'); s.p['puddle'].at((.1, -2.3, .012), k=1.5); te = T_ - .35
     def f(t):
-        q = ss(t, tf - .1, tf + .15); tk = jaw(t, tf, w('me?"') + .35, 6.); e = ss(t, te - .25, te); o.p.update(pos=(-.30, -2, 0), yaw=.08, f=mixf(dict(SAD, look=(0, -.6)), dict(lid=1.05, brow=.35, bang=-.25, look=(.3 * sin(t * 3), .2), sm=.1, mw=1.1), q) | dict(mo=tk), head=(.14 * (1 - q) - .12 * q, .22 * sin(t * 3.3) * q * (1 - e), 0), sq=1 - .03 * (1 - q)); put_umb(u, local(o, (.52 - .12 * (1 - q), -.34, .66 + .12 * q), .06, .10)); u.shape(0); o.p['hl'] = u.grip(.08); o.p['hr'] = (-.44, -.34 * q, .05 + .42 * q); walk(b, t - tr, (3.6, -1.7), (.98, -2.0), te - tr, run=True) if t > tr else b.p.update(pos=(3.6, -1.7, 0))
+        q = ss(t, tf - .1, tf + .15); tk = jaw(t, tf, w('me?"') + .35, 6.); e = ss(t, te - .25, te); o.p.update(pos=(-.30, -2, 0), yaw=.08, f=mixf(dict(SAD, look=(0, -.6)), dict(lid=1.05, brow=.35, bang=-.25, look=(.3 * sin(t * 3), .2), sm=.1, mw=1.1), q) | dict(mo=tk), head=(.14 * (1 - q) - .12 * q, .22 * sin(t * 3.3) * q * (1 - e), 0), sq=1 - .03 * (1 - q)); put_umb(u, local(o, (.52 - .12 * (1 - q), -.34, .66 + .12 * q), .06, .10)); u.shape(0); o.p['hl'] = u.grip(.08); o.p['hr'] = (-.44, -.34 * q, .05 + .42 * q); sit_fish(s, t, o); walk(b, t - tr, (3.6, -1.7), (.98, -2.0), te - tr, run=True) if t > tr else b.p.update(pos=(3.6, -1.7, 0))
         b.p['yaw'] = lerp(-pi / 2, -.28, ss(t, te - .2, te + .1)); b.p['f'] = dict(HAPPY, look=(-.4, .2)); W = Vector(u.grip(.30)[1]); H0 = b.M_root() @ b.M_body() @ Vector((-.40, -.3, .25)); b.p['hr'] = ('w', H0.lerp(W, e)) if t > tr else None; b.p['legs'] = tuple(x * (1 - e) for x in b.p['legs']); s.shot((.0, -5.9, 1.2), (-.10, -2, 1.28), 31, (.2, -6.6, 1.25), (.22, -2, 1.28), t, T_)
     return f
 @shot('26', (0, 'pop', 1.), (1, 'pop', 1.), (2, 'pop', 1.), ('Soon', 'cheer', .7), ('walked', 'steps', .8))
