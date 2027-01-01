@@ -1,0 +1,5 @@
+import sys; from lud import *
+czysto(); w = int(sys.argv[3]) if len(sys.argv) > 3 else 540; ustawienia(w, int(w * 1.25), 24); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = 2; tlo('#5aa8f0', '#cfe6ff', 1.); q = sys.argv[1]
+if q == 'm': L = milo(rot=.12, usta='smiech', patrz=(.0, 0), brwi=(.5, 0)); L.reka(-1, (-1.05, -.35, 2.35), 'otwarta', (-.25, -.1, 1), (0, -1, 0), L.bl, L.ma); L.reka(1, (1.25, -.35, 1.75), 'otwarta', (1, -.25, .25), (0, -.5, 1), L.bl, L.ma)
+else: L = dziadek(rot=-.1, usta='dmucha', patrz=(-.4, -.5), brwi=(.3, 0), dmucha=True); [L.reka(z, (z * .8, -.5, 1.35), 'luz', (0, -.6, -1), (-z, 0, 0), L.bl, L.ma) for z in (-1, 1)]
+lampa('SUN', (-3, -5, 6), 3.2, '#fff0d8', .08, (0, 0, 1.5)); lampa('AREA', (3, 2.5, 4), 260, '#ffd9a0', 1.5, (0, 0, 2)); pudlo('p', 40, 40, .02, mat('#d8c8a8', .8), (0, 0, -.01)); z = sys.argv[2]; kamera(*dict(g=((0, -4.4, 2.5), (0, 0, 2.45), 62, False), c=((0, -7.5, 2.0), (0, 0, 1.65), 62, False))[z]); zrob(f'/tmp/claude-0/s/730368322119/scratchpad/o_{q}{z}.png')
