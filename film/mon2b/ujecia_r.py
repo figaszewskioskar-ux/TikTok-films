@@ -26,7 +26,11 @@ LY = -6.05   # alejka z płyt: tędy jeżdżą
 def dwor(okno_=True, **k): oswietlenie(); podworko(); blok(pomin=((-1, 1),)) if okno_ else None; wejscie() if okno_ else None; (pokoj(), firanki()) if okno_ else None; okno_ and lampa('AREA', (OX, -1.2, OZ + 1.0), 9, '#ffd9a8', .7, (OX, .2, OZ + .4))
 def sw_al(x=0., m=1., y=LY, z=.9): lampa('AREA', (x - 1.6, y - 2.9, 2.9), 120 * m, '#ffd09a', .9, (x, y, z)); lampa('AREA', (x + 2.0, y - 1.5, 1.8), 28 * m, '#86a4ff', 1.2, (x, y, z)); lampa('SPOT', (x - 2.4, y + 3.2, 4.2), 850 * m, '#ffb860', .15, (x, y, z), kat=.7)
 def jazda(R, t, a, x0, v, y=LY, rot=pi / 2, **k): s = math.copysign(1, math.sin(rot)); R.jedz(x0 + s * v * (t - a), y, rot + .05 * fala(t, 5), v * (t - a) + .4, .05 * fala(t, 6.5), skret=.12 * fala(t, 7, 1), **k)
-def rower(): return Rower('#8a6a34')
+def rower():
+    R = Rower('#8a6a34')
+    for o in R.g.children_recursive:
+        if o.name.startswith('odb'): o.location.y -= .047   # lampka siedzi na błotniku, nie obok
+    return R
 def kij(g=None):
     """szczotka na kiju: kij w +x od 0, włosie na końcu opiera się o bagażnik"""
     g = pusty('szcz', g); rura('kij', [(-1.5, 0, 0), (0, 0, 0)], .016, m_zwykly('#d9b06a', .5, szumk=.2), 14, rodzic=g); pudlo('gl', .07, .34, .06, m_zwykly('#b0392c', .5), (.03, 0, 0), faz=.012, rodzic=g); rs = np.random.RandomState(2); wlosy('wl', np.array([[V(.06, y, z), V(.10, y * 1.05, z * 1.1), V(.15, y * 1.12 + rs.randn() * .01, z * 1.3)] for y, z in zip(rs.uniform(-.16, .16, 900), rs.uniform(-.025, .025, 900))]), .0022, m_wlos('#4a8ac0', .5), g); return g

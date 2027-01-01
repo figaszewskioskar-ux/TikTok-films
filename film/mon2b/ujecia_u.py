@@ -23,12 +23,12 @@ def nogi_za(x, y=LY - .35):
 XK = BX + 1.15 + .52   # prawa krawędź śmietnika
 @sc('Y08')
 def _():
-    dwor(); p = Para('h', hx=0, zx=0); p.halina(CZ['Y08'][0], yaw=.3, pitch=.3); sw_al(1.0, 1.15); smiet(); R = rower(); R.jedz(XK + 1.95, LY, pi / 2, .4, skret=.3); k = kij(); a0, b0 = CZ['Y08']; kamera((1.7, LY - 4.5, .80), (1.45, LY, .78), 34, (1.0, LY, .7), 4.)
+    dwor(); p = Para('h', hx=0, zx=0); p.halina(CZ['Y08'][0], yaw=.3, pitch=.3); sw_al(1.0, 1.15); smiet(); R = rower(); R.jedz(XK + 1.95, LY, pi / 2, .4, skret=.3); k = kij(); a0, b0 = CZ['Y08']; kamera((.95, LY - 4.5, .86), (.78, LY, .78), 28, (1.0, LY, .7), 4.)
     def a(t): u = (t - a0) / (b0 - a0); d = -.05 + 1.02 * gladko((u - .12) / .62); k.location = (XK + d, LY - .02, .66 + .02 * fala(t, 16)); k.rotation_euler = (.25 * fala(t, 9), -.05, 0)
     return a, [k], dict(ruch=(1.0, 1.12, 1))
 @sc('Y09')
 def _():
-    dwor(); p = Para('h', hx=0, zx=0); p.halina(CZ['Y09'][0], yaw=.3, pitch=.3); sw_al(1.2, 1.15); smiet(); R = rower(); k = kij(); nz, nf = nogi_za(XK - .25); a0, b0 = CZ['Y09']; kamera((1.9, LY - 4.2, .62), (1.60, LY, .74), 29, (1.6, LY, .7), 4.)
+    dwor(); p = Para('h', hx=0, zx=0); p.halina(CZ['Y09'][0], yaw=.3, pitch=.3); sw_al(1.2, 1.15); smiet(); R = rower(); k = kij(); nz, nf = nogi_za(XK - .25); a0, b0 = CZ['Y09']; kamera((1.15, LY - 4.2, .62), (1.02, LY, .74), 26, (1.6, LY, .7), 4.)
     def a(t): u = t - a0; d = .97 + .28 * u + .10 * math.sin(u * 9); R.jedz(XK + d + .98, LY, pi / 2 + .03 * fala(t, 8), d * 1. + .4, .05 * fala(t, 9), skret=.14 * fala(t, 8)); k.location = (XK + d, LY - .02, .66 + .012 * fala(t, 17)); k.rotation_euler = (0, -.03, 0); nf(t, 1.6)
     return a, [R.g, k, nz], dict(ruch=(1.0, 1.08))
 # ---------- To rower tego Mariusza. Nowiutki. Jak Gierek był nowiutki.
