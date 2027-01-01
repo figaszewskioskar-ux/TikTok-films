@@ -6,7 +6,8 @@ LINES = [('01', "In this town, every candle you blow out makes you one year youn
 def MUSIC(c): return c['20']['a'], c['23']['a'], 0
 def RAIN(c): return []
 BPM = 92      # the reference clips sit at 72-92 bpm
-CAP = dict(MAXN=1, SIZE=88, HI='#ffffff', EDGE=10, Y=1430)      # one small white word, like the reference clips, but lower
+CAP = dict(MAXN=1, SIZE=88, HI='#e1fd00', EDGE=9, FONT='Montserrat-Black.ttf', POP=.20, BASE=1427)      # one lime-yellow word; size, colour and place measured on the reference (sky town)
+CALM = True      # soft glass music, no drums, no whoosh on every cut
 STILLS = []
 TEST = [('02', 1.0), ('08', 1.2), ('10', .9)]      # three look frames rendered first
 EXPR = {'01': "[excited] In this town, every CANDLE you blow out... makes you one year YOUNGER!", '02': "[mischievous] It's fun, until you blow out TOO many. [laughs] The baker blew out TWENTY. Now his hat is too big.", '03': "My teacher blew out THIRTY! [giggles] Now she sits next to me.", '04': "[happy] I'm Milo! I'm TEN! And today, my grandpa turned SEVENTY!",
