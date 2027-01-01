@@ -80,7 +80,7 @@ def _():
     kd = koldra(-W + .03, W - .03, -1.0, .53, .50, [(-.17, .15, .9), (.17, .15, .9), (-.06, -.5, .9), (.06, -.5, .9)], h=.13); sw = swieca(-1.75, .6, 0, 2.6); lampa('SPOT', (-.8, -4.2, 3.4), 210, '#ffe2b4', .3, (0, .3, .8))
     kamera((.14, -3.35, 3.75), (0, .13, .64), 40.5, (0, .5, .7), 5.6); a0, b0 = CZ['P06t']
     def a(t):
-        u = t - a0; q = (t - a0) / (b0 - a0); L_ = .22 * math.sin(u * 2.6); o.g.location = (.10 * L_, .44, .74); o.g.rotation_euler = (-1.0, .16 * L_, .5 * L_); w_ = gladko((q - .45) / .15)
+        u = t - a0; q = (t - a0) / (b0 - a0); t -= 19 / 24; L_ = .22 * math.sin(u * 2.6); o.g.location = (.10 * L_, .44, .74); o.g.rotation_euler = (-1.0, .16 * L_, .5 * L_); w_ = gladko((q - .45) / .15)
         o.glowa(spoj=(0, .30 * w_), yaw=.0, pitch=.05 * math.sin(t * 3), roll=.05, mrug=1 - w_, brew=.5 * w_, usta=dict(smile=.9, open=.10 + .15 * w_)); o.was(.25 * math.sin(t * 5), .25 * math.sin(t * 5 + .6), .05, t); kd(t); sw(t)
     return a, [], dict(ruch=(1.06, 1.0), **SEP)
 def zapalka(L=2.5, r=.15, zar=False, x0=0.):
