@@ -148,10 +148,10 @@ def _():
     return a, [], dict(ruch=(1.06, 1.0), uderz=z0 + .16, **SEP)
 @sc('P12s')
 def _():
-    m, o, d, c, sw = przy_stole(); okno_w_scianie()(1); tal = talerz(0, 0, 0, 1.25); kamera((.14, -3.1, 1.75), (.20, 0, 1.28), 44, (.5, 0, 1.2), 4.5); t1 = SL('12', 9) - .05
+    m, o, d, c, sw = przy_stole(); okno_w_scianie()(1); tal = talerz(0, 0, 0, 1.25); m.g.location.x += .17; kamera((.24, -3.1, 1.75), (.31, 0, 1.28), 40, (.5, 0, 1.2), 4.5); t1 = SL('12', 9) - .05
     def a(t):
-        b = clamp((t - CZ['P12s'][0] - .3) / .2) * (t < t1 - .1) * (.75 + .25 * math.sin(t * 9)); T = 0; w = gladko((t - t1) / .25); m.glowa(yaw=lerp(-.25, -.85, w), pitch=lerp(.28, .08, w), brew=.4 + .3 * w, mrug=mrug(t, 1), usta=dict(round=1. * b, open=.22 * b + w * (.15 + .5 * abs(math.sin(t * 11)) * (t < t1 + 1.3)), smile=.5 * w)); m.g.rotation_euler = (.06 + .06 * b, 0, -.20); tal.location = (.42, -.42, 1.04 + .01 * math.sin(t * 3)); tal.rotation_euler = (.25, .05, 0)
-        m.reka('l', lok(m, (.64, -.36, 1.005)), 'otwarta', lokd(m, (-1, -.35, .15)), lokd(m, (.1, -.15, -1)), lokd(m, (1, .2, -.6))); m.reka('p', lok(m, (.28, -.26, 1.02) if w < .5 else (.26, -.28, 1.06 + .05 * math.sin(t * 8))), 'otwarta', lokd(m, (.2, -1, .15) if w < .5 else (-.3, -.5, .9)), lokd(m, (.1, -.15, -1) if w < .5 else (0, 1, .4)), lokd(m, (-1, .2, -.6)))
+        b = clamp((t - CZ['P12s'][0] - .3) / .2) * (t < t1 - .1) * (.75 + .25 * math.sin(t * 9)); T = 0; w = gladko((t - t1) / .25); m.glowa(yaw=lerp(-.25, -.85, w), pitch=lerp(.28, .08, w), brew=.4 + .3 * w, mrug=mrug(t, 1), usta=dict(round=1. * b, open=.22 * b + w * (.15 + .5 * abs(math.sin(t * 11)) * (t < t1 + 1.3)), smile=.5 * w)); m.g.rotation_euler = (.06 + .06 * b, 0, -.20); tal.location = (.60, -.42, 1.04 + .01 * math.sin(t * 3) + .025 * w * abs(math.sin(t * 11))); tal.rotation_euler = (.25, .05, 0)
+        m.reka('l', lok(m, (.82, -.37, .958 + .025 * w * abs(math.sin(t * 11)))), 'otwarta', lokd(m, (-1, -.35, .15)), lokd(m, (.1, -.15, -1)), lokd(m, (1, .2, -.6))); m.reka('p', lok(m, (.40, -.36, .958 + .025 * w * abs(math.sin(t * 11)))), 'otwarta', lokd(m, (1, -.35, .15)), lokd(m, (-.1, -.15, -1)), lokd(m, (-1, .2, -.6)))
         for i, (P, y) in enumerate(((o, .75), (d, .70), (c, .62))): h = .05 * math.sin(t * 5 + i); P.glowa(yaw=y, pitch=.10 + h, szer=.8, brew=.6, mrug=mrug(t, i), usta=dict(smile=.4, open=.25 + .15 * w)); rece_stol(P)
         o.was(.15, .15 + .1 * math.sin(t * 6), 0, t); sw(t)
     return a, [], dict(ruch=(1.0, 1.10), **SEP)
