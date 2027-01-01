@@ -173,7 +173,7 @@ def klatka(i):
     if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t, od=a))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t, od=a))
     elif n == 'P18': pass   # przekleństwo jest z lodu, napis byłby podwójny
-    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n in ('P17s', 'P16s') else 1180 if n == 'P25k' else 1440, a, 590 if n == 'P25k' else 860, 350 if n == 'P25k' else 540)   # napis „ZAPAŁKI” ma zostać czytelny
+    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n in ('P17s', 'P16s') else 930 if n == 'P25k' else 1440, a, 590 if n == 'P25k' else 860, 350 if n == 'P25k' else 540)   # napis „ZAPAŁKI” ma zostać czytelny
     return im
 if __name__ == '__main__':
     if len(sys.argv) > 4:
