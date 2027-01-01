@@ -15,9 +15,9 @@ class Director:
             if isinstance(k, int): return c['words'][k][1] - c['a']
             return next(x[1] for x in c['words'] if x[0] == k) - c['a']
         return w
-def montage(OUT, FR, step, log):
+def montage(OUT, FR, step, log, name=None):
     from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
-    ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); out = os.path.join(OUT, f'EPISODE_{EP[2:]}.mp4'); tmp = os.path.join(OUT, 'work.mp4')
+    ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}.mp4'); tmp = os.path.join(OUT, 'work.mp4')
     for enc in (['h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '19', '-b:v', '12M', '-maxrate', '18M', '-bufsize', '24M'], ['libx264', '-preset', 'veryfast', '-crf', '18']):
         p = subprocess.Popen([ff, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', f'{H}/audio/{EP}.wav', '-c:v', *enc, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{NF / FPS:.3f}', tmp], stdin=subprocess.PIPE)
         try:

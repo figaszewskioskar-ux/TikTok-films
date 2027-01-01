@@ -1,0 +1,36 @@
+@echo off
+setlocal
+chcp 65001 >nul
+set SRC=%~dp0
+set W=C:\film_en
+set PYTHONUTF8=1
+set PYTHONNOUSERSITE=1
+if not exist "%SRC%film\voice_pc.py" (
+  echo Najpierw rozpakuj caly plik ZIP do zwyklego folderu, potem uruchom ten plik.
+  goto blad
+)
+if not defined ELEVENLABS_API_KEY (
+  echo Brak zmiennej srodowiskowej ELEVENLABS_API_KEY w tym oknie. Ustaw ja i uruchom plik w nowym oknie.
+  goto blad
+)
+if not exist "%W%\tools" mkdir "%W%\tools"
+robocopy "%SRC%film" "%W%\film" /E /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 goto blad
+set PY=%W%\tools\python\tools\python.exe
+if not exist "%PY%" (
+  echo Nie ma Pythona w %W%\tools. Najpierw uruchom render_en.bat z paczki v3.
+  goto blad
+)
+cd /d "%W%\film"
+"%PY%" voice_pc.py @@MODE@@ %*
+if errorlevel 1 goto blad
+echo.
+echo GOTOWE. Wyniki sa w @@DIR@@
+if not defined OOPS_NOPAUSE start "" "@@DIR@@"
+if not defined OOPS_NOPAUSE pause
+exit /b 0
+:blad
+echo.
+echo Nie udalo sie. Komunikat jest powyzej. Mozna uruchomic jeszcze raz: nagrane kwestie sa zachowane.
+if not defined OOPS_NOPAUSE pause
+exit /b 1

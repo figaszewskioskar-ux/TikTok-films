@@ -57,7 +57,7 @@ def main():
     for c in json.load(open(f'{H}/episodes/{EP}_voice.json')): a, r = sf.read(f"{H}/voice/{EP}_{c['id']}.wav"); a = resample_poly(a, SR, r); i = int(c['v'] * SR); m = min(len(a), N - i); vo[i:i + m] += a[:m]
     vo = flt(vo, 75, None); e = np.sqrt(flt(vo ** 2, None, 12, 1).clip(0)); vo = vo * np.minimum(1, (.10 / np.maximum(e, 1e-4)) ** .35); vo /= np.sqrt((vo[np.abs(vo) > .01] ** 2).mean()) / .125
     duck = 1 - .72 * np.clip(np.convolve(np.abs(vo) > .012, np.ones(9600) / 9600, 'same') * 3, 0, 1); fx = np.zeros((N, 2)); cache = {}
-    for s, k, n, g in json.load(open(f'{H}/episodes/{EP}_sfx.json')) + [[c['id'], 0, 'whoosh', .30] for c in C[1:] if c['id'] != '26' and c['id'] != '23']:
+    for s, k, n, g in json.load(open(os.environ.get('SFX_FILE') or f'{H}/episodes/{EP}_sfx.json')) + [[c['id'], 0, 'whoosh', .30] for c in C[1:] if c['id'] != '26' and c['id'] != '23']:
         x = SF[n](); x = x / max(1e-6, np.abs(x).max()) * .34 * g; i = int(W(s, k) * SR); m = min(len(x), N - i)
         if m > 0: p = .25 * math.sin(i); fx[i:i + m] += np.c_[x[:m] * (1 - max(0, p)), x[:m] * (1 + min(0, p))]
     M = music(*ST.MUSIC(by)); M = M / np.sqrt((M ** 2).mean()) * .050; R = np.zeros(N)
