@@ -14,4 +14,4 @@ def zapis(X, f): sf.write(f + '.sur.wav', X, SR); subprocess.run(['ffmpeg', '-y'
 if __name__ == '__main__':
     try: from efekty import SF
     except ImportError: SF = lambda dod, T: [dod(T, sfx(z), a, g) for z, a, g in (('golebie', 1.5, .05), ('pies', 8., .03), ('golebie', 17., .05))]
-    k = KON or O['koniec'] + 4; G, T, n = zbuduj(SF, k); X = (G + T)[:int(k * SR)]; X[-4000:] *= np.linspace(1, 0, 4000)[:, None]; zapis(X, 'dzwiek.wav'); print('dźwięk %.2f' % k)
+    from plan import KON as KP; k = KON or KP; G, T, n = zbuduj(SF, k); X = (G + T)[:int(k * SR)]; X[-4000:] *= np.linspace(1, 0, 4000)[:, None]; zapis(X, 'dzwiek.wav'); print('dźwięk %.2f' % k)

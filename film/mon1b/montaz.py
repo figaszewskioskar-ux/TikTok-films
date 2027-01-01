@@ -53,22 +53,35 @@ r1 = np.hypot((nx + .12) * 1.0, (ny + .03) * 16 / 9); r2 = np.hypot((nx - .12) *
 def tx(d, x, y, t, f, k='#fff', o=6, a='mm', ok='#14100e'): d.text((x * S, y * S), t, font=f, fill=k, anchor=a, stroke_width=int(o * S), stroke_fill=ok)
 KOL = dict(H='#ff9ec4', Z='#ffd95a', M='#8fe3b4', D='#8fe3b4', A='#ffb27a')
 def grupy():
-    G = []; 
+    G = []
     for a, b, z, i, w in OS['napisy']:
         q = G[-1] if G else None
-        if q and q[4] == i and len(q[2].split()) < 4 and len(q[2]) + len(z) < 19 and not re.search(r'[.?!…:]$', q[2]) and a - q[1] < .5: q[1] = b; q[2] += ' ' + z
-        else: G.append([a, b, z, w, i])
+        if q and q[4] == i and len(q[5]) < 3 and len(q[2]) + len(z) < 17 and not re.search(r'[.?!…:]$', q[2]) and a - q[1] < .5: q[1] = b; q[2] += ' ' + z; q[5].append(a)
+        else: G.append([a, b, z, w, i, [a]])
     for q, r in zip(G, G[1:]): q[1] = min(max(q[1] + .25, q[0] + .3), r[0]) if r[0] - q[1] < .6 else q[1] + .3
     G[-1][1] += .35; return G
 GR = grupy()
-def napisy(im, t, Y=1450):
-    for a, b, z, w, i in GR:
+def napisy(im, t, Y=1440):
+    """duże napisy po 1–3 słowa; wypowiadane słowo podświetlone kolorem postaci"""
+    for a, b, z, w, i, c_ in GR:
         if a <= t < b:
-            d = ImageDraw.Draw(im); k = .86 + .14 * g((t - a) / .09); r = 78
-            while F(int(r * k)).getlength(z) > 900 * S: r -= 4
-            f = F(int(r * k)); L = f.getlength(z); x = W / 2 - L / 2
-            for c in z.split(' '): zle = '*' in c; d.text((x, Y * S), c, font=f, fill='#ff4b3e' if zle else KOL[w], anchor='lm', stroke_width=int(9 * S), stroke_fill='#17110f'); x += f.getlength(c + ' ')
+            d = ImageDraw.Draw(im); k = .84 + .16 * g((t - a) / .08); r = 104
+            while F(int(r * k)).getlength(z) > 860 * S: r -= 4
+            f = F(int(r * k)); L = f.getlength(z); x = W / 2 - L / 2; akt = sum(t >= q for q in c_) - 1
+            for j, c in enumerate(z.split(' ')):
+                l = f.getlength(c); zle = '*' in c; kol = '#ff4b3e' if zle else KOL[w]
+                if j == akt: u = g((t - c_[j]) / .07); p = (14 + 4 * (1 - u)) * S; d.rounded_rectangle((x - p, (Y - r * .50) * S - p * .2, x + l + p, (Y + r * .46) * S + p * .2), int(22 * S), fill=kol, outline='#17110f', width=int(6 * S)); d.text((x, Y * S), c, font=f, fill='#fff' if zle else '#17110f', anchor='lm')
+                else: d.text((x, Y * S), c, font=f, fill='#ffffff', anchor='lm', stroke_width=int(10 * S), stroke_fill='#17110f')
+                x += f.getlength(c + ' ')
             return
+PLAK = dict(P05s=('PUDEŁKO', '10 osób, 1 koc'), P06s=('ZAPAŁKA', 'zużyta, stan dobry'), P08s=('CENTRALNE', 'ogrzewanie z główki'), P10s=('OBIAD', 'danie: zapach'), P11s=('POST', 'sąsiad zamknął okno'), P12s=('ROSÓŁ', 'niedzielny, niewidzialny'), P14s=('DO SZKOŁY', 'i do domu też pod górę'), P16s=('NOGI', '1 para na rodzinę'), P17s=('ZIMA', 'słowo dojdzie w maju'), P23s=('WŁAMANIE', 'na plus: jeden koc'))
+def plakietka(im, t, n, a):
+    """podpis przebitki: tabliczka wpada z boku i lekko się kołysze"""
+    u = t - a - .10
+    if n not in PLAK or u < 0: return
+    gl, po = PLAK[n]; w, h = int(780 * S), int(250 * S); p = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(p); z = lambda q: tuple(int(v * S) for v in q); f1, f2 = F(92, 400, 'Bungee-Regular'), F(58, 700); l = max(f1.getlength(gl), f2.getlength(po)) / S / 2 + 44
+    d.rounded_rectangle(z((390 - l, 20, 390 + l, 228)), int(18 * S), fill='#f2e3bf', outline='#3a2416', width=int(7 * S)); [d.ellipse(z((390 + q * (l - 24) - 7, 36, 390 + q * (l - 24) + 7, 50)), fill='#3a2416') for q in (-1, 1)]; d.text((390 * S, 92 * S), gl, font=f1, fill='#b3261c', anchor='mm'); d.text((390 * S, 182 * S), po, font=f2, fill='#3a2416', anchor='mm')
+    k = g(u / .16); r = -3 + 9 * math.exp(-u * 7) * math.cos(u * 22); p = p.rotate(r, Image.BICUBIC); im.paste(p, (int((540 - 390 - 900 * (1 - k)) * S), int(185 * S)), p)
 def nakl(im, t):
     d = ImageDraw.Draw(im); cl = f'21:0{8 if t < 48 else 9}:{int(t * 1.0) % 60:02d}'
     d.ellipse((250 * S, 1212 * S, 274 * S, 1236 * S), fill='#ff3b30' if t % 1 < .6 else '#5a1410')
@@ -84,7 +97,7 @@ def tytul(im, t, a):
     if k > .85: q = F(76, 400, 'Bungee-Regular'); w1, w2 = q.getlength('MONITORING '), q.getlength('24/7'); x = W / 2 - (w1 + w2) / 2; d.text((x, 384 * S), 'MONITORING ', font=q, fill='#fff7e6', anchor='lm'); d.text((x + w1, 384 * S), '24/7', font=q, fill='#ff5a48', anchor='lm')
     if u > .4 and k > .5: j = g((u - .4) / .2) * k; d.rounded_rectangle(z((540 - 330 * j, 462, 540 + 330 * j, 540)), int(39 * S), fill='#ffd95a'); j > .9 and d.text((540 * S, 503 * S), 'Stara gwardia pamięta', font=F(56, 700), fill='#241a12', anchor='mm')
 def pytanie(im, t, a):
-    d = ImageDraw.Draw(im, 'RGBA'); u = t - a; z = lambda q: tuple(int(v * S) for v in q); k = g(u / .18); d.rounded_rectangle(z((60, 350 + 20 * (1 - k), 1020, 640 + 20 * (1 - k))), int(34 * S), fill=(24, 18, 15, 235), outline='#ffd95a', width=int(6 * S)); tx(d, 540, 445, 'Czym TY dostałeś w łeb?', F(82), '#ffd95a', 0); u > .35 and tx(d, 540, 560, 'Pisz w komentarzu', F(62, 700), '#fff', 0)
+    d = ImageDraw.Draw(im, 'RGBA'); u = t - a; z = lambda q: tuple(int(v * S) for v in q); k = g(u / .18); d.rounded_rectangle(z((60, 350 + 20 * (1 - k), 1020, 640 + 20 * (1 - k))), int(34 * S), fill=(24, 18, 15, 235), outline='#ffd95a', width=int(6 * S)); tx(d, 540, 445, 'Pudełko czy zapałka?', F(90), '#ffd95a', 0); u > .35 and tx(d, 540, 560, 'Jak TY spałeś? Pisz w komentarzu', F(56, 700), '#fff', 0)
     if u > 1.1: k = g((u - 1.1) / .2); d.rounded_rectangle(z((540 - 400 * k, 670, 540 + 400 * k, 760)), int(44 * S), fill='#ff9ec4'); k > .9 and d.text((540 * S, 717 * S), 'Kogo mamy obserwować?', font=F(58, 700), fill='#241a12', anchor='mm')
     if u > 1.7: k = g((u - 1.7) / .2); d.rounded_rectangle(z((540 - 420 * k, 790, 540 + 420 * k, 940)), int(38 * S), fill='#e3342b', outline='#fff', width=int(5 * S)); k > .9 and (tx(d, 540, 840, 'OBSERWUJ', F(76), '#fff', 0), tx(d, 540, 907, 'cz. 2: Rower', F(52, 700), '#ffe9a8', 0))
 AV = Image.open('../reklama3d/img/avatar.png').convert('RGB')
@@ -95,6 +108,19 @@ def karta(t, a):
     if u > .6: k = g((u - .6) / .2); d.rounded_rectangle(z((540 - 210 * k, 1185, 540 + 210 * k, 1305)), int(60 * S), fill='#e3342b'); k > .9 and tx(d, 540, 1250, '49,50 zł', F(84), '#fff', 0)
     if u > 1.0: tx(d, 540, 1385, 'możesz zaproponować własną cenę,', F(56, 600), '#f4eee0', 0); tx(d, 540, 1452, 'zaakceptujemy albo nie', F(56, 600), '#f4eee0', 0)
     return im
+KR = np.clip(1.25 - 1.9 * (np.abs(nx * 2) ** 5 * .55 + np.abs(ny * 2) ** 6 * .55) - .55 * (nx ** 2 + ny ** 2), 0, 1)[..., None]
+def sepia(x, i):
+    """stary film: brąz, drżenie jasności, rysy, zaokrąglone rogi"""
+    r = np.random.RandomState(i // 2); L = (x @ np.array([.34, .54, .12], 'f4'))[..., None] / 255; L = np.clip((L - .5) * 1.12 + .54, 0, 1) ** .92; s = L * np.array([255, 226, 178], 'f4') + (1 - L) * np.array([26, 15, 8], 'f4'); s = s * .84 + x * .16; s = s * (1 + .035 * r.randn()) * KR
+    im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
+    for _ in range(r.randint(0, 3)): a = r.randint(0, W); d.line([(a, 0), (a + r.randint(-6, 7) * S, H)], fill=int(r.randint(40, 95)), width=max(1, int(1.5 * S)))
+    for _ in range(r.randint(1, 6)): a, b, q = r.randint(0, W), r.randint(0, H), r.randint(1, 5) * S; d.ellipse((a, b, a + q * 1.4, b + q), fill=int(r.randint(60, 150)))
+    return s + np.asarray(im).astype('f4')[..., None] * .6
+SN = np.random.RandomState(8).rand(260, 5)
+def snieg(x, t):
+    im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
+    for a, b, c, e, f in SN: q = .35 + c; X = ((a * 1.5 - t * (.55 + .5 * c) + .02 * math.sin(t * 4 + f * 6)) % 1.5 - .25) * W; Y = ((b + t * (.42 + .5 * c)) % 1.1 - .05) * H; z = (2 + 7 * c ** 3) * S; d.line([(X, Y), (X + 9 * q * S, Y - 9 * q * S)], fill=int(90 + 150 * e), width=max(1, int(z)))
+    return x + (np.array([252, 240, 214], 'f4') - x) * (np.asarray(im.filter(ImageFilter.GaussianBlur(1.1 * S))).astype('f4')[..., None] / 255 * .85)
 def klatka(i):
     tn = i / FPS; t = stary(tn); n = next((k for k, (a, b) in CZ.items() if a <= t + 1e-6 < b), 'S49')
     if n == 'S49': return karta(t, KON - KARTA)
@@ -110,6 +136,8 @@ def klatka(i):
     if w < W: im = im.filter(ImageFilter.UnsharpMask(1.6 * S, 55, 2))
     if o.get('para'): d = Image.new('L', (W // 4, H // 4), 0); q = ImageDraw.Draw(d); [(lambda f: q.ellipse(((.80 - .06 * f + .02 * math.sin(f * 7 + j)) * W / 4 - 6 - 26 * f, (.42 - .30 * f) * H / 4 - 6 - 26 * f, (.80 - .06 * f + .02 * math.sin(f * 7 + j)) * W / 4 + 6 + 26 * f, (.42 - .30 * f) * H / 4 + 6 + 26 * f), fill=int(120 * (1 - f) * min(1, f * 6))))(((t * .55 + j / 9) % 1)) for j in range(9)]; d = d.filter(ImageFilter.GaussianBlur(9 * S * 1.5)).resize((W, H)); im.paste((255, 246, 236), (0, 0, W, H), d)
     x = np.asarray(im).astype('f4'); bl = np.asarray(Image.fromarray(np.clip((x - 190) * 3, 0, 255).astype('u1')).resize((W // 6, H // 6)).filter(ImageFilter.GaussianBlur(7 * S)).resize((W, H))).astype('f4'); x = x + bl * .16; x = (x - 128) * 1.05 + 128; m = x.mean(-1, keepdims=True); x = (m + (x - m) * 1.05) * np.array([.985, 1., 1.02], 'f4'); x = x * WIN
+    if o.get('sepia'): x = sepia(x, i)
+    if o.get('snieg'): x = snieg(x, t)
     if lo: x = x * LOR * (1 - .45 * LOR2)
     x += ZI[i % 6]; im = Image.fromarray(np.clip(x, 0, 255).astype('u1'))
     if lo: nakl(im, t)
@@ -119,6 +147,7 @@ def klatka(i):
         for j in range(5): q = t * 5 + j * 1.257; px, py = 540 + 250 * math.cos(q), 330 + 55 * math.sin(q); R = 30 if math.sin(q) > 0 else 21; d.polygon([((px + R * (1 if v % 2 == 0 else .45) * math.sin(v * math.pi / 5 + q)) * S, (py - R * (1 if v % 2 == 0 else .45) * math.cos(v * math.pi / 5 + q)) * S) for v in range(10)], fill='#ffd95a', outline='#7a4a10')
     if o.get('dzwon') and (t - 85.3) % .62 < .42 and t > 85.3:
         d = ImageDraw.Draw(im); [d.arc([v * S for v in (540 - R, 800 - R, 540 + R, 800 + R)], a_, a_ + 50, fill='#ffd95a', width=int(9 * S)) for R in (330 + 12 * math.sin(t * 60), 400 + 12 * math.sin(t * 60)) for a_ in (-25, 155)]
+    plakietka(im, t, n, a)
     if n in ('P02', 'P02b'): (tytul(im, t, CZ['P02'][0]), napisy(im, t))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t))
     else: napisy(im, t)

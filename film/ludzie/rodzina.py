@@ -1,12 +1,18 @@
 """Rodzina „z dawnych czasów” i złodziej: postacie do przebitek sepia."""
 from karykatura import *
+KOPIE = []
+def odswiez_kopie():
+    bpy.context.view_layer.update()
+    for P, L_ in KOPIE:
+        inv = P.g.matrix_world.inverted()
+        for q, o in L_: q.matrix_basis = inv @ o.matrix_world
 def kopia(P, loc, rot=(0, 0, 0), sk=1., n='kop'):
     """druga ta sama postać (wspólna siatka, osobne ustawienie)"""
-    bpy.context.view_layer.update(); g = pusty(n); g.location = loc; g.rotation_euler = rot; g.scale = (sk,) * 3; inv = P.g.matrix_world.inverted(); M_ = {}
+    bpy.context.view_layer.update(); g = pusty(n); g.location = loc; g.rotation_euler = rot; g.scale = (sk,) * 3; inv = P.g.matrix_world.inverted(); L_ = []
     for o in P.g.children_recursive:
         if o.type == 'EMPTY' or o.hide_render: continue
-        q = o.copy(); bpy.context.collection.objects.link(q); q.parent = g; q.matrix_parent_inverse = Matrix.Identity(4); q.matrix_basis = inv @ o.matrix_world
-    return g
+        q = o.copy(); bpy.context.collection.objects.link(q); q.parent = g; q.matrix_parent_inverse = Matrix.Identity(4); q.matrix_basis = inv @ o.matrix_world; L_.append((q, o))
+    KOPIE.append((P, L_)); return g
 def czapka_nocna(g, kol='#b9c4d8', kol2='#8a3038', kr=38, odl=.035, opad=(.55, .35, -.10)):
     """szlafmyca z opadającym czubkiem i pomponem, dopasowana do głowy (układ głowy)"""
     n1, n2 = 22, 64; a = np.linspace(-180, 180, n2); R = []; m = M('szl'); c = m.w('TexCoord'); w = m.w('TexWave'); w.inputs['Scale'].default_value = 3.; w.bands_direction = 'Y'; m.t.links.new(c.outputs['UV'], w.inputs[0]); m.pb(kol=m.rampa(w.outputs[1], (.48, kol), (.52, kol2)), szor=.95, mech=.6); k0 = lambda q: np.interp(abs(q), [0, 60, 110, 180], [kr, kr - 10, kr - 28, kr - 44]); top = g.ksztalt(kier(0, 89)[None])[0]; o = V(*opad)
