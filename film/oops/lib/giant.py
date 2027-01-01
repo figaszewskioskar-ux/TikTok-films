@@ -10,7 +10,7 @@ def ramp(t, N, src, stops):
     while len(e) < len(stops): e.new(.5)
     for q, (p, c) in zip(e, stops): q.position = p; q.color = hexk(c)
     t.links.new(src, r.inputs[0]); return r.outputs[0]
-def rock(name, cols, moss=('#3f8f2e', '#86cc3c'), band=.35, sc=.22, lo=.25, hi=.62):
+def rock(name, cols=None, moss=('#3f8f2e', '#86cc3c'), band=.35, sc=.22, lo=.25, hi=.62):
     """stone with horizontal layers; everything that faces up grows moss"""
     if name in MATS: return MATS[name]
     m, t, b, N = _nodes(name); L = t.links.new; g, c = N('NewGeometry'), N('TexCoord'); mp = N('Mapping'); mp.inputs['Scale'].default_value = (sc * .35, sc * .35, sc * 2.2); L(g.outputs['Position'], mp.inputs[0]); n = N('TexNoise'); n.inputs['Scale'].default_value = 1; n.inputs['Detail'].default_value = 5; L(mp.outputs[0], n.inputs[0]); col = ramp(t, N, n.outputs[0], list(zip((.30, .44, .55, .70), cols)))
@@ -96,27 +96,36 @@ def flower(x, y, z, c, s=1., k=0):
     e = empty(None, T(x, y, z) @ R('Z', k) @ R('X', .15 * sin(k * 3)) @ Sc(s, s, s)); tube([(0, 0, 0), (.02, 0, .2), (0, 0, .36)], .012, mat('#3f9a34', .8), e); m = mat(c, .7); [ball(.055, m, e, T(.075 * cos(a), .075 * sin(a), .38) @ Sc(1, 1, .5), 12) for a in np.arange(6) * pi / 3]; ball(.045, mat('#ffd23c', .6), e, T(0, 0, .40), 10)
     for sd in (-1, 1): ball(.07, mat('#4fb03c', .8), e, T(sd * .07, 0, .12) @ R('Y', sd * .7) @ Sc(1, .4, .25), 10)
 G = Vector((0, 92, 0))
-def giant(br=0.):
-    """the giant: sits behind the valley, asleep, the town in his hands.  br = breathing 0..1"""
-    m = rock('giant', ('#7b6f6a', '#a3958a', '#c2b3a0', '#dccdb6'), ('#4a9a34', '#8fd044'), sc=.16, lo=.30, hi=.70); dark = mat('#3d3f4a', 1.); e = empty(None, T(*G)); z = .7 * br
-    blob(m, T(0, 8, -6 + z * .4) @ Sc(24, 13, 30), .30, .22, par=e)                                   # body
-    for sd in (-1, 1):
-        blob(m, T(sd * 23.5, 3, 15 + z) @ R('Y', sd * .18) @ Sc(8.5, 10, 9.5), .35, .2, par=e)           # shoulders
-        blob(m, T(sd * 25.5, -5, -1) @ R('X', -.30) @ Sc(6.6, 7, 15), .35, .2, par=e)                    # upper arms
-        blob(m, T(sd * 18, -20, -7) @ R('Z', sd * .62) @ R('X', .10) @ Sc(6, 15, 5.5), .35, .2, par=e)   # forearms
-        for i in range(4): blob(m, T(sd * (2.6 + i * 3.9), -38.2 + i * 1.5, -7.0 + .25 * i) @ R('Z', sd * (.10 + .17 * i)) @ R('X', -.30) @ Sc(1.85, 3.4, 4.0), .6, .12, par=e, seg=4)
-        blob(m, T(sd * 10.5, -27, -7.5) @ Sc(11, 12, 4.6), .35, .2, par=e)                                # palms
-    h = empty(e, T(0, -3, 24 + z) @ R('X', .10)); blob(m, T(0, 0, 12.5) @ Sc(14.5, 12, 13), .30, .20, par=h)
-    F = -12.2; lid = rock('giant2', ('#8a7d76', '#b0a294', '#cbbca8', '#dfd1bb'), ('#4a9a34', '#8fd044'), sc=.2, lo=.9, hi=1.3)
-    for sd in (-1, 1):
-        blob(lid, T(sd * 6.0, F + .7, 12.6) @ Sc(3.7, 1.7, 2.7), .5, .05, par=h, seg=4, p=2.3); P = [(sd * 6.0 + 3.7 * cos(a), F - 1.15 + .5 * abs(cos(a)) ** 2, 12.1 + 1.7 * sin(a)) for a in np.linspace(pi * 1.02, pi * 1.98, 15)]; tube(P, .34, dark, h); [tube([P[i], (P[i][0] * 1.0 + (P[i][0] - sd * 6) * .22, P[i][1] - .4, P[i][2] - 1.15)], .22, dark, h) for i in (2, 5, 9, 12)]
-        for j in range(5): inst(lump(j % 4, leafm('1', '#2f7d2a', '#66b53a'), 3, .45, 2.2), T(sd * (3.2 + j * 1.5), F - .3, 17.6 - .22 * (j - 1.6) ** 2) @ Sc(1.35, 1.0, .85), h)      # brows of ivy
-        blob(m, T(sd * 15., 0, 11) @ Sc(2.3, 3.4, 4), .5, .12, par=h, seg=4, p=2.6); ball(1, mat('#e8a58e', 1.), h, T(sd * 9.3, F + .9, 8.2) @ Sc(2.0, .9, 1.1))
-    blob(m, T(0, F - .9, 9.6) @ Sc(2.3, 2.6, 2.5), .5, .08, par=h, seg=4, p=2.6); tube([(5.2 * sin(a), F - .55 + .6 * abs(sin(a)) ** 2, 6.1 - 2.0 * cos(a) + .9) for a in np.linspace(-1.15, 1.15, 17)], .36, dark, h)
-    for i in range(24): a = rnd(i) * 6.28; q = 12.2 * rnd(i + 40) ** .5; tree(q * cos(a), q * sin(a) * .8, 24.6 - .010 * q * q, 1.5 + .9 * rnd(i + 3), i, h, 4 if i % 11 == 3 else None)
-    for r in range(3):
-        for i in range(13 - 3 * r): n = 12 - 3 * r; a = (i - n / 2) / (n / 2); inst(lump((i + r) % 4, leafm('1', '#2f7d2a', '#66b53a'), 3, .45, 2.2), T((10.5 - 2.3 * r) * a, F + .9 - .9 * (1 - a * a) - .3 * r, 1.6 - 2.5 * r + 3.4 * a * a * (1 - .3 * r)) @ R('Z', i * 1.3) @ Sc(1.9, 1.3, 1.9), h)
-    return e
+class Giant:
+    """the giant, asleep behind the valley.  eye(sd, k, look) opens an eye, talk(k) moves the mouth, wave(k, a) lifts his right arm"""
+    def __init__(s, pos=G):
+        m = rock('giant', ('#7b6f6a', '#a3958a', '#c2b3a0', '#dccdb6'), ('#4a9a34', '#8fd044'), sc=.16, lo=.30, hi=.70); dark = mat('#3d3f4a', 1.); s.base = Vector(pos); s.e = e = empty(None, T(*pos)); s.arm = []; s.eyes = {}
+        blob(m, T(0, 8, -6) @ Sc(24, 13, 30), .30, .22, par=e)
+        for sd in (-1, 1):
+            A = [blob(m, T(sd * 23.5, 3, 15) @ R('Y', sd * .18) @ Sc(8.5, 10, 9.5), .35, .2, par=e), blob(m, T(sd * 25.5, -5, -1) @ R('X', -.30) @ Sc(6.6, 7, 15), .35, .2, par=e), blob(m, T(sd * 18, -20, -7) @ R('Z', sd * .62) @ R('X', .10) @ Sc(6, 15, 5.5), .35, .2, par=e)]
+            A += [blob(m, T(sd * (2.6 + i * 3.9), -38.2 + i * 1.5, -7.0 + .25 * i) @ R('Z', sd * (.10 + .17 * i)) @ R('X', -.30) @ Sc(1.85, 3.4, 4.0), .6, .12, par=e, seg=4) for i in range(4)]; blob(m, T(sd * 10.5, -27, -7.5) @ Sc(11, 12, 4.6), .35, .2, par=e)
+            if sd > 0: s.arm = A[1:]
+        s.hm = T(0, -3, 24) @ R('X', .10); s.h = h = empty(e, s.hm); blob(m, T(0, 0, 12.5) @ Sc(14.5, 12, 13), .30, .20, par=h); F = -12.2; lid = rock('giant2', ('#8a7d76', '#b0a294', '#cbbca8', '#dfd1bb'), ('#4a9a34', '#8fd044'), sc=.2, lo=.9, hi=1.3); lf = leafm('1', '#2f7d2a', '#66b53a'); W, I, P, H = mat('#fffdf5', .35), mat('#6fae3a', .3), mat('#1d2a1c', .25), mat('#ffffff', .2, .6, name='gsh')
+        for sd in (-1, 1):
+            L = T(sd * 6.0, F + .7, 12.6); lo = blob(lid, L @ Sc(3.7, 1.7, 2.7), .5, .05, par=h, seg=4, p=2.3); Q = [(sd * 6.0 + 3.7 * cos(a), F - 1.15 + .5 * abs(cos(a)) ** 2, 12.1 + 1.7 * sin(a)) for a in np.linspace(pi * 1.02, pi * 1.98, 15)]; la = [tube(Q, .34, dark, h)] + [tube([Q[i], (Q[i][0] + (Q[i][0] - sd * 6) * .22, Q[i][1] - .4, Q[i][2] - 1.15)], .22, dark, h) for i in (2, 5, 9, 12)]
+            wb = ball(1, W, h, L @ Sc(3.5, 1.35, 3.1), 32); ir = ball(1, I, h, L, 28); pu = ball(1, P, h, L, 24); sh = ball(1, H, h, L, 14); s.eyes[sd] = (L, lo, la, wb, ir, pu, sh)
+            for j in range(5): inst(lump(j % 4, lf, 3, .45, 2.2), T(sd * (3.2 + j * 1.5), F - .3, 17.6 - .22 * (j - 1.6) ** 2) @ Sc(1.35, 1.0, .85), h)
+            blob(m, T(sd * 15., 0, 11) @ Sc(2.3, 3.4, 4), .5, .12, par=h, seg=4, p=2.6); ball(1, mat('#e8a58e', 1.), h, T(sd * 9.3, F + .9, 8.2) @ Sc(2.0, .9, 1.1))
+        blob(m, T(0, F - .9, 9.6) @ Sc(2.3, 2.6, 2.5), .5, .08, par=h, seg=4, p=2.6); s.smile = tube([(5.2 * sin(a), F - .55 + .6 * abs(sin(a)) ** 2, 6.1 - 2.0 * cos(a) + .9) for a in np.linspace(-1.15, 1.15, 17)], .36, dark, h); s.mouth = ball(1, mat('#5a2530', .7), h, None, 28); s.tongue = ball(1, mat('#e07a78', .6), h, None, 20)
+        for r in range(3):
+            for i in range(13 - 3 * r): n = 12 - 3 * r; a = (i - n / 2) / (n / 2); inst(lump((i + r) % 4, lf, 3, .45, 2.2), T((10.5 - 2.3 * r) * a, F + .9 - .9 * (1 - a * a) - .3 * r, 1.3 - 2.5 * r + 3.6 * a * a * (1 - .3 * r)) @ R('Z', i * 1.3) @ Sc(1.9, 1.3, 1.9), h)
+        for i in range(24): a = rnd(i) * 6.28; q = 12.2 * rnd(i + 40) ** .5; tree(q * cos(a), q * sin(a) * .8, 24.6 - .010 * q * q, 1.5 + .9 * rnd(i + 3), i, h, 4 if i % 11 == 3 else None)
+        s.w = empty(e); blob(m, T(0, 0, 11) @ Sc(5.6, 5.6, 12), .35, .2, par=s.w); s.fore = empty(s.w, T(0, 0, 21)); blob(m, T(0, 0, 9) @ Sc(5.0, 5.0, 11), .35, .2, par=s.fore); blob(m, T(0, -.5, 23.5) @ Sc(7.2, 3.6, 6.8), .4, .16, par=s.fore); [blob(m, T((i - 1.5) * 3.7, -.5, 33 - .5 * abs(i - 1.5) ** 2) @ R('Y', (i - 1.5) * .10) @ Sc(1.75, 1.9, 5.0), .6, .12, par=s.fore, seg=4) for i in range(4)]; blob(m, T(-8.4, -.5, 23.5) @ R('Y', -.75) @ Sc(1.9, 1.9, 4.4), .6, .12, par=s.fore, seg=4)
+        s.reset()
+    def reset(s): s.place(s.base); s.eye(-1, 0); s.eye(1, 0); s.talk(0); s.wave(0)
+    def place(s, pos, br=0., nod=0., turn=0.): s.e.matrix_basis = T(pos[0], pos[1], pos[2] + br); s.h.matrix_basis = s.hm @ R('Z', turn) @ R('X', nod)
+    def eye(s, sd, k, look=(0., 0.), happy=0.):
+        L, lo, la, wb, ir, pu, sh = s.eyes[sd]; op = k > .02
+        lo.matrix_basis = L @ T(0, .1 * k, 2.55 * k) @ R('X', -.25 * k) @ Sc(3.75, 1.75, 2.7 * (1 - .68 * k)); [setattr(o, 'hide_render', op) for o in la]; [setattr(o, 'hide_render', not op) for o in (wb, ir, pu, sh)]
+        X, Z = look[0] * 1.35, look[1] * .9 - .15; y = -1.30 * math.sqrt(max(.05, 1 - (X / 3.5) ** 2 - (Z / 3.1) ** 2)); ir.matrix_basis = L @ T(X, y * .86, Z) @ Sc(1.55, .42, 1.6); pu.matrix_basis = L @ T(X, y * .86 - .30, Z) @ Sc(.88, .25, .92); sh.matrix_basis = L @ T(X + .55, y * .86 - .50, Z + .62) @ Sc(.36, .14, .40)
+    def talk(s, k): s.mouth.hide_render = s.tongue.hide_render = k < .03; s.smile.hide_render = k >= .03; s.mouth.matrix_basis = T(0, -12.2 + .25, 5.0 - .6 * k) @ Sc(3.6 - .7 * k, .95, .5 + 1.5 * k); s.tongue.matrix_basis = T(0, -12.2 - .35, 4.2 - 1.3 * k) @ Sc(1.8, .5, .35 + .5 * k)
+    def wave(s, k, a=0.): [setattr(o, 'hide_render', k > 0) for o in s.arm]; [setattr(o, 'hide_render', k <= 0) for o in (*s.w.children, *s.fore.children)]; s.w.matrix_basis = T(25, 0, 12 - 30 * (1 - k)) @ R('Y', .30); s.fore.matrix_basis = T(0, 0, 21) @ R('Y', -.25 + a)
+def giant(br=0.): return Giant(G)
 def town():
     from .dress import bunting
     [bunting((sd * 15, 79, 26), (sd * 1.5, 70, 14), 2.5, 16) for sd in (-1, 1)]
@@ -146,4 +155,19 @@ def deck():
     for sx, sy, n in ((1.35, -.55, 11), (-1.5, 1.15, 8)):
         box(1.0 if sx > 0 else .9, .42, .30, w2, None, T(sx, sy, 0), .03, org='b'); box(.9, .34, .06, mat('#4a2f1c', 1.), None, T(sx, sy, .29), .02)
         for i in range(n): flower(sx + (rnd(i + sx) - .5) * .85, sy + (rnd(i + 20 + sx) - .5) * .28, .28, ('#ff5f8f', '#ffffff', '#ffb52e', '#a95bff', '#ff4a3d')[i % 5], .8 + .45 * rnd(i + 3), i)
-def build(): valley(); giant(); town(); deck(); haze()
+def under(f):
+    """build f and hang everything it made on one empty"""
+    b = set(bpy.context.scene.objects); f(); n = [o for o in bpy.context.scene.objects if o not in b]; e = empty(); [setattr(o, 'parent', e) for o in n if o.parent is None]; return e
+def street(x0):
+    """a small square in the giant's hands: lawn, path, houses, tree, lamps, flags"""
+    from .dress import bunting; gr = rock('lawn', ('#4a9a34', '#63b53c', '#7cc746', '#8fd24e'), ('#57a838', '#93d850'), sc=.5); blob(gr, T(x0, 6, -3.0) @ Sc(26, 20, 3.0), .25, .05, p=5.); st = rock('slab', ('#c9b593', '#d9c7a6', '#e2d2b4', '#ecdfc6'), ('#d6c4a2', '#eadcc0'), sc=.8)
+    for i in range(46): a = rnd(i) * 6.28; q = 3.6 * rnd(i + 60) ** .5; k = .30 + .16 * rnd(i + 5); lathe([(k, -.08), (k, .0), (k * .9, .022), (k * .55, .034), (.004, .04)], st, None, T(x0 + q * cos(a) * 1.1, .6 + q * sin(a) * .9, .0) @ R('Z', a) @ Sc(1, .8 + .3 * rnd(i + 8), 1), 9)
+    for i, (x, y, r, s_) in enumerate(((-4.9, 6.2, .45, 1.0), (-7.6, 3.2, .8, 1.0), (4.9, 6.4, -.45, 1.0), (7.8, 3.4, -.8, 1.0), (-2.9, 12.5, .2, .95), (3.3, 13.0, -.2, .95), (-7.4, 11.0, .3, 1.1), (7.8, 11.2, -.3, 1.1))): cottage(x0 + x, y, 0, r, s_, 11 + i)
+    for i, (x, y, k) in enumerate(((-2.7, 8.2, None), (2.9, 8.6, 3), (-5.4, 2.6, 3), (5.6, 2.8, None), (-6.4, 7.6, None))): tree(x0 + x, y, 0, .62, i, None, k)
+    for i in range(34): a = rnd(i + 7) * 6.28; q = 4.3 + 1.6 * rnd(i + 90); flower(x0 + q * cos(a) * 1.1, .8 + q * sin(a) * .85, 0, ('#ff5f8f', '#ffffff', '#ffb52e', '#a95bff', '#ff4a3d')[i % 5], 1.1, i)
+    bunting((x0 - 4.8, 4., 4.2), (x0 + 4.9, 4.2, 4.3), .7, 16); bunting((x0 - 8, 2.2, 4.1), (x0 - 4.6, 4., 4.2), .4, 8); bunting((x0 + 8, 2.4, 4.1), (x0 + 4.9, 4.2, 4.3), .4, 8)
+def palm(x0):
+    m = rock('giant'); gr = rock('lawn'); blob(MATS['giant'], T(x0, 4, -3.2) @ Sc(15, 11, 3.3), .35, .12, p=3.); [blob(MATS['giant'], T(x0 + (-15.5, -10., 10., 15.5)[i], 12.5, -.6) @ R('X', .45) @ Sc(2.5, 2.8, 5.2), .6, .12, seg=4) for i in range(4)]
+def build():
+    """-> giant, town root (breathes with him)"""
+    valley(); g = Giant(G); t = under(town); deck(); return g, t
