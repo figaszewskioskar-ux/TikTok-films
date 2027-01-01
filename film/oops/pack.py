@@ -1,7 +1,7 @@
 """builds the Windows zip:  pack.py step1|film out.zip"""
 import sys, os, zipfile
-H = os.path.dirname(os.path.abspath(__file__)); mode, out = sys.argv[1:3]; z = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED); bat = open(H + '/win/common.bat.txt').read(); z.writestr('STEP1_profile.bat' if mode == 'step1' else 'render_en.bat', bat.replace('@@MODE@@', mode).replace('\n', '\r\n'))
-for d in ('', 'lib', 'lib/fonts', 'episodes', 'audio'):
+H = os.path.dirname(os.path.abspath(__file__)); mode, out = sys.argv[1:3]; z = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED); bat = open(H + '/win/common.bat.txt').read(); z.writestr({'step1': 'STEP1_profile.bat', 'banner': 'BANNER.bat'}.get(mode, 'render_en.bat'), bat.replace('@@MODE@@', mode).replace('\n', '\r\n'))
+for d in (('', 'lib', 'lib/fonts', 'episodes') if mode == 'banner' else ('', 'lib', 'lib/fonts', 'episodes', 'audio')):
     p = os.path.join(H, d)
     for f in sorted(os.listdir(p)) if os.path.isdir(p) else []:
         q = os.path.join(p, f)

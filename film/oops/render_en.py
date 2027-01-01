@@ -28,4 +28,6 @@ def step1():
 if __name__ == '__main__':
     m = sys.argv[1] if len(sys.argv) > 1 else 'film'
     if m == 'step1': step1()
+    elif m == 'banner':
+        from lib.stage import Stage; import brand; from PIL import Image; st = Stage(2560, 1440, 48); brand.scene(st); p = os.path.join(OUT, 'BANNER.png'); shoot(p, 'PNG'); brand.letter(Image.open(p).convert('RGB')).save(p); print('Gotowe:', p)
     else: import film; film.main(OUT, shoot, gpu_name)
