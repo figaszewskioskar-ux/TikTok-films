@@ -1,5 +1,5 @@
 -- „Odpowiedz ceną”: właściciel wpisuje w panelu własną kwotę i krótką wiadomość, klient widzi ją na stronie i w e-mailu.
--- JESZCZE NIEWGRANE. Kwota zawsze pochodzi od właściciela; w kodzie nie ma żadnej domyślnej ani minimalnej.
+-- Wgrane 1.01.2027 (migracja odpowiedz_cena). Kwota zawsze pochodzi od właściciela; w kodzie nie ma żadnej domyślnej ani minimalnej.
 alter table public.po_oferty add column if not exists kontra int;
 alter table public.po_oferty add column if not exists wiad text not null default '';
 alter table public.po_oferty drop constraint if exists po_oferty_wiad_check;

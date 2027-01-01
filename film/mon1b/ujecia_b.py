@@ -53,9 +53,12 @@ def _():
     return a, [M.g], dict(ruch=(1.0, 1.08, 1))
 @sc('P05')
 def _():
-    p = okn(); kamH(.06, 50); a0 = CZ['P05'][0]
-    def a(t): u = t - a0; hal(p, t, 'macha', yaw=.02 + .05 * math.sin(u * 9), pitch=-.02, roll=.05 * math.sin(u * 7), brew=.9, brewk=1.0, szer=1.0, wych=.07 + .05 * gladko(u / .5)); zdz(p, t, yaw=-.35, brew=.4, szer=.5)
-    return a, [p.H.g, p.Z.g], dict(ruch=(1.0, 1.28, 1))
+    # hak: krzyk od pierwszej klatki; twarz wjeżdża w obiektyw, głowa się trzęsie, wałki skaczą
+    p = okn(); X = OX + HX; kamera((X + .03, -1.02, OZ + .50), (X + .005, -.03, OZ + .49), 34, (X, -.34, OZ + .5), 7.); a0 = CZ['P05'][0]
+    def krzyk(t):
+        m = dict(usta('H', t)); A = energia('H', t, .05); m['open'] = min(1.25, max(.80, 1.6 * m.get('open', 0) + .35 * A)); m['wide'] = .30 + .3 * A; m['round'] = .35 * m.get('round', 0); m['up'] = .5; m['press'] = 0; return m
+    def a(t): u = t - a0; hal(p, t, 'macha', us=krzyk(t), yaw=.02 + .09 * math.sin(u * 15), pitch=-.06 + .05 * math.sin(u * 11), roll=.08 * math.sin(u * 12), brew=.9, brewk=1.0, szer=1.1, wych=.14 + .13 * gladko(u / .25)); zdz(p, t, yaw=-.35, brew=.4, szer=.5)
+    return a, [p.H.g, p.Z.g], dict(ruch=(1.0, 1.16, 1))
 @sc('P06')
 def _():
     p = okn(); kam2(-.2, 52)

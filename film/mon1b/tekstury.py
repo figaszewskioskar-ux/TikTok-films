@@ -22,3 +22,8 @@ for i in range(8):
     u = np.cumsum(rs.randn(1200)) * .8; g = np.sin((np.arange(150)[None] + u[:, None] * .25) * .22 + i * 3) * 10 + rs.randn(1200, 150) * 5; c = np.array([118, 84, 55.]) * (.82 + .32 * rs.rand()); x[:, i * 150:i * 150 + 150] = c + g[..., None]; x[:, i * 150:i * 150 + 5] = 26
 Image.fromarray(x.clip(0, 255).astype('u1')).save(T + 'deski.png')
 im = Image.new('RGB', (900, 400), '#cbb27a'); d = ImageDraw.Draw(im); d.rectangle((14, 14, 886, 386), outline='#6b4a1e', width=10); d.text((450, 130), 'Halina i Zdzisiek', font=F(104, 'Baloo2'), fill='#3a2410', anchor='mm'); d.text((450, 275), 'MONITORING 24/7', font=F(66), fill='#3a2410', anchor='mm'); ziarno(im, 7).save(T + 'wizytowka.png')
+
+# wariant dla sołtysa (jedna osoba w pudełku)
+im = Image.new('RGB', (1400, 900), '#d9b04a'); d = ImageDraw.Draw(im); d.rectangle((40, 40, 1360, 860), outline='#7c1f1a', width=18); d.rectangle((75, 75, 1325, 825), outline='#7c1f1a', width=6); d.text((700, 250), 'ZAPAŁKI', font=F(210), fill='#8c1f1a', anchor='mm'); d.text((700, 690), 'sztuk 48 · osoba 1', font=F(84, 'Baloo2'), fill='#3a2014', anchor='mm')
+for z in (-1, 1): d.line((700 - z * 210, 560, 700 + z * 210, 400), fill='#f3e6c2', width=26); d.ellipse((700 + z * 210 - 34, 372, 700 + z * 210 + 34, 428), fill='#8c1f1a')
+ziarno(im, 9).save(T + 'etykieta1.png')

@@ -1,5 +1,6 @@
 """Monitoring 24/7, odc. 1 „Zasięg” – nowy skecz. (nr, kto, napis, tekst do nagrania z emocjami)"""
 K = [
+ ('00', 'H', 'W PUDEŁKU po zapałkach spaliśmy! W dziesięcioro!', '[furious hoarse old woman, screaming at the top of her lungs, outraged, voice cracking] W PUDEŁKU PO ZAPAŁKACH SPALIŚMY!!! [even louder] W DZIESIĘCIORO!!!'),
  ('01', 'M', 'Nie mam zasięgu! Ja tu umrę!', '[whiny young man, yelling up at a building, panicking] Nie mam zasięgu! Ja tu UMRĘ!'),
  ('02', 'H', 'Umrze! Słyszałeś, Zdzisiek? Bez zasięgu mu się umiera, ancymonowi!', '[hoarse old woman, yelling, gleeful outrage] UMRZE! Słyszałeś, Zdzisiek?! Bez ZASIĘGU mu się umiera, ancymonowi!'),
  ('03', 'Z', 'Za moich czasów zasięg był. Jak matka ryknęła z okna, to trzy osiedla wracały na obiad.', '[grumpy old man, hoarse, proud] Za moich czasów zasięg BYŁ. Jak matka ryknęła z okna, to trzy osiedla wracały na obiad.'),
@@ -27,4 +28,4 @@ K = [
  ('25', 'M', 'Dobra, idę. A, i państwa klucze wiszą w drzwiach. Od strony klatki.', '[giving up, sighs, yelling up] Dobra, idę. [casually] A! I państwa klucze wiszą w drzwiach. Od strony klatki.'),
  ('27', 'Z', 'Za moich czasów to się nazywało gościnność.', '[clears throat, embarrassed, dignified, hoarse] Za moich czasów to się nazywało... gościnność.'),
  ('28', 'H', 'Leć po nie, stary p***o!', '[screaming, hoarse, furious] LEĆ PO NIE, STARY PIERDOŁO!')]
-SC = dict(A=['01', '02', '03', '04', '05', '06', '07', '08'], B=['09', '10', '11', '12', '13', '14', '15', '16'], C=['17', '18', '19', '20', '21', '22'], D=['23', '24', '25', '27', '28'])
+SC = dict(E=['00'], A=['01', '02', '03', '04', '05', '06', '07', '08'], B=['09', '10', '11', '12', '13', '14', '15', '16'], C=['17', '18', '19', '20', '21', '22'], D=['23', '24', '25', '27', '28'])

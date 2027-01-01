@@ -25,7 +25,7 @@ def podklad(dod, T, a, b, g=.05, tr=1.):
         k += 1
 def SF(dod, T):
     for z, a, g in (('golebie', .6, .035), ('pies', E_('09'), .03), ('golebie', S_('13'), .035), ('pies', S_('20') + .5, .03)): dod(T, _sfx(z), a, g)
-    dod(T, uderz(60, .5), .02, .22); podklad(dod, T, CZ['P05s'][0], CZ['P18'][0] - .1); podklad(dod, T, S_('20'), E_('25') - .2, .05); podklad(dod, T, CZ['P29'][0] + .1, KON - .2, .085, 1.12)
+    dod(T, uderz(55, .6, .6), .0, .34); dod(T, uderz(70, .4, .5), SL('00', 2) - .03, .20); dod(T, uderz(50, .7, .8), CZ['P05s'][0], .30); podklad(dod, T, CZ['P05s'][0], CZ['P18'][0] - .1); podklad(dod, T, S_('20'), E_('25') - .2, .05); podklad(dod, T, CZ['P29'][0] + .1, KON - .2, .085, 1.12)
     for n, (a, b) in CZ.items():
         if n.endswith('s') and n not in ('P11s',): dod(T, swist(), a - .16, .07); dod(T, uderz(85, .25), a, .10)
         if n.endswith('s'): dod(T, projektor(b - a), a, .010)

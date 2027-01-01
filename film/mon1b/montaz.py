@@ -74,7 +74,7 @@ def napisy(im, t, Y=1440):
                 else: d.text((x, Y * S), c, font=f, fill='#ffffff', anchor='lm', stroke_width=int(10 * S), stroke_fill='#17110f')
                 x += f.getlength(c + ' ')
             return
-PLAK = dict(P03s=('ZASIĘG', '3 osiedla, bez anteny'), P21s=('KOMPLET', '3 dzieci, 2 etaty, meble'), P05s=('PUDEŁKO', '10 osób, 1 koc'), P06s=('ZAPAŁKA', 'zużyta, stan dobry'), P08s=('CENTRALNE', 'ogrzewanie z główki'), P10s=('OBIAD', 'danie: zapach'), P11s=('POST', 'sąsiad zamknął okno'), P12s=('ROSÓŁ', 'niedzielny, niewidzialny'), P14s=('DO SZKOŁY', 'i do domu też pod górę'), P16s=('NOGI', '1 para na rodzinę'), P17s=('ZIMA', 'słowo dojdzie w maju'), P23s=('WŁAMANIE', 'na plus: jeden koc'))
+PLAK = dict(P03s=('ZASIĘG', '3 osiedla, bez anteny'), P21s=('KOMPLET', '3 dzieci, 2 etaty, meble'), P05s=('PUDEŁKO', '10 osób, 1 koc'), P06t=('SOŁTYS', '1 osoba, całe pudełko'), P06s=('ZAPAŁKA', 'zużyta, stan dobry'), P08s=('CENTRALNE', 'ogrzewanie z główki'), P10s=('OBIAD', 'danie: zapach'), P11s=('POST', 'sąsiad zamknął okno'), P12s=('ROSÓŁ', 'niedzielny, niewidzialny'), P14s=('DO SZKOŁY', 'i do domu też pod górę'), P16s=('NOGI', '1 para na rodzinę'), P17s=('ZIMA', 'słowo dojdzie w maju'), P23s=('WŁAMANIE', 'na plus: jeden koc'))
 def plakietka(im, t, n, a):
     """podpis przebitki: tabliczka wpada z boku i lekko się kołysze"""
     u = t - a - .10
@@ -87,8 +87,11 @@ def nakl(im, t):
     d.ellipse((250 * S, 1212 * S, 274 * S, 1236 * S), fill='#ff3b30' if t % 1 < .6 else '#5a1410')
     tx(d, 290, 1224, 'MONITORING', F(38, 700), '#f4eee0', 3, 'lm'); tx(d, 830, 1224, cl, F(38, 700), '#f4eee0', 3, 'rm')
     for x, y, a, b in ((540, 900, 0, 0),): [d.line([(q * S) for q in l], fill=(255, 255, 255), width=max(1, int(3 * S))) for l in ((500, 930, 528, 930), (552, 930, 580, 930), (540, 890, 540, 918), (540, 942, 540, 970))]
+HK = [(w[0], w[1], w[2].upper()) for w in OS['napisy'] if w[3] == '00']
 def hak(im, t):
-    d = ImageDraw.Draw(im); k = 1 + .12 * math.exp(-t * 7) + .012 * math.sin(t * 40); f = lambda r: F(int(r * k), 400, 'Bungee-Regular'); tx(d, 540, 250, 'KIEDYŚ TO BYŁO', f(88), '#ffd95a', 13); tx(d, 540, 380, 'GORZEJ!', f(140), '#ffffff', 13)
+    """krzyk jako wielki napis: najpierw W PUDEŁKU, potem PO ZAPAŁKACH; wpada z uderzeniem i trzęsie się"""
+    b = HK[2][0] - .03; a, z, kol = (0., ('W', 'PUDEŁKU'), '#ffd95a') if t < b else (b, ('PO', 'ZAPAŁKACH!'), '#ff5a48'); u = t - a; d = ImageDraw.Draw(im); q = F(200, 400, 'Bungee-Regular'); r = min(230, 200 * 960 * S / q.getlength(z[1])); k = 1 + .30 * math.exp(-u * 16) * (a > 0) + .015 * math.sin(t * 50); dx, dy = 7 * math.sin(t * 71), 6 * math.cos(t * 63)
+    tx(d, 540 + dx, 1235 + dy, z[0], F(int(150 * k), 400, 'Bungee-Regular'), '#ffffff', 15); tx(d, 540 + dx, 1400 + dy, z[1], F(int(r * k), 400, 'Bungee-Regular'), kol, 17)
 def tytul(im, t, a):
     """tytuł tylko jako nakładka na akcję (pierwsze ~2,6 s ujęcia)"""
     tn = nowy(t) - nowy(a); u = tn; d = ImageDraw.Draw(im, 'RGBA'); k = g(u / .16) * (1 - g((u - 2.5) / .18)); z = lambda q: tuple(int(v * S) for v in q)
@@ -141,13 +144,13 @@ def klatka(i):
     if lo: x = x * LOR * (1 - .45 * LOR2)
     x += ZI[i % 6]; im = Image.fromarray(np.clip(x, 0, 255).astype('u1'))
     if lo: nakl(im, t)
-    if t < CZ['P05'][1]: hak(im, t)
     if o.get('gwiazdki'):
         d = ImageDraw.Draw(im)
         for j in range(5): q = t * 5 + j * 1.257; px, py = 540 + 250 * math.cos(q), 330 + 55 * math.sin(q); R = 30 if math.sin(q) > 0 else 21; d.polygon([((px + R * (1 if v % 2 == 0 else .45) * math.sin(v * math.pi / 5 + q)) * S, (py - R * (1 if v % 2 == 0 else .45) * math.cos(v * math.pi / 5 + q)) * S) for v in range(10)], fill='#ffd95a', outline='#7a4a10')
     if o.get('dzwon') and (t - 85.3) % .62 < .42 and t > 85.3:
         d = ImageDraw.Draw(im); [d.arc([v * S for v in (540 - R, 800 - R, 540 + R, 800 + R)], a_, a_ + 50, fill='#ffd95a', width=int(9 * S)) for R in (330 + 12 * math.sin(t * 60), 400 + 12 * math.sin(t * 60)) for a_ in (-25, 155)]
     plakietka(im, t, n, a)
+    if n == 'P05': hak(im, t); return im
     if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t))
     else: napisy(im, t)
