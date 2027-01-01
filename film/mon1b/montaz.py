@@ -84,7 +84,8 @@ def plakietka(im, t, n, a):
     if n == 'P08s':   # „zużyta” dopiero po okrzyku Haliny, a ogrzewanie przy słowach o główce
         q_ = next(w[0] for w in OS['napisy'] if w[2].startswith('Ojciec')) - a - .10
         if u < q_: gl, po = 'ZAPAŁKA', 'zużyta, stan dobry'
-        else: u -= q_; w, h = int(780 * S), int(250 * S); p = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(p); z = lambda q: tuple(int(v * S) for v in q); f1, f2 = F(92, 400, 'Bungee-Regular'), F(58, 700); l = max(f1.getlength(gl), f2.getlength(po)) / S / 2 + 44
+        else: u -= q_
+    w, h = int(780 * S), int(250 * S); p = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(p); z = lambda q: tuple(int(v * S) for v in q); f1, f2 = F(92, 400, 'Bungee-Regular'), F(58, 700); l = max(f1.getlength(gl), f2.getlength(po)) / S / 2 + 44
     d.rounded_rectangle(z((390 - l, 20, 390 + l, 228)), int(18 * S), fill='#f2e3bf', outline='#3a2416', width=int(7 * S)); [d.ellipse(z((390 + q * (l - 24) - 7, 36, 390 + q * (l - 24) + 7, 50)), fill='#3a2416') for q in (-1, 1)]; d.text((390 * S, 92 * S), gl, font=f1, fill='#b3261c', anchor='mm'); d.text((390 * S, 182 * S), po, font=f2, fill='#3a2416', anchor='mm')
     k = g(u / .16); r = -3 + 9 * math.exp(-u * 7) * math.cos(u * 22); p = p.rotate(r, Image.BICUBIC); im.paste(p, (int((540 - 390 - 900 * (1 - k)) * S), int(185 * S)), p)
 def nakl(im, t):
