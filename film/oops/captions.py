@@ -1,13 +1,13 @@
 """Big word-by-word captions inside the safe zone."""
 import numpy as np; from PIL import Image, ImageDraw, ImageFont
-Y = 1335; SIZE = 96; MAXW = 860
+Y = 1335; SIZE = 96; MAXW = 860; MAXN = 4; HI = '#ffd93b'; EDGE = 13
 class Captions:
     def __init__(s, cues, font):
         s.f = ImageFont.truetype(font, SIZE); s.f.set_variation_by_axes([800]); s.c = {}; s.b = []
         for c in cues:
             g = []; L = []
             for w, t in c['words']:
-                if g and (len(g) >= 4 or s.f.getlength(' '.join([x[0] for x in g] + [w])) > MAXW * 1.5): L.append(g); g = []
+                if g and (len(g) >= MAXN or s.f.getlength(' '.join([x[0] for x in g] + [w])) > MAXW * 1.5): L.append(g); g = []
                 g.append((w, t))
                 if w != 'Mr.' and (w.rstrip('"')[-1] in '.!?,' and len(g) > 1 or w.rstrip('"')[-1] in '.!?'): L.append(g); g = []
             if g: L.append(g)
@@ -22,8 +22,8 @@ class Captions:
         lh = 104; im = Image.new('RGBA', (1000, lh * len(R) + 50)); d = ImageDraw.Draw(im)
         for r, row in enumerate(R):
             o = (1000 - row[-1][2] - s.f.getlength(row[-1][1])) / 2
-            for i, w, x in row: d.text((o + x, r * lh + 4), w, font=s.f, fill='#2a1b2c', stroke_width=13, stroke_fill='#2a1b2c')
-            for i, w, x in row: d.text((o + x, r * lh + 4), w, font=s.f, fill='#ffd93b' if i == j else '#ffffff')
+            for i, w, x in row: d.text((o + x, r * lh + 4), w, font=s.f, fill='#2a1b2c', stroke_width=EDGE, stroke_fill='#2a1b2c')
+            for i, w, x in row: d.text((o + x, r * lh + 4), w, font=s.f, fill=HI if i == j else '#ffffff')
         a = np.asarray(im).astype('f'); s.c[k, j] = a; return a
     def draw(s, im, t):
         for k, (a, b, g) in enumerate(s.b):

@@ -72,7 +72,7 @@ def tube(P, r, mt, par=None, M=None, seg=8):
         t = Vector(P[min(n - 1, i + 1)] - P[max(0, i - 1)]).normalized(); q = t.to_track_quat('Z', 'Y'); v += [tuple(Vector(P[i]) + q @ Vector((r * math.cos(a), r * math.sin(a), 0))) for a in np.arange(seg) * 2 * pi / seg]
     f = [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(n - 1) for j in range(seg)] + [tuple(range(seg))[::-1], tuple(range((n - 1) * seg, n * seg))]; return mesh(v, f, mt, par, M, True)
 def text(s, size, mt, par=None, M=None, depth=.02, font=None):
-    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.extrude = depth; c.bevel_depth = depth * .3; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', font or 'Baloo2.ttf'), check_existing=True); c.materials.append(mt); return put(bpy.data.objects.new('t', c), par, M)
+    c = bpy.data.curves.new('t', 'FONT'); c.body = s; c.size = size; c.extrude = depth; c.bevel_depth = depth * .3; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.font = bpy.data.fonts.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', font or 'Baloo2Flat.ttf'), check_existing=True); c.materials.append(mt); return put(bpy.data.objects.new('t', c), par, M)
 # ---------- light / sky ----------
 def lerpc(a, b, k): return tuple(lerp(x, y, k) for x, y in zip(a, b))
 #           sky top    horizon    world  sun  sun colour  exposure

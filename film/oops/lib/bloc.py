@@ -1,0 +1,82 @@
+"""Second look: straight toy-block bodies (single-piece arms), sculpted hair, layered clothes.  Importing this module restyles the whole cast."""
+from .core import *; from . import cast
+from .cast import Human, Face, seg
+def locks(L, m, par):
+    """many tapered hair locks in one mesh.  L = (base, direction, length, width, droop)"""
+    V, F = [], []; n, g = 5, 6
+    for b, d, ln, w, dr in L:
+        b, d = Vector(b), Vector(d).normalized(); k0 = len(V)
+        for i in range(n + 1):
+            t = i / n; p = b + d * ln * t + Vector((0, 0, -dr * t * t)); ax = (d * ln + Vector((0, 0, -2 * dr * t))).normalized(); q = ax.to_track_quat('Z', 'Y'); r = w * (1 - t ** 1.7) * (.85 + .5 * t * (1 - t)) + .002
+            V += [tuple(p + q @ Vector((r * math.cos(a), r * .72 * math.sin(a), 0))) for a in np.arange(g) * 2 * pi / g]
+        F += [(k0 + i * g + j, k0 + i * g + (j + 1) % g, k0 + (i + 1) * g + (j + 1) % g, k0 + (i + 1) * g + j) for i in range(n) for j in range(g)]
+    return mesh(V, F, m, par, None, True)
+class DotFace(Face):
+    """small simple face: black oval eyes with a glint; white eyes only for a shock; happy closed arcs (arc=1)"""
+    def draw(s, lid=1., tilt=0., look=(0, 0), brow=0., bang=0., mw=1., mo=0., sm=.4, mx=0., pup=1., wob=0., arc=0.):
+        n = s.N; a = np.arange(n) * 2 * pi / n; cx, cz = np.cos(a), np.sin(a); wide = lid > 1.06; L = clamp(lid, .10, 1.); E = s.eh
+        for sd, w, p, h, l, b in s.eyes:
+            x0 = sd * s.gap / 2; o = lambda X, Z, d: np.c_[np.r_[X, X.mean()] + x0, np.full(n + 1, s.y - d), np.r_[Z, Z.mean()] + s.zc]; k = 1.75 if wide else 0.; on = 0. if arc else 1.
+            setv(w, o(cx * E * .40 * k, cz * E * .50 * k, .003)); px, pz = look[0] * E * .16, look[1] * E * .14; q = (.80 if pup < 1 else 1.) * on; cut = lambda Z: np.minimum(Z, E * (L - .5) * 1.02 + tilt * cx * sd * E * .5); setv(p, o(cx * E * .27 * q + px, cut(cz * E * .46 * q + pz), .006)); setv(h, o(cx * E * .085 * q + px - E * .08, cut(cz * E * .11 * q + pz + E * .20), .009)); u = np.linspace(-1, 1, 12); z = E * .30 * (1 - u * u) - E * .10; th = E * .09 * arc; setv(l, np.r_[np.c_[x0 + u * E * .42 * arc, np.full(12, s.y - .006), s.zc + z + th], np.c_[x0 + u * E * .42 * arc, np.full(12, s.y - .006), s.zc + z - th]]); b.matrix_basis = T(x0 + sd * E * .05, s.y - .004, s.zc + E * (1.02 + .30 * wide + .35 * brow)) @ R('Y', -sd * (bang * 1.0 + .05))
+        e = s.eyes; s.eyes = []; top = s.mz * .72 / (s.mw * .95); m = clamp(mo * 1.25, 0, top - .25 * abs(sm)); super().draw(mw=mw * (1 + .5 * max(0, m - .5)), mo=m, sm=sm, mx=mx, wob=wob); s.eyes = e
+class Bloc(Human):
+    def __init__(s, n, kid=False, kind='', skin='#f3bf98', top='#ffc21f', pants='#39407a', shoe='#7a4a2e', hair='#2a1a1c', sleeve=None, fix=None, **_):
+        D = dict(leg=.48, torso=.50, tw=.50, td=.27, head=(.40, .37, .37), arm=.24) if kid else dict(leg=.66, torso=.68, tw=.68, td=.36, head=(.48, .44, .44), arm=.32)
+        D.update(fix or {}); s.__dict__.update(D); s.n = n; leg, torso, tw, td, arm = (D[k] for k in ('leg', 'torso', 'tw', 'td', 'arm')); hw, hd, hh = D['head']; s.armw = arm; s.L = s.AL = torso * 1.02; s.H = leg + torso + hh; s.col = group(n); s.root = empty(); s.body = empty(s.root); s.hd = empty(s.body); sk, tp, pt, sh, hr = mat(skin), mat(top, .8), mat(pants, .8), mat(shoe, .45), mat(hair, .75); s.sk = sk; r = .032 * tw / .6
+        box(tw, td, torso + .01, tp, s.body, T(0, 0, 0), r, .985, 1., 'b'); s.lw = tw * .492; s.lg = []; s.ar = []
+        for sd in (-1, 1): l = box(s.lw, td * .97, leg + .01, pt, s.root, r=r, org='t'); box(s.lw * 1.03, td * 1.03, leg * .20, sh, l, T(0, -.004, -leg), r, org='b'); s.lg.append((sd, l))
+        for sd in (-1, 1): s.ar.append((sd, box(arm, arm * 1.02, s.AL * .72, mat(sleeve, .8) if sleeve else tp, s.body, r=r, org='t'), box(arm * 1.05, arm * 1.07, s.AL * .075, tp, s.body, r=.014), box(arm * .95, arm * .97, s.AL * .31, sk, s.body, r=r * 1.2, org='t'), None))
+        box(hw, hd, hh, sk, s.hd, T(0, 0, .004), .075 * hw / .45, .985, org='b', seg=5); s.y = y = -hd / 2; E = hh * .215; s.face = DotFace(s.hd, y, hh * .50, hw * .42, E * .8, E, hh * .215, hw * .30, skin, '#2a1712', hh * .034)
+        for _, w, p, h, l, b in s.face.eyes: b.data = box(E * .78, .012, hh * .036, mat('#2a1712', .7), s.hd, None, .005).data
+        for o in list(s.hd.children):
+            if o.data and o.matrix_basis == Matrix() and o.data.name.startswith('box') and all(o is not e[5] for e in s.face.eyes): bpy.data.objects.remove(o)
+        s.dress(kind, hr, hw, hd, hh, torso, tw, td, top, skin); CUR['col'] = None; s.p = dict(cast.REST); s.seed = sum(map(ord, n)); s.hands = {}
+    def M_root(s): p = s.p; k = p.get('k', 1.); return T(*p['pos']) @ R('Z', p['yaw']) @ Sc(k * (2 - p['sq']), k * (2 - p['sq']), k * p['sq'])
+    def apply(s, t):
+        keep = s.ar; s.ar = []; super().apply(t); s.ar = keep; p = s.p; MR, MB = s.M_root(), s.M_body(); inv = (MR @ MB).inverted()
+        for (sd, u, cu, ha, _), key in zip(s.ar, ('hr', 'hl')):
+            q = p[key]; S = Vector((sd * (s.tw * .5 + s.armw * .48), 0, s.torso - s.armw * .35)); q = S + Vector((sd * .05, -.03, -s.AL)) if q is None else inv @ Vector(q[1]) if q[0] == 'w' else Vector(q)
+            d = q - S; k = clamp(d.length / s.AL, .72, 1.25); z = d.normalized(); E = S + z * s.AL * k; top = S - z * s.armw * .38; seg(u, top, E); u.matrix_basis = u.matrix_basis @ Sc(1, 1, k); w = top + z * s.AL * .76 * k; seg(cu, w, E); seg(ha, w, E); ha.matrix_basis = ha.matrix_basis @ Sc(1, 1, k * (1 + .38 * s.armw / s.AL)); s.hands[key] = MR @ MB @ E
+    def dress(s, k, hr, hw, hd, hh, to, tw, td, top, skin):
+        h, b = s.hd, s.body; B = lambda x, y, z, sx, sy, sz, m, r=.03, M=None, p=h, **q: box(sx, sy, sz, m, p, T(x, y, z) @ (M or Matrix()), r, **q); W = mat('#fbfaf5', .8); rn = lambda i: rnd(i * 7 + 3) - .5
+        def glasses(k=1., y=0., z=.50):
+            g = mat('#3a2a2a', .3)
+            for sd in (-1, 1): tube([(math.cos(x) * hw * .175 * k + sd * hw * .21 * k, s.y - .024 - y, math.sin(x) * hw * .175 * k + hh * z) for x in np.arange(25) * 2 * pi / 24], .011 * k, g, h)
+            B(0, s.y - .024 - y, hh * (z + .01), .03, .014, .014, g, .004)
+        def stache(k=1.): locks([((sd * .012, s.y - .018, hh * .355), (sd, -.10, -.10 - .1 * i), (.125 - .03 * i) * k, .052 * k, .01 + .03 * i) for sd in (-1, 1) for i in range(2)], W, h)
+        def flat(k=1., z=.99, t=0.): c = mat('#7c5b45', .95, vary=.22, scale=34.); M = T(0, 0, hh * z) @ R('Y', t); B(0, .02, 0, hw * 1.16 * k, hd * 1.2 * k, .13 * k, c, .05, M); box(hw * .9 * k, .2 * k, .035, c, h, M @ T(0, -hd * .60 * k, -.045 * k) @ R('X', .16), .016); box(.05, .05, .03, c, h, M @ T(0, 0, .07 * k), .01)
+        def mop(m, seed, up=.9, n=54, ln=.17, w=.062):
+            B(0, .015, hh * .90, hw * 1.05, hd * 1.04, hh * .24, m, .07); B(0, hd * .28, hh * .62, hw * 1.05, hd * .52, hh * .62, m, .06); Q = []
+            for i in range(n): a = i * 2.39996; e = .15 + .85 * ((i + .5) / n); x, y = math.cos(a) * math.sqrt(1 - (1 - e) ** 2 * .9), math.sin(a) * math.sqrt(1 - (1 - e) ** 2 * .9); z = hh * (1.02 - .34 * (e > .72) * (1 if y > -.25 else .30)); d = (x * 1. + rn(i + seed) * .7 + .25, y + rn(i + 90 + seed) * .6 - .15 * (y < 0), up * (1.25 - e) + rn(i + 50) * .5); Q.append(((x * hw * .47, y * hd * .47, z), d, ln * (.8 + .7 * rnd(i + seed)), w, .05))
+            Q += [((hw * (i - 2.5) * .17, -hd * .47, hh * .95), (.35 + rn(i) * .6, -.55, -.35), .135 + .03 * rnd(i), .052, .025) for i in range(6)]; locks(Q, m, h)
+        def patch(x, z, c, r=0., sz=.07, p=None, y=None): B(x, (-td * .5 - .012) if y is None else y, z, sz, .012, sz, mat(c, .9), .008, R('Y', r), p or b)
+        if k == 'milo':
+            mop(mat('#c4581c', .8), 4, .9, 46, .135, .058); f = mat('#b9683c', .9); [B(sd * hw * (.27 + .07 * i), s.y + .003, hh * (.36 - .035 * (i % 2)), .011, .008, .011, f, .004) for sd in (-1, 1) for i in range(3)]
+            j = mat(top, .95, vary=.10, scale=40.); d = mat('#5524b8', .95); w = mat('#fff6e6', .95); z = mat('#ffd15a', .3, metal=.6); B(0, -td * .5, to * .47, tw * .30, .022, to * .92, w, .008, p=b)
+            for sd in (-1, 1): B(sd * tw * .33, -td * .52, to * .42, tw * .34, .045, to * .98, j, .018, p=b); B(sd * tw * .165, -td * .56, to * .42, .018, .02, to * .94, z, .004, p=b); B(sd * tw * .24, -td * .50, to * .975, tw * .24, .05, tw * .11, d, .014, R('Y', sd * .32), b); B(sd * tw * .33, -td * .575, to * .20, .13, .02, .10, d, .012, p=b)
+            B(0, td * .30, to * .97, tw * .62, td * .6, .11, d, .04, p=b); B(0, 0, -.03, tw * 1.07, td * 1.16, .075, d, .025, p=b); 0 and patch(-tw * .33, to * .66, '#ffd93b', .2); None; t = mat('#ffc21f'); B(0, -td * .515, to * .45, tw * .28, .016, .10, t, .004, p=b); text('M', .19, t, b, T(tw * .335, -td * .60, to * .70) @ R('X', pi / 2), .006)
+            la = mat('#ffffff', .8)
+            for sd, l in s.lg: B(0, 0, -s.leg + .125, s.lw * 1.05, td * 1.02, .05, mat('#4a5c96', .95), .015, p=l); [B(0, -td * .515, -s.leg + .075 - .03 * i, s.lw * .6, .014, .014, la, .004, None, l) for i in range(2)]
+            l = s.lg[1][1]; tube([(.05, -td * .53, -s.leg + .07), (.12, -td * .7, -s.leg + .04), (.18, -td * .65, -s.leg + .012), (.24, -td * .85, -s.leg + .012)], .008, la, l)
+        elif k in ('otto', 'baby', 'boy'):
+            g = mat(top, .95, vary=.10, scale=46.); cr = mat('#fff3df', .9)
+            if k == 'otto':
+                flat(); glasses(); stache(1.15); locks([((sd * hw * .5, .02 + .05 * i, hh * (.72 - .09 * (i % 3))), (sd * .6, .5, -.5), .11, .045, .02) for sd in (-1, 1) for i in range(5)], W, h); locks([((sd * hw * .22, s.y - .01, hh * .80), (sd, -.2, .15), .09, .024, .015) for sd in (-1, 1)], W, h); sp = mat('#8a4a2e', .7); [B(sd * tw * .30, -td * .52, to * .5, .055, .02, to * 1.0, sp, .006, p=b) for sd in (-1, 1)]; B(0, -td * .56, to * .90, .20, .06, .09, mat('#d8394a'), .02, p=b); B(0, -td * .58, to * .90, .05, .07, .06, mat('#a82436'), .012, p=b)
+            if k == 'baby':
+                flat(1.16, 1.0, .16); glasses(1.18, 0., .50); stache(1.25); ck = mat('#ff9a8a', .9); [B(sd * hw * .36, s.y + .002, hh * .33, .055, .008, .028, ck, .004) for sd in (-1, 1)]; B(0, 0, -.11, tw * 1.16, td * 1.2, to * .80, g, .04, None, b, org='b', top=.9); B(0, -td * .52, to * .78, .16, .05, .075, mat('#d8394a'), .018, p=b); B(0, -td * .55, to * .78, .04, .055, .05, mat('#a82436'), .01, p=b)
+            if k == 'boy':
+                mop(mat('#6b4226', .7, vary=.1, scale=9.), 31, .5, 36, .10, .05); flat(1.0, 1.07, -.10); glasses(1.02); ck = mat('#ff9a8a', .9); [B(sd * hw * .36, s.y + .002, hh * .32, .05, .008, .026, ck, .004) for sd in (-1, 1)]; pt = mat('#6b6470', .95, vary=.1, scale=30.); B(0, 0, -s.leg + .06, tw * 1.22, td * 1.5, s.leg + .08, pt, .05, None, b, org='b', top=.94); [B(sd * tw * .28, -td * .52, to * .52, .055, .02, to, mat('#8a4a2e'), .006, p=b) for sd in (-1, 1)]; B(0, 0, -.0, tw * 1.06, td * 1.1, .10, g, .03, p=b)
+            [B(0, -td * .5 - .004, to * (.2 + .2 * i), tw * .9, .012, .03, cr, .004, p=b) for i in range(3)] if k != 'baby' else None
+        elif k == 'mayor':
+            m = mat('#2a1d1d', .8); [B(sd * hw * .49, .05, hh * .55, .06, hd * .7, hh * .36, m, .025) for sd in (-1, 1)]; B(0, hd * .46, hh * .5, hw * .9, .07, hh * .3, m, .03); locks([((sd * .01, s.y - .016, hh * .35), (sd, -.1, .25 - .4 * i), .125, .028, .0) for sd in (-1, 1) for i in range(2)], m, h); sa = mat('#e8333f', .9); box(.13, .02, to * 1.15, sa, b, T(0, -td * .53, to * .47) @ R('Y', .62), .006); [B(0, -td * .52, to * z, .035, .02, .035, mat('#ffd15a', .3), .008, p=b) for z in (.2, .5)]; lathe([(0, -.012), (.055, -.012), (.055, .012), (0, .012)], mat('#ffd15a', .3), b, T(.17, -td * .56, to * .22) @ R('X', pi / 2), 12, False)
+        elif k == 'mom':
+            m = mat('#e0661c', .7, vary=.1, scale=9.); B(0, .015, hh * .92, hw * 1.06, hd * 1.05, hh * .22, m, .07); B(0, hd * .30, hh * .50, hw * 1.08, hd * .5, hh * .98, m, .08); locks([((sd * hw * .5, -.10 + .07 * i, hh * .85), (sd * .25, -.05, -1), .36, .06, -.02) for sd in (-1, 1) for i in range(4)] + [((-hw * .1 + hw * .13 * i, -hd * .47, hh * .98), (-.9 + .45 * i, -.5, -.35), .17, .05, .03) for i in range(4)], m, h); ap = mat('#fff3df', .95); B(0, -td * .53, to * .42, tw * .70, .03, to * .95, ap, .015, p=b); [B(-.12 + .12 * i, -td * .56, to * .3, .05, .012, .05, mat(c, .9), .01, p=b) for i, c in enumerate(('#ff5d5d', '#ffd93b', '#5fd068'))]; lathe([(.055, -.01), (.06, 0), (.055, .01)], mat('#ffd15a', .3), h, T(hw * .52, -.02, hh * .28) @ R('Y', pi / 2), 12)
+        else: super().dress(k, hr, hw, hd, hh, to, tw, td, top, skin); s.n == 'kbaker' and B(0, -.01, hh * .46, hw * 1.16, hd * 1.18, hh * .62, mat('#ffffff', .85), .04, org='b'); k == 'pony' and s.n == 'teach' and glasses(1.05)
+cast.Human = Bloc
+OT = dict(skin='#f3bf98', top='#3fa35a', pants='#6b6470', shoe='#7a4a2e', hair='#fbfaf5', browh=.04, sole='#5f3820')
+NEW = dict(kbaker=dict(kind='baker', kid=True, skin='#e9a67c', top='#ff8fae', pants='#8a5570', shoe='#ffffff', hair='#b5482a'), mayor=dict(kind='mayor', kid=False, skin='#c98a5c', top='#3a3f6b', pants='#2c2f52', shoe='#1d1a26', hair='#2a1d1d'), bmilo=dict(kind='milo', fix=dict(leg=.14, torso=.25, tw=.31, td=.20, head=(.36, .34, .33), arm=.145), skin='#f7cba6', top='#7a3ff0', sleeve='#fff3df', pants='#33406e', shoe='#ffc21f', hair='#c9541a'), milo=dict(kind='milo', kid=True, skin='#f7cba6', top='#7a3ff0', sleeve='#fff3df', pants='#33406e', shoe='#ffc21f', hair='#c9541a'), otto=dict(kind='otto', kid=False, eye=.84, **OT), baby=dict(kind='baby', eye=.92, fix=dict(leg=.12, torso=.25, tw=.30, td=.21, head=(.37, .35, .34), arm=.135), **OT), boy=dict(kind='boy', kid=True, **OT | dict(hair='#6b4226')),
+ mom=dict(kind='mom', kid=False, skin='#f7cba6', top='#ff7fa8', pants='#4b5fa8', shoe='#ffffff', hair='#c9541a'), teach=dict(kind='pony', kid=True, skin='#7a4a30', top='#b06cf0', pants='#f2e3c8', shoe='#b06cf0', hair='#1d1620'), kbeard=dict(kind='beard', kid=True, skin='#9a6240', top='#ff9a3c', pants='#3f5560', shoe='#5a3b2a', hair='#241a1a'))
+_mk = cast.make
+def make(n): return Bloc(n, **{k: v for k, v in NEW[n].items()}) if n in NEW else _mk(n)
+cast.make = make
+cast.CAST[:] = [x for x in cast.CAST if x != 'otto' and x != 'nia']

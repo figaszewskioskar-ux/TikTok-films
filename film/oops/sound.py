@@ -1,5 +1,6 @@
 """Own synthesized music, ambience and effects + narrator -> audio/epXX.wav (48 kHz stereo).  sound.py ep01"""
-import sys, os, json, math, importlib, numpy as np, soundfile as sf; from scipy.signal import butter, sosfilt, resample_poly
+import sys, os, json, math, importlib, numpy as np, soundfile as sf; from scipy.signal import butter, sosfilt, resample_poly, oaconvolve
+cv = lambda x, k: oaconvolve(np.asarray(x, float), np.ones(k) / k, 'same')
 H = os.path.dirname(os.path.abspath(__file__)); EP = sys.argv[1]; SR = 48000; G = np.random.default_rng(5); C = json.load(open(f'{H}/episodes/{EP}_cues.json')); DUR = C[-1]['b']; N = int(DUR * SR); ax = lambda d: np.arange(int(d * SR)) / SR; pi2 = 2 * np.pi
 def flt(x, lo=None, hi=None, o=2): return sosfilt(butter(o, [lo, hi], 'band', fs=SR, output='sos') if lo and hi else butter(o, lo or hi, 'high' if lo else 'low', fs=SR, output='sos'), x)
 nz = lambda d: G.standard_normal(int(d * SR)); env = lambda t, a, d: np.minimum(1, t / a) * np.exp(-t / d); swp = lambda f: np.sin(pi2 * np.cumsum(f) / SR)
@@ -32,7 +33,7 @@ def pluck(f, d=.55, br=.5):
 PC = {}
 def pl(m, d=.55): PC[m, d] = PC.get((m, d)) if (m, d) in PC else pluck(440 * 2 ** ((m - 69) / 12), d) / 1.0; return PC[m, d]
 def music(sad0, pop_, sad_end):
-    y = np.zeros((N + SR * 3, 2)); bt = 60 / 124; add = lambda t, x, g, p=0.: (lambda i: np.add.at(y, (slice(i, i + len(x)),), np.c_[x * g * (1 - max(0, p)), x * g * (1 + min(0, p))]) if 0 <= i and i + len(x) < len(y) else None)(int(t * SR))
+    y = np.zeros((N + SR * 3, 2)); bt = 60 / BPM; add = lambda t, x, g, p=0.: (lambda i: np.add.at(y, (slice(i, i + len(x)),), np.c_[x * g * (1 - max(0, p)), x * g * (1 + min(0, p))]) if 0 <= i and i + len(x) < len(y) else None)(int(t * SR))
     A = ((60, 64, 67), (57, 60, 64), (65, 69, 72), (67, 71, 74)); S = ((57, 60, 64), (53, 57, 60), (57, 60, 64), (55, 59, 62)); ME = (76, None, 79, 76, 72, None, 74, None, 76, 79, 81, None, 79, None, None, None); sh = flt(nz(.05), 5000, 12000) * env(ax(.05), .002, .012); clap = flt(nz(.12), 900, 5000) * env(ax(.12), .001, .03)
     t = 0.; k = 0
     while t < DUR:
@@ -50,25 +51,25 @@ def music(sad0, pop_, sad_end):
             if k % 4 == 2: add(t, clap, .16 if t < pop_ else .24, .15)
             if k % 2 == 0: add(t, swp(50 + 90 * np.exp(-ax(.18) * 30)) * env(ax(.18), .002, .06), (.28 if t < pop_ else .42) if k % 4 == 0 else .0)
         t += bt / 2; k += 1
-    y = y[:N]; e = np.ones(N); i = int((pop_ - .55) * SR); e[i:int(pop_ * SR)] = 0.; f = int(.15 * SR); e = np.convolve(e, np.ones(f) / f, 'same'); return y * e[:, None]
+    y = y[:N]; e = np.ones(N); i = int((pop_ - .55) * SR); e[i:int(pop_ * SR)] = 0.; f = int(.15 * SR); e = cv(e, f); return y * e[:, None]
 def main():
-    ST = importlib.import_module(f'episodes.{EP}_story'); by = {c['id']: c for c in C}; W = lambda s, k: (lambda c: c['a'] + k if isinstance(k, float) else c['words'][k][1] if isinstance(k, int) and not isinstance(k, bool) and k < len(c['words']) and s == '26' else c['a'] + k if isinstance(k, int) else next(x[1] for x in c['words'] if x[0] == k))(by[s])
+    global BPM; ST = importlib.import_module(f'episodes.{EP}_story'); BPM = getattr(ST, 'BPM', 124); by = {c['id']: c for c in C}; W = lambda s, k: (lambda c: c['a'] + k if isinstance(k, float) else c['words'][k][1] if isinstance(k, int) and not isinstance(k, bool) and k < len(c['words']) and s == '26' else c['a'] + k if isinstance(k, int) else next(x[1] for x in c['words'] if x[0] == k))(by[s])
     vo = np.zeros(N)
     for c in json.load(open(f'{H}/episodes/{EP}_voice.json')): a, r = sf.read(f"{H}/voice/{EP}_{c['id']}.wav"); a = resample_poly(a, SR, r); i = int(c['v'] * SR); m = min(len(a), N - i); vo[i:i + m] += a[:m]
     vo = flt(vo, 75, None); e = np.sqrt(flt(vo ** 2, None, 12, 1).clip(0)); vo = vo * np.minimum(1, (.10 / np.maximum(e, 1e-4)) ** .35); vo /= np.sqrt((vo[np.abs(vo) > .01] ** 2).mean()) / .125
-    duck = 1 - .72 * np.clip(np.convolve(np.abs(vo) > .012, np.ones(9600) / 9600, 'same') * 3, 0, 1); fx = np.zeros((N, 2)); cache = {}
+    duck = 1 - .72 * np.clip(cv(np.abs(vo) > .012, 9600) * 3, 0, 1); fx = np.zeros((N, 2)); cache = {}
     for s, k, n, g in json.load(open(os.environ.get('SFX_FILE') or f'{H}/episodes/{EP}_sfx.json')) + [[c['id'], 0, 'whoosh', .30] for c in C[1:] if c['id'] != '26' and c['id'] != '23']:
         x = SF[n](); x = x / max(1e-6, np.abs(x).max()) * .34 * g; i = int(W(s, k) * SR); m = min(len(x), N - i)
         if m > 0: p = .25 * math.sin(i); fx[i:i + m] += np.c_[x[:m] * (1 - max(0, p)), x[:m] * (1 + min(0, p))]
     M = music(*ST.MUSIC(by)); M = M / np.sqrt((M ** 2).mean()) * .050; R = np.zeros(N)
     for a, b, g in ST.RAIN(by): i, j = int(a * SR), int(min(DUR, b) * SR); R[i:j] = g
-    f = int(.25 * SR); R = np.convolve(R, np.ones(f) / f, 'same')[:N]; n2 = np.c_[flt(nz(DUR + .1)[:N], 900, 7500, 1), flt(nz(DUR + .1)[:N], 900, 7500, 1)]; n2 = n2 / n2.std() * .016; dr = np.zeros((N, 2))
+    f = int(.25 * SR); R = cv(R, f)[:N]; n2 = np.c_[flt(nz(DUR + .1)[:N], 900, 7500, 1), flt(nz(DUR + .1)[:N], 900, 7500, 1)]; n2 = n2 / n2.std() * .016; dr = np.zeros((N, 2))
     for _ in range(int(DUR * 16)): i = int(G.random() * (N - 4000)); x = np.sin(pi2 * (1200 + 2600 * G.random()) * ax(.02)) * np.hanning(int(.02 * SR)) * .03 * G.random(); dr[i:i + len(x), int(G.random() * 2)] += x
     town = np.zeros(N)   # quiet town: soft murmur + birds when it is dry
     mur = flt(nz(DUR + .1)[:N], 250, 900); mur *= .0035 / mur.std(); town += mur * (1 + .5 * np.sin(pi2 * .31 * np.arange(N) / SR))
     for q in np.arange(.5, DUR - 2, 3.1): i = int(q * SR); x = SF['birds']() * .035 * (R[i] < .3); town[i:i + len(x)] += x[:max(0, N - i)]
-    GM, GF, GA = (float(x) for x in os.environ.get('MIX', '.86,.72,.95').split(',')); sm = np.convolve(np.abs(vo) > .012, np.ones(24000) / 24000, 'same').clip(0, .5) * 2; dm = 1 - .36 * sm; M = M - .55 * np.c_[flt(M[:, 0], 1300, 3800, 1), flt(M[:, 1], 1300, 3800, 1)]      # gentle dip, and room for speech in the music
-    ST_ = dict(music=M * dm[:, None] * GM * 1.28, effects=fx * (.48 + .52 * duck[:, None]) * GF * 1.08, ambience=((n2 + dr) * R[:, None] * (.72 + .28 * duck[:, None]) * 1.5 + town[:, None] * 2.6) * GA); sp_ = np.abs(vo) > .02; qi = np.convolve(sp_, np.ones(9600), 'same') < 1; vr = np.sqrt((vo[np.abs(vo) > .01] ** 2).mean())
+    GM, GF, GA = (float(x) for x in os.environ.get('MIX', '.86,.72,.95').split(',')); sm = cv(np.abs(vo) > .012, 24000).clip(0, .5) * 2; dm = 1 - .36 * sm; M = M - .55 * np.c_[flt(M[:, 0], 1300, 3800, 1), flt(M[:, 1], 1300, 3800, 1)]      # gentle dip, and room for speech in the music
+    ST_ = dict(music=M * dm[:, None] * GM * 1.28, effects=fx * (.48 + .52 * duck[:, None]) * GF * 1.08, ambience=((n2 + dr) * R[:, None] * (.72 + .28 * duck[:, None]) * 1.5 + town[:, None] * 2.6) * GA); sp_ = np.abs(vo) > .02; qi = cv(sp_, 9600) * 9600 < .5; vr = np.sqrt((vo[np.abs(vo) > .01] ** 2).mean())
     for k, x in ST_.items(): print(f'{k:9s} vs voice: while speaking {20 * np.log10(np.sqrt((x[sp_] ** 2).mean()) / vr):.1f} dB, in pauses {20 * np.log10(np.sqrt((x[qi] ** 2).mean()) / vr):.1f} dB')
     mix = vo[:, None] + sum(ST_.values()); mix = np.tanh(mix * 1.25) / 1.25; mix[-int(.03 * SR):] *= np.linspace(1, 0, int(.03 * SR))[:, None]; out = f'{H}/audio/{EP}.wav'; sf.write(out, mix * .0 + mix, SR, subtype='PCM_16')
     import imageio_ffmpeg, subprocess; ff = imageio_ffmpeg.get_ffmpeg_exe(); subprocess.check_call([ff, '-y', '-v', 'error', '-i', out, '-af', 'loudnorm=I=-14:TP=-1.2:LRA=9', '-ar', '48000', out + '.t.wav']); os.replace(out + '.t.wav', out); r = subprocess.run([ff, '-i', out, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; print([l.strip() for l in r.splitlines()[-14:] if 'I:' in l or 'Peak:' in l], 'len', sf.info(out).duration)

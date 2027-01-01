@@ -10,10 +10,13 @@ if ENG == 'kokoro': import kokoro_onnx; K = kokoro_onnx.Kokoro(MD + '/kokoro-v1.
 else:
     u = json.load(urllib.request.urlopen('https://api.elevenlabs.io/v1/user/subscription')); need = sum(len(x[1]) for x in L); left = u['character_limit'] - u['character_count']; print('ElevenLabs left', left, 'need', need)
     if left < need + 50: sys.exit('Not enough ElevenLabs credits - use kokoro.')
+PITCH = float(os.environ.get('PITCH', 1))
 def speak(i, txt):
     if ENG == 'kokoro':
         for x in sorted(SAY, key=len, reverse=True): txt = txt.replace(x, SAY[x])
-        a, r = K.create(txt, voice='af_heart', speed=SP, lang='en-us'); return np.asarray(a, 'f'), r
+        a, r = K.create(txt, voice=os.environ.get('KVOICE', 'af_heart'), speed=SP / PITCH, lang='en-us'); a = np.asarray(a, 'f')
+        if PITCH != 1: a = np.interp(np.arange(0, len(a) - 1, PITCH), np.arange(len(a)), a).astype('f')      # younger, higher voice
+        return a, r
     k = [x[0] for x in L].index(i); b = json.dumps(dict(text=txt, model_id='eleven_multilingual_v2', voice_settings=dict(stability=.45, similarity_boost=.8, style=.25), previous_text=L[k - 1][1] if k else None, next_text=L[k + 1][1] if k + 1 < len(L) else None)).encode()
     q = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{VID}?output_format=pcm_24000', b, {'Content-Type': 'application/json'}); return np.frombuffer(urllib.request.urlopen(q).read(), '<i2').astype('f') / 32768, 24000
 nz = lambda w: re.sub(r"[^a-z']", '', w.lower().replace('mr.', 'mister'))
