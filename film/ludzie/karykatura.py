@@ -13,7 +13,7 @@ class HalinaK(Halina):
         """f(i) → (podskok 0..1, przechył) każdego wałka"""
         for i, (G, n, c) in enumerate(s.wal): h, p = f(i); Rr = obrot((1, .3, 0), p); G.matrix_basis = Matrix(np.vstack([np.c_[Rr, c - Rr @ c + n * .16 * h], [0, 0, 0, 1]]).tolist())
 class ZdzisiekK(Zdzisiek):
-    NZ, GL = 'zdzisiekk', 1.80
+    NZ, GL, WSK = 'zdzisiekk', 1.80, .185
     KD = {**K({'nose/nose-volume-incr': 1.5, 'nose/nose-scale-vert-incr': -.1, 'nose/nose-hump-incr': 1.1, 'nose/nose-point-down': -.1, 'nose/nose-point-width-incr': 1.5, 'nose/nose-scale-horiz-incr': .6, 'head/head-scale-vert-incr': .5, 'chin/chin-prominent-incr': .2}, oba('eyes/eye-scale-incr', 3.2), oba('eyes/eye-bag-incr', 1.5), oba('ears/ear-scale-incr', 1.9), oba('ears/ear-wing-incr', 1.2), oba('ears/ear-lobe-incr', 1.5), oba('cheek/cheek-bones-incr', .8))}
     SK = dict(zarost=('#8d8782', .12))
     def brwi(s, kol, n=420, dl=.012, wys=.98, **k): k['gr'] = .15; super().brwi(kol, int(n * 1.9), dl * 1.55, wys + .06, **k)

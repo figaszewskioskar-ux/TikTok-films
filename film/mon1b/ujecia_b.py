@@ -6,10 +6,14 @@ def sc(n, **o):
     return d
 # ---------- aktorzy
 def hal(p, t, rece='zlozone', wych=.0, **k):
-    E = energia('H', t, .30); p.halina(t, rece, wych=wych + .07 * E, **k)
-    p.H.podskocz(lambda i: ((lambda e: (e * (.35 + .65 * abs(math.sin(t * 15 + i * 2.3))), .30 * e * math.sin(t * 13 + i * 1.9)))(energia('H', t - .02 * (i % 5), .09))))
+    """mówi: wybuch (wychyla się, oczy i brwi w górę); słucha: żywe reakcje na Zdziśka"""
+    E = energia('H', t, .30); B = max(0, energia('H', t, .10) - .45); EZ = energia('Z', t, .25) * (1 - min(1, 3 * E)); k['brew'] = k.get('brew', 0) + .30 * B + .45 * EZ; k['szer'] = min(1.1, k.get('szer', 0) + .5 * B + .3 * EZ); k['pitch'] = k.get('pitch', .05) - .10 * B + .07 * EZ * math.sin(t * 6.2); k['roll'] = k.get('roll', 0) + .05 * EZ * math.sin(t * 3.3); k['usm'] = k.get('usm', 0) + .35 * EZ
+    p.halina(t, rece, wych=wych + .07 * E + .07 * B, **k)
+    p.H.podskocz(lambda i: ((lambda e: (e * (.35 + .65 * abs(math.sin(t * 15 + i * 2.3))), .30 * e * math.sin(t * 13 + i * 1.9)))(1.25 * energia('H', t - .02 * (i % 5), .09))))
 def zdz(p, t, rece='zlozone', wl=0., wp=0., **k):
-    p.zdzisiek(t, rece, **k); E = energia('Z', t, .16); A = energia('Z', t, .07); z = .06 * math.sin(t * 2.3); p.Z.was(wl + z + .22 * A - .05 * E, wp - z + .22 * A * (.6 + .4 * math.sin(t * 9)) - .05 * E, .10 * E + .015, t)
+    """wąs żyje: pracuje z ustami, drga przy krzyku, a podmuch z ust Haliny odwiewa go i każe mu się krzywić"""
+    E = energia('Z', t, .16); A = energia('Z', t, .07); EH = energia('H', t, .14) * (1 - min(1, 2.5 * E)); B = max(0, energia('Z', t, .10) - .45); k['brew'] = k.get('brew', 0) + .45 * EH + .35 * B; k['szer'] = min(1.1, k.get('szer', 0) + .5 * EH + .6 * B); k['brewk'] = k.get('brewk', 0) + .4 * B - .5 * EH; k['roll'] = k.get('roll', 0) - .09 * EH; k['yaw'] = k.get('yaw', 0) + .10 * EH; k['pitch'] = k.get('pitch', .05) - .08 * B
+    p.zdzisiek(t, rece, **k); z = .09 * math.sin(t * 2.3); p.Z.was(wl + z + .34 * A - .05 * E - .12 * EH, wp - z + .34 * A * (.6 + .4 * math.sin(t * 9)) - .05 * E + .42 * EH, .16 * E + .02 + .22 * EH, t)
 def okn(kto='hz', **k): p = okno(kto, hx=HX, zx=ZX, **k); lampa('AREA', (OX - .5, -2.3, OZ + 1.2), 11, '#fff1e2', .8, (OX, 0, OZ + .5)); return p
 def kam2(dx=0, mm=50, dz=0): kamera((OX + dx, -2.55, OZ + .62 + dz), (OX + .015, 0, OZ + .42), mm, (OX, -.05, OZ + .5), 2.6)
 def kamH(x=.20, mm=52, dz=.0): X = OX + HX; kamera((X + x, -1.45, OZ + .56 + dz), (X + .01, -.03, OZ + .475), mm, (X, -.10, OZ + .5), 2.6)
@@ -49,9 +53,9 @@ def _():
     return a, [M.g], dict(ruch=(1.0, 1.08, 1))
 @sc('P05')
 def _():
-    p = okn(); kamH(.10, 56)
-    def a(t): hal(p, t, 'broda' if 0 else 'zlozone', yaw=klucz(t, (S_('05') + .15, .25), (S_('05') + .5, .0)), pitch=.02, brew=.7, brewk=.25, szer=.9, wych=.02); zdz(p, t, yaw=-.4, brew=.3)
-    return a, [p.H.g, p.Z.g], dict(ruch=(1.0, 1.25, 1))
+    p = okn(); kamH(.06, 50); a0 = CZ['P05'][0]
+    def a(t): u = t - a0; hal(p, t, 'macha', yaw=.02 + .05 * math.sin(u * 9), pitch=-.02, roll=.05 * math.sin(u * 7), brew=.9, brewk=1.0, szer=1.0, wych=.07 + .05 * gladko(u / .5)); zdz(p, t, yaw=-.35, brew=.4, szer=.5)
+    return a, [p.H.g, p.Z.g], dict(ruch=(1.0, 1.28, 1))
 @sc('P06')
 def _():
     p = okn(); kam2(-.2, 52)

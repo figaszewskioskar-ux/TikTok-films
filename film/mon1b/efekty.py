@@ -24,12 +24,12 @@ def podklad(dod, T, a, b, g=.05, tr=1.):
             dod(T, pizz(f * tr, .6), t, g * (1.15 if m in (0, 4) else .8), -.25 if m % 2 else .2)
         k += 1
 def SF(dod, T):
-    for z, a, g in (('golebie', .6, .035), ('pies', E_('04'), .03), ('golebie', S_('13'), .035), ('pies', S_('20') + .5, .03)): dod(T, _sfx(z), a, g)
-    dod(T, uderz(60, .5), .02, .22); podklad(dod, T, CZ['P02'][0], CZ['P18'][0] - .1); podklad(dod, T, S_('20'), E_('25') - .2, .05); podklad(dod, T, CZ['P29'][0] + .1, KON - .2, .085, 1.12)
+    for z, a, g in (('golebie', .6, .035), ('pies', E_('09'), .03), ('golebie', S_('13'), .035), ('pies', S_('20') + .5, .03)): dod(T, _sfx(z), a, g)
+    dod(T, uderz(60, .5), .02, .22); podklad(dod, T, CZ['P05s'][0], CZ['P18'][0] - .1); podklad(dod, T, S_('20'), E_('25') - .2, .05); podklad(dod, T, CZ['P29'][0] + .1, KON - .2, .085, 1.12)
     for n, (a, b) in CZ.items():
         if n.endswith('s') and n not in ('P11s',): dod(T, swist(), a - .16, .07); dod(T, uderz(85, .25), a, .10)
         if n.endswith('s'): dod(T, projektor(b - a), a, .010)
-    for n in ('P05', 'P14', 'P21', 'P23', 'P28'): dod(T, uderz(75, .3), CZ[n][0], .12)
+    for n in ('P07', 'P14', 'P21', 'P23', 'P28'): dod(T, uderz(75, .3), CZ[n][0], .12)
     t = CZ['P05s'][0]; [dod(T, swist(.22, 200, 900), t + u, .05) for u in (.7, 1.45)]
     t = SL('11', 2) + .30; dod(T, uderz(120, .25, 1.2), t, .30); dod(T, brzek(), t + .02, .03)
     t = S_('17'); w = SL('17', 3); dod(T, szron(.55), w + .1, .06); t2 = SL('17', 7) - .15 + .55; dod(T, uderz(65, .45, .8), t2, .28); dod(T, brzek(), t2, .05)

@@ -82,7 +82,7 @@ class Para:
         if rece == 'jedna': s.lornety(P, X, t)
         rekaS(P, 'p', (X + .02, -.180, zb + .004), 'luz', (1, .10, -.05), (0, -.35, 1), (-1, .1, -.5))
         if rece == 'zlozone': rekaS(P, 'l', (X + .03, -.110, zb + .050 + .004 * e), 'luz', (-1, -.28, -.12), (0, -.35, 1), (1, .2, -.5))
-        elif rece == 'wskaz': rekaS(P, 'l', (X + .13, -.24, OZ + .36 + .01 * fala(t, 5)), 'wskaz', (-.05, -.3, .95), (0, 1, .3), (1, .2, -.8))
+        elif rece == 'wskaz': rekaS(P, 'l', (X + getattr(P, 'WSK', .13), -.24, OZ + .36 + .01 * fala(t, 5)), 'wskaz', (-.05, -.3, .95), (0, 1, .3), (1, .2, -.8))
         elif rece == 'drapie': rekaS(P, 'l', (X + .205, .03, OZ + .475 + .010 * fala(t, 14)), 'szczypta', (-.55, .02, .80), (.80, -.25, .5), (1, .1, -.6))
 def siatka_reklamowka(rodzic=None):
     """biała reklamówka bez nadruku z porem"""

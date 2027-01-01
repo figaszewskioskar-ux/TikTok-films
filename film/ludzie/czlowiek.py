@@ -265,7 +265,7 @@ def m_ubr(kol='#ffffff', plik=None, wys=None, sila=.6, szor=.9, mech=.35, fald=.
     m = M('ub'); c = m.w('TexCoord'); f = m.szum(11, 3, dist=.9); f2 = m.szum(34, 3, dist=1.4); nn = m.bump(f, fald * .55, .030); nn = m.bump(f2, fald * .45, .007, nn)
     if plik:
         ob = m.obraz(f'{TU}/tex/{plik}' if os.path.exists(f'{TU}/tex/{plik}') else plik); k = ob.outputs[0]
-        if box: at = m.w('Attribute'); at.attribute_name = 'spocz'; m.t.links.new(at.outputs['Vector'], ob.inputs[0]); ob.projection = 'BOX'; ob.projection_blend = .18
+        if box: at = m.w('Attribute'); at.attribute_name = 'spocz'; m.t.links.new(at.outputs['Vector'], ob.inputs[0]); ob.projection = 'BOX'; ob.projection_blend = .05
     else: k = hexk(kol)
     k = m.mix(m.math('MULTIPLY', f2.outputs[0], .30), k, (.03, .025, .03, 1))
     if wys: h = m.obraz(f'{TU}/tex/{wys}', kolor=False).outputs[0]; nn = m.bump(h, sila, odl, nn)
