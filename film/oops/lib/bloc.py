@@ -137,7 +137,7 @@ class Bloc(Human):
             g = mat('#3a2a2a', .3); z -= .03
             for sd in (-1, 1): tube([(math.cos(x) * hw * .195 * k + sd * hw * .23 * k, s.y - .024 - y, math.sin(x) * hw * .195 * k + hh * z) for x in np.arange(25) * 2 * pi / 24], .011 * k, g, h)
             B(0, s.y - .024 - y, hh * (z + .01), .03, .014, .014, g, .004)
-        def stache(k=1.): locks([((sd * .012, s.y - .026, hh * .315), (sd, -.10, -.10 - .1 * i), (.125 - .03 * i) * k, .052 * k, .01 + .03 * i) for sd in (-1, 1) for i in range(2)], W, h)
+        def stache(k=1.): locks([((sd * .012, s.y - .026, hh * .335), (sd, -.10, .04 - .1 * i), (.125 - .03 * i) * k, .046 * k, .008 + .018 * i) for sd in (-1, 1) for i in range(2)], W, h)
         def flat(k=1., z=.99, t=0.): c = mat('#7c5b45', .95, vary=.22, scale=34.); M = T(0, 0, hh * z) @ R('Y', t); B(0, .02, 0, hw * 1.16 * k, hd * 1.2 * k, .13 * k, c, .05, M); box(hw * .9 * k, .2 * k, .035, c, h, M @ T(0, -hd * .60 * k, -.045 * k) @ R('X', .16), .016); box(.05, .05, .03, c, h, M @ T(0, 0, .07 * k), .01)
         def mop(m, seed, up=.9, n=54, ln=.17, w=.062):
             B(0, .015, hh * .90, hw * 1.05, hd * 1.04, hh * .24, m, .07); B(0, hd * .28, hh * .62, hw * 1.05, hd * .52, hh * .62, m, .06); Q = []

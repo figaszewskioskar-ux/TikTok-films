@@ -27,7 +27,7 @@ def planter(x, y, c):
     B(x, y, 0, .8, .45, .4, P['wood'], None, .05, org='b'); B(x, y, .32, .72, .38, .25, mat(P['leaf2'], .9), None, .09, org='b'); [B(x + (i - 1.5) * .18, y - .12 * (i % 2), .58, .13, .13, .13, c, None, .04) for i in range(4)]
 def bench(x, y, rot=0.):
     e = empty(None, T(x, y, 0) @ R('Z', rot)); w = mat(P['wood'], .7); k = mat('#4a5068', .5); [B(0, yy, .46, 2.1, .15, .06, w, e, .02) for yy in (-.19, 0, .19)]; [B(0, .30, z, 2.1, .06, .14, w, e, .02) for z in (.70, .90)]; [B(sx, 0, 0, .09, .5, .45, k, e, .03, org='b') for sx in (-.85, .85)]; [B(sx, .30, .4, .08, .06, .6, k, e, .02, org='b') for sx in (-.85, .85)]; return e
-def cloud(x, y, z, s): e = empty(None, T(x, y, z) @ Sc(s, s, s)); m = mat('#ffffff', .95, .25, name='cloud'); [B(a, 0, b, c, 1.1, d, m, e, .28) for a, b, c, d in ((0, 0, 3, .9), (-.5, .5, 1.5, .9), (.6, .38, 1.1, .7))]
+def cloud(x, y, z, s): pass      # replaced by the soft puffs in dress.py
 def ground(x, w, d, y=0., cob=True):
     k = 'cobble' if cob else 'grass'
     if k not in MATS:
