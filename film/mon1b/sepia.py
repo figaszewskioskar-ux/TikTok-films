@@ -181,9 +181,14 @@ def na_rekach(P, t, x, y, krok=5.2, **k):
 def _kam_zb(kat, c=(0, -4.2, .95), cel=(0, 0, .85), mm=42): kamera(c, cel, mm, cel, 5.6, roll=kat)
 @sc('P14s')
 def _():
-    zbocze(); tablica(-1.10, .55, 't_szkola.png', -.06); tablica(1.15, .75, 't_dom.png', .05); P = NaRekach(); czapka_zim(P.gl); _kam_zb(-.85, (0, -5.0, 1.2), (.05, 0, .72), 44); a0 = CZ['P14s'][0]
-    def a(t): na_rekach(P, t, .55 - .32 * (t - a0), -.25, 7., yaw=.1, pitch=-.35, brew=.3, brewk=-.7, usta=dict(wide=.7, open=.25), squint=.3)
-    return a, [], dict(ruch=(1.0, 1.08), snieg=1, **SEP)
+    zbocze(); tablica(.86, .62, 't_szkola.png', .05); tablica(-.86, .62, 't_dom.png', -.05); B = Dziecko(n='dziecko'); czapka_zim(B.gl); B.buty(kol='#5a3a26', pod='#2c1f18', szn='#d9c7a0', dl=.19, sk=.9)
+    _kam_zb(0, (0, -5.0, 1.2), (0, 0, .74), 37); K = bpy.context.scene.camera; bpy.context.view_layer.update(); m0 = K.matrix_world.copy(); a0 = CZ['P14s'][0]; tp = SL('14', 9) - .10   # „W obie strony!”: świat przechyla się na drugą stronę
+    def a(t):
+        g = gladko((t - tp) / .26); od = math.exp(-max(0, t - tp - .2) * 9) * math.sin(max(0, t - tp - .2) * 26) * .10; K.matrix_world = m0 @ Matrix.Rotation(-.74 + 1.48 * g + od, 4, 'Z')
+        u = t - a0; z = 1 - 2 * g; x = (-.10 + .30 * u) if t < tp + .13 else (-.10 + .30 * (tp + .13 - a0)) - .30 * (t - tp - .13); f = t * 8.5; W = .97 + .02 * abs(math.sin(f)); s = math.sin(f)
+        B.g.location = (x, .05, W * (1 - .075 * abs(z))); B.g.rotation_euler = (.10 + .32 * abs(z), 0, 1.15 * z); B.nogi((-.07, -.16 * s, .10 * max(0, math.cos(f))), (.07, .16 * s, .10 * max(0, -math.cos(f))), W, ap=-.2 * s, al=.2 * s)
+        zd = clamp((t - tp) / .2) * clamp((tp + .75 - t) / .2); B.glowa(yaw=-.75 * z, pitch=-.05 + .06 * s, roll=.06 * s, brew=.5 - 1.1 * zd, brewk=-.9, squint=.25 * (1 - zd), usta=dict(open=.25 + .6 * zd, wide=.5)); [B.reka(q, (w * .20, -.06 - .15 * s * w, -.28), 'piesc', (0, -.4, -1), (w, 0, 0), (w * .6, .8, 0)) for q, w in (('p', -1), ('l', 1))]
+    return a, [], dict(ruch=(1.0, 1.0), snieg=1, **SEP)
 @sc('P16s')
 def _():
     zbocze(); tablica(-1.35, 1.1, 't_szkola.png', -.06); P = NaRekach(); czapka_zim(P.gl); B = Dziecko(n='dziecko2', wl='#b08a50', sw='#9a5a4a', nos=1.1); czapka_zim(B.gl, '#4e6c8c'); B.buty(kol='#5a3a26', pod='#2c1f18', szn='#d9c7a0', dl=.19, sk=.9); _kam_zb(-.58, (.16, -3.8, 1.10), (.14, 0, .88), 44); a0, b0 = CZ['P16s']; t2 = SL('16', 7) - .1
