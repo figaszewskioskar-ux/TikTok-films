@@ -11,7 +11,7 @@ def _():
     d = dol(); sw_mar(1.15); M = d.M; kamera((MX - .28, MY + 2.1, 2.25), (MX, MY, 1.40), 42, (MX, MY, 1.6), 3.5)
     def a(t): f = math.sin(t * 7); d.mariusz(t, 'x', yaw=.1, pitch=-.28, roll=.12, brew=.5, brewk=-1., usm=-.4); M.reka('p', (-.06 + .03 * f, -.285, -.24 + .03 * math.cos(t * 7)), 'plask', (.95, .05, -.25), (.05, -1, .1), (-1, .15, -.3))
     return a, [M.g], dict(ruch=(1.0, 1.10, 1))
-para('P10', lambda: kamH(.14, 56), lambda t: dict(yaw=.10, pitch=.0, brew=.7, brewk=.2, szer=.8), lambda t: dict(yaw=-.4, pitch=.05, brew=.3), ruch=(1.05, 1.2, 1))
+para('P10', lambda: kamH(.02, 41), lambda t: dict(rece='macha', us=krz(t), yaw=.08 + .11 * math.sin(t * 8), pitch=-.02 + .05 * math.sin(t * 10), roll=.07 * math.sin(t * 7), brew=.8, brewk=.7, szer=1., wych=.08), lambda t: dict(yaw=-.4, pitch=.05, brew=.3), ruch=(1.0, 1.07, 1))
 para('P12', lambda: kamH(.24, 54), lambda t: dict(yaw=.15, pitch=-.08, roll=.12, brew=.3, brewk=-.9, usm=.5, spoj=(.1, .3)), lambda t: dict(yaw=-.3, pitch=.15, brewk=-.6))
 @sc('P13')
 def _():
@@ -20,10 +20,10 @@ def _():
         u = t - a0; op = gladko((u - .75) / .35); kk = op * .62 + .05 * op * math.sin(u * 22) * math.exp(-max(0, u - 1.0) * 5); k.rotation_euler = (-kk * .9, 0, .25 * math.sin(u * 3) * (1 - op)); d.mariusz(t, 'x', yaw=-.20 + .25 * op, pitch=lerp(.28, -.30, gladko((u - .9) / .35)), brew=.5, brewk=-1., usm=-.5, roll=.1 * op); bpy.context.view_layer.update(); K_ = np.array(k.matrix_world)
         for q, z in (('p', 1), ('l', -1)): c = K_[:3, :3] @ V(z * .175, .07, .86) + K_[:3, 3]; ax = K_[:3, :3] @ V(1, 0, 0); pu = K_[:3, :3] @ V(0, -1, -.35); chwycS(M, q, c, ax, .0175, pu, K_[:3, :3] @ V(0, -.3, 1), (-1 if q == 'p' else 1, -.2, -.6), klucz='kier' + q, kc=.45)
     return a, [M.g, g], dict(ruch=(1.0, 1.08, 1))
-para('P14', lambda: kamZ(-.12, 54), lambda t: dict(yaw=.5, pitch=.05, brew=.4, szer=.4), lambda t: dict(rece='wskaz', yaw=.12, pitch=.0, brew=.6, brewk=.6, szer=.9, wl=.3, wp=.3), ruch=(1.0, 1.22, 1))
+para('P14', lambda: kamZ(-.08, 42), lambda t: dict(yaw=.5, pitch=.05, brew=.4, szer=.4), lambda t: dict(rece='wskaz', yaw=.10 + .12 * math.sin(t * 9), pitch=-.03 + .06 * math.sin(t * 11), roll=.08 * math.sin(t * 8), brew=.8, brewk=.9, szer=1.1, wych=.09, wl=.3 + .25 * math.sin(t * 13), wp=.3 + .25 * math.sin(t * 13 + .8)), ruch=(1.0, 1.08, 1))
 para('P15', lambda: kam2(.15, 52), lambda t: dict(yaw=.42, pitch=.0, brew=.1, squint=.3, brewk=.4), lambda t: dict(yaw=-.05, pitch=.02, brew=.3))
-para('P16', lambda: kamZ(-.28, 54), lambda t: dict(yaw=.45, pitch=.05, brew=.6, szer=.6), lambda t: dict(yaw=-.42, pitch=.0, brew=.5, brewk=.7, szer=.9, wl=.4, wp=.1), ruch=(1.05, 1.15))
-para('P17', lambda: kamH(.20, 52), lambda t: dict(rece='macha', yaw=.15, pitch=-.05, brew=.6, szer=.6, usm=.3), lambda t: dict(yaw=-.4, pitch=.05, brew=.2))
+para('P16', lambda: kamZ(-.14, 42), lambda t: dict(yaw=.45, pitch=.05, brew=.6, szer=.6), lambda t: dict(rece='wskaz', yaw=-.34 + .10 * math.sin(t * 10), pitch=-.02 + .05 * math.sin(t * 9), roll=.07 * math.sin(t * 8), brew=.7, brewk=.9, szer=1.1, wych=.07, wl=.4, wp=.25), ruch=(1.0, 1.06))
+para('P17', lambda: kamH(.04, 42), lambda t: dict(rece='macha', us=krz(t), yaw=.10 + .10 * math.sin(t * 8), pitch=-.05 + .05 * math.sin(t * 9), roll=.06 * math.sin(t * 7), brew=.9, szer=1., wych=.08), lambda t: dict(yaw=-.4, pitch=.05, brew=.2))
 @sc('P18')
 def _():
     oswietlenie(); m_ = m_tynk('#b9b2a2'); pudlo('sciana', 4, .3, 4, m_, (0, .25, 1.6), faz=0); ry = m_zwykly('#8fa0a8', .38, met=.7, szumk=.2, bump=.15, sk=22); rura('ryn', krzywa([(-.15, .02, 3.6), (-.15, .02, 1.6), (-.15, .0, 1.12), (-.13, -.10, .92), (-.08, -.30, .80)], 50), .125, ry, 28, zam=False); rura('wn', krzywa([(-.13, -.10, .92), (-.08, -.29, .805)], 8), .118, m_zwykly('#15181c', .9), 28, zam=False); [rura('obej', [(-.15 + math.cos(a) * .135, .02 + math.sin(a) * .135, z) for a in np.linspace(0, 2 * pi, 30)], .014, ry, 8) for z in (1.45, 2.4)]; plaszcz('pod', [(-4, -6, 0), (4, -6, 0), (4, .2, 0), (-4, .2, 0)], m_ziemia('chodnik') if 0 else m_tynk('#8a8478')); kaluza(-.05, -.55, .42, 3, .012); W = slowo(sk=.2); kr = [kula('kr', .016, m_szyba('#dff0ff', .6), None, (0, 0, 0), (1, 1, 1.5), 14) for _ in range(5)]
