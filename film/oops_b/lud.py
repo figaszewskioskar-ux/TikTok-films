@@ -1,7 +1,7 @@
 """Oops Town B: zabawkowe ludziki własnego projektu. Przód = -Y, góra = +Z. Cała postać ma ok. 3,3 jednostki (głowa 1,25)."""
 import sys, os; TU = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, TU)
 from baza import *; from baza import M, raz
-os.makedirs(TU + '/tex', exist_ok=True); A_, B_, C_, N_ = .70, .60, .62, 4.0   # półosie głowy i „kanciastość”
+os.makedirs(TU + '/tex', exist_ok=True); A_, B_, C_, N_ = .64, .60, .62, 3.2   # półosie głowy i „kanciastość”
 # ---------- materiały ----------
 @raz
 def mat(kol, szor=.5, lak=0., met=0., ems=0., bump=0., sk=30., var=.06, sss=0., mech=0.):
