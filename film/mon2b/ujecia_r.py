@@ -23,6 +23,7 @@ def palec(p, t, n=(-.16, -.42, .27), cel=None, q='p', f=15, a=.02, lk=(.5, .8, -
     N = V(OX + n[0], n[1], OZ + n[2]); c = V(*(cel or np.array(bpy.context.scene.camera.location) + V(0, 0, gora))); d = nrm(c - N); z = -1 if q == 'p' else 1; u = V(-z * gz[0], gz[1], gz[2]); rekaS(p.H, q, N + d * a * fala(t, f), 'wskaz', d, nrm(u - d * (u @ d)), (z * lk[0], lk[1], lk[2]))
 # ---------- podwórko
 LY = -6.05   # alejka z płyt: tędy jeżdżą
+import sety as _SE; _SE.przechodzien = lambda *a, **k: None   # odc. 2: nikogo obcego na podwórku
 def dwor(okno_=True, **k): oswietlenie(); podworko(); blok(pomin=((-1, 1),)) if okno_ else None; wejscie() if okno_ else None; (pokoj(), firanki()) if okno_ else None; okno_ and lampa('AREA', (OX, -1.2, OZ + 1.0), 9, '#ffd9a8', .7, (OX, .2, OZ + .4))
 def sw_al(x=0., m=1., y=LY, z=.9): lampa('AREA', (x - 1.6, y - 2.9, 2.9), 120 * m, '#ffd09a', .9, (x, y, z)); lampa('AREA', (x + 2.0, y - 1.5, 1.8), 28 * m, '#86a4ff', 1.2, (x, y, z)); lampa('SPOT', (x - 2.4, y + 3.2, 4.2), 850 * m, '#ffb860', .15, (x, y, z), kat=.7)
 def jazda(R, t, a, x0, v, y=LY, rot=pi / 2, **k): s = math.copysign(1, math.sin(rot)); R.jedz(x0 + s * v * (t - a), y, rot + .05 * fala(t, 5), v * (t - a) + .4, .05 * fala(t, 6.5), skret=.12 * fala(t, 7, 1), **k)
