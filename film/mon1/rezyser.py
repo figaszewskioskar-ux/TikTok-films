@@ -20,7 +20,7 @@ def usta(kto, t):
         if abs(t - c) > .3: continue
         w = math.exp(-((t - c) / s) ** 2); v = WIZ[wiz(z)] if z.strip() else {}; out += w * np.array([v.get(k, 0) * (g if k in ('open',) else 1) for k in K]); sw += w
     if sw < 1e-3: return {}
-    d = dict(zip(K, out / max(sw, .55))); d['open'] = min(1.12, 1.28 * d['open'] ** .86 * dict(M=1.4, A=1.3, Z=1.25, D=1.15).get(kto, 1.12)); return d
+    d = dict(zip(K, out / max(sw, .55))); d['open'] = min(1.2, 1.28 * d['open'] ** .84 * dict(M=1.45, A=1.3, Z=1.4, D=1.15, H=1.42).get(kto, 1.12)); return d
 def energia(kto, t, s=.20):
     """gładka obwiednia głośności 0..1: s=.20 całe zdanie, s=.08 akcent na sylabie"""
     w = 0; e = 0
