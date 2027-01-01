@@ -24,7 +24,7 @@ def ring(w, d, z, n=7, e=.005, h=.007):
 def sq(x, y, z, w, n=4, e=.005, h=.007):
     """dashed square seam on a front face"""
     o = [(i + .5) / n - .5 for i in range(n)]; return [((x + w * a, y, z + sd * w / 2), (w / n * .6, e, h), None) for a in o for sd in (-1, 1)] + [((x + sd * w / 2, y, z + w * a), (h, e, w / n * .6), None) for a in o for sd in (-1, 1)]
-def curls(L, m, par, g=8):
+def curls(L, m, par, g=14):
     """thick round-ended locks along given paths.  L = (points, width)"""
     V, F = [], []
     for P, w in L:
@@ -37,6 +37,11 @@ class DotFace(Face):
     iris = None
     """simple, very readable cartoon face: oval eyes with a lid line and glint, thin arched brows that tilt a lot,
     shock = big white eyes with pin pupils, arc = happy closed eyes, sqz = > <, grit = clenched teeth, sweat, blush"""
+    def keep(s, o):
+        """the mouth never leaves the flat front of the face: shrink it sideways and upwards until it fits"""
+        n = len(o.data.vertices); v = np.empty(n * 3, 'f'); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3).astype(float); x0, x1, z0, z1 = v[:, 0].min(), v[:, 0].max(), v[:, 2].min(), v[:, 2].max(); c = (x0 + x1) / 2; k = min(1., s.fx / max(1e-6, (x1 - x0) / 2)); h = k * (x1 - x0) / 2; c2 = clamp(c, h - s.fx, s.fx - h); v[:, 0] = c2 + (v[:, 0] - c) * k
+        if z0 < s.fz: top = max(z1, s.fz + .012); v[:, 2] = top - (z1 - v[:, 2]) * min(1., (top - s.fz) / max(1e-6, z1 - z0))
+        setv(o, v)
     def extras(s, ink):
         n = s.N; fan = [(i, (i + 1) % n, n) for i in range(n)]; z = [(0, 0, 0)] * (n + 1); D = mat('#1c1220', .6); s.par_ = s.eyes[0][1].parent; P = s.par_; W = mat('#ffffff', .45); E = s.eh
         s.out = [mesh(z, fan, D, P) for _ in (0, 1)]; s.low = [mesh(z, fan, W, P) for _ in (0, 1)]; s.iri = [mesh(z, fan, mat(s.iris, .35), P) for _ in (0, 1)] if s.iris else []; s.chk = [mesh([(math.cos(a) * E * .34, 0, math.sin(a) * E * .17) for a in np.arange(n) * 2 * pi / n] + [(0, 0, 0)], fan, mat('#f58a86', .95, name='blush'), P) for _ in (0, 1)]
@@ -60,7 +65,7 @@ class DotFace(Face):
             s.chk[k].matrix_basis = T(sd * (s.gap / 2 + E * .48), s.y - .0022, s.zc - E * .92) if blush > .3 else off
         for k, d in enumerate(s.sw):
             g = (t * .9 + k * .37) % 1.; d.matrix_basis = T((1, -1, 1)[k] * (s.gap / 2 + E * (.88 + .20 * (k == 2))), s.y - .004, s.zc + E * (1.0 - .9 * g - .35 * (k == 2))) @ Sc(*[min(1, 5 * g, 5 * (1 - g)) * sweat + .0001] * 3) if sweat > .2 else off
-        e = s.eyes; s.eyes = []; top = s.mz * .72 / (s.mw * .95); m = clamp(mo * 1.25, 0, top - .25 * abs(sm)); G = grit > .5; super().draw(mw=mw * (1 + .5 * max(0, m - .5)) * (.02 if G else 1), mo=0 if G else m, sm=0 if G else sm, mx=mx, wob=wob); s.eyes = e
+        e = s.eyes; s.eyes = []; top = s.mz * .72 / (s.mw * .95); m = clamp(mo * 1.25, 0, top - .25 * abs(sm)); G = grit > .5; super().draw(mw=mw * (1 + .5 * max(0, m - .5)) * (.02 if G else 1), mo=0 if G else m, sm=0 if G else sm, mx=mx, wob=wob); s.eyes = e; s.keep(s.m)
         for k, q in enumerate(s.gr): q.matrix_basis = T(mx, s.y - (.002, .004, .006)[k], s.mz - .004) @ R('Y', -.07) if G else off
     def big(s, lid, tilt, look, brow, bang, mw, mo, sm, mx, pup, wob, arc, sqz, grit, sweat, blush, t):
         """large white eyes with a coloured iris; lids close from above and squeeze up from below when smiling"""
@@ -81,7 +86,7 @@ class DotFace(Face):
             s.chk[k].matrix_basis = T(sd * (s.gap / 2 + E * .48), s.y - .0022, s.zc - E * .92) if blush > .3 else off
         for k, d in enumerate(s.sw):
             g = (t * .9 + k * .37) % 1.; d.matrix_basis = T((1, -1, 1)[k] * (s.gap / 2 + E * (.88 + .20 * (k == 2))), s.y - .004, s.zc + E * (1.0 - .9 * g - .35 * (k == 2))) @ Sc(*[min(1, 5 * g, 5 * (1 - g)) * sweat + .0001] * 3) if sweat > .2 else off
-        e = s.eyes; s.eyes = []; top = s.mz * .72 / (s.mw * .95); m = clamp(mo * 1.25, 0, top - .25 * abs(sm)); G = grit > .5; super().draw(mw=mw * (1 + .5 * max(0, m - .5)) * (.02 if G else 1), mo=0 if G else m, sm=0 if G else sm, mx=mx, wob=wob); s.eyes = e
+        e = s.eyes; s.eyes = []; top = s.mz * .72 / (s.mw * .95); m = clamp(mo * 1.25, 0, top - .25 * abs(sm)); G = grit > .5; super().draw(mw=mw * (1 + .5 * max(0, m - .5)) * (.02 if G else 1), mo=0 if G else m, sm=0 if G else sm, mx=mx, wob=wob); s.eyes = e; s.keep(s.m)
         for k, q in enumerate(s.gr): q.matrix_basis = T(mx, s.y - (.002, .004, .006)[k], s.mz - .004) @ R('Y', -.07) if G else off
 class Bloc(Human):
     def __init__(s, n, kid=False, kind='', skin='#f3bf98', top='#ffc21f', pants='#39407a', shoe='#7a4a2e', hair='#2a1a1c', sleeve=None, fix=None, **_):
@@ -90,7 +95,7 @@ class Bloc(Human):
         box(tw, td, torso + .01, tp, s.body, T(0, 0, 0), r, .985, 1., 'b'); s.lw = tw * .492; s.lg = []; s.ar = []
         for sd in (-1, 1): l = box(s.lw, td * .97, leg + .01, pt, s.root, r=r, org='t'); box(s.lw * 1.03, td * 1.03, leg * .20, sh, l, T(0, -.004, -leg), r, org='b'); s.lg.append((sd, l))
         for sd in (-1, 1): s.ar.append((sd, box(arm, arm * 1.02, s.AL * .72, mat(sleeve, .8) if sleeve else tp, s.body, r=r, org='t'), box(arm * 1.05, arm * 1.07, s.AL * .075, tp, s.body, r=.014), box(arm * .95, arm * .97, s.AL * .31, sk, s.body, r=r * 1.2, org='t'), None))
-        box(hw, hd, hh, sk, s.hd, T(0, 0, .004), .075 * hw / .45, .985, org='b', seg=5); s.y = y = -hd / 2; E = hh * .215; IR = dict(milo='#3f8f4a', boy='#4a86c8', otto='#4a86c8', baby='#4a86c8', mom='#3f8f8a', mayor='#6a4a2a', beard='#7a4e26', mail='#7a4e26', bob='#4a3a8a', pony='#7a4e26').get(kind, '#5f4a30'); DotFace.iris = IR; s.face = DotFace(s.hd, y, hh * (.50 if not IR else .49), hw * (.42 if not IR else .46), E * .8, E * (1 if not IR else 1.22), hh * (.215 if not IR else .215), hw * .255, skin, '#2a1712', hh * .034); s.face.iris = IR; DotFace.iris = None
+        box(hw, hd, hh, sk, s.hd, T(0, 0, .004), .075 * hw / .45, .985, org='b', seg=5); s.y = y = -hd / 2; E = hh * .215; IR = dict(milo='#3f8f4a', boy='#4a86c8', otto='#4a86c8', baby='#4a86c8', mom='#3f8f8a', mayor='#6a4a2a', beard='#7a4e26', mail='#7a4e26', bob='#4a3a8a', pony='#7a4e26').get(kind, '#5f4a30'); DotFace.iris = IR; s.face = DotFace(s.hd, y, hh * (.50 if not IR else .49), hw * (.42 if not IR else .46), E * .8, E * (1 if not IR else 1.22), hh * (.215 if not IR else .215), hw * .255, skin, '#2a1712', hh * .034); s.face.iris = IR; DotFace.iris = None; rb = .075 * hw / .45; s.face.fx = hw / 2 - rb - .008; s.face.fz = rb + .004
         s.face.extras({'#fbfaf5': '#e9e2d2'}.get(hair, dk(hair, .62)) if kind not in ('otto', 'baby') else '#8d8272')
         for o in list(s.hd.children):
             if o.data and o.matrix_basis == Matrix() and o.data.name.startswith('box') and all(o is not e[5] for e in s.face.eyes) and o not in s.face.gr: bpy.data.objects.remove(o)
@@ -111,11 +116,11 @@ class Bloc(Human):
         if k not in ('otto', 'boy'): bits(ring(tw * 1.005, td * 1.01, .105 * g, 9), th, b)
         for sd, u, cu, ha, *_ in s.ar: box(s.armw * .36, s.armw * .40, s.AL * .17, s.sk, ha, T(-sd * s.armw * .42, -s.armw * .34, -s.AL * .10) @ R('Y', -sd * .35), .028, org='t')
         for sd, u, *_ in s.ar:      # sleeves: folds, seams, one stitched elbow patch
-            A, a2 = s.armw, mat(dk(sl, .87), .9); Lz = s.AL * .72; bits([((0, -A * .512, -Lz * (.40 + .09 * i)), (A * (.72 - .16 * i), .007, .010), R('Y', sd * (.20 - .22 * i))) for i in range(3)] + [((sd * A * .502, 0, -Lz * (.44 + .10 * i)), (.007, A * .6, .010), R('X', .2 - .3 * i)) for i in range(2)], a2, u); bits(ring(A, A * 1.02, -Lz * .90, 5), th, u); bits(ring(A, A * 1.02, -Lz * .10, 5), a2, u)
+            A, a2 = s.armw, mat(dk(sl, .87), .9); Lz = s.AL * .72; bits([((sd * A * .14, -A * .506, -Lz * (.45 + .07 * i)), (A * (.42 - .12 * i), .004, .006), R('Y', sd * (.16 - .18 * i))) for i in range(2)], a2, u); bits(ring(A * .86, A * 1.005, -Lz * .90, 5), th, u)
             if sd > 0 and k != 'mayor': pc = mat({'milo': '#ffc21f', 'otto': '#8a4a2e'}.get(k, '#c98a4b'), .9); w = A * .46; box(w, .012, w, pc, u, T(0, -A * .512, -Lz * .55), .008); box(.012, w, w, pc, u, T(A * .503, 0, -Lz * .55), .008); bits(sq(0, -A * .512 - .007, -Lz * .55, w * .78), th, u)
         for sd, l in s.lg:          # trousers and boots
             w = s.lw; f = -td * .97 / 2; p2 = mat(dk(pants, .84), .9); so = mat('#3a261c', .8); B = -ld; h = ld * .20
-            bits([((w * sd * .22, f - .003, -ld * (.13 + .035 * i)), (w * .42, .006, .007), R('Y', -sd * .35)) for i in (0, 1)], th2, l); bits([((0, f - .002, -ld * (.44 + .07 * i)), (w * (.7 - .2 * i), .006, .009), R('Y', .22 - .30 * i)) for i in range(3)], p2, l); bits([((sd * w * .5, 0, -ld * (.06 + .055 * i)), (.005, .008, ld * .03), None) for i in range(13)], th2, l)
+            bits([((w * sd * .22, f - .003, -ld * (.13 + .035 * i)), (w * .42, .006, .007), R('Y', -sd * .35)) for i in (0, 1)], th2, l); bits([((sd * w * .12, f - .001, -ld * (.46 + .06 * i)), (w * (.44 - .14 * i), .004, .006), R('Y', .16 - .2 * i)) for i in range(2)], p2, l); bits([((sd * w * .5, 0, -ld * (.06 + .055 * i)), (.005, .008, ld * .03), None) for i in range(13)], th2, l)
             if sd < 0 and k != 'mayor': q = w * .46; box(q, .012, q, mat({'otto': '#9a7a5a', 'milo': '#5a72b8', 'boy': '#9a7a5a'}.get(k, dk(pants, 1.35)), .9), l, T(w * .05, f - .005, -ld * .50) @ R('Y', .10), .006); bits(sq(w * .05, f - .012, -ld * .50, q * .78), th, l)
             box(w * 1.07, td * 1.08, ld * .055, so, l, T(0, -.006, B), .010, org='b'); box(w * 1.06, td * 1.07, ld * .05, mat(dk(shoe, .78), .7), l, T(0, -.004, B + h), .012, org='b'); y = -td * .515 - .008
             if k != 'milo': box(w * .42, .014, h * .80, mat(dk(shoe, .82), .8), l, T(0, y + .003, B + h * .62), .005); bits([((0, y - .006, B + h * (.38 + .17 * i)), (w * .46, .007, .010), R('Y', (-1) ** i * .32)) for i in range(4)], th, l)
@@ -144,8 +149,8 @@ class Bloc(Human):
             for ly, (N, ln, w0, z0) in enumerate(((15, 1., .066, .0), (15, .80, .064, .035), (11, .56, .062, .070), (6, .32, .058, .095))):      # layered mop: separate fat curls, tips flick outwards
                 for i in range(N):
                     u = i + 40 * ly; a = (i + .5 * (ly % 2)) * 2 * pi / N + rn(u) * .22; fr = max(0, -math.sin(a)) ** .7; e = ln * (1.95 - .78 * fr) * (1 + .22 * rn(u + 9)); sw = (.34 + .3 * rnd(u + 5)) * (1 if rnd(u + 3) > .42 else -1); of = 1 + .07 * (i % 2) + .05 * rn(u + 2); P = []
-                    for k in range(11):
-                        t = k / 10; f_ = .12 + t * e; q = min(f_, 1.45); rr = math.sin(q); dr = max(0, f_ - 1.45); fl = max(0, t - .74) / .26; a2 = a + sw * math.sin(t * 2.6) * .55
+                    for k in range(19):
+                        t = k / 18; f_ = .12 + t * e; q = min(f_, 1.45); rr = math.sin(q); dr = max(0, f_ - 1.45); fl = max(0, t - .74) / .26; a2 = a + sw * math.sin(t * 2.6) * .55
                         P.append((math.cos(a2) * hw * .585 * of * (rr + .10 * fl * fl), .012 + math.sin(a2) * hd * .62 * of * (rr + .12 * fl * fl), hh * .86 + z0 + math.cos(q) * hh * .30 - dr * hh * .58 + .022 * fl * fl))
                     Q.append((P, w0 * (.86 + .34 * rnd(u + 7)) * (.92 if fr > .5 else 1)))
             curls(Q[::2], m, h); curls(Q[1::2], mat('#b85420', .62, vary=.10, scale=9.), h); f = mat('#b9683c', .9); [B(sd * hw * (.27 + .07 * i), s.y + .003, hh * (.36 - .035 * (i % 2)), .011, .008, .011, f, .004) for sd in (-1, 1) for i in range(3)]

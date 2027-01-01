@@ -219,3 +219,17 @@
 - **Klimat dreszczyku, bez gore** – dostępny też dla młodszych widzów.
 - **Komplet w każdym odcinku:** epilog „Mówi się, że…” z mocną puentą obrazem tuż przed głosowaniem A/B, stop-klatka Warsztatu 8–10 s z własną ceną (nigdy z progiem ceny), trzy osobne opisy (TikTok, YouTube Shorts, Instagram) z hasztagami, które się nie powtarzają.
 - Narracja trzyma jedną osobę (skoro hook mówi „kolega Kuby”, dalej też „Kuba”, a nie „ja”).
+
+## Metoda potrójnego hooka (film wskazany przez użytkownika, 01.01.2027 – obowiązuje w każdym nowym filmie)
+Pierwsze sekundy zawsze w tej kolejności:
+1. **KONTEKST – od pierwszego zdania.** Od razu wiadomo, o czym jest film. Bez „cześć”, bez wstępu. Kontekst pada naraz w dźwięku, w obrazie i w tekście na ekranie. Im później, tym więcej widzów ucieka.
+2. **WCIĄGNIĘCIE – ciekawość, przez którą widz sam chce więcej.** Jeden z czterech sposobów: dowód, problem albo korzyść widza, coś ciekawego (pytanie), coś szokującego lub niespodziewanego. Otwiera pętlę, którą zamyka dopiero koniec.
+3. **ZWROT – „a jednak nie…”.** Gdy widz już płynie w jedną stronę, jedno zdanie szarpie go w inną.
+- **Test przed produkcją:** przeczytaj osobno tylko pierwsze 1–2 zdania. Czy kontekst jest od razu jasny? Czy chce się więcej? Jeśli na któreś „nie”, piszemy hook od nowa.
+
+## OOPS TOWN (angielska seria dla dzieci, `film/oops`) – uwagi użytkownika, 01.01.2027
+- **Jeden główny bohater – Milo – opowiada wszystko sam, w pierwszej osobie.** Zawsze ten sam strój. Ciekawe historie dla dzieci: jedna dziwna zasada miasteczka, zwrot, ciepły finał o rodzinie lub przyjaźni.
+- **Najpierw klatka albo szkic do akceptacji, dopiero potem render całego filmu.** Liczy się jakość modeli, tła i świateł.
+- **Mimika jak w najlepszych filmach z tego trendu:** duże oczy z kolorową tęczówką, żywe brwi, mruganie i spojrzenia, szok, „> <” z zębami, pot. Inna mina w każdej scenie.
+- **Usta nigdy nie wychodzą poza krawędzie twarzy** (pilnuje tego `keep()` w `film/oops/lib/bloc.py`).
+- Napisy: jedno słowo, małe, białe, nisko. Postacie i stroje własne, bez logo i przedmiotów Roblox.
