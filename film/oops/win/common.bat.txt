@@ -1,0 +1,41 @@
+@echo off
+setlocal
+chcp 65001 >nul
+set SRC=%~dp0
+set W=C:\film_en
+set PYTHONUTF8=1
+set PYTHONNOUSERSITE=1
+if not exist "%SRC%film\render_en.py" (
+  echo Najpierw rozpakuj caly plik ZIP do zwyklego folderu, potem uruchom ten plik.
+  pause
+  exit /b 1
+)
+if not exist "%W%\tools" mkdir "%W%\tools"
+echo Kopiuje pliki do %W% ...
+robocopy "%SRC%film" "%W%\film" /E /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 goto blad
+set PY=%W%\tools\python\tools\python.exe
+if exist "%PY%" goto biblioteki
+echo Pobieram Pythona ...
+curl -L --fail --retry 5 -o "%W%\tools\python.zip" https://api.nuget.org/v3-flatcontainer/python/3.11.9/python.3.11.9.nupkg || goto blad
+if not exist "%W%\tools\python" mkdir "%W%\tools\python"
+tar -xf "%W%\tools\python.zip" -C "%W%\tools\python" || goto blad
+:biblioteki
+"%PY%" "%W%\film\check_imports.py" && goto start
+echo Pobieram biblioteki, ok. 500 MB, tylko za pierwszym razem ...
+"%PY%" -m pip install --no-warn-script-location --retries 10 --timeout 60 numpy==1.26.4 scipy==1.13.1 pillow==11.3.0 scikit-image==0.24.0 soundfile==0.12.1 imageio-ffmpeg==0.6.0 bpy==4.5.18 || goto blad
+"%PY%" "%W%\film\check_imports.py" || goto blad
+:start
+cd /d "%W%\film"
+"%PY%" render_en.py @@MODE@@ %*
+if errorlevel 1 goto blad
+echo.
+echo GOTOWE. Wyniki sa w %W%
+start "" "%W%"
+pause
+exit /b 0
+:blad
+echo.
+echo Cos sie nie udalo. Zrob zdjecie tego okna i uruchom plik jeszcze raz - praca ruszy od miejsca przerwania.
+pause
+exit /b 1

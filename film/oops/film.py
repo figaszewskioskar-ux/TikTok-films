@@ -1,0 +1,62 @@
+"""Episode engine: frames (resumable) + captions + sound -> EPISODE_xx.mp4"""
+import os, sys, json, time, importlib, subprocess, math, io
+H = os.path.dirname(os.path.abspath(__file__)); EP = os.environ.get('EP', 'ep01'); FPS = 24; CUES = json.load(open(f'{H}/episodes/{EP}_cues.json')); DUR = CUES[-1]['b']; NF = round(DUR * FPS)
+class Director:
+    def __init__(s, st): s.st = st; s.m = importlib.import_module(f'episodes.{EP}'); s.cur = None
+    def at(s, g):
+        c = next((x for x in CUES if g < x['b'] - 1e-6), CUES[-1])
+        if s.cur != c['id']: s.st.reset(); s.f = s.m.SHOTS[c['id']](s.st, c['b'] - c['a'], s.word(c)); s.cur = c['id']
+        for n, h in s.st.c.items():
+            if n in s.st.on: h.rest() if n == 'biscotti' else setattr(h, 'p', dict(__import__('lib.cast', fromlist=['REST']).REST, f={}))
+        s.st.rain.sh = []; t = g - c['a']; s.f.sky = {}; s.f(t); s.st.finish(t, **s.f.sky); return c['id']
+    @staticmethod
+    def word(c):
+        def w(k):
+            if isinstance(k, int): return c['words'][k][1] - c['a']
+            return next(x[1] for x in c['words'] if x[0] == k) - c['a']
+        return w
+def montage(OUT, FR, step, log):
+    from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
+    ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); out = os.path.join(OUT, f'EPISODE_{EP[2:]}.mp4'); tmp = os.path.join(OUT, 'work.mp4')
+    for enc in (['h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '19', '-b:v', '12M', '-maxrate', '18M', '-bufsize', '24M'], ['libx264', '-preset', 'veryfast', '-crf', '18']):
+        p = subprocess.Popen([ff, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', f'{H}/audio/{EP}.wav', '-c:v', *enc, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{NF / FPS:.3f}', tmp], stdin=subprocess.PIPE)
+        try:
+            last = None
+            for i in range(NF):
+                j = i // step * step
+                if j != last: im = np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
+                p.stdin.write(cap.draw(im.copy(), i / FPS).tobytes())
+                if i % 48 == 0: print(f'\rMontaz {i * 100 // NF}%  ', end='', flush=True)
+            p.stdin.close(); ok = p.wait() == 0
+        except (BrokenPipeError, OSError): ok = False; p.wait()
+        if ok: break
+        print('\nTen koder nie dziala, probuje nastepny', flush=True)
+    if not ok: raise RuntimeError('Kodowanie filmu nie udalo sie')
+    os.replace(tmp, out); return out
+def extras(OUT, st, D, shoot):
+    """cover and Story card: two clean high-quality stills + lettering"""
+    import bpy, numpy as np; from PIL import Image, ImageDraw, ImageFont; import importlib; X = importlib.import_module(f'episodes.{EP}_story').STILLS; bpy.context.scene.eevee.taa_render_samples = 32
+    for name, g, L in X:
+        t = os.path.join(OUT, 'still.png'); D.cur = None; D.at(g); shoot(t, 'PNG'); im = Image.open(t).convert('RGB'); d = ImageDraw.Draw(im)
+        for txt, size, y, fill, box in L:
+            f = ImageFont.truetype(H + '/lib/fonts/Baloo2.ttf', size); f.set_variation_by_axes([800]); b = d.textbbox((540, y), txt, font=f, anchor='mm')
+            if box: d.rounded_rectangle((b[0] - 34, b[1] - 22, b[2] + 34, b[3] + 22), 34, fill=box); d.text((540, y), txt, font=f, anchor='mm', fill=fill)
+            else: d.text((540, y), txt, font=f, anchor='mm', fill=fill, stroke_width=size // 8, stroke_fill='#2a1b2c')
+        im.save(os.path.join(OUT, name), quality=95); os.remove(t); print('Gotowe:', name, flush=True)
+def main(OUT, shoot, gpu_name):
+    import hashlib, glob, bpy; from lib.stage import Stage, avatar
+    if not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
+    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
+    C = dict(samples=int(os.environ.get('PROBKI', 12)), step=int(os.environ.get('CO', 2)))      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
+    ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in range(0, NF, step) if not os.path.exists(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {math.ceil(NF / step)} ({C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
+    for k, i in enumerate(todo):
+        for pr in range(3):
+            try: D.at(i / FPS); shoot(fn(i)); break
+            except RuntimeError as e:
+                if pr == 2: raise
+                D.cur = None
+        if k % 5 == 4: r = (time.time() - t) / (k + 1); print(f'\r{k + 1}/{len(todo)}  {r:.2f} s/klatke  zostalo {(len(todo) - k - 1) * r / 60:.1f} min   ', end='', flush=True)
+    log['render'] = time.time() - t; miss = [i for i in range(0, NF, step) if not os.path.exists(fn(i))]
+    if miss: raise RuntimeError(f'Brakuje klatek: {miss[:9]}')
+    t = time.time(); print(); out = montage(OUT, FR, step, log); log['montaz'] = time.time() - t; log['razem'] = time.time() - t0
+    extras(OUT, st, D, shoot); import imageio_ffmpeg; r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-i', out], capture_output=True, text=True, errors='replace').stderr; i = [l.strip() for l in r.splitlines() if 'Duration' in l or 'Stream' in l]; L = [f'{k}: {v:.1f} s' for k, v in log.items()] + [f"{len(todo)} klatek, {log['render'] / max(1, len(todo)):.2f} s na klatke, {C}", 'Karta: ' + gpu_name()] + i; open(os.path.join(OUT, 'TIMES_FILM.txt'), 'w', encoding='utf-8').write('\n'.join(L)); print('\n'.join(L)); print('\nFILM:', out)

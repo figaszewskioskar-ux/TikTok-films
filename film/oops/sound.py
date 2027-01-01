@@ -1,0 +1,72 @@
+"""Own synthesized music, ambience and effects + narrator -> audio/epXX.wav (48 kHz stereo).  sound.py ep01"""
+import sys, os, json, math, importlib, numpy as np, soundfile as sf; from scipy.signal import butter, sosfilt, resample_poly
+H = os.path.dirname(os.path.abspath(__file__)); EP = sys.argv[1]; SR = 48000; G = np.random.default_rng(5); C = json.load(open(f'{H}/episodes/{EP}_cues.json')); DUR = C[-1]['b']; N = int(DUR * SR); ax = lambda d: np.arange(int(d * SR)) / SR; pi2 = 2 * np.pi
+def flt(x, lo=None, hi=None, o=2): return sosfilt(butter(o, [lo, hi], 'band', fs=SR, output='sos') if lo and hi else butter(o, lo or hi, 'high' if lo else 'low', fs=SR, output='sos'), x)
+nz = lambda d: G.standard_normal(int(d * SR)); env = lambda t, a, d: np.minimum(1, t / a) * np.exp(-t / d); swp = lambda f: np.sin(pi2 * np.cumsum(f) / SR)
+def cat(*q):
+    n = max(int(a * SR) + len(x) for a, x in q); y = np.zeros(n)
+    for a, x in q: i = int(a * SR); y[i:i + len(x)] += x
+    return y
+def voicey(f0, d, fm, vib=0., br=.05, a=.03):   # little formant "creature" voice
+    t = ax(d); f = np.interp(t / d, np.linspace(0, 1, len(f0)), f0) * (1 + vib * np.sin(pi2 * 6 * t)); ph = np.cumsum(f) / SR; s = 2 * (ph % 1) - 1 + br * G.standard_normal(len(t)); y = sum(g * flt(s, lo, hi) for lo, hi, g in fm); return y * np.minimum(1, t / a) * np.minimum(1, (d - t) / .07)
+AH = ((600, 1000, 1), (1100, 1600, .5)); OO = ((250, 500, 1), (700, 1000, .25)); MM = ((120, 420, 1), (900, 1200, .1)); EE = ((280, 450, 1), (2000, 2800, .4))
+def pop(b=1.): t = ax(.5); return swp(180 * b + 620 * b * np.exp(-t * 38)) * env(t, .001, .07) + .5 * flt(nz(.5), 900, 6000) * env(t, .001, .025) + .35 * flt(nz(.5), 200, 900) * env(np.maximum(0, t - .03), .05, .10)
+def bell(f, d=1.2): t = ax(d); return sum(g * np.sin(pi2 * f * r * t) * np.exp(-t * k) for r, g, k in ((1, 1, 4), (2.76, .35, 8), (5.4, .15, 14))) * np.minimum(1, t / .002)
+def whoosh(d=.45, hi=3500): t = ax(d); e = np.sin(np.pi * t / d) ** 2; x = nz(d); return (flt(x, 300, 1200) * (1 - t / d) + flt(x, 900, hi) * t / d) * e
+def splash(k=1.): t = ax(.9); return flt(nz(.9), 350, 5000) * env(t, .004, .14 * k) + .6 * swp(140 + 200 * np.exp(-t * 20)) * env(t, .003, .09) + sum(np.pad(bell(900 + 700 * G.random(), .12) * .12, (int((.1 + .4 * G.random()) * SR), 0))[:len(t)] if 0 else 0 for _ in range(1))
+def step(): t = ax(.14); return flt(nz(.14), 150, 1400) * env(t, .002, .022) + .5 * flt(nz(.14), 2000, 6000) * env(t, .004, .03)
+def steps(n, dt): return cat(*[(i * dt + .01 * G.random(), step() * (.8 + .4 * G.random())) for i in range(n)])
+def creak(d=.5): t = ax(d); f = 260 + 160 * np.sin(pi2 * 2.1 * t) + 60 * t / d; p = np.cumsum(f * .18) / SR; x = (np.diff(np.floor(p), prepend=0) > 0) * 1.; return flt(x, 500, 2600) * 14 * np.sin(np.pi * t / d) ** .5
+def snore(): return 0
+B_ = lambda *q: cat(*q)
+def brass(f, d): t = ax(d); return flt(np.sign(np.sin(pi2 * f * t + .02 * np.sin(pi2 * 5 * t))) * .6 + np.sin(pi2 * f * t), None, 900) * np.minimum(1, t / .03) * np.minimum(1, (d - t) / .06)
+SF = dict(pop=lambda: pop(), pop_s=lambda: pop(1.7) * .8, bigpop=lambda: B_((0, pop(.7) * 1.2), (.0, whoosh(.5)), (.02, swp(60 + 80 * np.exp(-ax(.6) * 9)) * env(ax(.6), .002, .2)), (.10, flt(nz(1.), 300, 2500) * env(ax(1.), .05, .2) * .3)), sparkle=lambda: B_(*[(i * .055, bell(f * 2, .9) * .35) for i, f in enumerate((659, 784, 988, 1319, 1568))]), chord=lambda: B_(*[(i * .03, bell(f, 2.2) * .5) for i, f in enumerate((262, 330, 392, 523, 659, 784))]), whoosh=lambda: whoosh(), steps=lambda: steps(5, .26), steps_run=lambda: steps(9, .155), splash=lambda: splash(1.4), splash_s=lambda: splash(.7) * .6, splat=lambda: B_((0, splash(1.)), (0, flt(nz(.2), None, 500) * env(ax(.2), .002, .05) * 2)), squelch=lambda: voicey([300, 700, 250], .18, OO, br=.6),
+ strain=lambda: voicey([118, 150, 165, 120], .75, MM, .05, .12) * 1.6, strain_kid=lambda: voicey([300, 390, 420, 330], .6, MM, .05, .1) * 1.5, grumble=lambda: voicey([105, 88, 112, 84, 78], .9, MM, .10, .2) * 1.8, hmph=lambda: voicey([170, 130], .28, MM, 0, .5, .01) * 1.8, gasp=lambda: flt(nz(.4), 1200, 4200) * np.sin(np.pi * ax(.4) / .4) ** 2 * .8 + voicey([380, 560], .4, AH, 0, .3) * .5, giggle=lambda: B_(*[(i * .13, voicey([520 - 25 * i, 430 - 20 * i], .10, EE, 0, .2, .01)) for i in range(4)]), giggle_m=lambda: B_(*[(i * .16, voicey([190 - 8 * i, 150 - 6 * i], .12, AH, 0, .2, .01)) for i in range(4)]), sigh=lambda: voicey([210, 180, 130], .7, AH, .02, .9) * .9, sniff=lambda: B_((0, flt(nz(.16), 1500, 6000) * np.hanning(int(.16 * SR))), (.26, flt(nz(.2), 1800, 6500) * np.hanning(int(.2 * SR)))), aww=lambda: voicey([500, 560, 420], .6, AH, .03) * .7, gulp=lambda: B_((0, swp(190 + 260 * ax(.13) / .13) * np.hanning(int(.13 * SR))), (.17, swp(420 - 240 * ax(.16) / .16) * np.hanning(int(.16 * SR)) * 1.1)),
+ coo=lambda: B_((0, voicey([330, 420, 400], .22, OO, .05, .08)), (.26, voicey([400, 470, 360], .40, OO, .09, .08))) * 1.4, coo_low=lambda: voicey([240, 300, 260, 200], .75, OO, .10, .1) * 1.5, birds=lambda: B_(*[(x, swp(2600 + 900 * np.sin(pi2 * 11 * ax(.16)) + y) * np.hanning(int(.16 * SR)) * .3) for x, y in ((0, 0), (.22, 500), (.9, 200), (1.1, 700))]), creak=lambda: creak(), snap=lambda: B_((0, flt(nz(.12), 800, 7000) * env(ax(.12), .001, .018) * 1.5), (0, swp(300 * np.exp(-ax(.2) * 12)) * env(ax(.2), .001, .05))), ding=lambda: bell(1047), ding_low=lambda: bell(262, 1.6) * .8, boing=lambda: (lambda t: swp(190 + 120 * t / .35 + 45 * np.sin(pi2 * 17 * t)) * env(t, .004, .13))(ax(.45)), rise=lambda: B_(*[(i * .08, bell(f, .7) * .5) for i, f in enumerate((392, 440, 523, 659))]), heart=lambda: B_((0, bell(523, 1.4) * .5), (.16, bell(784, 1.6) * .5)), clatter=lambda: B_(*[(x, bell(f, .2) * .35 + np.pad(step(), (0, int(.06 * SR)))[:int(.2 * SR)]) for x, f in ((0, 700), (.10, 860), (.17, 640), (.22, 760))]),
+ thunder=lambda: (lambda t: np.tanh(flt(nz(2.4), None, 160, 3) * 7 * env(t, .01, .75)) + flt(nz(2.4), 300, 2500) * env(t, .002, .09) * .7)(ax(2.4)), rain_hit=lambda: flt(nz(.9), 1200, 7000) * np.sin(np.pi * ax(.9) / .9) ** 1.5 * .35, wind=lambda: flt(nz(1.8), 250, 700) * np.sin(np.pi * ax(1.8) / 1.8) ** 2, slip=lambda: swp(900 - 500 * ax(.32) / .32) * np.hanning(int(.32 * SR)) + .4 * whoosh(.32), sad=lambda: B_(*[(i * .24, bell(f, 1.3) * .55) for i, f in enumerate((440, 392, 349, 330))]), sadtrombone=lambda: B_((0, brass(233, .2)), (.22, brass(220, .2)), (.44, brass(208, .45))) * .6, tuba=lambda: B_((0, brass(87, .22)), (.26, brass(65, .5))) * .9, crickets=lambda: B_(*[(i * .32 + j * .045, np.sin(pi2 * 4300 * ax(.03)) * np.hanning(int(.03 * SR)) * .4) for i in range(3) for j in range(3)]), drumroll=lambda: (lambda t: flt(nz(.9), 180, 2500) * (.5 + .5 * np.sign(np.sin(pi2 * 21 * t))) * (t / .9) ** 1.2 * .7)(ax(.9)), cheer=lambda: sum(voicey([300 * k, 420 * k, 380 * k], 1.2, AH, .03, .3, .2) for k in (.6, .8, 1., 1.2, 1.5)) * .35, violin=lambda: B_(*[(i * .17, flt(voicey([f, f], .11, ((500, 3000, 1),), .02, .02, .01), 400, 4000) * .6) for i, f in enumerate((440, 466, 440, 466, 494, 523, 554, 587))]))
+# ---------- music: bouncy plucks + bass + shaker; minor in the sad part, big major after the pop ----------
+def pluck(f, d=.55, br=.5):
+    n = int(SR / f); b = flt(G.uniform(-1, 1, n * 3), None, 2600)[-n:]; L = int(d * SR); y = np.zeros(L); k = .996 - .002 * (f > 500); 
+    for i in range(0, L, n): m = min(n, L - i); y[i:i + m] = b[:m]; b = k * (.5 * b + .5 * np.roll(b, 1))
+    return y * np.minimum(1, (d - ax(d)) / .05)[:L]
+PC = {}
+def pl(m, d=.55): PC[m, d] = PC.get((m, d)) if (m, d) in PC else pluck(440 * 2 ** ((m - 69) / 12), d) / 1.0; return PC[m, d]
+def music(sad0, pop_, sad_end):
+    y = np.zeros((N + SR * 3, 2)); bt = 60 / 124; add = lambda t, x, g, p=0.: (lambda i: np.add.at(y, (slice(i, i + len(x)),), np.c_[x * g * (1 - max(0, p)), x * g * (1 + min(0, p))]) if 0 <= i and i + len(x) < len(y) else None)(int(t * SR))
+    A = ((60, 64, 67), (57, 60, 64), (65, 69, 72), (67, 71, 74)); S = ((57, 60, 64), (53, 57, 60), (57, 60, 64), (55, 59, 62)); ME = (76, None, 79, 76, 72, None, 74, None, 76, 79, 81, None, 79, None, None, None); sh = flt(nz(.05), 5000, 12000) * env(ax(.05), .002, .012)
+    t = 0.; k = 0
+    while t < DUR:
+        sad = sad0 <= t < pop_ - .1; b = k // 2; ch = (S if sad else A)[(b // 4) % 4]
+        if sad:
+            if k % 2 == 0: add(t, pl(ch[(k // 2) % 3] + 12, 1.1), .30, .2)
+            if k % 8 == 0: add(t, pl(ch[0] - 12, 1.1), .35)
+        else:
+            if k % 4 == 0: add(t, pl(ch[0] - 24 + 12 * 0 + (7 if k % 8 == 4 else 0), .5), .55)
+            if k % 4 == 2: [add(t + j * .012, pl(c, .25), .22, .35) for j, c in enumerate(ch)]
+            if k % 4 == 3: add(t, pl(ch[1], .2), .12, -.3)
+            m = ME[k % 16]
+            if m and (k // 16) % 2 == 0 or (m and t > pop_): add(t, pl(m + (0 if (k // 16) % 4 < 2 else -3 if m == 79 else 0), .45), .26, -.35)
+            add(t + (k % 2) * .02, sh, .05 + .05 * (k % 2), .1)
+            if t > pop_ and k % 2 == 0: add(t, swp(50 + 90 * np.exp(-ax(.18) * 30)) * env(ax(.18), .002, .06), .4 if k % 4 == 0 else .0)
+        t += bt / 2; k += 1
+    y = y[:N]; e = np.ones(N); i = int((pop_ - .55) * SR); e[i:int(pop_ * SR)] = 0.; f = int(.15 * SR); e = np.convolve(e, np.ones(f) / f, 'same'); return y * e[:, None]
+def main():
+    ST = importlib.import_module(f'episodes.{EP}_story'); by = {c['id']: c for c in C}; W = lambda s, k: (lambda c: c['a'] + k if isinstance(k, float) else c['words'][k][1] if isinstance(k, int) and not isinstance(k, bool) and k < len(c['words']) and s == '26' else c['a'] + k if isinstance(k, int) else next(x[1] for x in c['words'] if x[0] == k))(by[s])
+    vo = np.zeros(N)
+    for c in json.load(open(f'{H}/episodes/{EP}_voice.json')): a, r = sf.read(f"{H}/voice/{EP}_{c['id']}.wav"); a = resample_poly(a, SR, r); i = int(c['v'] * SR); m = min(len(a), N - i); vo[i:i + m] += a[:m]
+    vo = flt(vo, 75, None); e = np.sqrt(flt(vo ** 2, None, 12, 1).clip(0)); vo = vo * np.minimum(1, (.10 / np.maximum(e, 1e-4)) ** .35); vo /= np.sqrt((vo[np.abs(vo) > .01] ** 2).mean()) / .125
+    duck = 1 - .72 * np.clip(np.convolve(np.abs(vo) > .012, np.ones(9600) / 9600, 'same') * 3, 0, 1); fx = np.zeros((N, 2)); cache = {}
+    for s, k, n, g in json.load(open(f'{H}/episodes/{EP}_sfx.json')):
+        x = SF[n](); x = x / max(1e-6, np.abs(x).max()) * .34 * g; i = int(W(s, k) * SR); m = min(len(x), N - i)
+        if m > 0: p = .25 * math.sin(i); fx[i:i + m] += np.c_[x[:m] * (1 - max(0, p)), x[:m] * (1 + min(0, p))]
+    M = music(*ST.MUSIC(by)); M = M / np.sqrt((M ** 2).mean()) * .050; R = np.zeros(N)
+    for a, b, g in ST.RAIN(by): i, j = int(a * SR), int(min(DUR, b) * SR); R[i:j] = g
+    f = int(.25 * SR); R = np.convolve(R, np.ones(f) / f, 'same')[:N]; n2 = np.c_[flt(nz(DUR + .1)[:N], 900, 7500, 1), flt(nz(DUR + .1)[:N], 900, 7500, 1)]; n2 = n2 / n2.std() * .016; dr = np.zeros((N, 2))
+    for _ in range(int(DUR * 16)): i = int(G.random() * (N - 4000)); x = np.sin(pi2 * (1200 + 2600 * G.random()) * ax(.02)) * np.hanning(int(.02 * SR)) * .03 * G.random(); dr[i:i + len(x), int(G.random() * 2)] += x
+    town = np.zeros(N)   # quiet town: soft murmur + birds when it is dry
+    mur = flt(nz(DUR + .1)[:N], 250, 900); mur *= .0035 / mur.std(); town += mur * (1 + .5 * np.sin(pi2 * .31 * np.arange(N) / SR))
+    for q in np.arange(.5, DUR - 2, 3.1): i = int(q * SR); x = SF['birds']() * .035 * (R[i] < .3); town[i:i + len(x)] += x[:max(0, N - i)]
+    mix = vo[:, None] + fx * (.25 + .75 * duck[:, None]) + M * duck[:, None] + (n2 + dr) * R[:, None] * (.65 + .35 * duck[:, None]) + town[:, None]; mix = np.tanh(mix * 1.25) / 1.25; mix[-int(.03 * SR):] *= np.linspace(1, 0, int(.03 * SR))[:, None]; out = f'{H}/audio/{EP}.wav'; sf.write(out, mix * .0 + mix, SR, subtype='PCM_16')
+    import imageio_ffmpeg, subprocess; ff = imageio_ffmpeg.get_ffmpeg_exe(); subprocess.check_call([ff, '-y', '-v', 'error', '-i', out, '-af', 'loudnorm=I=-14:TP=-1.2:LRA=9', '-ar', '48000', out + '.t.wav']); os.replace(out + '.t.wav', out); r = subprocess.run([ff, '-i', out, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; print([l.strip() for l in r.splitlines()[-14:] if 'I:' in l or 'Peak:' in l], 'len', sf.info(out).duration)
+    rv = np.sqrt((vo[np.abs(vo) > .01] ** 2).mean()); bed = mix - vo[:, None]; sp = np.abs(vo) > .02; print('voice above bed: %.1f dB' % (20 * np.log10(rv / np.sqrt((bed[sp] ** 2).mean()))))
+if __name__ == '__main__': sys.path.insert(0, H); main()
