@@ -1,0 +1,9 @@
+"""Profile picture: Milo alone on a sunburst.  avatar.py out.png size spp"""
+import sys, os, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from lib.stage import *; import lib.bloc; from lib import cast; import pt; from PIL import Image, ImageFilter
+S = Stage(1080, 1080, who=['milo']); S.reset(); S.use('none', 'milo'); m = S.c['milo']; m.p = dict(cast.REST, f={}); z, n = int(sys.argv[2]), int(sys.argv[3])
+m.p.update(pos=(0, -4.2, 0), yaw=.10, head=(-.03, .02, -.09), f=dict(lid=1.1, brow=.45, mo=.85, sm=.95, mw=1.15, pup=1.15))
+S.shot((0, -6.75, 1.16), (.0, -4.2, 1.255), 62); S.finish(0); Q = dict(ap=.0, focus=2.3, sun=(-.50, -.80, .55)); SK = dict(top=(.25, .55, 1.5), hor=(1.0, 1.3, 1.5), amb=.62)
+im = pt.render(z, z, n, ex=.46, bg=0., **Q, **SK); a = 1 - np.clip(pt.render(z, z, 16, sunc=(0, 0, 0), top=(1, 1, 1), hor=(1, 1, 1), amb=0., bounces=0, seed=5, **{**Q, 'sun': (0, 1, -1)})[..., 2] , 0, 1)
+k = z / 1080; yy, xx = np.mgrid[:z, :z]; cy, cx = z * .50, z / 2; th = np.arctan2(yy - cy, xx - cx); r = np.hypot(yy - cy, xx - cx) / (.72 * z); q = np.clip(np.sin(th * 11 + .3) * r * 250 * k + .5, 0, 1)[..., None]; B = np.array([255, 208, 40.]) * q + np.array([255, 156, 20.]) * (1 - q); B = B * (1.06 - .20 * r[..., None]); B = B + (255 - B) * (.55 * np.exp(-(r * 2.6) ** 2))[..., None]
+A = Image.fromarray((a * 255).astype('u1')); f = 2 * int(9 * k) + 1; O = np.asarray(A.filter(ImageFilter.MaxFilter(max(3, f))).filter(ImageFilter.GaussianBlur(1.6 * k))).astype('f')[..., None] / 255; sh = np.asarray(A.filter(ImageFilter.GaussianBlur(26 * k))).astype('f')[..., None] / 255; B = B * (1 - .28 * sh); B = B * (1 - O) + 255 * O
+c = np.asarray(pt.finish(im / np.maximum(a, .02)[..., None], bloom=0.)).astype('f'); a = a[..., None]; Image.fromarray(np.clip(B * (1 - a) + c * a, 0, 255).astype('u1')).save(sys.argv[1])
