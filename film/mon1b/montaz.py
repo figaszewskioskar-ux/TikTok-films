@@ -47,7 +47,7 @@ def dodaj_chmury(n, im, i):
     q = CH.resize((int(w * 2.2), int(H0 * 1.25)), Image.BILINEAR, (0, 0, 1600, 760)); o = int((i / FPS * w * .016 + sum(map(ord, n)) * 97) % (w * 1.1)); q = np.asarray(q.crop((o, 0, o + w, H0))).astype('f4'); al = q[..., 3:] / 255 * m[:H0, :, None]; x[:H0] = x[:H0] * (1 - al) + q[..., :3] * al; return Image.fromarray(x.clip(0, 255).astype('u1'))
 # szybkie najazdy na twarze: ujęcie -> [(czas, powiększenie)], środek kadru
 _bu = next(w[0] for w in OS['napisy'] if w[2].startswith('Burżuj'))
-ZOOM = {'P06': ([(_bu - .04, 1.5)], .80, .42)}   # szybki najazd na Zdziśka przy „Burżujka”
+ZOOM = {'P09': ([(0, 1.30)], .5, .30), 'P06': ([(_bu - .04, 1.5)], .80, .42)}   # szybki najazd na Zdziśka przy „Burżujka”
 yy, xx = np.mgrid[0:H, 0:W].astype('f4'); nx, ny = xx / W - .5, yy / H - .5; WIN = np.clip(1.10 - 1.05 * (nx ** 2 * 1.3 + ny ** 2 * 1.1), .55, 1)[..., None]
 ZI = [rs.randn(H // 2 + 1, W // 2 + 1).astype('f4').repeat(2, 0).repeat(2, 1)[:H, :W, None] * 2.0 for _ in range(6)]
 r1 = np.hypot((nx + .12) * 1.0, (ny + .03) * 16 / 9); r2 = np.hypot((nx - .12) * 1.0, (ny + .03) * 16 / 9); LOR = np.clip((.58 - np.minimum(r1, r2)) / .022, 0, 1)[..., None]; LOR2 = np.clip((np.minimum(r1, r2) - .46) / .14, 0, 1)[..., None]
@@ -59,15 +59,16 @@ def grupy():
         q = G[-1] if G else None
         if q and q[4] == i and len(q[5]) < 3 and len(q[2]) + len(z) < 17 and not re.search(r'[.?!…:]$', q[2]) and a - q[1] < .5: q[1] = b; q[2] += ' ' + z; q[5].append(a)
         else: G.append([a, b, z, w, i, [a]])
+    for q in G: q.append(q[1])   # prawdziwy koniec wypowiedzi
     for q, r in zip(G, G[1:]): q[1] = min(max(q[1] + .25, q[0] + .3), r[0]) if r[0] - q[1] < .6 else q[1] + .3
     G[-1][1] += .35; return G
 GR = grupy()
-def napisy(im, t, Y=1440):
+def napisy(im, t, Y=1440, od=0, szer=860):
     """duże napisy po 1–3 słowa; wypowiadane słowo podświetlone kolorem postaci"""
-    for a, b, z, w, i, c_ in GR:
-        if a <= t < b:
+    for a, b, z, w, i, c_, kon in GR:
+        if a <= t < b and not (a < od - .02 and kon < od + .22):   # po cięciu nie zostaje napis z poprzedniego ujęcia
             d = ImageDraw.Draw(im); k = .84 + .16 * g((t - a) / .08); r = 104
-            while F(int(r * k)).getlength(z) > 860 * S: r -= 4
+            while F(int(r * k)).getlength(z) > szer * S: r -= 4
             f = F(int(r * k)); L = f.getlength(z); x = W / 2 - L / 2; akt = sum(t >= q for q in c_) - 1
             for j, c in enumerate(z.split(' ')):
                 l = f.getlength(c); zle = '*' in c; kol = '#ff4b3e' if zle else KOL[w]
@@ -87,7 +88,7 @@ def plakietka(im, t, n, a):
         else: u -= q_
     w, h = int(780 * S), int(250 * S); p = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(p); z = lambda q: tuple(int(v * S) for v in q); f1, f2 = F(92, 400, 'Bungee-Regular'), F(58, 700); l = max(f1.getlength(gl), f2.getlength(po)) / S / 2 + 44
     d.rounded_rectangle(z((390 - l, 20, 390 + l, 228)), int(18 * S), fill='#f2e3bf', outline='#3a2416', width=int(7 * S)); [d.ellipse(z((390 + q * (l - 24) - 7, 36, 390 + q * (l - 24) + 7, 50)), fill='#3a2416') for q in (-1, 1)]; d.text((390 * S, 92 * S), gl, font=f1, fill='#b3261c', anchor='mm'); d.text((390 * S, 182 * S), po, font=f2, fill='#3a2416', anchor='mm')
-    k = g(u / .16); r = -3 + 9 * math.exp(-u * 7) * math.cos(u * 22); p = p.rotate(r, Image.BICUBIC); im.paste(p, (int((540 - 390 - 900 * (1 - k)) * S), int(185 * S)), p)
+    k = g(u / .16); r = -3 + 9 * math.exp(-u * 7) * math.cos(u * 22); p = p.rotate(r, Image.BICUBIC); im.paste(p, (int((540 - 390 - 900 * (1 - k)) * S), int((720 if n == 'P21s' else 185) * S)), p)
 def nakl(im, t):
     d = ImageDraw.Draw(im); cl = f'21:0{8 if t < 48 else 9}:{int(t * 1.0) % 60:02d}'
     d.ellipse((250 * S, 1212 * S, 274 * S, 1236 * S), fill='#ff3b30' if t % 1 < .6 else '#5a1410')
@@ -107,8 +108,8 @@ def tytul(im, t, a):
     if u > .12 and k > .5: j = g((u - .12) / .12) * k; d.rounded_rectangle(z((540 - 330 * j, 462, 540 + 330 * j, 540)), int(39 * S), fill='#ffd95a'); j > .9 and d.text((540 * S, 503 * S), 'Stara gwardia pamięta', font=F(56, 700), fill='#241a12', anchor='mm')
 def pytanie(im, t, a):
     d = ImageDraw.Draw(im, 'RGBA'); u = t - a; z = lambda q: tuple(int(v * S) for v in q); k = g(u / .18); d.rounded_rectangle(z((60, 350 + 20 * (1 - k), 1020, 640 + 20 * (1 - k))), int(34 * S), fill=(24, 18, 15, 235), outline='#ffd95a', width=int(6 * S)); tx(d, 540, 445, 'Pudełko czy zapałka?', F(90), '#ffd95a', 0); u > .35 and tx(d, 540, 560, 'Jak TY spałeś? Pisz w komentarzu', F(56, 700), '#fff', 0)
-    if u > 1.1: k = g((u - 1.1) / .2); d.rounded_rectangle(z((540 - 400 * k, 670, 540 + 400 * k, 760)), int(44 * S), fill='#ff9ec4'); k > .9 and d.text((540 * S, 717 * S), 'Kogo mamy obserwować?', font=F(58, 700), fill='#241a12', anchor='mm')
-    if u > 1.7: k = g((u - 1.7) / .2); d.rounded_rectangle(z((540 - 420 * k, 790, 540 + 420 * k, 940)), int(38 * S), fill='#e3342b', outline='#fff', width=int(5 * S)); k > .9 and (tx(d, 540, 840, 'OBSERWUJ', F(76), '#fff', 0), tx(d, 540, 907, 'cz. 2: Rower', F(52, 700), '#ffe9a8', 0))
+    if u > 1.1: k = g((u - 1.1) / .2); d.rounded_rectangle(z((540 - 400 * k, 1235, 540 + 400 * k, 1325)), int(44 * S), fill='#ff9ec4'); k > .9 and d.text((540 * S, 1282 * S), 'Kogo mamy obserwować?', font=F(58, 700), fill='#241a12', anchor='mm')
+    if u > 1.7: k = g((u - 1.7) / .2); d.rounded_rectangle(z((540 - 420 * k, 1355, 540 + 420 * k, 1505)), int(38 * S), fill='#e3342b', outline='#fff', width=int(5 * S)); k > .9 and (tx(d, 540, 1405, 'OBSERWUJ', F(76), '#fff', 0), tx(d, 540, 1472, 'cz. 2: Rower', F(52, 700), '#ffe9a8', 0))
 AV = Image.open('../reklama3d/img/avatar.png').convert('RGB')
 def karta(t, a):
     u = t - a; im = Image.new('RGB', (W, H), '#000000'); d = ImageDraw.Draw(im, 'RGBA'); z = lambda q: tuple(int(v * S) for v in q)
@@ -138,7 +139,7 @@ def odsun(im, q=.15):
 def klatka(i):
     tn = i / FPS; t = stary(tn); n = next((k for k, (a, b) in CZ.items() if a <= t + 1e-6 < b), 'S49')
     if n == 'S49': return karta(t, KON - KARTA)
-    a, b = CZ[n]; im = dodaj_chmury(n, zloz(n, i), i); im = odsun(im) if n == 'P06s' else im; o = opis(n)[0]['op']; r = o.get('ruch', (1, 1.04)); u = (t - a) / (b - a); k = r[0] + (r[1] - r[0]) * (u if len(r) < 3 else g(u)); lo = o.get('lornetka'); kx = .010 * math.sin(t * 1.7) + .006 * math.sin(t * 4.1) if lo else .0015 * math.sin(t * 1.3); ky = .008 * math.sin(t * 2.3 + 1) + .004 * math.sin(t * 5.2) if lo else .0012 * math.sin(t * 1.7); k = k * (1.05 if lo else 1.006)
+    a, b = CZ[n]; im = dodaj_chmury(n, zloz(n, i), i); o = opis(n)[0]['op']; r = o.get('ruch', (1, 1.04)); u = (t - a) / (b - a); k = r[0] + (r[1] - r[0]) * (u if len(r) < 3 else g(u)); lo = o.get('lornetka'); kx = .010 * math.sin(t * 1.7) + .006 * math.sin(t * 4.1) if lo else .0015 * math.sin(t * 1.3); ky = .008 * math.sin(t * 2.3 + 1) + .004 * math.sin(t * 5.2) if lo else .0012 * math.sin(t * 1.7); k = k * (1.05 if lo else 1.006)
     zx, zy = .5, None
     if n in ZOOM:
         L, zx, zy = ZOOM[n]; p = 1.; c = 1.
@@ -153,6 +154,8 @@ def klatka(i):
     if o.get('sepia'): 
         cz = None
         if n in ('P06s', 'P08s'): cz = np.clip((x[..., :1] - 1.9 * x[..., 1:].max(-1, keepdims=True) - 12) / 30, 0, 1); x0_ = np.clip(x * 1.15, 0, 255); x = np.clip(x * 1.35, 0, 255)   # sama główka zapałki zostaje czerwona
+        if n in ('P06s', 'P08s'): cz = cz * np.clip((nx - (.06 if n == 'P06s' else .10)) / .06, 0, 1)[..., None]
+        if n == 'P17s': cz = np.clip((x[..., 2:] - x[..., :1] - 62) / 30, 0, 1); x0_ = np.clip(x * 1.12, 0, 255)   # zamarznięte słowo zostaje niebieskie
         x = sepia(x, i)
         if cz is not None: x = x * (1 - cz) + (x0_ * .9 + x * .1) * cz
     if o.get('snieg'): x = snieg(x, t)
@@ -166,9 +169,9 @@ def klatka(i):
         d = ImageDraw.Draw(im); [d.arc([v * S for v in (540 - R, 800 - R, 540 + R, 800 + R)], a_, a_ + 50, fill='#ffd95a', width=int(9 * S)) for R in (330 + 12 * math.sin(t * 60), 400 + 12 * math.sin(t * 60)) for a_ in (-25, 155)]
     plakietka(im, t, n, a)
     if n == 'P05': hak(im, t); return im
-    if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t))
-    elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t))
-    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n == 'P17s' else 1440)   # napis „ZAPAŁKI” ma zostać czytelny
+    if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t, od=a))
+    elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t, od=a))
+    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n == 'P17s' else 1150 if n == 'P25k' else 1440, a, 600 if n == 'P25k' else 860)   # napis „ZAPAŁKI” ma zostać czytelny
     return im
 if __name__ == '__main__':
     if len(sys.argv) > 4:

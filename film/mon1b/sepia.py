@@ -97,7 +97,7 @@ def na_zapalce(zar):
     XS = list(X.values()); SZ_ = [.20, .15, .15, .15, .18]; WY = [.20, .13, .13, .13, .17]; zf = lambda x, v, t: Z0 + .035 + np.max([w * np.sqrt(np.clip(1 - ((x - a) / (s * 1.25)) ** 2, 0, 1)) * (1 + .09 * math.sin(t * 3.1 + i * 1.3)) for i, (a, s, w) in enumerate(zip(XS, SZ_, WY))], 0); kc = przykrycie(-1.06, 1.10, -.235, .30, zf, m_obraz(TX_ + 'koldra.png', .95, bump=.3), (1, .36)); zl = lampa('POINT', (1.55, -.80, .62), 16 if zar else 2, '#ff6a20', .12); return m, o, d, c, kc, zl
 @sc('P06s')
 def _():
-    m, o, d, c, kc, zl = na_zapalce(False); kamera((.24, -3.9, 5.6), (.30, -.08, .38), 50, (.2, .1, .5), 5.6, roll=-.80); a0 = CZ['P06s'][0]
+    m, o, d, c, kc, zl = na_zapalce(False); kamera((.36, -3.9, 5.6), (.44, -.08, .38), 44, (.2, .1, .5), 5.6, roll=-.80); a0 = CZ['P06s'][0]
     def a(t):
         u = t - a0; kc(t); [spi(P, t, i * 1.9, roll=.10 * math.sin(i * 2)) for i, P in enumerate((m, o, d, c))]; o.was(.2 * math.sin(t * 6), .2 * math.sin(t * 6 + .4), .05, t); w = .05 * math.sin(u * 3.4)
         for P, x, y in ((o, .86, .52), (m, -.82, .50), (d, .42, .40), (c, -.35, .40)): P.g.rotation_euler = (-pi / 2 + .10, w * 1.3, w * .5)
