@@ -33,8 +33,8 @@ def SF(dod, T):
     t = CZ['P05s'][0]; [dod(T, swist(.22, 200, 900), t + u, .05) for u in (.7, 1.45)]
     t = SL('11', 2) + .30; dod(T, uderz(120, .25, 1.2), t, .30); dod(T, brzek(), t + .02, .03)
     t = S_('17'); w = SL('17', 3); dod(T, szron(.55), w + .1, .06); t2 = SL('17', 7) - .15 + .55; dod(T, uderz(65, .45, .8), t2, .28); dod(T, brzek(), t2, .05)
-    a, b = CZ['P18']; [dod(T, kap(), a + u, .07) for u in np.arange(.02, S_('18') - a, .19)]; dod(T, szron(.5), S_('18') - .3, .06); dod(T, uderz(60, .6, .8), S_('18') - .02, .25)
-    t = NN = CZ['P13'][0]; f = np.linspace(620, 170, N_(.7)); dod(T, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.linspace(1, 0, len(f)) ** .5 * .8, t + .72, .05)
+    a, b = CZ['P18']; [dod(T, kap(), a + u, .07) for u in np.arange(.02, S_('18') - a, .19)]; dod(T, szron(.5), S_('18') - .3, .06); dod(T, uderz(60, .6, .8), S_('18') - .02, .25); q_ = S_('18') + 1.05; dod(T, uderz(95, .3, .9), q_, .20); [dod(T, kap(), q_ + v, .16) for v in (.0, .04, .09, .15, .24)]; dod(T, brzek(), q_ + .02, .05)   # słowo spada do kałuży
+    t = NN = CZ['P13'][0]; f = np.linspace(620, 170, N_(.7)); dod(T, np.sin(2 * np.pi * np.cumsum(f) / SR) * np.linspace(1, 0, len(f)) ** .5 * .8, t + .72, .05); dod(T, uderz(120, .25, 1.1), t + 1.08, .22); dod(T, brzek(), t + 1.09, .07); dod(T, brzek(), t + 1.2, .04)   # hulajnoga pada
     a, b = CZ['P25k']; [dod(T, brzek(), a + u, .05 * g) for u, g in ((.02, 1), (.22, .6), (.43, .8), (.66, .5), (.95, .35))]; dod(T, uderz(55, .7), a, .16)
     dod(T, _sfx('tykanie'), CZ['P26'][0], .05) if os.path.exists('../cache/sfx/tykanie.wav') else [dod(T, uderz(900, .03, 1.), CZ['P26'][0] + u, .05) for u in (.1, .6, 1.1)]
     dod(T, uderz(60, .6), KON - KARTA, .2)
