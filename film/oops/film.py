@@ -16,7 +16,7 @@ class Director:
             return next(x[1] for x in c['words'] if x[0] == k) - c['a']
         return w
 def montage(OUT, FR, step, log, name=None):
-    from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
+    import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
     ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}.mp4'); tmp = os.path.join(OUT, 'work.mp4')
     for enc in (['h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '19', '-b:v', '12M', '-maxrate', '18M', '-bufsize', '24M'], ['libx264', '-preset', 'veryfast', '-crf', '18']):
         p = subprocess.Popen([ff, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', f'{H}/audio/{EP}.wav', '-c:v', *enc, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{NF / FPS:.3f}', tmp], stdin=subprocess.PIPE)
@@ -56,10 +56,13 @@ def extras(OUT, st, D, shoot):
             else: d.text((540, y), txt, font=f, anchor='mm', fill=fill, stroke_width=size // 8, stroke_fill='#2a1b2c')
         im.save(os.path.join(OUT, name), quality=95); os.remove(t); print('Gotowe:', name, flush=True)
 def main(OUT, shoot, gpu_name):
-    import hashlib, glob, bpy; from lib.stage import Stage, avatar
-    if not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
-    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
-    C = dict(samples=int(os.environ.get('PROBKI', 12)), step=int(os.environ.get('CO', 2)))      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
+    import hashlib, glob, bpy; from lib.stage import Stage, avatar; M = importlib.import_module(f'episodes.{EP}'); X = importlib.import_module(f'episodes.{EP}_story')
+    if EP == 'ep01' and not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
+    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12, getattr(M, 'WHO', None)); hasattr(M, 'extra') and M.extra(st); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
+    C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 20)), step=int(os.environ.get('CO', 2)))      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
+    for k, (i, q) in enumerate(getattr(X, 'TEST', []), 1):
+        p = os.path.join(OUT, f'TEST_{EP[2:]}_{k}.png')
+        if not os.path.exists(p): ev.taa_render_samples = 32; D.at(next(c['a'] for c in CUES if c['id'] == i) + q); tt = time.time(); shoot(p, 'PNG'); print(f'Klatka probna: {p}  {time.time() - tt:.1f} s', flush=True)
     ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in range(0, NF, step) if not os.path.exists(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {math.ceil(NF / step)} ({C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
     for k, i in enumerate(todo):
         for pr in range(3):

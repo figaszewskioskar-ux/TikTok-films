@@ -6,3 +6,13 @@ LINES = [('01', "In this town, every candle you blow out makes you one year youn
 def MUSIC(c): return c['20']['a'], c['23']['a'], 0
 def RAIN(c): return []
 BPM = 92      # the reference clips sit at 72-92 bpm
+CAP = dict(MAXN=1, SIZE=88, HI='#ffffff', EDGE=10, Y=1430)      # one small white word, like the reference clips, but lower
+STILLS = []
+TEST = [('02', 1.0), ('08', 1.2), ('10', .9)]      # three look frames rendered first
+EXPR = {'01': "[excited] In this town, every CANDLE you blow out... makes you one year YOUNGER!", '02': "[laughs] The baker blew out TWENTY. Now his hat is too big.", '03': "My teacher blew out THIRTY! [giggles] Now she sits next to me.", '04': "[happy] I'm Milo! I'm TEN! And today, my grandpa turned SEVENTY!",
+ '05': "[amazed] Seventy candles! [sarcastic] Mom said, \"Just blow a few.\"", '06': "[suspenseful] Grandpa took a big, BIG breath...", '07': "[gasps] Oops.", '08': "[shocked] Now my grandpa is a BABY! [whispers] With a mustache.", '09': "[shouting] He ate the mayor's HAT!", '10': "[shouting] He rode a DOG!", '11': "[screaming] He stole a BUS!",
+ '12': "[nervous] I had to light the candles again. [sighs] And they only light when you SING.", '13': "[embarrassed] I sing really, really BADLY.", '14': "[excited] One candle. Two candles. THREE! Now he could walk.", '15': "[panicking] Oh no. Now he could RUN!", '16': "[out of breath] I chased him through the bakery! Through the fountain! Through a WEDDING!", '17': "[shouting] Eight! Nine! TEN!",
+ '18': "[softly] And then, Grandpa stopped. He was ten. [warmly] Just like me.", '19': "[whispers] \"Wait,\" he said. \"Don't sing the next one.\"", '20': "[curious] He pulled a note out of his GIANT pants.", '21': "[softly] It said: Things to do with Milo, when my knees don't hurt.", '22': "[emotional] It was not a mistake. He did it for ME.", '23': "[joyful] So we climbed EVERY tree! We jumped in EVERY puddle!",
+ '24': "[gently] And when the sun went down, I sang sixty more times. Very, very slowly.", '25': "[happy] \"Best birthday EVER,\" said Grandpa.", '26': "[excited] The next day was MY birthday! Eleven candles!", '27': "[mischievous] I took a big, BIG breath...", '28': "[gasps] Oops."}
+def _sp(i, *k): W = next(x[1] for x in LINES if x[0] == i).split(); return [W.index(x) for x in k]
+SPLIT = {'01': _sp('01', 'makes'), '02': _sp('02', 'Now'), '03': _sp('03', 'Now'), '04': _sp('04', "I'm") and [2] + _sp('04', 'And'), '05': _sp('05', 'Mom'), '08': _sp('08', 'With'), '12': _sp('12', 'And'), '14': _sp('14', 'Two', 'Three!', 'Now'), '15': _sp('15', 'Now'), '16': [6, 9], '17': [1, 2], '18': _sp('18', 'He', 'Just'), '22': _sp('22', 'He'), '23': _sp('23', 'We'), '24': _sp('24', 'I', 'Very,'), '26': _sp('26', 'Eleven')}

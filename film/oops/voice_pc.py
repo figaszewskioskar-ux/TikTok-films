@@ -4,7 +4,7 @@ The key is read from ELEVENLABS_API_KEY only. It is never printed, never saved, 
 import os, sys, json, re, time, base64, hashlib, subprocess, glob, math, importlib, urllib.request, urllib.error
 KEY = os.environ.pop('ELEVENLABS_API_KEY', '').strip()
 import numpy as np, soundfile as sf, imageio_ffmpeg
-H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); OUT = os.environ.get('OOPS_OUT') or ('C:\\film_en' if os.name == 'nt' else H + '/out'); EP = 'ep01'; SR = 24000; FF = imageio_ffmpeg.get_ffmpeg_exe(); VD = os.path.join(OUT, 'voices')
+H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); OUT = os.environ.get('OOPS_OUT') or ('C:\\film_en' if os.name == 'nt' else H + '/out'); EP = os.environ.get('EP', 'ep01'); SR = 24000; FF = imageio_ffmpeg.get_ffmpeg_exe(); VD = os.path.join(OUT, 'voices')
 VOICES = dict(liam='TX3LPaxmHKxFdv7VOQHJ', jessica='cgSgspJ2msm6clMCkdW9', laura='FGY2WhTYpPnrIDTdsKH5'); TEMPO = float(os.environ.get('TEMPO', 1.10)); MODEL = 'eleven_v3'; SET = dict(stability=.5, similarity_boost=.8)
 def stop(m): print('\n' + m, flush=True); sys.exit(1)
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -75,8 +75,8 @@ def episode(voice):
         if fm > 1.45: warn.append(f'{i}: bardzo szybko (x{fm:.2f})')
     json.dump(out, open(f'{H}/episodes/{EP}_voice.json', 'w'), indent=0); tv = time.time() - t0; e = dict(os.environ, EP=EP)
     if FR.endswith('64006dbd'): e['SFX_FILE'] = f'{H}/episodes/{EP}_sfx_v1.json'; print('Uwaga: to klatki z pierwszej paczki, bez trzech gagow (ryba, kolo, chlapniecie).', flush=True)
-    print('Dzwiek ...', flush=True); subprocess.run([sys.executable, H + '/sound.py', EP], cwd=H, env=e, check=True); t = time.time(); p = film.montage(OUT, FR, step, {}, f'EPISODE_01_{voice.upper()}.mp4'); r = subprocess.run([FF, '-i', p], capture_output=True, text=True, errors='replace').stderr; d = re.search(r'Duration: (\S+),', r); L = [f'lektor: {tv:.0f} s', f'montaz: {time.time() - t:.0f} s', f'razem: {time.time() - t0:.0f} s', 'dlugosc filmu: ' + (d.group(1) if d else '?')] + ['SPRAWDZ ' + x for x in warn]
-    open(os.path.join(OUT, f'TIMES_VOICE_{voice.upper()}.txt'), 'w', encoding='utf-8').write('\n'.join(L)); print('\n' + '\n'.join(L) + f'\n\nFILM: {p}')
+    print('Dzwiek ...', flush=True); subprocess.run([sys.executable, H + '/sound.py', EP], cwd=H, env=e, check=True); t = time.time(); p = film.montage(OUT, FR, step, {}, f'EPISODE_{EP[2:]}_{voice.upper()}.mp4'); r = subprocess.run([FF, '-i', p], capture_output=True, text=True, errors='replace').stderr; d = re.search(r'Duration: (\S+),', r); L = [f'lektor: {tv:.0f} s', f'montaz: {time.time() - t:.0f} s', f'razem: {time.time() - t0:.0f} s', 'dlugosc filmu: ' + (d.group(1) if d else '?')] + ['SPRAWDZ ' + x for x in warn]
+    open(os.path.join(OUT, f'TIMES_VOICE_{EP[2:]}_{voice.upper()}.txt'), 'w', encoding='utf-8').write('\n'.join(L)); print('\n' + '\n'.join(L) + f'\n\nFILM: {p}')
 if __name__ == '__main__':
     if not KEY: stop('Brak zmiennej ELEVENLABS_API_KEY w tym oknie. Ustaw ja i uruchom ten plik w NOWYM oknie. Klucza nie wpisuj do czatu.')
     os.makedirs(VD, exist_ok=True); m = sys.argv[1] if len(sys.argv) > 1 else 'samples'; v = (sys.argv[2] if len(sys.argv) > 2 else 'Liam').lower()

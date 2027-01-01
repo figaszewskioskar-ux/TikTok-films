@@ -136,7 +136,7 @@ def trace(w, h, y0, y1, spp, cp, CR, CU, CF, tx, ty, ap, fo, V, N, P, BL, BH, L,
                     else: al = al * (.95 + .10 * z)
                     if aov == 1: col += al + (.5 if P[i, 3] > 0 else 0.); break
                     if aov == 2: col += n * .5 + .5; break
-                    if P[i, 3] > 0: col += T * al * min(4., P[i, 3] * 1.6) * (1. if b == 0 else .6)
+                    if P[i, 3] > 0 and kd != 4: col += T * al * min(4., P[i, 3] * 1.6) * (1. if b == 0 else .6)
                     c = -(n[0] * d[0] + n[1] * d[1] + n[2] * d[2]); F = .04 + .5 * (1 - min(1., max(0., c))) ** 5; F *= max(0., 1.15 - ro); q = p + g * 1e-3
                     if np.random.random() < F: d = around(unit(d + n * (2 * c)), 2 / max(.02, ro * ro * .5) ** 1.0); o = q; continue
                     T = T * al; sd = around(sun, 900.); c = n[0] * sd[0] + n[1] * sd[1] + n[2] * sd[2]
