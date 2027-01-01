@@ -13,7 +13,7 @@ def hal(p, t, rece='zlozone', wych=.0, **k):
 def zdz(p, t, rece='zlozone', wl=0., wp=0., **k):
     """wąs żyje: pracuje z ustami, drga przy krzyku, a podmuch z ust Haliny odwiewa go i każe mu się krzywić"""
     E = energia('Z', t, .16); A = energia('Z', t, .07); EH = energia('H', t, .14) * (1 - min(1, 2.5 * E)); B = max(0, energia('Z', t, .10) - .45); k['brew'] = k.get('brew', 0) + .45 * EH + .35 * B; k['szer'] = min(1.1, k.get('szer', 0) + .5 * EH + .6 * B); k['brewk'] = k.get('brewk', 0) + .4 * B - .5 * EH; k['roll'] = k.get('roll', 0) - .09 * EH; k['yaw'] = k.get('yaw', 0) + .10 * EH; k['pitch'] = k.get('pitch', .05) - .08 * B
-    p.zdzisiek(t, rece, **k); z = .09 * math.sin(t * 2.3); p.Z.was(wl + z + .34 * A - .05 * E - .12 * EH, wp - z + .34 * A * (.6 + .4 * math.sin(t * 9)) - .05 * E + .42 * EH, .16 * E + .02 + .22 * EH, t)
+    p.Z.was_y = k.pop('wy', 0.); p.zdzisiek(t, rece, **k); z = .09 * math.sin(t * 2.3); p.Z.was(wl + z + .34 * A - .05 * E - .12 * EH, wp - z + .34 * A * (.6 + .4 * math.sin(t * 9)) - .05 * E + .42 * EH, .16 * E + .02 + .22 * EH, t)
 def krz(t, s=1.):
     """pełny krzyk Haliny: szeroko otwarte usta w rytmie słów, między słowami zamknięte"""
     m = dict(usta('H', t)); A = energia('H', t, .05); m['open'] = min(1.2, 1.55 * m.get('open', 0) + .32 * s * A); m['wide'] = max(m.get('wide', 0), .5 * A); m['round'] = .5 * m.get('round', 0); m['up'] = .4 * A; return m

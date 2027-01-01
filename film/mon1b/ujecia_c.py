@@ -24,7 +24,7 @@ def _():
     return a, [M.g, g], dict(ruch=(1.0, 1.08, 1))
 para('P14', lambda: kamZ(-.08, 42), lambda t: dict(yaw=.5, pitch=.05, brew=.4, szer=.4), lambda t: dict(rece='wskaz', yaw=.10 + .12 * math.sin(t * 9), pitch=-.03 + .06 * math.sin(t * 11), roll=.08 * math.sin(t * 8), brew=.8, brewk=.9, szer=1.1, wych=.09, wl=.3 + .25 * math.sin(t * 13), wp=.3 + .25 * math.sin(t * 13 + .8)), ruch=(1.0, 1.08, 1))
 para('P15', lambda: kam2(.15, 52), lambda t: dict(yaw=.42, pitch=.0, brew=.1, squint=.3, brewk=.4), lambda t: dict(yaw=-.05, pitch=.02, brew=.3))
-para('P16', lambda: kamZ(-.14, 42), lambda t: dict(yaw=.45, pitch=.05, brew=.6, szer=.6), lambda t: dict(rece='wskaz', yaw=-.34 + .10 * math.sin(t * 10), pitch=-.02 + .05 * math.sin(t * 9), roll=.07 * math.sin(t * 8), brew=.7, brewk=.9, szer=1.1, wych=.07, wl=.4, wp=.25), ruch=(1.0, 1.06))
+para('P16', lambda: kamZ(-.14, 42), lambda t: dict(yaw=.45, pitch=.05, brew=.6, szer=.6), lambda t: dict(rece='wskaz', yaw=-.34 + .10 * math.sin(t * 10), pitch=-.02 + .05 * math.sin(t * 9), roll=.07 * math.sin(t * 8), brew=.7, brewk=.9, szer=1.1, wych=.07, wl=.4, wp=.25, wy=.022), ruch=(1.0, 1.06))
 para('P17', lambda: kamH(.04, 42), lambda t: dict(rece='macha', us=krz(t), yaw=.10 + .10 * math.sin(t * 8), pitch=-.05 + .05 * math.sin(t * 9), roll=.06 * math.sin(t * 7), brew=.9, szer=1., wych=.08), lambda t: dict(yaw=-.4, pitch=.05, brew=.2))
 @sc('P18')
 def _():

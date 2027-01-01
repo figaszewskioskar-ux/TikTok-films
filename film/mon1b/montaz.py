@@ -112,9 +112,32 @@ def pytanie(im, t, a):
     if u > 1.5: k = g((u - 1.5) / .2); d.rounded_rectangle(z((540 - 400 * k, 1390, 540 + 400 * k, 1480)), int(44 * S), fill='#ff9ec4'); k > .9 and d.text((540 * S, 1437 * S), 'Kogo mamy obserwować?', font=F(58, 700), fill='#241a12', anchor='mm')
     if u > .8: k = g((u - .8) / .2); d.rounded_rectangle(z((540 - 420 * k, 1210, 540 + 420 * k, 1360)), int(38 * S), fill='#e3342b', outline='#fff', width=int(5 * S)); k > .9 and (tx(d, 540, 1260, 'OBSERWUJ', F(76), '#fff', 0), tx(d, 540, 1327, 'cz. 2: Rower', F(52, 700), '#ffe9a8', 0))
 AV = Image.open('../reklama3d/img/avatar.png').convert('RGB')
+@lru_cache(1)
+def _oczy():
+    """awatar rozłożony na warstwy: białka bez tęczówek, sama tęczówka i maska oczu"""
+    a = np.asarray(AV.resize((1240, 1240), Image.LANCZOS)).astype('f4'); yy, xx = np.mgrid[0:1240, 0:1240].astype('f4'); b = a.copy(); T = []
+    for cx, cy, ix in ((356, 622, 402), (886, 622, 838)):
+        w = np.clip((114 - np.hypot(xx - ix, yy - 720)) / 8, 0, 1)[..., None]; K = [(lambda r: (ix + 116 * math.cos(r), 720 + 116 * math.sin(r)))(2 * math.pi * k / 90) for k in range(90)]; L = np.array([np.median(a[int(y) - 3:int(y) + 4, int(x) - 3:int(x) + 4].reshape(-1, 3), 0) for x, y in K])
+        L = np.stack([np.median(np.roll(L, q, 0), 0) if 0 else np.roll(L, q, 0) for q in range(-6, 7)]); L = np.median(L, 0); s = np.zeros_like(a[..., 0]); kol = np.zeros_like(a)   # wypełnienie z brzegu: żyłki pominięte
+        y1, x1 = 720 - 122, ix - 122; Y, X = yy[y1:y1 + 244, x1:x1 + 244], xx[y1:y1 + 244, x1:x1 + 244]; ws = [1 / ((X - x) ** 2 + (Y - y) ** 2 + 60) for x, y in K]; kol[y1:y1 + 244, x1:x1 + 244] = sum(v[..., None] * l for v, l in zip(ws, L)) / sum(ws)[..., None]; b = b * (1 - w) + kol * w
+        y0, x0 = 720 - 112, ix - 112; c = a[y0:y0 + 224, x0:x0 + 224]; rr = np.hypot(*np.mgrid[-112:112, -112:112]); T.append(Image.fromarray(np.dstack([c, np.clip(100.5 - rr, 0, 1) * 255]).clip(0, 255).astype('u1'), 'RGBA'))
+    return Image.fromarray(b.clip(0, 255).astype('u1')), T
+def oczy(u):
+    """oczy na planszy żyją do ostatniej klatki: zerkają na boki i na cenę, mrugają"""
+    b, T = _oczy(); im = b.copy(); K = [(0, 0, 0), (.45, 95, -95), (.95, -105, -70), (1.45, 0, 62), (2.05, 100, -20), (2.45, -100, -20), (2.85, 0, 20)]; dx = dy = 0.
+    for q, x, y in K:
+        e = g((u - q) / .13) if u > q else 0; dx += (x - dx) * e; dy += (y - dy) * e
+    dx += 3 * math.sin(u * 23); dy += 3 * math.sin(u * 19 + 1); yy, xx = np.mgrid[0:1240, 0:1240].astype('f4')
+    for (cx, ix), t_, s in zip(((356, 402), (886, 838)), T, (1, -1)):
+        w = Image.new('RGBA', im.size, (0, 0, 0, 0)); px, py = ix + dx - (ix - cx) * min(1, abs(dx) / 90), 720 + dy; w = t_.transform(im.size, Image.AFFINE, (1, 0, -(px - 112), 0, 1, -(py - 112)), Image.BICUBIC)
+        d = np.hypot((xx - cx) / 214, (yy - 622) / 266); al = np.asarray(w.getchannel('A')).astype('f4') * np.clip((1 - d) * 60, 0, 1); w.putalpha(Image.fromarray(al.astype('u1'))); im.paste(w, (0, 0), w)
+    z = max([0] + [1 - abs(u - q) / .11 for q in (.85, 1.95, 2.15, 3.02)])   # mrugnięcia
+    if z > 0:
+        z = min(1, 1.35 * z); a = np.asarray(im).astype('f4'); ex = np.where(xx < 621, xx - 356, xx - 886) / 217; luk = np.sqrt(np.clip(1 - ex ** 2, 0, 1)); lid = 622 - 274 * luk + 400 * z * luk; dol = 622 + 274 * luk - 148 * z * luk; M = np.clip((lid - yy) / 4, 0, 1) + np.clip((yy - dol) / 4, 0, 1); im = Image.fromarray((a * (1 - np.clip(M, 0, 1)[..., None])).astype('u1'))
+    return im
 def karta(t, a):
     u = t - a; im = Image.new('RGB', (W, H), '#000000'); d = ImageDraw.Draw(im, 'RGBA'); z = lambda q: tuple(int(v * S) for v in q)
-    q = AV.resize((int(620 * S),) * 2); m = np.array(q).astype('f4'); r = np.hypot(*np.mgrid[-1:1:q.size[0] * 1j, -1:1:q.size[0] * 1j]); m *= np.clip((1 - r) / .25, 0, 1)[..., None]; im.paste(Image.fromarray(m.astype('u1')), z((230, 300)))
+    q = oczy(u).resize((int(620 * S),) * 2, Image.LANCZOS); m = np.array(q).astype('f4'); r = np.hypot(*np.mgrid[-1:1:q.size[0] * 1j, -1:1:q.size[0] * 1j]); m *= np.clip((1 - r) / .25, 0, 1)[..., None]; im.paste(Image.fromarray(m.astype('u1')), z((230, 300)))
     k = g(u / .25); tx(d, 540, 1000 + 40 * (1 - k), 'WARSZTAT GROZY', F(92, 400, 'Bungee-Regular'), '#fff7e6', 0); u > .3 and tx(d, 540, 1115, 'protokolocaleni.online', F(74, 700), '#ffd95a', 0)
     if u > .6: k = g((u - .6) / .2); d.rounded_rectangle(z((540 - 210 * k, 1185, 540 + 210 * k, 1305)), int(60 * S), fill='#e3342b'); k > .9 and tx(d, 540, 1250, '49,50 zł', F(84), '#fff', 0)
     if u > 1.0: tx(d, 540, 1385, 'możesz zaproponować własną cenę,', F(56, 600), '#f4eee0', 0); tx(d, 540, 1452, 'zaakceptujemy albo nie', F(56, 600), '#f4eee0', 0)
