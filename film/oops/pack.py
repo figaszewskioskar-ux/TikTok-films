@@ -12,7 +12,7 @@ if mode in ('film', 'all'):      # never ship a film package that cannot finish
     if miss: sys.exit(f'BLAD: nie robie paczki {EP}, brakuje: ' + ', '.join(miss) + f'\nDzwiek robi: python sound.py {EP}')
 z = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED); bat = open(H + '/win/common.bat.txt').read()
 if mode == 'all':      # render, then narrator if the key is set in that window
-    bat = bat.replace('set PYTHONUTF8=1', 'set PYTHONUTF8=1\nset EP=' + EP).replace('"%PY%" render_en.py @@MODE@@ %*\nif errorlevel 4 goto blad\nif errorlevel 3 goto stop\nif errorlevel 1 goto blad', '"%PY%" render_en.py film\nif errorlevel 4 goto blad\nif errorlevel 3 goto stop\nif errorlevel 1 goto blad\n"%PY%" voice_pc.py episode\nif errorlevel 1 goto blad\n:koniec')
+    bat = bat.replace('set PYTHONUTF8=1', 'set PYTHONUTF8=1\nset EP=' + EP).replace('"%PY%" render_en.py @@MODE@@ %*\nif errorlevel 4 goto blad\nif errorlevel 3 goto stop\nif errorlevel 1 goto blad', '"%PY%" render_en.py film\nif errorlevel 4 goto blad\nif errorlevel 3 goto stop\nif errorlevel 1 goto blad\n:koniec')
 z.writestr('FILM.bat' if mode == 'all' else {'step1': 'STEP1_profile.bat', 'banner': 'BANNER.bat'}.get(mode, 'render_en.bat'), bat.replace('@@MODE@@', mode).replace('\n', '\r\n'))
 for d in (('', 'lib', 'lib/fonts', 'episodes') if mode == 'banner' else ('', 'lib', 'lib/fonts', 'episodes', 'audio')):
     p = os.path.join(H, d)

@@ -5,7 +5,7 @@ import os, sys, json, re, time, base64, hashlib, subprocess, glob, math, importl
 KEY = os.environ.pop('ELEVENLABS_API_KEY', '').strip()
 import numpy as np, soundfile as sf, imageio_ffmpeg
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); OUT = os.environ.get('OOPS_OUT') or ('C:\\film_en' if os.name == 'nt' else H + '/out'); EP = os.environ.get('EP', 'ep01'); SR = 24000; FF = imageio_ffmpeg.get_ffmpeg_exe(); VD = os.path.join(OUT, 'voices')
-RE = json.load(open(H + '/voice_recipe.json')); VOICES = dict(oops=RE['voice_id']); TEMPO = float(os.environ.get('TEMPO', RE['tempo'])); MODEL = RE['model']; SET = {k: RE[k] for k in ('stability', 'similarity_boost', 'style', 'speed') if k in RE}      # the only narrator: Oops Milo Narrator v1
+RE = json.load(open(H + '/voice_recipe.json')); os.environ.get('ZAPAS') and RE.update(RE['backup']); VOICES = dict(oops=RE['voice_id']); TEMPO = float(os.environ.get('TEMPO', RE['tempo'])); MODEL = RE['model']; SET = {k: RE[k] for k in ('stability', 'similarity_boost', 'style', 'use_speaker_boost', 'speed') if k in RE}      # the only narrator: Oops Milo Narrator v1
 def stop(m): print('\n' + m, flush=True); sys.exit(1)
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k): return None          # the key goes to api.elevenlabs.io and nowhere else
@@ -26,9 +26,9 @@ def credits(need):
     if left < need: stop('Za malo znakow na koncie.')
 def speak(voice, text):
     """-> audio, [(word, start)]; finished lines are kept, so a second run costs nothing"""
-    d = os.path.join(VD, 'cache'); os.makedirs(d, exist_ok=True); p = os.path.join(d, hashlib.md5(json.dumps([voice, text, MODEL, SET]).encode()).hexdigest()[:16])
+    d = os.path.join(VD, 'cache'); os.makedirs(d, exist_ok=True); p = os.path.join(d, hashlib.md5(json.dumps([voice, text, MODEL, SET, RE.get('seed')]).encode()).hexdigest()[:16])
     if not (os.path.exists(p + '.json') and os.path.exists(p + '.wav')):
-        r = api(f'text-to-speech/{VOICES[voice]}/with-timestamps?output_format=pcm_24000', dict(text=text, model_id=MODEL, voice_settings=SET)); a = np.frombuffer(base64.b64decode(r['audio_base64']), '<i2'); al = r.get('alignment') or {}; W = []; tag = False; new = True
+        r = api(f'text-to-speech/{VOICES[voice]}/with-timestamps?output_format=mp3_44100_128', dict(text=text, model_id=MODEL, voice_settings=SET, seed=RE['seed'])); a = np.frombuffer(subprocess.run([FF, '-v', 'error', '-i', '-', '-ar', str(SR), '-ac', '1', '-f', 's16le', '-'], input=base64.b64decode(r['audio_base64']), stdout=subprocess.PIPE, check=True).stdout, '<i2'); al = r.get('alignment') or {}; W = []; tag = False; new = True
         for ch, t in zip(al.get('characters', []), al.get('character_start_times_seconds', [])):
             if ch == '[': tag = True
             elif ch == ']': tag = False; new = True
@@ -43,6 +43,9 @@ def trim(a):
     n = SR // 50; e = np.sqrt(np.convolve(a ** 2, np.ones(n) / n, 'same')); q = np.where(e > max(.004, e.max() * .03))[0]
     if not len(q): return a, 0.
     i = max(0, q[0] - 240); b = a[i:q[-1] + 1200].copy(); f = min(400, len(b) // 4); b[-f:] *= np.linspace(1, 0, f); return b, i / SR
+def finish(a, f=None, p=None):
+    """the approved treatment: faster and a little higher, formants move with the pitch"""
+    return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f"rubberband=tempo={f or RE['tempo']}:pitch={p or RE['pitch']}:formant=shifted", '-f', 'f32le', '-'], input=a.astype('<f4').tobytes(), stdout=subprocess.PIPE, check=True).stdout, '<f4').copy()
 def tempo(a, f):
     if abs(f - 1) < .01: return a
     return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', f'atempo={min(2., f):.4f}', '-f', 'f32le', '-'], input=a.astype('<f4').tobytes(), stdout=subprocess.PIPE, check=True).stdout, '<f4').copy()
