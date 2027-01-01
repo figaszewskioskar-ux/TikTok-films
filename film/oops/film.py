@@ -15,6 +15,12 @@ class Director:
             if isinstance(k, int): return c['words'][k][1] - c['a']
             return next(x[1] for x in c['words'] if x[0] == k) - c['a']
         return w
+VIG = []
+def look(im):
+    """film finish: soft glow of bright areas, warm tint, gentle contrast and vignette (same as the approved still)"""
+    import numpy as np; from PIL import Image, ImageFilter; w, h = im.size
+    if not VIG: y, x = np.mgrid[0:h, 0:w]; d = ((x / w - .5) ** 2 * 1.1 + (y / h - .5) ** 2) * 2; VIG.append(((1 - .30 * d[..., None] ** 1.4) * np.array([1.025, 1., .945])).astype('f'))
+    g = np.asarray(im.resize((w // 8, h // 8), 2).filter(ImageFilter.GaussianBlur(9))).astype('f'); g = np.clip(g - 150, 0, 255) * .22; g = np.asarray(Image.fromarray(g.astype('u1')).resize((w, h), 2)).astype('f'); a = np.asarray(im).astype('f') * VIG[0]; a = 255 - (255 - a) * (1 - g / 255); q = a / 255 - .5; return np.clip(a + 255 * .12 * q * (1 - np.abs(2 * q)), 0, 255).astype('u1')
 def montage(OUT, FR, step, log, name=None):
     import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
     ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}.mp4'); tmp = os.path.join(OUT, 'work.mp4')
@@ -24,7 +30,7 @@ def montage(OUT, FR, step, log, name=None):
             last = None
             for i in range(NF):
                 j = i // step * step
-                if j != last: im = np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
+                if j != last: im = look(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')) if EP != 'ep01' else np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
                 p.stdin.write(cap.draw(im.copy(), i / FPS).tobytes())
                 if i % 48 == 0: print(f'\rMontaz {i * 100 // NF}%  ', end='', flush=True)
             p.stdin.close(); ok = p.wait() == 0
