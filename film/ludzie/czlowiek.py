@@ -218,7 +218,7 @@ class Czlowiek:
         if o > .75: A('platy', (o - .75) * 1.6)
         for z, b in (('P', m['brew']), ('L', m['brew'] if m['brewl'] is None else m['brewl'])):
             k = m['brewk']; A('bu' + z, 1.5 * max(0, b)); A('bd' + z, .9 * max(0, -b) + .85 * max(0, k)); A('bi' + z, 1.1 * max(0, -k)); A('be' + z, .5 * max(0, k) * (b > .2)); A('ne' + z, .55 * max(0, k) * .8)
-            mr = m['mrug'] if z == 'P' or m['mrugl'] is None else m['mrugl']; dol = clamp(-m['spoj'][1] * .95, -.15, .55); za = clamp(mr + dol * (1 - mr) * .7 - .0, 0, 1); A('zam' + z, za * 1.02); A('sq' + z, .75 * max(0, m['squint']) * (1 - za)); A('sz' + z, (s.BAZA_SZ * (1 - max(0, m['squint'])) + .9 * max(0, m['szer']) + .35 * max(0, b)) * (1 - za))
+            mr = m['mrug'] if z == 'P' or m['mrugl'] is None else m['mrugl']; dol = clamp(-m['spoj'][1] * .95, -.15, .55); za = clamp(mr + dol * (1 - mr) * .7 - .0, 0, 1); A('zam' + z, za * 1.02 * (1 + (getattr(s, 'DOMK', 1.) - 1) * za)); A('sq' + z, .75 * max(0, m['squint']) * (1 - za)); A('sz' + z, (s.BAZA_SZ * (1 - max(0, m['squint'])) + .9 * max(0, m['szer']) + .35 * max(0, b)) * (1 - za))
         for e in s.ok: e.rotation_euler = (m['spoj'][1] * .9, 0, clamp(m['spoj'][0] * .9, -.55, .55))
         s.vt = v; return v
     def odswiez(s):

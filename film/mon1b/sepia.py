@@ -21,7 +21,9 @@ def tylko_glowa(P, ubr=False):
         q = o.parent
         while q and q != P.gw: q = q.parent
         if q is None and o.type != 'EMPTY' and '_cialo' not in o.name and not o.name.startswith('jez'): o.hide_render = True
-    P.klamp = lambda v: np.where((v[:, 2] < -.05)[:, None], V(.25, .5, 1) * v * V(1, 1, 0) + V(0, .03, -.05) + V(0, 0, 1) * np.maximum(-.10, (v[:, 2:3] + .05) * .1), v)
+    def szyja(v):   # poniżej brody zostaje sama szyja (walec), reszta ciała schowana w niej
+        d_ = v[:, :2] - np.array([0, .03]); r_ = np.maximum(1e-6, np.hypot(d_[:, 0], d_[:, 1])); q_ = np.clip((-.045 - v[:, 2]) / .03, 0, 1); f_ = 1 + (np.minimum(1, .052 / r_) - 1) * q_; w_ = v.copy(); w_[:, :2] = np.array([0, .03]) + d_ * f_[:, None]; w_[:, 2] = np.maximum(w_[:, 2], -.19); return w_
+    P.klamp = szyja; P.DOMK = 1.16 if P.__class__.__name__ == "Dziecko" else 1.04
 def rodzinka(sen=True):
     m, o, d, c = MamaK_(), Tata(), Dziecko(), Dziecko(n='dziecko2', wl='#b08a50', sw='#9a5a4a', nos=1.1); czapka_nocna(o.gl, '#d8d2c0', '#48607a'); czapka_nocna(d.gl, '#e6dcc4', '#9a3a34'); czapka_nocna(c.gl, '#cfd8c8', '#50704c', opad=(-.55, .3, -.1)); return m, o, d, c
 class Soltys(ZdzisiekK):
@@ -31,7 +33,7 @@ class Soltys(ZdzisiekK):
     def wianek(s, kol=''): super().wianek('#1b1512')
 class MamaK_(Mama):
     def trwala(s, kol='#6d5444'): super().trwala(kol)
-def spi(P, t, f=0., yaw=0, pitch=0, roll=0, mr=1., **k): e = max(0, math.sin(t * 3.1 + f)); P.glowa(yaw=yaw, pitch=pitch + .03 * e, roll=roll, mrug=mr, usta=dict(open=.10 + .40 * e, round=.5 * (1 - e)), **k)
+def spi(P, t, f=0., yaw=0, pitch=0, roll=0, mr=1.18, **k): e = max(0, math.sin(t * 3.1 + f)); P.glowa(yaw=yaw, pitch=pitch + .03 * e, roll=roll, mrug=mr, usta=dict(open=.10 + .40 * e, round=.5 * (1 - e)), **k)
 def noga(P, kol=None):
     """podudzie ze stopą wycięte z tej samej postaci; początek w kolanie, stopa w +Z"""
     C = P.C; w = C_sum(C, C.W, [b for b in C.B if b.endswith('.R') and any(x in b for x in ('lowerleg', 'foot', 'toe'))]); F, FT = C.sciany(); q = (w[F] > .5).all(1); k, s_ = C.jo['lowerleg01.R'], C.jo['foot.R']; R_ = zz(s_ - k, V(0, 0, 1)); v = (C.v - k) @ R_.T; g = pusty('noga'); obiekt('noga', v, F[q], FT[q], C.d['T'], P.mat, g, 2); return g, np.linalg.norm(s_ - k)
@@ -64,21 +66,22 @@ def _():
     L = [(g or kopia(P, (x, y, z), (-1.02, 0, 0), 1.28), x, y, z) for g, x, y, z, P in L]; kd = koldra(-W + .03, W - .03, -1.0, .34, .42, [(x + (.1 if x < 0 else -.1), -.9, .5) for x in X]); kd2 = koldra(-W + .04, W - .04, .60, .96, .60, [(x, .5, 1.1) for x in X], ny=16, h=.10); ng, l = noga(d); ng.scale = (1.35,) * 3; sw = swieca(-1.75, .6, 0, 2.6); mu = lampa('SPOT', (-.8, -4.2, 3.4), 190, '#ffe2b4', .3, (0, .3, .4), kat=.7)
     kamera((.14, -3.55, 4.25), (0, .0, .62), 42, (0, .5, .5), 5.6); a0, b0 = CZ['P05s']
     def a(t):
-        u = t - a0; [spi(P, t, i * 1.7, mr=1.) for i, P in enumerate((m, o, d, c))]; o.was(.25 * math.sin(t * 3.1), .25 * math.sin(t * 3.1 + .4), .02, t); r = .55 * math.sin(clamp((u - .7) / .35) * pi / 2) - 1.0 * gladko((u - 1.45) / .35)
+        u = t - a0; [spi(P, t, i * 1.7, mr=1.18) for i, P in enumerate((m, o, d, c))]; o.was(.25 * math.sin(t * 3.1), .25 * math.sin(t * 3.1 + .4), .02, t); r = .55 * math.sin(clamp((u - .7) / .35) * pi / 2) - 1.0 * gladko((u - 1.45) / .35)
         for i, (g, x, y, z) in enumerate(L): q = clamp(r + .12 * math.sin(i * 3)) if 0 else r + .10 * math.sin(i * 2.7); g.location = (x + .05 * r, y, z + .02 * abs(math.sin(t * 9 + i)) * (abs(r) > .05)); g.rotation_euler = (-1.02, q * .32, q * .55)
-        kd(t); kd2(t); ng.location = (.72, -1.85, .30); ng.rotation_euler = (1.18 + .10 * math.sin(t * 7), .25 * math.sin(t * 5), .15 + .2 * math.sin(t * 6)); sw(t)
+        kd(t); kd2(t); ng.location = (.72, -1.0, -5); ng.rotation_euler = (1.18 + .10 * math.sin(t * 7), .25 * math.sin(t * 5), .15 + .2 * math.sin(t * 6)); sw(t)
     return a, [], dict(ruch=(1.0, 1.08), **SEP)
 @sc('P06t')
 def _():
     # sołtys: to samo pudełko, a w nim jedna osoba, złota szlafmyca i mrugnięcie do widza
     izba(); k = m_zwykly('#a98a5c', .85, szumk=.2, sk=12, bump=.3); W, D1 = 1.34, 1.35; pudlo('stol', 9, 7, .2, m_obraz(TX_ + 'deski.png', .6), (0, 0, -.1)); pudlo('dno', 2 * W, 3.0, .05, k, (0, -.10, .05), faz=.01); [pudlo('bok', .05, 3.0, .52, k, (q * W, -.10, .28), faz=.012) for q in (-1, 1)]; pudlo('tyl', 2 * W, .05, .52, k, (0, D1 + .05, .28), faz=.012)
     et = m_obraz(TX_ + 'etykieta1.png', .7); dr = m_zwykly('#5a2a20', 1., szumk=.5, sk=120, bump=.6); y0, y1 = -1.95, -.62; plaszcz('etg', [(-W - .06, y0, .62), (W + .06, y0, .62), (W + .06, y1, .62), (-W - .06, y1, .62)], et).modifiers.new('g', 'SOLIDIFY').thickness = .03; [pudlo('drs', .03, y1 - y0, .58, dr, (q * (W + .065), (y0 + y1) / 2, .32), faz=.004) for q in (-1, 1)]; pudlo('spd', 2 * W + .1, y1 - y0, .03, k, (0, (y0 + y1) / 2, .015), faz=0)
-    o = Soltys(); czapka_nocna(o.gl, '#d9a520', '#b3261c'); tylko_glowa(o); o.g.scale = (1.75,) * 3; mpod = m_ubr('#e9e2d0', fald=.5); [pudlo('pod', w_, .5, .2, mpod, (x, y, z), (.25, 0, r_), faz=.09, seg=5) for w_, x, y, z, r_ in ((1.5, 0, 1.05, .46, 0), (.8, -.72, .98, .58, .16), (.8, .72, .98, .58, -.16), (.95, 0, .86, .62, 0))]
-    kd = koldra(-W + .03, W - .03, -1.0, .52, .46, [(-.06, -.5, .6), (.06, -.5, .6)], h=.09); sw = swieca(-1.75, .6, 0, 2.6); lampa('SPOT', (-.8, -4.2, 3.4), 210, '#ffe2b4', .3, (0, .3, .8))
-    kamera((.14, -3.35, 3.75), (0, .20, .64), 52, (0, .5, .7), 5.6); a0, b0 = CZ['P06t']
+    o = Soltys(); czapka_nocna(o.gl, '#d9a520', '#b3261c'); tylko_glowa(o)
+    o.g.scale = (1.75,) * 3; mpod = m_ubr('#e9e2d0', fald=.5); [pudlo('pod', w_, .5, .2, mpod, (x, y, z), (.25, 0, r_), faz=.09, seg=5) for w_, x, y, z, r_ in ((1.5, 0, 1.05, .46, 0), (.8, -.72, .98, .58, .16), (.8, .72, .98, .58, -.16), (.95, 0, .86, .62, 0))]
+    kd = koldra(-W + .03, W - .03, -1.0, .53, .50, [(-.17, .15, .9), (.17, .15, .9), (-.06, -.5, .9), (.06, -.5, .9)], h=.13); sw = swieca(-1.75, .6, 0, 2.6); lampa('SPOT', (-.8, -4.2, 3.4), 210, '#ffe2b4', .3, (0, .3, .8))
+    kamera((.14, -3.35, 3.75), (0, .13, .64), 40.5, (0, .5, .7), 5.6); a0, b0 = CZ['P06t']
     def a(t):
         u = t - a0; q = (t - a0) / (b0 - a0); L_ = .22 * math.sin(u * 2.6); o.g.location = (.10 * L_, .44, .74); o.g.rotation_euler = (-1.0, .16 * L_, .5 * L_); w_ = gladko((q - .45) / .15)
-        o.glowa(yaw=.0, pitch=.05 * math.sin(t * 3), roll=.05, mrug=1 - w_, brew=.5 * w_, usta=dict(smile=.9, open=.10 + .15 * w_)); o.was(.25 * math.sin(t * 5), .25 * math.sin(t * 5 + .6), .05, t); kd(t); sw(t)
+        o.glowa(spoj=(0, .30 * w_), yaw=.0, pitch=.05 * math.sin(t * 3), roll=.05, mrug=1 - w_, brew=.5 * w_, usta=dict(smile=.9, open=.10 + .15 * w_)); o.was(.25 * math.sin(t * 5), .25 * math.sin(t * 5 + .6), .05, t); kd(t); sw(t)
     return a, [], dict(ruch=(1.06, 1.0), **SEP)
 def zapalka(L=2.5, r=.15, zar=False, x0=0.):
     """jedna duża zapałka: jasne drewniane patyczko i wyraźna owalna główka (czerwona albo zużyta: czarna, z żarem)"""
