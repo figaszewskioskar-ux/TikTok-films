@@ -10,7 +10,8 @@ def pose(g):
 def draw(g, w, h, ss): pose(g); return sketch(w, h, S.tgt, ss=ss, **S.lk)
 if sys.argv[2] == 'frames':
     k, n, fps, out = int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]; N = int(C[-1]['b'] * fps); os.makedirs(out, exist_ok=True)
-    for i in range(N * k // n, N * (k + 1) // n): draw(i / fps, 540, 960, 2).save(f'{out}/{i:05d}.png')
+    only = [c for c in C if len(sys.argv) > 7 and c['id'] in sys.argv[7].split(',')]; F = [i for i in range(N) if not only or any(c['a'] <= i / fps < c['b'] for c in only)]
+    for i in F[len(F) * k // n:len(F) * (k + 1) // n]: draw(i / fps, 540, 960, 2).save(f'{out}/{i:05d}.png')
 else:
     from PIL import Image, ImageDraw; ids = sys.argv[4].split(',') if len(sys.argv) > 4 else [c['id'] for c in C]; I = []
     for c in C:

@@ -127,7 +127,7 @@ def s16(s, L, w):
         if k == 0: s.c['baker'].p.update(pos=(2.6, 6.1, 0), f=WOW, hr=(-.6, -.1, 1.), hl=(.6, -.1, 1.), yaw=.2 * sin(t * 9))
         if k == 1: s.splash.tick((q * 1.6) % .8, (b.p['pos'][0], b.p['pos'][1], .15), .9, 1.)
         if k == 2: B_, P_ = s.c['bob'], s.c['pony']; B_.p.update(pos=(-40.95, -.3, 0), yaw=.5, f=WOW, hl=('w', (-40.6, -.7, 1.7))); P_.p.update(pos=(-39.0, -.3, 0), yaw=-.5, f=JOY); s.p['hat'].root.matrix_basis = on_head(B_, .05); s.p['arch'].root.matrix_basis = T(-40, .2, 0)
-        k == 0 and (cam := (b.p['pos'][0] - .3, -.6, 1.1), tg := (b.p['pos'][0] - .55, 5.2, 1.15)); s.shot(cam, tg, le, shake=.006)
+        k == 1 and (cam := (b.p['pos'][0] - .5, -4.2, 1.0), tg := (b.p['pos'][0] - .75, 2.5, 1.15)); k == 0 and (cam := (b.p['pos'][0] - .3, -.6, 1.1), tg := (b.p['pos'][0] - .55, 5.2, 1.15)); s.shot(cam, tg, le, shake=.006)
     return f
 @shot
 def s17(s, L, w):
