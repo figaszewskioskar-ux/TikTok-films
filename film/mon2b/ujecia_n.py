@@ -22,7 +22,7 @@ def _():
 @sc('N03')
 def _():
     # rower bez człowieka, z bagażnika sypią się banknoty
-    dwor(); p = Para('h', hx=0, zx=0); p.halina(CZ['N03'][0], 'macha', us=dict(open=1.), yaw=.3, pitch=.3); sw_al(.2, 1.35, z=.7); R = rower(); a0, b0 = CZ['N03']; L_ = Lecace(18, .075, 3, .24, 1.4, (-.35, -.75, .1)); kamera((-.95, LY - 2.7, .78), (-.10, LY, .88), 33, (0, LY, .7), 4.); V0 = 1.45; X0 = -.75
+    dwor(); p = Para('h', hx=0, zx=0); p.halina(CZ['N03'][0], 'macha', us=dict(open=1.), yaw=.3, pitch=.3); sw_al(.2, 1.35, z=.7); R = rower(); a0, b0 = CZ['N03']; L_ = Lecace(18, .075, 3, .24, 1.4, (-.35, -.75, .1)); kamera((-.95, LY - 2.7, .78), (-.10, LY, .88), 33, (0, LY, .7), 4.); V0 = 1.15; X0 = .05
     def a(t): jazda(R, t, a0, X0, V0); L_.ustaw(t, lambda q: (X0 + V0 * (q - a0) - .55, LY, .74))
     return a, [R.g] + L_.o, dict(ruch=(1.0, 1.06))
 @sc('N04')
@@ -50,5 +50,5 @@ def _():
     def a(t):
         u = t - a0; k = gladko((u - tw + .28) / .22); w = wsp_(u - tw) if u > tw else 0; c = V(OX + .006, -.43, OZ + .0 + .205 * k + .018 * w); hal(p, t, 'x', us=krz(t, .9 + .5 * k), yaw=.05 * fala(u, 6) * k, pitch=-.03 - .10 * k, roll=-.05 + .07 * fala(u, 5.5), brew=.5 + .4 * k, brewk=.45 - .5 * k, szer=.5 + .6 * k, wych=.06 + .05 * k); r_ = .05 * fala(u, 6) * k; KT.location = c; KT.rotation_euler = (.10, r_, 0)
         for q, z in (('p', -1), ('l', 1)): rekaS(p.H, q, c + V(z * .160, -.01, -.085 + z * r_ * -.1), 'plask', nrm(V(-z * .06, -.75, .65)), V(z, 0, .08), (z * .9, .35, -.8))
-    return a, [p.H.g, KT], dict(ruch=(1.0, 1.06))
+    return a, [p.H.g, KT], dict(ruch=(1.0, 1.02))
 def wsp_(u): return math.exp(-u * 9) * math.cos(u * 30)

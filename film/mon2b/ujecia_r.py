@@ -2,7 +2,9 @@
 from rowerzysci import *; from rowerzysci import _rv; from plan import PLAN, S_, E_, SL, EL
 CZ = {n: (a, b) for n, a, b in PLAN}
 def sc(n, **o):
-    def d(f): U[n] = (*CZ[n], f); return f
+    def d(f):
+        if n in CZ: U[n] = (*CZ[n], f)   # ujęcia wycięte ze scenariusza są pomijane
+        return f
     return d
 # ---------- Halina
 def okH(**k): p = okno('h', hx=0, zx=0, **k); lampa('AREA', (OX - .5, -2.3, OZ + 1.2), 11, '#fff1e2', .8, (OX, 0, OZ + .5)); return p

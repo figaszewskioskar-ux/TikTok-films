@@ -1,9 +1,10 @@
 """Reszta odcinka: od „Duchy?” do karty."""
-from ujecia_r import *; from rekw_n import *; import sety as _SE; from ujecia_n import Lecace; from ujecia_r import _rv
+from ujecia_r import *; from plan import I5, I7; from rekw_n import *; import sety as _SE; from ujecia_n import Lecace; from ujecia_r import _rv
 LU = ((-.3, -1, -.1), (0, -.3, 1), (1, .1, -.5))
 def lewa(p, x=.24, y=-.17, z=.16): rekaS(p.H, 'l', (OX + x, y, OZ + z), 'luz', *LU)
 def otwarte(p, t, q='p', x=.27, z=.33, f=3.): s = -1 if q == 'p' else 1; rekaS(p.H, q, (OX + s * x, -.20, OZ + z + .02 * fala(t, f, x * 9)), 'otwarta', (s * .35, -.75, .6), (0, .55, .85) if 0 else (s * .1, .6, -.8), (s, .3, -.8))   # dłoń wnętrzem do góry: „no i co?”
 def H(n, kam, f, ruch=(1.0, 1.06), bez=False, **op):
+    if n not in CZ: return
     a0, b0 = CZ[n]
     def g():
         p = okH(szer=False); bez and [setattr(o, 'hide_render', True) for o in p.H.gl.g.children_recursive if o.name.split('.')[0] in _OK]; kH_(*kam); return (lambda t: f(p, t, t - a0, (t - a0) / (b0 - a0))), [p.H.g], dict(ruch=ruch, **op)

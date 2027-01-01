@@ -1,0 +1,11 @@
+RENDER ODC. 2 „ROWER” NA TWOIM KOMPUTERZE (Windows 10, NVIDIA)
+
+1. Pobierz render_windows.zip i rozpakuj cały do C:\rower (prawy przycisk → Wyodrębnij wszystkie).
+2. Kliknij dwa razy render_windows.bat. Za pierwszym razem sam pobierze darmowe narzędzia (ok. 500 MB).
+   Gdy Windows pokaże niebieskie okno, kliknij „Więcej informacji” → „Uruchom mimo to”.
+3. Czekaj na napis GOTOWE. Film będzie w C:\rower\MONITORING_02.mp4.
+
+Przerwa: po prostu zamknij okno. Ponowne kliknięcie wznawia pracę, gotowe klatki zostają.
+W oknie musi się pojawić „Liczy: GPU OPTIX … GTX 1660 Ti”. Jeśli jest „liczy procesor”,
+zaktualizuj sterownik karty ze strony nvidia.com i uruchom ponownie.
+Potrzeba ok. 10 GB wolnego miejsca. Nie trzeba żadnego konta ani hasła.

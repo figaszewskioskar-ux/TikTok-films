@@ -47,7 +47,7 @@ def dodaj_chmury(n, im, i):
     q = CH.resize((int(w * 2.2), int(H0 * 1.25)), Image.BILINEAR, (0, 0, 1600, 760)); o = int((i / FPS * w * .016 + sum(map(ord, n)) * 97) % (w * 1.1)); q = np.asarray(q.crop((o, 0, o + w, H0))).astype('f4'); al = q[..., 3:] / 255 * m[:H0, :, None]; x[:H0] = x[:H0] * (1 - al) + q[..., :3] * al; return Image.fromarray(x.clip(0, 255).astype('u1'))
 from scipy import ndimage
 # szybkie najazdy w rytm słów
-ZOOM = {'N05': ([(SL('N2', 8) - .05, 1.12)], .5, .62), 'N07': ([(SL('N3', 10) - .05, 1.07)], .5, .5), 'H10': ([(SL('04', 3) - .05, 1.16)], .5, .62), 'H18': ([(SL('07', 6) - .05, 1.18)], .5, .6), 'H27': ([(SL('10', 4) - .05, 1.16)], .5, .6), 'H33': ([(SL('12', 8) - .05, 1.10)], .5, .62), 'H37': ([(SL(I5, 1) - .05, 1.16)], .5, .62), 'H40': ([(SL(I7, 2) - .05, 1.10)], .5, .6)}
+ZOOM = {'N05': ([(SL('N2', 8) - .05, 1.12)], .5, .62), 'H10': ([(SL('04', 3) - .05, 1.16)], .5, .62), 'H18': ([(SL('07', 6) - .05, 1.18)], .5, .6), 'H27': ([(SL('10', 4) - .05, 1.16)], .5, .6), 'H33': ([(SL('12', 8) - .05, 1.10)], .5, .62), 'H37': ([(SL(I5, 1) - .05, 1.16)], .5, .62), 'H40': ([(SL(I7, 2) - .05, 1.10)], .5, .6)}
 B_ = lambda r: F(r, 400, 'Bungee-Regular'); zS = lambda q: tuple(int(v * S) for v in q)
 yy, xx = np.mgrid[0:H, 0:W].astype('f4'); nx, ny = xx / W - .5, yy / H - .5; WIN = np.clip(1.10 - 1.05 * (nx ** 2 * 1.3 + ny ** 2 * 1.1), .55, 1)[..., None]
 ZI = [rs.randn(H // 2 + 1, W // 2 + 1).astype('f4').repeat(2, 0).repeat(2, 1)[:H, :W, None] * 1.3 for _ in range(6)]
@@ -193,6 +193,7 @@ def klatka(i):
     if o.get('pytanie') == 1: strzalki(im, t, SL(I7, 0) + .05)
     if o.get('koncowka'): napis_u_gory(im, t, a + .30, 'OBSERWUJ!', rr=120)
     napisy(im, t, {'N02': 330}.get(n, 1500), a); return im
+def _bajty(i): return klatka(i).tobytes()
 GW = (540, 560); N0 = round(POCZ * FPS)
 if __name__ == '__main__':
     if len(sys.argv) > 4:
@@ -200,7 +201,6 @@ if __name__ == '__main__':
         sys.exit()
     from multiprocessing import Pool; N = int(float(os.environ.get('ILE', KON - POCZ)) * FPS); n = min(4, os.cpu_count())
     ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', 'dzwiek.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18' if W > 800 else '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', WY], stdin=subprocess.PIPE)
-    def f(i): return klatka(i).tobytes()
     with Pool(n) as p:
-        for x in p.imap(f, range(N0, N0 + N), 24): ff.stdin.write(x)
+        for x in p.imap(_bajty, range(N0, N0 + N), 24): ff.stdin.write(x)
     ff.stdin.close(); ff.wait(); print('film', WY)
