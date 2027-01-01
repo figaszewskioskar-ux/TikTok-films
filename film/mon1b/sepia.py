@@ -208,9 +208,9 @@ def _():
     zbocze(); P = Tata(); czapka_zim(P.gl, '#4a4238', '#8d7a5c'); P.g.location = (-.62, .15, 1.5); P.g.rotation_euler = (0, 0, .45); P.nogi((-.12, 0, 0), (.12, 0, 0), 1.5); W = slowo(sk=.30); P.buty(kol='#3a2a20', pod='#1c1613', szn='#8d7a5c'); kamera((.0, -4.5, 1.72), (.10, 0, 1.25), 42, (0, 0, 1.5), 5.6); drzewo(2.4, 4.5, 5, 3, 1) if 0 else None; a0 = CZ['P17s'][0]; t1 = SL('17', 3) - .02; t2 = SL('17', 7) - .15; lampa('AREA', (1.9, -1.4, 2.6), 40, '#bcd8ff', .7, (.5, 0, 1.3))
     def a(t):
         k = clamp((t - t1) / .28); o = k * (1 - clamp((t - t2 - .1) / .25)); d = .03 * math.sin(t * 55); P.glowa(yaw=.35 - .1 * o + d * .4, pitch=lerp(.25, -.12, k) + .12 * clamp((t - t2) / .4), roll=d * .5, brew=.6 * k, brewk=.9 * o - .6 * (1 - o) * (t > t2), szer=.8 * (t > t2), usta=dict(open=1.1 * o, wide=.4 * o, round=.5 * (t > t2 + .3))); P.was(.3 * o, .3 * o, .05 + .15 * o, t); P.g.rotation_euler = (-.06 * o + .05 * (1 - k), d * .3, .45); [P.reka(q, (z * .33, -.16, -.25 + .12 * o), 'piesc', (z * .1, -.7, .4), (z, .2, .5), (z * .8, .5, -.5)) for q, z in (('p', -1), ('l', 1))]
-        s = gladko((t - t1 - .05) / .45); x = lerp(-.28, .66, s); z = lerp(1.62, 1.78, s); u = t - t2; r = .10 * math.sin(t * 20) * (1 - s)
-        if u > 0: z = max(.30, z - 4.6 * u * u) if u < .55 else .30 + .10 * abs(math.sin((u - .55) * 11)) * math.exp(-(u - .55) * 5); r = -.16 * clamp(u / .5) + .06 * math.sin(u * 30) * math.exp(-u * 4)
-        W.location = (x, -.55, z); W.scale = (.005 + .36 * s * (1 + .15 * math.sin(s * pi)),) * 3; W.rotation_euler = (-.10, r, -.12)
+        s = gladko((t - t1 - .05) / .45); x = lerp(-.28, .60, s); z = lerp(1.62, 1.80, s); u = t - t2; r = .10 * math.sin(t * 20) * (1 - s)
+        if u > 0: z = max(.74, z - 3.5 * u * u) if u < .55 else .74 + .12 * abs(math.sin((u - .55) * 11)) * math.exp(-(u - .55) * 5); r = -.16 * clamp(u / .5) + .06 * math.sin(u * 30) * math.exp(-u * 4)
+        W.location = (x, lerp(-.55, .85, s), z); W.scale = (.005 + .84 * s * (1 + .15 * math.sin(s * pi)),) * 3; W.rotation_euler = (-.10, r, -.12)
     return a, [], dict(ruch=(1.0, 1.06), uderz=t2 + .56, snieg=1, **SEP)
 # ---------- złodziej z litości
 @sc('P23s')

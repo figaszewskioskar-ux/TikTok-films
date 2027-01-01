@@ -167,7 +167,7 @@ def klatka(i):
     if n == 'P05': hak(im, t); return im
     if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t))
-    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1440)   # napis „ZAPAŁKI” ma zostać czytelny
+    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n == 'P17s' else 1440)   # napis „ZAPAŁKI” ma zostać czytelny
     return im
 if __name__ == '__main__':
     if len(sys.argv) > 4:
