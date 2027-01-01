@@ -48,7 +48,7 @@ def dodaj_chmury(n, im, i):
 # szybkie najazdy na twarze: ujęcie -> [(czas, powiększenie)], środek kadru
 _bu = next(w[0] for w in OS['napisy'] if w[2].startswith('Burżuj'))
 _uw = next(w[0] for w in OS['napisy'] if w[2].startswith('uważaj'))
-ZOOM = {'P12s': ([(_uw - .05, 1.5)], .30, .50), 'P25k': ([(CZ['P25k'][0] + .55, 1.42)], .86, .64), 'P01': ([(SL('01', 4) - .05, 1.30)], .47, .30), 'P09': ([(0, 1.30)], .5, .30), 'P06': ([(_bu - .04, 1.5)], .80, .42)}   # szybki najazd na Zdziśka przy „Burżujka”
+ZOOM = {'P12s': ([(_uw - .05, 1.5)], .30, .50), 'P25k': ([(CZ['P25k'][0] + .55, 1.42)], .86, .64), 'P01': ([(SL('01', 4) - .05, 1.22)], .47, .95), 'P09': ([(0, 1.30)], .5, .30), 'P06': ([(_bu - .04, 1.5)], .80, .42)}   # szybki najazd na Zdziśka przy „Burżujka”
 yy, xx = np.mgrid[0:H, 0:W].astype('f4'); nx, ny = xx / W - .5, yy / H - .5; WIN = np.clip(1.10 - 1.05 * (nx ** 2 * 1.3 + ny ** 2 * 1.1), .55, 1)[..., None]
 ZI = [rs.randn(H // 2 + 1, W // 2 + 1).astype('f4').repeat(2, 0).repeat(2, 1)[:H, :W, None] * 2.0 for _ in range(6)]
 r1 = np.hypot((nx + .12) * 1.0, (ny + .03) * 16 / 9); r2 = np.hypot((nx - .12) * 1.0, (ny + .03) * 16 / 9); LOR = np.clip((.58 - np.minimum(r1, r2)) / .022, 0, 1)[..., None]; LOR2 = np.clip((np.minimum(r1, r2) - .46) / .14, 0, 1)[..., None]
@@ -173,7 +173,7 @@ def klatka(i):
     if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t, od=a))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t, od=a))
     elif n == 'P18': pass   # przekleństwo jest z lodu, napis byłby podwójny
-    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n in ('P17s', 'P16s') else 930 if n == 'P25k' else 1440, a, 590 if n == 'P25k' else 860, 350 if n == 'P25k' else 540)   # napis „ZAPAŁKI” ma zostać czytelny
+    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n in ('P17s', 'P16s', 'P19') else 930 if n == 'P25k' else 1440, a, 590 if n == 'P25k' else 860, 350 if n == 'P25k' else 540)   # napis „ZAPAŁKI” ma zostać czytelny
     return im
 if __name__ == '__main__':
     if len(sys.argv) > 4:
