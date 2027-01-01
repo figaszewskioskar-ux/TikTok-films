@@ -45,7 +45,7 @@ def s02(s, L, w):
     s.use('street', 'milo', 'sign'); m = s.c['milo']; s.p['sign'].at((X0 + .55, 1.3, 0), 0, 0, 0, .88); c = w('Never,')
     def f(t):
         near(s, t); p = (X0 - .95, .35, 0)
-        if t < c: m.p.update(pos=p, yaw=.10, f=dict(GLAD, mo=jaw(t, 0, c)), hl=(.62, -.30, .52 + .03 * sin(t * 9))); s.shot((X0 + .1, -4.7, 1.25), (X0 - .05, .6, 1.52), 38, (X0 + .1, -4.3, 1.25), (X0 - .05, .6, 1.52), t, c)
+        if t < c: m.p.update(pos=p, yaw=.10, f=dict(GLAD, mo=jaw(t, 0, c)), hl=(.62, -.30, .52 + .03 * sin(t * 9))); s.shot((X0 - .15, -5.2, 1.3), (X0 - .25, .6, 1.42), 31, (X0 - .15, -4.8, 1.3), (X0 - .25, .6, 1.42), t, c)
         else: q = t - c; m.p.update(pos=p, yaw=0., lean=.10, head=(.05, .16 * sin(q * 9) * (q > .2), 0), f=dict(SHH, mo=jaw(t, c, L - .2) * .6, bang=.2, lid=1.05)); s.shot((X0 - .95, -2.3, 1.24), (X0 - .95, 0, 1.27), 42, (X0 - .95, -1.9, 1.24), (X0 - .95, 0, 1.28), q, L - c)
     return f
 @shot
