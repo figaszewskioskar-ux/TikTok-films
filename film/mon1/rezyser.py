@@ -149,7 +149,10 @@ class Zeszyt:
         x = np.linspace(0, 1, 16); Z = .010 * np.sin(np.minimum(1, x * 2.2) * pi / 2) * (1 - .55 * x); s.st = {}
         for z, p in ((-1, 'zesz_l.png'), (1, prawa)):
             v = np.array([[z * w * a, (b - .5) * h, c + .001] for a, c in zip(x, Z) for b in (0, 1)]); uv = np.array([[(a if z > 0 else 1 - a), b] for a in x for b in (0, 1)]); s.st[z] = siatka('str', v, [q if z > 0 else q[::-1] for q in siec(16, 2)], m_obraz(p, .85), uv=uv, rodzic=s.g); siatka('blok', v - V(0, 0, .0035), [q if z > 0 else q[::-1] for q in siec(16, 2)], m_zwykly('#e6dfc8', .9), rodzic=s.g)
-        s.k = siatka('kartka', np.zeros((32, 3)), siec(16, 2), m_obraz('zesz_l.png', .85), uv=uv, rodzic=s.g); s.k.hide_render = True
+        mk = m_obraz('zesz_l.png', .85).copy(); nt = mk.node_tree; im = next(q for q in nt.nodes if q.type == 'TEX_IMAGE'); stare = im.inputs[0].links[0].from_socket if im.inputs[0].links else None
+        if stare is None: stare = nt.nodes.new('ShaderNodeUVMap').outputs[0]
+        geo = nt.nodes.new('ShaderNodeNewGeometry'); od = nt.nodes.new('ShaderNodeMapping'); od.inputs['Location'].default_value = (1, 0, 0); od.inputs['Scale'].default_value = (-1, 1, 1); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'VECTOR'; nt.links.new(stare, od.inputs[0]); nt.links.new(geo.outputs['Backfacing'], mx.inputs[0]); nt.links.new(stare, mx.inputs[4]); nt.links.new(od.outputs[0], mx.inputs[5]); nt.links.new(mx.outputs[1], im.inputs[0])  # lewa strona kartki ma własny tekst, nie lustrzane odbicie
+        s.k = siatka('kartka', np.zeros((32, 3)), siec(16, 2), mk, uv=uv, rodzic=s.g); s.k.hide_render = True
     def kartka(s, f):
         """przewracana strona f 0..1 (z prawej na lewą)"""
         s.k.hide_render = not 0 < f < 1
