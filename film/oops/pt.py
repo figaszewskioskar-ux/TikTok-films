@@ -1,6 +1,6 @@
 """Small own path tracer (numba): sun, sky light, bounced light, gloss, depth of field.  For covers and look tests, not for films."""
 import numpy as np, bpy, math, numba as nb; from PIL import Image; from scipy.ndimage import gaussian_filter as gf
-KIND = (('cob', 1), ('#8fd672', 2), ('grass', 2), ('roof', 3), ('cloud', 4))
+KIND = (('cob', 1), ('#8fd672', 2), ('grass', 2), ('roof', 3), ('puff', 4))
 def grab():
     dg = bpy.context.evaluated_depsgraph_get(); hid = {o.name for c in bpy.data.collections if c.hide_render for o in c.objects}; A = [[], [], [], [], [], []]; MC = {}
     for o in bpy.context.scene.objects:
@@ -111,7 +111,7 @@ def unit(v): return v / math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2)
 def around(n, k):   # cosine-power lobe
     z = n if abs(n[2]) < .9 else n; a = np.array([0., 0., 1.]) if abs(n[2]) < .9 else np.array([1., 0., 0.]); t = unit(np.cross(a, n)); b = np.cross(n, t); u, p = np.random.random(), np.random.random() * 2 * math.pi; c = u ** (1 / (k + 1)); s = math.sqrt(1 - c * c); return t * (s * math.cos(p)) + b * (s * math.sin(p)) + n * c
 @nb.njit(parallel=True, **J)
-def trace(w, h, y0, y1, spp, cp, CR, CU, CF, tx, ty, ap, fo, V, N, P, BL, BH, L, C, sun, sunc, top, hor, amb, lamps, bounces, seed, bg):
+def trace(w, h, y0, y1, spp, cp, CR, CU, CF, tx, ty, ap, fo, V, N, P, BL, BH, L, C, sun, sunc, top, hor, amb, lamps, bounces, seed, bg, aov):
     im = np.zeros((y1 - y0, w, 3))
     for y in nb.prange(y0, y1):
         np.random.seed(seed + y * 7919); out = np.zeros(3); o2 = np.zeros(3)
@@ -134,11 +134,14 @@ def trace(w, h, y0, y1, spp, cp, CR, CU, CF, tx, ty, ap, fo, V, N, P, BL, BH, L,
                     elif kd == 2: z2 = noise(p[0] * 2.2, p[1] * 2.2); al = np.array([.13, .40, .05]) * (.65 + .5 * z2 + .3 * z)
                     elif kd == 4: pass
                     else: al = al * (.95 + .10 * z)
+                    if aov == 1: col += al + (.5 if P[i, 3] > 0 else 0.); break
+                    if aov == 2: col += n * .5 + .5; break
                     if P[i, 3] > 0: col += T * al * min(4., P[i, 3] * 1.6) * (1. if b == 0 else .6)
                     c = -(n[0] * d[0] + n[1] * d[1] + n[2] * d[2]); F = .04 + .5 * (1 - min(1., max(0., c))) ** 5; F *= max(0., 1.15 - ro); q = p + g * 1e-3
                     if np.random.random() < F: d = around(unit(d + n * (2 * c)), 2 / max(.02, ro * ro * .5) ** 1.0); o = q; continue
                     T = T * al; sd = around(sun, 900.); c = n[0] * sd[0] + n[1] * sd[1] + n[2] * sd[2]
                     if c > 0 and sunc[0] > 0 and hit(q, sd, 1e9, True, V, BL, BH, L, C, o2) < 0: col += T * sunc * c
+                    if kd == 4: col += T * np.array([.95, 1.15, 1.5]) * (1.0 + .2 * n[2]); break
                     for j in range(len(lamps)):
                         lp = lamps[j, :3] + around(np.array([0., 0., 1.]), .0) * lamps[j, 6] - q; D = math.sqrt(lp[0] ** 2 + lp[1] ** 2 + lp[2] ** 2); lp /= D; c = n[0] * lp[0] + n[1] * lp[1] + n[2] * lp[2]
                         if c > 0 and hit(q, lp, D, True, V, BL, BH, L, C, o2) < 0: col += T * lamps[j, 3:6] * (c / (.3 + D * D))
@@ -147,8 +150,30 @@ def trace(w, h, y0, y1, spp, cp, CR, CU, CF, tx, ty, ap, fo, V, N, P, BL, BH, L,
                 for e in range(3): acc[e] += min(3.5, col[e])
             im[y - y0, x] = acc / spp
     return im
-def render(w, h, spp=48, ap=.02, focus=None, sun=(-.55, -.62, .62), sunc=(4.2, 3.35, 2.35), top=(.07, .27, .78), hor=(.50, .76, 1.), amb=.95, lamps=(), bounces=3, ex=1., seed=1, bg=1.):
+def render(w, h, spp=48, ap=.02, focus=None, sun=(-.55, -.62, .62), sunc=(4.2, 3.35, 2.35), top=(.07, .27, .78), hor=(.50, .76, 1.), amb=.95, lamps=(), bounces=3, ex=1., seed=1, bg=1., aov=0):
     V, N, P = grab(); c = bpy.context.scene.camera; M = np.array(c.matrix_world); ok = ((V - M[:3, 3].astype('f4')) @ -M[:3, 2].astype('f4')).max(1) > -1.; V, N, P = V[ok], N[ok], P[ok]; I, BL, BH, L, C = build(V.min(1), V.max(1)); V, N, P = V[I].astype("f8"), N[I].astype("f8"), P[I].astype("f8"); c = bpy.context.scene.camera; M = np.array(c.matrix_world); ty = 12 / c.data.lens; A = lambda x: np.array(x, float); cp = M[:3, 3].copy(); s = A(sun); s /= np.linalg.norm(s); lm = A(lamps).reshape(-1, 7)
-    im = trace(w, h, 0, h, spp, cp, M[:3, 0].copy(), M[:3, 1].copy(), -M[:3, 2].copy(), ty * w / h, ty, ap, focus or 4., V, N, P, BL, BH, L, C, s, A(sunc), A(top), A(hor), amb, lm, bounces, seed, bg); return im * ex
+    im = trace(w, h, 0, h, spp, cp, M[:3, 0].copy(), M[:3, 1].copy(), -M[:3, 2].copy(), ty * w / h, ty, ap, focus or 4., V, N, P, BL, BH, L, C, s, A(sunc), A(top), A(hor), amb, lm, bounces, seed, bg, aov); return im * ex
+@nb.njit(parallel=True, **J)
+def joint(I, A, N, L, r, st, sc):
+    h, w = L.shape; O = np.zeros_like(I)
+    for y in nb.prange(h):
+        for x in range(w):
+            c = np.zeros(3); W = 0.
+            for j in range(-r, r + 1):
+                for i in range(-r, r + 1):
+                    yy, xx = y + j * st, x + i * st
+                    if yy < 0 or xx < 0 or yy >= h or xx >= w: continue
+                    d = 0.
+                    for e in range(3): d += 260 * (A[y, x, e] - A[yy, xx, e]) ** 2 + 55 * (N[y, x, e] - N[yy, xx, e]) ** 2
+                    d += sc * (L[y, x] - L[yy, xx]) ** 2 / (.03 + L[y, x] ** 2) + .10 * (i * i + j * j); k = math.exp(-d); W += k
+                    for e in range(3): c[e] += k * I[yy, xx, e]
+            O[y, x] = c / W
+    return O
+def clean(im, w, h, **q):
+    """feature-guided denoiser (albedo + normals)"""
+    for k in ('ex', 'seed'): q.pop(k, None)
+    A = render(w, h, 24, aov=1, seed=77, **q); N = render(w, h, 24, aov=2, seed=78, **q); D = np.maximum(A, .03); I = im / D
+    for st, sc in ((1, 1.5), (2, 3.), (4, 6.)): L = gf(I.mean(2), 1.2); I = joint(I, A, N, L, 3, st, sc)
+    return I * D
 def finish(im, bloom=.12, sat=1.12, con=1.):
     k = im.shape[0] / 1920; b = np.maximum(0, im - .95); im = im + bloom * sum(np.stack([gf(b[..., i], s * k) for i in range(3)], 2) for s in (8, 30, 80)); x = im * .82; x = np.where(x > .6, .6 + .4 * (1 - np.exp(-(x - .6) / .4)), x); l = (x @ np.array([.3, .59, .11]))[..., None]; x = np.clip(l + (x - l) * sat, 0, 1) ** (1 / 2.2); x = x + con * .10 * (x - .5) * (1 - np.abs(2 * x - 1)); return Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1'))
