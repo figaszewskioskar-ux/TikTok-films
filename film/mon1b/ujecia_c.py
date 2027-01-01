@@ -37,12 +37,12 @@ def _():
 para('P19', lambda: kamZ(-.16, 58), lambda t: dict(yaw=.45, pitch=.12, brew=.2, brewk=-.7), lambda t: dict(yaw=klucz(t, (NN('P19') + .2, -.1), (NN('P19') + .7, .22)), pitch=klucz(t, (NN('P19') + .2, -.1), (NN('P19') + .7, .16)), roll=.10, brew=.4, brewk=-1.1, usm=.25, wl=klucz(t, (NN('P19') + .2, .3), (NN('P19') + .9, -.30)), wp=klucz(t, (NN('P19') + .2, .3), (NN('P19') + .9, -.30))), ruch=(1.0, 1.15), lza=1)
 @sc('P20')
 def _():
-    d = dol(torba=False); sw_mar(1.15); M = d.M; kamera((MX + .15, MY + 1.75, 2.45), (MX, MY, 1.60), 40, (MX, MY, 1.7), 3.)
+    d = dol(torba=False); sw_mar(1.15); M = d.M; kamera((MX + .15, MY + 1.75, 2.45), (MX, MY, 1.60), 33, (MX, MY, 1.7), 3.)
     def a(t): f = math.sin(t * 9); d.mariusz(t, 'x', yaw=.05 * f, pitch=-.45, brew=.4, brewk=-.9, szer=.6, skok=.02 * abs(f)); [M.reka(q, (z * .40, -.24, .0 + .05 * f), 'otwarta', (z * .45, -.55, .55), (z * .15, .2, -1) if 0 else (-z * .1, .75, .65), (z * .9, .3, -.6)) for q, z in (('p', -1), ('l', 1))]
     return a, [M.g], dict(ruch=(1.0, 1.12, 1))
-para('P21', lambda: kamH(.06, 58), lambda t: dict(yaw=.12, pitch=.02, brew=.8, brewk=.9, szer=.9, wych=.05), lambda t: dict(yaw=-.4, pitch=.06, brew=.3), ruch=(1.0, 1.2, 1))
-para('P22', lambda: kamZ(-.18, 54), lambda t: dict(yaw=.5, pitch=.06), lambda t: dict(yaw=.05, pitch=-.10, brew=-.1, brewl=.3, squint=.45, wl=.1, wp=.1))
-para('P23', lambda: kam2(.2, 54), lambda t: dict(yaw=.15, pitch=.04, brew=.8, brewk=.6, szer=.9), lambda t: dict(yaw=-.35, pitch=.04, brew=.5, szer=.4))
+para('P21', lambda: kamH(.06, 50), lambda t: dict(rece='wskaz', us=krz(t), yaw=.06 + .10 * math.sin(t * 7), pitch=.02 + .05 * math.sin(t * 9), roll=.07 * math.sin(t * 6), brew=.8, brewk=.9, szer=1., wych=.08), lambda t: dict(yaw=-.4, pitch=.06, brew=.3), ruch=(1.0, 1.2, 1))
+para('P22', lambda: kamZ(-.18, 54), lambda t: dict(yaw=.5, pitch=.06), lambda t: dict(rece='wskaz', yaw=.05 + .05 * math.sin(t * 3), pitch=-.16 + .10 * math.sin(t * 6.5), roll=.10 * math.sin(t * 2.6), brew=.55 + .25 * math.sin(t * 6.5), brewl=.5, szer=.45, wl=.22 * math.sin(t * 7), wp=.22 * math.sin(t * 7 + .5)))
+para('P23', lambda: kam2(.2, 54), lambda t: dict(rece='macha' if t < 70.0 else 'wskaz', us=krz(t), yaw=.10 + .12 * math.sin(t * 6), pitch=.04, roll=.06 * math.sin(t * 5), brew=.8, brewk=.9, szer=1., wych=.05), lambda t: dict(yaw=-.45 + .1 * math.sin(t * 2), pitch=.04 + .09 * math.sin(t * 6), brew=.6, szer=.6, wl=.15 * math.sin(t * 8), wp=.15 * math.sin(t * 8 + .6)))
 @sc('P24')
 def _():
     p = okn(); kam2(-.10, 54); m = m_obraz('koc.png', .95, bump=.3); nx, ny = 50, 40; gx, gy = np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny), indexing='ij'); k = siatka('kocT', np.stack([gx, gy, gx * 0], -1).reshape(-1, 3), siec(nx, ny), m, uv=np.stack([gx * .8, gy], -1).reshape(-1, 2), sub=1); k.modifiers.new('g', 'SOLIDIFY').thickness = .016; X = OX + ZX
@@ -70,5 +70,5 @@ def _():
 def _slup(k, t): return dict(us={} if 0 else None)
 para('P26', lambda: kam2(0, 50), lambda t: dict(yaw=klucz(t, (NN('P26') + .35, .12), (NN('P26') + .95, .62)), pitch=.02, szer=.9, brew=.6, mrugn=0), lambda t: dict(yaw=klucz(t, (NN('P26') + .45, -.12), (NN('P26') + 1.05, -.62)), pitch=.02, szer=.9, brew=.5, mrugn=0, wl=-.1, wp=-.1), ruch=(1.0, 1.02))
 para('P27', lambda: kam2(-.05, 54), lambda t: dict(yaw=.62 - .05 * 0, pitch=.02, brew=klucz(t, (NN('P27') + 1., .4), (NN('P27') + 3., -.5)), brewk=klucz(t, (NN('P27') + 1., .0), (NN('P27') + 3., 1.)), szer=.7, squint=.1), lambda t: dict(yaw=klucz(t, (NN('P27') + .3, -.55), (NN('P27') + 1.1, .25), (SL('27', 6) - .2, .25), (SL('27', 6) + .2, -.1)), pitch=klucz(t, (NN('P27') + .4, .1), (NN('P27') + 1.2, -.12)), brew=.1, brewl=.5, squint=.3, usm=.2, wl=.25, wp=.25))
-para('P28', lambda: kamH(.12, 54), lambda t: dict(yaw=.42, pitch=-.04, brew=.5, brewk=1.2, szer=1., wych=.06), lambda t: dict(yaw=-.4, pitch=-.05, brew=.7, brewk=-.8, szer=.9, wl=.5, wp=.5), ruch=(1.0, 1.30, 1))
+para('P28', lambda: kamH(.06, 44), lambda t: dict(rece='macha', us=krz(t, 1.3), yaw=.34 + .10 * math.sin(t * 13), pitch=-.04 + .06 * math.sin(t * 11), roll=.08 * math.sin(t * 12), brew=.5, brewk=1.2, szer=1., wych=.12), lambda t: dict(yaw=-.4, pitch=-.05, brew=.7, brewk=-.8, szer=.9, wl=.5, wp=.5), ruch=(1.0, 1.30, 1))
 para('P29', lambda: kam2(0, 50), lambda t: dict(yaw=.5, pitch=.1, brew=-.2, brewk=1., squint=.3), lambda t: dict(yaw=klucz(t, (NN('P29') + .2, -.3), (NN('P29') + .7, .2)), pitch=.25, brewk=-1., wl=-.25, wp=-.25), plansza='pytanie', ruch=(1.0, 1.0))

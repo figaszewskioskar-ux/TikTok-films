@@ -14,6 +14,9 @@ def zdz(p, t, rece='zlozone', wl=0., wp=0., **k):
     """wąs żyje: pracuje z ustami, drga przy krzyku, a podmuch z ust Haliny odwiewa go i każe mu się krzywić"""
     E = energia('Z', t, .16); A = energia('Z', t, .07); EH = energia('H', t, .14) * (1 - min(1, 2.5 * E)); B = max(0, energia('Z', t, .10) - .45); k['brew'] = k.get('brew', 0) + .45 * EH + .35 * B; k['szer'] = min(1.1, k.get('szer', 0) + .5 * EH + .6 * B); k['brewk'] = k.get('brewk', 0) + .4 * B - .5 * EH; k['roll'] = k.get('roll', 0) - .09 * EH; k['yaw'] = k.get('yaw', 0) + .10 * EH; k['pitch'] = k.get('pitch', .05) - .08 * B
     p.zdzisiek(t, rece, **k); z = .09 * math.sin(t * 2.3); p.Z.was(wl + z + .34 * A - .05 * E - .12 * EH, wp - z + .34 * A * (.6 + .4 * math.sin(t * 9)) - .05 * E + .42 * EH, .16 * E + .02 + .22 * EH, t)
+def krz(t, s=1.):
+    """pełny krzyk Haliny: szeroko otwarte usta w rytmie słów, między słowami zamknięte"""
+    m = dict(usta('H', t)); A = energia('H', t, .05); m['open'] = min(1.2, 1.55 * m.get('open', 0) + .32 * s * A); m['wide'] = max(m.get('wide', 0), .5 * A); m['round'] = .5 * m.get('round', 0); m['up'] = .4 * A; return m
 def okn(kto='hz', **k): p = okno(kto, hx=HX, zx=ZX, **k); lampa('AREA', (OX - .5, -2.3, OZ + 1.2), 11, '#fff1e2', .8, (OX, 0, OZ + .5)); return p
 def kam2(dx=0, mm=50, dz=0): kamera((OX + dx, -2.55, OZ + .62 + dz), (OX + .015, 0, OZ + .42), mm, (OX, -.05, OZ + .5), 2.6)
 def kamH(x=.20, mm=52, dz=.0): X = OX + HX; kamera((X + x, -1.45, OZ + .56 + dz), (X + .01, -.03, OZ + .475), mm, (X, -.10, OZ + .5), 2.6)
