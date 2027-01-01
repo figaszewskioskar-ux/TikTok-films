@@ -33,7 +33,7 @@ def _():
     def a(t):
         u = t - t1; w = clamp((t - a0) / (t1 - a0)); d = .012 * math.sin(t * 60) * w * (u < 0)
         if u < 0: W.location = (-.05 + d, -.34 - .12 * w, .78 - .03 * w + d); W.scale = (.055 + .045 * w,) * 3; W.rotation_euler = (.1, .15 * math.sin(t * 30) * w, .3)
-        else: s = gladko(u / .16); e = math.exp(-u * 5); W.location = (lerp(-.05, .0, s), lerp(-.46, -.78, s), lerp(.75, 1.06, s) - .05 * max(0, u - .9)); W.scale = (lerp(.10, .245, s) * (1 + .18 * e * math.sin(u * 32)),) * 3; W.rotation_euler = (-.05, .05 * math.sin(u * 26) * e - .05, .12)
+        else: s = gladko(u / .16); e = math.exp(-u * 5); f = max(0, u - .62); zz = lerp(.75, 1.02, s) - 3.6 * f * f; fl = .36; b = f - .43; W.location = (lerp(-.05, .0, s), lerp(-.46, -.82, s), zz if b < 0 else fl + .16 * abs(math.sin(b * 9)) * math.exp(-b * 5)); W.scale = (lerp(.10, .245, s) * (1 + .18 * e * math.sin(u * 32)),) * 3; W.rotation_euler = (-.05, .05 * math.sin(u * 26) * e - .05 - .16 * clamp(f / .43) + (.07 * math.sin(b * 24) * math.exp(-b * 5) if b > 0 else 0), .12)
         for i, o in enumerate(kr): f = (t * 1.6 + i * .21) % 1; o.location = (-.14 + .05 * i, -.34, .62 - .62 * f * f)
     return a, [], dict(ruch=(1.0, 1.10), uderz=t1, pelne=1)
 para('P19', lambda: kamZ(-.16, 58), lambda t: dict(yaw=.45, pitch=.12, brew=.2, brewk=-.7), lambda t: dict(yaw=klucz(t, (NN('P19') + .2, -.1), (NN('P19') + .7, .22)), pitch=klucz(t, (NN('P19') + .2, -.1), (NN('P19') + .7, .16)), roll=.10, brew=.4, brewk=-1.1, usm=.25, wl=klucz(t, (NN('P19') + .2, .3), (NN('P19') + .9, -.30)), wp=klucz(t, (NN('P19') + .2, .3), (NN('P19') + .9, -.30))), ruch=(1.0, 1.15), lza=1)

@@ -27,7 +27,7 @@ def _():
     d = dol(torba=False); sw_mar(1.15); M = d.M; T = telefon(M.g); kamera((MX + .42, MY + 2.25, 2.30), (MX - .05, MY, 1.84), 42, (MX, MY + .1, 1.7), 3.2)
     def a(t):
         f = fala(t, 5.2); sk = .045 * abs(fala(t, 6.5)); d.mariusz(t, 'x', yaw=.18 * f, pitch=-.42, brew=.5, brewk=-.7, skok=sk, szer=.5); c = V(-.25 + .05 * f, -.20, .50 + .03 * fala(t, 6.5)); ro = .25 * f; ax = nrm(V(math.sin(ro), .25, math.cos(ro))); n = nrm(V(.15, -1, .32)); n = nrm(n - (n @ ax) * ax); u = np.cross(n, ax); T.matrix_basis = Matrix(np.vstack([np.c_[np.stack([u, -n, ax], 1) * 1.25, c], [0, 0, 0, 1]]).tolist())
-        chwyc(M, 'p', c - ax * .035, ax, .006, nrm(V(.95, .05, .30)), n, (-1, .25, -.55), sdf=plyta(c, u, n, ax, .0475, .0055, .099), klucz='tel', kc=.45, wzd=-.052, roz=.02); M.reka('l', (.30, -.16, -.02 + .05 * fala(t, 6.5, 1)), 'otwarta', (.15, -.45, 1), (.2, .9, .3), (1, .3, -.6))
+        chwyc(M, 'p', c - ax * .062, ax, .006, nrm(V(-.95, .05, .30)), -n, (-1, .25, -.55), sdf=plyta(c, u, n, ax, .0475, .0055, .099), klucz='tel', kc=.45, wzd=-.052, roz=.02); M.reka('l', (.30, -.16, -.02 + .05 * fala(t, 6.5, 1)), 'otwarta', (.15, -.45, 1), (.2, .9, .3), (1, .3, -.6))
     return a, [M.g], dict(ruch=(1.10, 1.0, 1))
 @sc('P02')
 def _():

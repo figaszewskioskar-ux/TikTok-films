@@ -1,5 +1,5 @@
 """python montaz.py katalog_klatek wyjście.mp4 [szerokość] [klatki: a b wynik.png …]"""
-from plan import PLAN, KON, KARTA; nowy = stary = lambda t: t
+from plan import PLAN, KON, KARTA, SL; nowy = stary = lambda t: t
 import sys, os, json, glob, subprocess, math, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from functools import lru_cache
 KL, WY = sys.argv[1:3]; W = int(sys.argv[3]) if len(sys.argv) > 3 else 1080; H = W * 16 // 9; S = W / 1080; FPS = 24; KON = float(os.environ.get('KON', KON)); OS = json.load(open('os.json')); rs = np.random.RandomState(1)
@@ -47,7 +47,8 @@ def dodaj_chmury(n, im, i):
     q = CH.resize((int(w * 2.2), int(H0 * 1.25)), Image.BILINEAR, (0, 0, 1600, 760)); o = int((i / FPS * w * .016 + sum(map(ord, n)) * 97) % (w * 1.1)); q = np.asarray(q.crop((o, 0, o + w, H0))).astype('f4'); al = q[..., 3:] / 255 * m[:H0, :, None]; x[:H0] = x[:H0] * (1 - al) + q[..., :3] * al; return Image.fromarray(x.clip(0, 255).astype('u1'))
 # szybkie najazdy na twarze: ujęcie -> [(czas, powiększenie)], środek kadru
 _bu = next(w[0] for w in OS['napisy'] if w[2].startswith('Burżuj'))
-ZOOM = {'P09': ([(0, 1.30)], .5, .30), 'P06': ([(_bu - .04, 1.5)], .80, .42)}   # szybki najazd na Zdziśka przy „Burżujka”
+_uw = next(w[0] for w in OS['napisy'] if w[2].startswith('uważaj'))
+ZOOM = {'P12s': ([(_uw - .05, 1.5)], .30, .50), 'P25k': ([(CZ['P25k'][0] + .55, 1.42)], .86, .64), 'P01': ([(SL('01', 4) - .05, 1.30)], .47, .30), 'P09': ([(0, 1.30)], .5, .30), 'P06': ([(_bu - .04, 1.5)], .80, .42)}   # szybki najazd na Zdziśka przy „Burżujka”
 yy, xx = np.mgrid[0:H, 0:W].astype('f4'); nx, ny = xx / W - .5, yy / H - .5; WIN = np.clip(1.10 - 1.05 * (nx ** 2 * 1.3 + ny ** 2 * 1.1), .55, 1)[..., None]
 ZI = [rs.randn(H // 2 + 1, W // 2 + 1).astype('f4').repeat(2, 0).repeat(2, 1)[:H, :W, None] * 2.0 for _ in range(6)]
 r1 = np.hypot((nx + .12) * 1.0, (ny + .03) * 16 / 9); r2 = np.hypot((nx - .12) * 1.0, (ny + .03) * 16 / 9); LOR = np.clip((.58 - np.minimum(r1, r2)) / .022, 0, 1)[..., None]; LOR2 = np.clip((np.minimum(r1, r2) - .46) / .14, 0, 1)[..., None]
@@ -63,20 +64,20 @@ def grupy():
     for q, r in zip(G, G[1:]): q[1] = min(max(q[1] + .25, q[0] + .3), r[0]) if r[0] - q[1] < .6 else q[1] + .3
     G[-1][1] += .35; return G
 GR = grupy()
-def napisy(im, t, Y=1440, od=0, szer=860):
+def napisy(im, t, Y=1440, od=0, szer=860, cx=540):
     """duże napisy po 1–3 słowa; wypowiadane słowo podświetlone kolorem postaci"""
     for a, b, z, w, i, c_, kon in GR:
         if a <= t < b and not (a < od - .02 and kon < od + .22):   # po cięciu nie zostaje napis z poprzedniego ujęcia
             d = ImageDraw.Draw(im); k = .84 + .16 * g((t - a) / .08); r = 104
             while F(int(r * k)).getlength(z) > szer * S: r -= 4
-            f = F(int(r * k)); L = f.getlength(z); x = W / 2 - L / 2; akt = sum(t >= q for q in c_) - 1
+            f = F(int(r * k)); L = f.getlength(z); x = cx * S - L / 2; akt = sum(t >= q for q in c_) - 1
             for j, c in enumerate(z.split(' ')):
                 l = f.getlength(c); zle = '*' in c; kol = '#ff4b3e' if zle else KOL[w]
                 if j == akt: u = g((t - c_[j]) / .07); p = (14 + 4 * (1 - u)) * S; d.rounded_rectangle((x - p, (Y - r * .50) * S - p * .2, x + l + p, (Y + r * .46) * S + p * .2), int(22 * S), fill=kol, outline='#17110f', width=int(6 * S)); d.text((x, Y * S), c, font=f, fill='#fff' if zle else '#17110f', anchor='lm')
                 else: d.text((x, Y * S), c, font=f, fill='#ffffff', anchor='lm', stroke_width=int(10 * S), stroke_fill='#17110f')
                 x += f.getlength(c + ' ')
             return
-PLAK = dict(P03s=('ZASIĘG', '3 osiedla, bez anteny'), P21s=('KOMPLET', '3 dzieci, 2 etaty, meble'), P05s=('PUDEŁKO', '10 osób, 1 koc'), P06t=('SOŁTYS', '1 osoba, całe pudełko'), P08s=('CENTRALNE', 'ogrzewanie z główki'), P10s=('OBIAD', 'danie: zapach'), P11s=('POST', 'sąsiad zamknął okno'), P12s=('ROSÓŁ', 'niedzielny, niewidzialny'), P14s=('DO SZKOŁY', 'i do domu też pod górę'), P16s=('NOGI', '1 para na rodzinę'), P17s=('ZIMA', 'słowo dojdzie w maju'), P23s=('WŁAMANIE', 'na plus: jeden koc'))
+PLAK = dict(P03s=('ZASIĘG', '3 osiedla, bez anteny'), P21s=('KOMPLET', '3 dzieci, 2 etaty, meble'), P05s=('PUDEŁKO', '10 osób, 1 koc'), P06t=('SOŁTYS', '1 osoba, całe pudełko'), P08s=('CENTRALNE', 'ogrzewanie z główki'), P10s=('OBIAD', 'danie: zapach'), P11s=('POST', 'sąsiad zamknął okno'), P12s=('ROSÓŁ', 'niedzielny, niewidzialny'), P14s=('DO SZKOŁY', 'i do domu też pod górę'), P16s=('NOGI', 'dziś ma je brat'), P17s=('ZIMA', 'słowo dojdzie w maju'), P23s=('WŁAMANIE', 'na plus: jeden koc'))
 def plakietka(im, t, n, a):
     """podpis przebitki: tabliczka wpada z boku i lekko się kołysze"""
     u = t - a - .10
@@ -108,8 +109,8 @@ def tytul(im, t, a):
     if u > .12 and k > .5: j = g((u - .12) / .12) * k; d.rounded_rectangle(z((540 - 330 * j, 462, 540 + 330 * j, 540)), int(39 * S), fill='#ffd95a'); j > .9 and d.text((540 * S, 503 * S), 'Stara gwardia pamięta', font=F(56, 700), fill='#241a12', anchor='mm')
 def pytanie(im, t, a):
     d = ImageDraw.Draw(im, 'RGBA'); u = t - a; z = lambda q: tuple(int(v * S) for v in q); k = g(u / .18); d.rounded_rectangle(z((60, 350 + 20 * (1 - k), 1020, 640 + 20 * (1 - k))), int(34 * S), fill=(24, 18, 15, 235), outline='#ffd95a', width=int(6 * S)); tx(d, 540, 445, 'Pudełko czy zapałka?', F(90), '#ffd95a', 0); u > .35 and tx(d, 540, 560, 'Jak TY spałeś? Pisz w komentarzu', F(56, 700), '#fff', 0)
-    if u > 1.1: k = g((u - 1.1) / .2); d.rounded_rectangle(z((540 - 400 * k, 1235, 540 + 400 * k, 1325)), int(44 * S), fill='#ff9ec4'); k > .9 and d.text((540 * S, 1282 * S), 'Kogo mamy obserwować?', font=F(58, 700), fill='#241a12', anchor='mm')
-    if u > 1.7: k = g((u - 1.7) / .2); d.rounded_rectangle(z((540 - 420 * k, 1355, 540 + 420 * k, 1505)), int(38 * S), fill='#e3342b', outline='#fff', width=int(5 * S)); k > .9 and (tx(d, 540, 1405, 'OBSERWUJ', F(76), '#fff', 0), tx(d, 540, 1472, 'cz. 2: Rower', F(52, 700), '#ffe9a8', 0))
+    if u > 1.5: k = g((u - 1.5) / .2); d.rounded_rectangle(z((540 - 400 * k, 1390, 540 + 400 * k, 1480)), int(44 * S), fill='#ff9ec4'); k > .9 and d.text((540 * S, 1437 * S), 'Kogo mamy obserwować?', font=F(58, 700), fill='#241a12', anchor='mm')
+    if u > .8: k = g((u - .8) / .2); d.rounded_rectangle(z((540 - 420 * k, 1210, 540 + 420 * k, 1360)), int(38 * S), fill='#e3342b', outline='#fff', width=int(5 * S)); k > .9 and (tx(d, 540, 1260, 'OBSERWUJ', F(76), '#fff', 0), tx(d, 540, 1327, 'cz. 2: Rower', F(52, 700), '#ffe9a8', 0))
 AV = Image.open('../reklama3d/img/avatar.png').convert('RGB')
 def karta(t, a):
     u = t - a; im = Image.new('RGB', (W, H), '#000000'); d = ImageDraw.Draw(im, 'RGBA'); z = lambda q: tuple(int(v * S) for v in q)
@@ -171,7 +172,8 @@ def klatka(i):
     if n == 'P05': hak(im, t); return im
     if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t, od=a))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t, od=a))
-    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n == 'P17s' else 1150 if n == 'P25k' else 1440, a, 600 if n == 'P25k' else 860)   # napis „ZAPAŁKI” ma zostać czytelny
+    elif n == 'P18': pass   # przekleństwo jest z lodu, napis byłby podwójny
+    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1540 if n in ('P17s', 'P16s') else 1180 if n == 'P25k' else 1440, a, 590 if n == 'P25k' else 860, 350 if n == 'P25k' else 540)   # napis „ZAPAŁKI” ma zostać czytelny
     return im
 if __name__ == '__main__':
     if len(sys.argv) > 4:
