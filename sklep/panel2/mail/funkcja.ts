@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
   const cz = await baza('rpc/po_poczta', { method: 'POST', body: '{}' }), zap = cz.ok ? await cz.json() : null;
   const haslo = [zap, (Deno.env.get('GMAIL_HASLO') ?? '').replace(/\s/g, '')].find((h) => typeof h === 'string' && KSZTALT.test(h));
   if (d.co === 'stan') return odp({ polaczony: !!haslo });
-  if (!d.temat || !d.tekst || !d.html || !['zgoda', 'odmowa'].includes(d.obraz)) return odp({ message: 'brak danych' }, 400);
+  if (!d.temat || !d.tekst || !d.html || !['zgoda', 'odmowa', 'cena'].includes(d.obraz)) return odp({ message: 'brak danych' }, 400);
   if (d.co === 'polacz') {
     const n = String(d.haslo ?? '').toLowerCase().replace(/[\s\u200b-\u200f\u2060\ufeff]/g, ''); if (!KSZTALT.test(n)) return odp({ message: 'zly_ksztalt' }, 400);
     try { await poczta(n).verify(); } catch (e) { return powod(e); }
