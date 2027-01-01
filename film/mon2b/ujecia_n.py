@@ -41,8 +41,8 @@ def _():
     st = (_SE.auto, _SE.kiosk); _SE.auto = _SE.kiosk = lambda *a, **k: None
     try: dwor()
     finally: _SE.auto, _SE.kiosk = st
-    p = Para('h', hx=0, zx=0); p.halina(CZ['N06'][0], yaw=.3, pitch=.3); a0 = CZ['N06'][0]; B = autobus(1.55, -13.05); przystanek(-1.05, -16.25, .30); kamera((4.15, -19.2, 1.25), (.05, -13.9, 1.85), 26, (1.2, -14.3, 1.5), 4.5); lampa('AREA', (3.6, -18.6, 4.2), 420, '#ffd6a0', 1.6, (.4, -14.1, 1.4)); lampa('AREA', (-4.5, -18.4, 3.2), 150, '#86a4ff', 1.6, (-1.5, -14.1, 1.4))
-    def a(t): u = t - a0; B.location = (1.55, -13.05, .012 * fala(t, 34) * (.5 + .5 * abs(fala(t, 3)))); B.rotation_euler = (.006 * fala(t, 31, 1), 0, 0)
+    p = Para('h', hx=0, zx=0); p.halina(CZ['N06'][0], yaw=.3, pitch=.3); a0 = CZ['N06'][0]; B = autobus(1.55, -14.10); zatoka(); przystanek(-2.72, -15.95, .30); kamera((4.9, -20.0, 1.25), (.25, -14.95, 1.85), 26, (1.2, -15.3, 1.5), 4.5); lampa('AREA', (3.6, -18.6, 4.2), 420, '#ffd6a0', 1.6, (.4, -14.1, 1.4)); lampa('AREA', (-4.5, -18.4, 3.2), 150, '#86a4ff', 1.6, (-1.5, -14.1, 1.4))
+    def a(t): u = t - a0; B.location = (1.55, -14.10, .012 * fala(t, 34) * (.5 + .5 * abs(fala(t, 3)))); B.rotation_euler = (.006 * fala(t, 31, 1), 0, 0)
     return a, [B], dict(ruch=(1.0, 1.08, 1))
 @sc('N07')
 def _():

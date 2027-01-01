@@ -17,10 +17,19 @@ def ile(n):
     D = os.path.join(KL, n)
     if n in ('Y28', 'Y28x'): return int(os.path.exists(D + '/opis.json') and os.path.exists(D + '/tlo.png')), 1
     a, b = U[n]; i0, i1 = math.ceil(a * 24 - 1e-6), math.ceil((b - 1e-6) * 24 - 1e-4); L = range(i0, i1, KROK); return sum(os.path.exists(f'{D}/{i:05d}.png') for i in L) if os.path.exists(D + '/opis.json') else 0, len(L)
+NOWE = dict(N06=2, Y41=2, Y43=2, Y24=2, Y25=2, Y30=2, Y30b=2)   # ujęcia poprawione po pierwszej paczce
+def odswiez():
+    """kasuje tylko klatki ujęć, które zmieniły się w nowej paczce (raz, potem zostaje znacznik wersji)"""
+    for n, w in NOWE.items():
+        D = os.path.join(KL, n); f = os.path.join(D, 'wersja.txt')
+        if os.path.exists(f) and open(f).read().strip() == str(w): continue
+        for p in glob.glob(D + '/*.png') + glob.glob(D + '/opis.json'): os.remove(p)
+        os.makedirs(D, exist_ok=True); open(f, 'w').write(str(w)); print('Przeliczam od nowa ujęcie', n, flush=True)
 def start(n):
     e = dict(os.environ, KL=KL, GPU='1', PR='3', KROK=str(KROK), SZ=SZ, TR=os.environ.get('TR', '3'), SZYBKO='1', PYTHONUTF8='1'); e.pop('PYTHONPATH', None); return subprocess.Popen([PY, 'kadry.py', 'film', n], cwd=M, env=e, stdout=open(os.path.join(LOG, n + '.log'), 'w', encoding='utf-8'), stderr=subprocess.STDOUT)
 suma = lambda: [sum(x) for x in zip(*(ile(n) for n in U))]
 def main():
+    odswiez()
     K = [n for n in U if ile(n)[0] < ile(n)[1]]; P = {}; proby = {}; t0 = time.time(); g0, N = suma(); karta = False; print(f'Ujęć do policzenia: {len(K)} z {len(U)}, klatek: {N - g0} z {N}', flush=True)
     while K or P:
         while K and len(P) < NARAZ: n = K.pop(0); P[n] = start(n); time.sleep(4)

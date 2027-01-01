@@ -1,0 +1,3 @@
+import sys; from rekw_n import *
+czysto(); ustawienia(900, 620, 6); c_ = bpy.context.scene.cycles; c_.diffuse_bounces = c_.glossy_bounces = 1; c_.max_bounces = 3; tlo('#7088b0', '#b8c0cc', .6); autobus(0, 0); pudlo('p', 60, 60, .02, m_zwykly('#77756f', .8), (0, 0, -.01)); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = 2
+lampa('AREA', (3, -7, 5), 500, '#ffe0b8', 2, (-2, 0, 1)); q = sys.argv[1]; kamera(*dict(a=((4.6, -6.6, 1.6), (-2.0, 0, 1.45), 32, False), b=((4.8, -1.6, 1.5), (0, 0, 1.6), 38, False), c=((-1.6, -6.2, 1.5), (-2.2, 0, 1.4), 32, False))[q]); zrob(f'proby/bus_{q}.png')

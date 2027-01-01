@@ -201,8 +201,8 @@ def _():
     st = (_SE.auto, _SE.kiosk); _SE.auto = _SE.kiosk = lambda *a, **k: None
     try: dwor()
     finally: _SE.auto, _SE.kiosk = st
-    a0 = CZ['Y41'][0]; B = autobus(1.75, -13.05); kamera((5.6, -16.6, .95), (1.5, -13.2, 1.62), 33, (1.8, -13.3, 1.6), 4.5); lampa('AREA', (5.6, -16.8, 3.6), 260, '#ffd6a0', 1.4, (1.7, -13.2, 1.5)); W = [o for o in B.children_recursive if o.name.startswith('lam')]
-    def a(t): u = t - a0; e = sum(math.exp(-((u - k) / .13) ** 2) for k in (.42, .88)); B.location = (1.75, -13.05, .015 * fala(t, 34) + .05 * e); B.rotation_euler = (.01 * fala(t, 31, 1), .012 * e, 0)
+    a0 = CZ['Y41'][0]; B = autobus(1.75, -14.10); zatoka(); kamera((5.9, -17.5, .95), (1.42, -14.25, 1.66), 33, (1.8, -14.35, 1.6), 4.5); lampa('AREA', (5.6, -16.8, 3.6), 260, '#ffd6a0', 1.4, (1.7, -13.2, 1.5)); W = [o for o in B.children_recursive if o.name.startswith('lam')]
+    def a(t): u = t - a0; e = sum(math.exp(-((u - k) / .13) ** 2) for k in (.42, .88)); B.location = (1.75, -14.10, .015 * fala(t, 34) + .05 * e); B.rotation_euler = (.01 * fala(t, 31, 1), .012 * e, 0)
     return a, [B], dict(ruch=(1.0, 1.16, 1))
 @sc('Y43')
 def _():
@@ -210,7 +210,14 @@ def _():
     st = (_SE.auto, _SE.kiosk); _SE.auto = _SE.kiosk = lambda *a, **k: None
     try: dwor()
     finally: _SE.auto, _SE.kiosk = st
-    p = Para('h', hx=0, zx=0); p.halina(CZ['Y43'][0], 'macha', us=dict(open=1.), yaw=.1, pitch=.1); B = autobus(1.75, -13.05); przystanek(-1.35, -15.2, .30); R = rower(); X = zlodziejaszek(R); a0, b0 = CZ['Y43']; Yj = -16.45; L_ = Lecace(14, .12, 5, .20, 1.5, (-.7, -.3, .1)); kamera((3.1, -20.6, 1.25), (-.25, -15.2, 1.55), 31, (-.6, Yj, 1.2), 4.5); lampa('AREA', (2.6, -19.8, 4.2), 420, '#ffd6a0', 1.6, (-.4, -15.6, 1.2)); lampa('AREA', (-4.8, -19.4, 3.2), 150, '#86a4ff', 1.6, (-1.5, -15.1, 1.4))
-    X0, V0 = -3.3, 1.02
-    def a(t): u = t - a0; B.location = (1.75, -13.05, .012 * fala(t, 34) * (.5 + .5 * abs(fala(t, 3)))); jazda(R, t, a0, X0, V0, Yj); X.na_rowerze(R, fala(t, 9), yaw=-.55, pitch=-.06, brew=.7, brewl=.5, usta=dict(smile=.9)); X.gar.location.z = .47; L_.ustaw(t, lambda q: (X0 + V0 * (q - a0) - .6, Yj, 1.10))
-    return a, [B, R.g] + L_.o, dict(ruch=(1.0, 1.14, 1), koncowka=1)
+    p = Para('h', hx=0, zx=0); p.halina(CZ['Y43'][0], 'macha', us=dict(open=1.), yaw=.1, pitch=.1); B = autobus(1.75, -14.10); zatoka(); przystanek(-2.50, -15.95, .30); R = rower(); X = zlodziejaszek(R); a0, b0 = CZ['Y43']; Yj = -17.60; L_ = Lecace(14, .12, 5, .20, 1.5, (-.7, -.3, .1)); kamera((2.5, -21.9, 1.30), (-.27, -16.2, 1.50), 31, (-.2, Yj, 1.2), 4.5); lampa('AREA', (2.6, -19.8, 4.2), 420, '#ffd6a0', 1.6, (-.4, -15.6, 1.2)); lampa('AREA', (-4.8, -19.4, 3.2), 150, '#86a4ff', 1.6, (-1.5, -15.1, 1.4))
+    X0, V0, RO, XS = -2.35, .98, 1.15, -.37   # prosto wzdłuż krawężnika, potem łukiem wprost do otwartych drzwi
+    def tor(q):
+        s_ = .3 * (1 - math.exp(-q * 3)) * 0 + V0 * q; k = (XS - X0)
+        if s_ < k: return X0 + s_, Yj, 0.
+        f = min((s_ - k) / RO, pi / 2); r_ = max(0, s_ - k - RO * pi / 2); return XS + RO * math.sin(f), Yj + RO * (1 - math.cos(f)) + r_, f
+    def a(t):
+        u = t - a0; B.location = (1.75, -14.10, .012 * fala(t, 34) * (.5 + .5 * abs(fala(t, 3)))); x, y, f = tor(u); z = gladko(f / 1.2); R.jedz(x, y, pi / 2 + f + .05 * fala(t, 5) * (1 - z), V0 * u + .4, .05 * fala(t, 6.5) - .10 * math.sin(2 * f), skret=.10 * fala(t, 7, 1) * (1 - z) + .42 * math.sin(min(pi, 2 * f))); X.na_rowerze(R, fala(t, 9), yaw=-.55 - .55 * z, pitch=-.06, brew=.7, brewl=.5, usta=dict(smile=.9)); X.gar.location.z = .47
+        def zr(q): x, y, f = tor(q - a0); return x - .6 * math.cos(f), y - .6 * math.sin(f), 1.10
+        L_.ustaw(t, zr)
+    return a, [B, R.g] + L_.o, dict(ruch=(1.0, 1.10, 1), koncowka=1)

@@ -16,11 +16,12 @@ def banknot():
 def etykieta():
     im = Image.new('RGB', (900, 300), '#f3ead0'); d = ImageDraw.Draw(im); [d.line((0, y, 900, y + 6), fill='#e6dabb', width=3) for y in range(0, 300, 14)]; d.text((125, 155), 'NA', font=F('Caveat', 150, 700), fill='#1d1a2e', anchor='mm', stroke_width=5, stroke_fill='#1d1a2e'); d.text((570, 150), 'POGRZEB', font=F('Caveat', 185, 700), fill='#1d1a2e', anchor='mm', stroke_width=6, stroke_fill='#1d1a2e'); im.save('tex_n/etykieta.png')
 def led(n, t, W, H, s):
-    im = Image.new('RGB', (W, H), '#0c0a08'); d = ImageDraw.Draw(im); f = F('Baloo2', s, 800)
-    while f.getlength(t) > W - 50: s -= 4; f = F('Baloo2', s, 800)
-    d.text((W / 2, H / 2), t, font=f, fill='#ffb52e', anchor='mm'); im.save(n)
+    """wyświetlacz kierunku: bursztynowe diody na czarnym tle"""
+    im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im); f = F('Baloo2', s, 800)
+    while f.getlength(t) > W - 60: s -= 4; f = F('Baloo2', s, 800)
+    d.text((W / 2, H / 2), t, font=f, fill=255, anchor='mm'); k = 10; m = im.resize((W // k, H // k), Image.BOX).resize((W, H), Image.NEAREST); im = Image.blend(im, m, .35); o = Image.new('RGB', (W, H), '#0b0908'); p = Image.new('RGB', (W, H), '#ffb02a'); s_ = Image.new('L', (W, H), 150); q = ImageDraw.Draw(s_); [q.ellipse((x + 1, y + 1, x + k - 1, y + k - 1), fill=255) for x in range(0, W, k) for y in range(0, H, k)]; from PIL import ImageChops; o.paste(p, (0, 0), ImageChops.multiply(im, s_)); o.save(n)
 def przyst():
     im = Image.new('RGB', (512, 640), '#f4efe0'); d = ImageDraw.Draw(im); d.rectangle((0, 0, 512, 190), fill='#c8322c'); d.text((256, 98), 'BUS', font=F('Bungee-Regular', 150), fill='#fff6e0', anchor='mm'); d.text((256, 290), 'Ciechocinek', font=F('Baloo2', 84), fill='#1c1a18', anchor='mm'); d.text((256, 400), 'za 1 minutę', font=F('Baloo2', 78), fill='#c8322c', anchor='mm'); [d.line((60, y, 452, y), fill='#b8b0a0', width=8) for y in (490, 530, 570)]; im.save('tex_n/przystanek.png')
 def karton():
     im = Image.new('RGB', (1000, 640), '#b98a56'); d = ImageDraw.Draw(im); [d.line((x, 0, x, 640), fill='#b08150' if x % 24 else '#c0935f', width=3) for x in range(0, 1000, 12)]; d.text((500, 190), 'BANANY', font=F('Bungee-Regular', 150), fill='#5b7a2c', anchor='mm'); d.line((90, 215, 910, 165), fill='#1b1512', width=26); d.text((500, 430), 'HALINA', font=F('Caveat', 270, 700), fill='#1b1512', anchor='mm', stroke_width=10, stroke_fill='#1b1512'); im.save('tex_n/karton.png')
-banknot(); etykieta(); led('tex_n/led.png', 'CIECHOCINEK', 1000, 200, 180); przyst(); karton()
+banknot(); etykieta(); led('tex_n/led.png', 'CIECHOCINEK', 1000, 220, 190); przyst(); karton()

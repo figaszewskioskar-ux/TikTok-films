@@ -47,7 +47,15 @@ class Cala:
             H = V(*bi) + V(q * .09, 0, 0); A = V(*st[i]) + V(0, .02, .07); K_, A2 = lokiec(H, A, *dl, (q * .25 + kol_kier[0], kol_kier[1], kol_kier[2])); s.K[i] = K_; ustaw(s.no[i], np.asarray(_rv(krzywa([H, H + (K_ - H) * .5, K_, K_ + (A - K_) * .5, A], 24), np.interp(np.linspace(0, 1, 24), [0, .5, .8, 1], w0)))); s.ka[i].location = A - V(0, .02, .07)
         if s.bio: s.bio.location = V(*bi)
         if s.sp:
-            KM = (s.K[0] + s.K[1]) / 2; T = V(0, .01, -.44); dd = V(0, .02, -.20) if s.dlugo else V(0, 0, 0); f = np.linspace(0, 1, 24); os_ = krzywa([T, V(*bi) + V(0, .01, .02), V(*bi) * .45 + KM * .55, KM + (KM - V(*bi)) * .06 + dd], 24); w = np.interp(f, [0, .3, .75, 1], [.185, .235, .25, .28]); d = np.interp(f, [0, .3, .75, 1], [.15, .195, .17, .17]); a = np.linspace(0, 2 * pi, 40, endpoint=False); T_ = np.gradient(os_, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; X = V(1, 0, 0); N = np.cross(T_, X); N /= np.linalg.norm(N, axis=1)[:, None]; fal = 1 + .05 * f[:, None] * np.sin(a * 7)[None]; v = os_[:, None] + X * (np.cos(a)[None] * w[:, None] * fal)[..., None] + N[:, None] * (np.sin(a)[None] * d[:, None] * fal)[..., None]; ustaw(s.sp, v.reshape(-1, 3))
+            KM = (s.K[0] + s.K[1]) / 2; T = V(0, .01, -.44); dd = V(0, .02, -.20) if s.dlugo else V(0, 0, 0); f = np.linspace(0, 1, 24); os_ = krzywa([T, V(*bi) + V(0, .01, .02), V(*bi) * .45 + KM * .55, KM + (KM - V(*bi)) * .06 + dd], 24); w = np.interp(f, [0, .3, .75, 1], [.185, .235, .25, .28]); d = np.interp(f, [0, .3, .75, 1], [.15, .195, .17, .17]); a = np.linspace(0, 2 * pi, 40, endpoint=False); T_ = np.gradient(os_, axis=0); T_ /= np.linalg.norm(T_, axis=1)[:, None]; X = V(1, 0, 0); N = np.cross(T_, X); N /= np.linalg.norm(N, axis=1)[:, None]; fal = 1 + .05 * f[:, None] * np.sin(a * 7)[None]; v = os_[:, None] + X * (np.cos(a)[None] * w[:, None] * fal)[..., None] + N[:, None] * (np.sin(a)[None] * d[:, None] * fal)[..., None]
+            if not s.dlugo:   # materiał leży na udach i kolanach, nie przenika
+                out = v - os_[:, None]; out /= np.linalg.norm(out, axis=2)[..., None] + 1e-9
+                for _ in range(14):
+                    ile = np.zeros(v.shape[:2])
+                    for i, q in enumerate((-1, 1)): A = np.array(V(*bi) + V(q * .09, 0, 0)); K_ = np.array(s.K[i]); u = K_ - A; t = np.clip(((v - A) @ u) / (u @ u), 0, 1.12); ile = np.maximum(ile, np.interp(t, [0, .5, 1], [.085, .105, .108]) - np.linalg.norm(v - (A + t[..., None] * u), axis=2))
+                    if ile.max() < .004: break
+                    ile = (np.roll(ile, 1, 1) + np.roll(ile, -1, 1) + 2 * ile) / 4 * .5 + ile * .5; v = v + out * np.clip(ile, 0, .04)[..., None]
+            ustaw(s.sp, v.reshape(-1, 3))
     def na_rowerze(s, R, e=0, yaw=0, pitch=-.1, roll=0, pusc=None, le=.16, **k):
         """pusc: pozycja prawej dłoni (lokalnie), gdy nie trzyma kierownicy"""
         P = s.M; P.g.parent = R.g; h = 1.44 + .012 * e; P.g.location = (0, .27, h); P.g.rotation_euler = (le, 0, 0); c, z = math.cos(le), math.sin(le); inv = lambda p: (lambda q: V(q[0], q[1] * c + q[2] * z, -q[1] * z + q[2] * c))(V(*p) - V(0, .27, h)); P.glowa(yaw=yaw, pitch=pitch, roll=roll, **k)

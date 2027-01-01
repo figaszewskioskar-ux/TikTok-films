@@ -9,3 +9,8 @@ Przerwa: po prostu zamknij okno. Ponowne kliknięcie wznawia pracę, gotowe klat
 W oknie musi się pojawić „Liczy: GPU OPTIX … GTX 1660 Ti”. Jeśli jest „liczy procesor”,
 zaktualizuj sterownik karty ze strony nvidia.com i uruchom ponownie.
 Potrzeba ok. 10 GB wolnego miejsca. Nie trzeba żadnego konta ani hasła.
+
+NOWA PACZKA (wersja 2: nowy autobus, finał, spódnica mamy)
+Zamknij okno renderu, rozpakuj tę paczkę do tego samego folderu C:\rower i zgódź się na zastąpienie plików.
+Kliknij render_windows.bat. Przeliczą się tylko ujęcia: N06, Y41, Y43, Y24, Y25, Y30, Y30b.
+Pozostałe gotowe klatki zostają, a film złoży się na nowo.
