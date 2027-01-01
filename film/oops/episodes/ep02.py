@@ -10,8 +10,8 @@ def extra(s):
     s.p.update(hat=props.Prop(hat), tears=props.Prop(tears), notes=props.Prop(notes))
     from lib import dress; dress.dress(s.town); dress.more(s.town); light(s)
     for o in s.p.values(): o.show(False)
-IN = dict(amb=(.50, .55, .66), suncol=(1.05, .95, .76), sun=(-.45, -.85, .46), eev=(4.5, .66)); CL = dict(amb=(.62, .62, .62), suncol=(.7, .66, .55), sun=(-.5, -.9, .6), lamps=[((-80, -2.5, 2.6), (1, .95, .85), 2.6), ((-78.3, .6, 2.7), (1, .9, .75), 1.6)], eev=(3.0, .95)); OUT = dict(amb=(.50, .55, .66), suncol=(1.05, .95, .76), sun=(-.45, -.85, .46), eev=(4.5, .66)); DUSK = dict(amb=(.30, .27, .44), suncol=(.25, .13, .07), lamps=[((80, -.55, 1.75), (1, .58, .22), 1.9), ((78.6, -1.6, 2.5), (1, .6, .3), .8)], sky=((.10, .09, .34), (1., .48, .36)), sun=(-.7, -.6, .22), eev=(.9, .42))
-GLAD = dict(lid=1., brow=.35, mo=.55, sm=.9); JOY = dict(arc=1., brow=.4, mo=.6, sm=.9); WOW = dict(lid=1.15, brow=.5, mo=.75, sm=0., mw=.8, pup=.8); SLY = dict(lid=.7, brow=.2, bang=.2, mo=0., sm=1.); SADF = dict(lid=.9, bang=-.45, brow=.2, mo=0., sm=-.9, mw=.9); BLOW = dict(lid=.35, mo=.5, mw=.32, sm=0., brow=.3); YELL = dict(arc=1., brow=.3, bang=-.3, mo=1., sm=.1, mw=1.25)
+IN = dict(amb=(.50, .55, .66), suncol=(1.05, .95, .76), sun=(-.45, -.85, .46), eev=(3.60, .66)); CL = dict(amb=(.62, .62, .62), suncol=(.7, .66, .55), sun=(-.5, -.9, .6), lamps=[((-80, -2.5, 2.6), (1, .95, .85), 2.6), ((-78.3, .6, 2.7), (1, .9, .75), 1.6)], eev=(2.40, .95)); OUT = dict(amb=(.50, .55, .66), suncol=(1.05, .95, .76), sun=(-.45, -.85, .46), eev=(3.60, .66)); DUSK = dict(amb=(.30, .27, .44), suncol=(.25, .13, .07), lamps=[((80, -.55, 1.75), (1, .58, .22), 1.9), ((78.6, -1.6, 2.5), (1, .6, .3), .8)], sky=((.10, .09, .34), (1., .48, .36)), sun=(-.7, -.6, .22), eev=(.9, .42))
+GLAD = dict(lid=1., brow=.35, mo=.55, sm=.9); JOY = dict(arc=1., brow=.4, mo=.6, sm=.9); WOW = dict(lid=1.15, brow=.5, mo=.75, sm=0., mw=.8, pup=.8); SLY = dict(lid=.7, brow=.2, bang=.2, mo=0., sm=1.); SADF = dict(lid=.9, bang=-.45, brow=.2, mo=0., sm=-.9, mw=.9); BLOW = dict(lid=.35, mo=.5, mw=.32, sm=0., brow=.3); OUCH = dict(sqz=1, grit=1, bang=.5); PANIC = dict(lid=1.15, sweat=1., brow=.5, bang=-.5, mo=.75, sm=-.2, mw=.8); YELL = dict(sqz=1., brow=.3, bang=.35, mo=1., sm=.1, mw=1.25)
 def notes(s, pos, t, k=1.):
     r = s.p['notes']; r.show(True); r.root.matrix_basis = T(*pos)
     for o, i in r.ch: q = (t * .9 + i * .27) % 1; o.matrix_basis = T((-.5 + .33 * i) * (.5 + q) * k, -.1, q * .75 * k) @ R('X', pi / 2) @ R('Z', .4 * sin(t * 6 + i)) @ Sc(*[k * sin(pi * q) ** .5] * 3)
@@ -48,7 +48,7 @@ def s04(s, L, w):
     s.use('party', 'milo', 'otto', 'c70', 'mom'); m, o, c = s.c['milo'], s.c['otto'], s.p['c70']; s.lk = IN; t0 = w('And'); c.at((80, -.55, .752)); tt = w('ten.')
     def f(t):
         c.lit(70, t); two = t > t0
-        if not two: n = ss(t, tt - .1, tt + .1); m.p.update(pos=(79.6, -2.2, hop(t, 2, .04)), yaw=.05, f=JOY if n > .5 else GLAD, hr=('w', (79.15, -2.55, 1.45 + .06 * sin(t * 14))), hl=('w', (80.05, -2.6, 1.35)) if n > .5 else None, head=(0, 0, .08 * sin(t * 5))); o.p.update(pos=(81.0, .5, 0), yaw=-.3, f=GLAD); s.c['mom'].p.update(pos=(78.3, .6, 0), yaw=.4, f=GLAD); s.shot((79.75, -4.6, 1.15), (79.68, -2.2, 1.12), 38, (79.72, -4.2, 1.15), None, t, t0)
+        if not two: n = ss(t, tt - .1, tt + .1); m.p.update(pos=(79.84, -1.85, hop(t, 2, .04)), yaw=.16, f=JOY if n > .5 else GLAD, hr=(-.40, -.16, .80 + .05 * sin(t * 14)), hl=(.42, -.12, .80) if n > .5 else None, head=(0, 0, .08 * sin(t * 5))); o.p.update(pos=(80.74, .30, 0), yaw=-.22, f=JOY, hl=(.62, -.15, .95 + .06 * sin(t * 9))); s.c['mom'].p.update(pos=(78.3, .9, 0), yaw=.4, f=GLAD); s.shot((79.96, -5.2, 1.02), (79.98, -1.9, 1.24), 33, (79.97, -4.75, 1.05), (79.96, -1.9, 1.26), t, t0)
         else: q = t - t0; o.p.update(pos=(80, .25, hop(q, 1.6, .08)), yaw=0, f=JOY, hr=(-.75, -.15, 1.05 + .1 * sin(q * 9)), hl=(.75, -.15, 1.05 - .1 * sin(q * 9))); m.p.update(pos=(80.95, .1, 0), yaw=-.5, f=GLAD); s.c['mom'].p.update(pos=(79., .3, 0), yaw=.5, f=GLAD); flash(s, t, w('seventy.'), (80, 0, 2.1)); s.shot((79.9, -3.9, .95), (80, 0, 1.30), 32, (79.95, -3.3, 1.0), None, q, L - t0)
     return f
 @shot
@@ -104,7 +104,7 @@ def s13(s, L, w):
     s.use('home', 'milo', 'biscotti', 'mail', 'mayor'); m, b = s.c['milo'], s.c['biscotti']; s.lk = OUT
     def f(t):
         q = clamp(t - w('badly.'), 0, 9); j = .02 * sin(t * 40); m.p.update(pos=(39.85, -1.0, 0), f=YELL, head=(-.22 + j, .1 * sin(t * 6), .18 * sin(t * 5)), hr=(-.6, -.2, .75), hl=(.6, -.2, .75), sq=1 + .03 * sin(t * 20)); notes(s, (39.85, -1.1, 1.45), t * 1.3, 1.0)
-        for n, x, y in (('mail', 38.75, .7), ('mayor', 41.0, .8)): h = s.c[n]; z = h.leg + h.torso + .22; h.p.update(pos=(x, y, 0), yaw=.3 if x < 40 else -.3, f=dict(lid=.2, bang=-.5, mo=.3, sm=-.9, brow=.2), hr=(-.42, -.06, h.torso + .22), hl=(.42, -.06, h.torso + .22), roll=.06 * sin(t * 14))
+        for n, x, y in (('mail', 38.75, .7), ('mayor', 41.0, .8)): h = s.c[n]; z = h.leg + h.torso + .22; h.p.update(pos=(x, y, 0), yaw=.3 if x < 40 else -.3, f=dict(sqz=1, grit=1, bang=.5), hr=(-.42, -.06, h.torso + .22), hl=(.42, -.06, h.torso + .22), roll=.06 * sin(t * 14))
         b.p.update(pos=(40.75, -1.1, 0), roll=1.5 * ss(q, 0, .15), yaw=-.3, f=dict(lid=.15), wings=(.9, .9)); s.shot((39.9, -5.8, 1.15), (39.95, -.8, 1.15), 34, (39.9, -5.0, 1.15), None, t, L)
     return f
 @shot

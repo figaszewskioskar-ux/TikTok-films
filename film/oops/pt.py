@@ -175,5 +175,5 @@ def clean(im, w, h, **q):
     A = render(w, h, 24, aov=1, seed=77, **q); N = render(w, h, 24, aov=2, seed=78, **q); D = np.maximum(A, .03); I = im / D
     for st, sc in ((1, 1.5), (2, 3.), (4, 6.)): L = gf(I.mean(2), 1.2); I = joint(I, A, N, L, 3, st, sc)
     return I * D
-def finish(im, bloom=.12, sat=1.12, con=1.):
-    k = im.shape[0] / 1920; b = np.maximum(0, im - .95); im = im + bloom * sum(np.stack([gf(b[..., i], s * k) for i in range(3)], 2) for s in (8, 30, 80)); x = im * .82; x = np.where(x > .6, .6 + .4 * (1 - np.exp(-(x - .6) / .4)), x); l = (x @ np.array([.3, .59, .11]))[..., None]; x = np.clip(l + (x - l) * sat, 0, 1) ** (1 / 2.2); x = x + con * .10 * (x - .5) * (1 - np.abs(2 * x - 1)); return Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1'))
+def finish(im, bloom=.12, sat=1.04, con=1.6, film=1.):
+    k = im.shape[0] / 1920; b = np.maximum(0, im - .95); im = im + bloom * sum(np.stack([gf(b[..., i], s * k) for i in range(3)], 2) for s in (8, 30, 80)); x = im * .82; x = np.where(x > .6, .6 + .4 * (1 - np.exp(-(x - .6) / .4)), x); l = (x @ np.array([.3, .59, .11]))[..., None]; x = np.clip(l + (x - l) * sat, 0, 1) ** (1 / 2.2); x = x + con * .10 * (x - .5) * (1 - np.abs(2 * x - 1)); h, w = x.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; d = ((xx / w - .5) ** 2 * 1.1 + (yy / h - .5) ** 2) * 2; g = np.array([1.03, 1.0, .93]); x = x * (1 - film * .30 * d[..., None] ** 1.4) * (1 + film * (g - 1)) + film * .006 * np.random.default_rng(3).normal(size=(h, w, 1)); return Image.fromarray((np.clip(x, 0, 1) * 255 + .5).astype('u1'))
