@@ -20,7 +20,7 @@ class Face:
             b.matrix_basis = T(sd * s.gap / 2, s.y - .006, s.zc + s.eh * (s.bo[0] + s.bo[1] * brow)) @ R('Y', -sd * bang)
         if s.m:
             C = s.C; u = np.linspace(-1, 1, C); W = s.mw * mw * (1 - .25 * mo * (1 - abs(sm))); c = sm * s.mw * .42; base = c * (u ** 2 - .5); H = s.mw * .95 * mo + .016; env = np.sqrt(np.maximum(0, 1 - np.abs(u) ** 2.6)); up = base + env * .012 * (1 + 2 * mo) + .004; lo = base - env * H - .004 * (mo < .05); x = u * W / 2 + mx
-            if wob: q = np.sin(u * 4 + wob) * .0025; up = up + q; lo = lo + q
+            if wob: q = np.sin(u * 4 + wob) * .0025 if wob < 50 else np.sin(u * 7.5 + wob) * s.mw * .055; up = up + q; lo = lo + q
             g = lambda x, z, d: np.c_[x, np.full(C, s.y - d), z + s.mz]; h = np.maximum(0, up - lo); on = float(mo > .22); tt = up - h * .26 * on; tb = lo + h * .32 * on * env; s_ = .97; setv(s.m, np.r_[g(x, up, .004), g(x, lo, .004), g(x * s_, up - .003 * on, .006 if on else .001), g(x * s_, np.minimum(tt, up - .003), .006 if on else .001), g(x * .62, np.maximum(tb, lo), .0065 if on else .001), g(x * .62, lo + .003 * on, .0065 if on else .001)])
 def seg(o, a, b, roll=Vector((0, 1, 0))):
     """orient block (origin at top, length along -Z) from a to b"""

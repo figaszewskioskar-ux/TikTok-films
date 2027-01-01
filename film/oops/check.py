@@ -1,7 +1,7 @@
 """Automatic check + contact sheet from sketches (no rendering).  check.py ep01 out.png [per-shot frames] [ids]"""
 import sys, os; os.environ['EP'] = sys.argv[1]
 from lib.stage import *; import film; from sketch import sketch; from captions import Captions; from PIL import Image, ImageDraw
-K = int(sys.argv[3]) if len(sys.argv) > 3 else 2; ids = sys.argv[4].split(',') if len(sys.argv) > 4 else None; st = Stage(); D = film.Director(st); S = []; cap = Captions(film.CUES, 'lib/fonts/Baloo2.ttf'); bad = []
+K = int(sys.argv[3]) if len(sys.argv) > 3 else 2; ids = sys.argv[4].split(',') if len(sys.argv) > 4 else None; import importlib; M = importlib.import_module('episodes.' + sys.argv[1]); st = Stage(who=getattr(M, 'WHO', None)); hasattr(M, 'extra') and M.extra(st); D = film.Director(st); S = []; cap = Captions(film.CUES, 'lib/fonts/Baloo2.ttf'); bad = []
 for c in film.CUES:
     if ids and c['id'] not in ids: continue
     for k in range(K):

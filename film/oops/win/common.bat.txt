@@ -28,10 +28,17 @@ echo Pobieram biblioteki, ok. 500 MB, tylko za pierwszym razem ...
 :start
 cd /d "%W%\film"
 "%PY%" render_en.py @@MODE@@ %*
+if errorlevel 4 goto blad
+if errorlevel 3 goto stop
 if errorlevel 1 goto blad
 echo.
 echo GOTOWE. Wyniki sa w %W%
 start "" "%W%"
+pause
+exit /b 0
+:stop
+echo.
+echo Zatrzymane na Twoja prosbe. Film sie nie liczy.
 pause
 exit /b 0
 :blad

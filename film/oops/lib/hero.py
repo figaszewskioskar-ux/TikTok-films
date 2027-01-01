@@ -16,7 +16,7 @@ def tuft(P, d, ln, w, m, par, tw_=0.):
 class Hero(Bloc):
     def __init__(s, n='milo', des='a'):
         s.D_ = D = DES[des]; s.des = des; iris0 = None
-        super().__init__(n, True, 'hero', D['skin'], D['jacket'], D['pants'], D['shoe'], D['hair'][1], None, dict(leg=.55, torso=.55, tw=.55, td=.275, head=(.365, .345, .345), arm=.272))      # measured on the reference: torso = legs = arms, arm = half a torso, head 1.3 of an arm
+        super().__init__(n, True, 'hero', D['skin'], D['jacket'], D['pants'], D['shoe'], D['hair'][1], None, dict(leg=.55, torso=.55, tw=.55, td=.275, head=(.365, .345, .345), arm=.272, al=.444))      # measured on the reference: torso = legs = arms, arm = half a torso, head 1.3 of an arm
     def detail(s, *a): pass
     def dress(s, k, hr, hw, hd, hh, to, tw, td, top, skin):
         D = s.D_; h, b = s.hd, s.body; B = lambda x, y, z, sx, sy, sz, m, r=.02, M=None, p=b, **q: box(sx, sy, sz, m, p, T(x, y, z) @ (M or Matrix()), r, **q); rn = lambda i: rnd(i * 7 + 3) - .5; J = mat(D['jacket'], .95, vary=.08, scale=30.); JD = mat(dk(D['jacket'], .74), .95); G = mat(D['trim'], .5); S = mat(D['shirt'], .95); le = mat('#6b3d1e', .7, vary=.12, scale=14.); led = mat('#4a2913', .7); go = mat('#ffc93a', .25, metal=.5); F = -td / 2; th = mat('#f6e3bd', .95); H3 = [mat(c, .7, name='hr' + c) for c in D['hair']]
@@ -28,7 +28,7 @@ class Hero(Bloc):
                     i += 1; a = (j + .5 * (ring % 2)) * 2 * pi / N + rn(i) * .2; ca, sa = math.cos(a), math.sin(a); front = sa < -.35
                     if ring == 0 and front: continue
                     z = hh * (.84 + .085 * ring); wind = Vector((.62, -.22, 0)) * (.5 + .34 * ring); d = Vector((ca, sa * .9, up + rn(i + 40) * .5)) + wind; tuft((ca * hw * .48 * rr, .02 + sa * hd * .47 * rr, z), d, ln * (.85 + .4 * rnd(i + 11)), w * (.9 + .25 * rnd(i + 5)), H3[1 + (i + ring) % 2], h, rn(i) * 1.2)
-        for j in range(7 if not D.get('cap') else 5): n_ = (7 if not D.get('cap') else 5) - 1; u = j / n_ * 2 - 1; tuft((u * hw * .46, -hd * .44, hh * (.97 if not D.get('cap') else .86)), (.45 + u * .35 + rn(j) * .5, -.62, -.50 - .25 * abs(u) + .25 * (j % 2)), .125 + .035 * (j % 3), .078, H3[1 + j % 2], h, rn(j))      # fringe swept to one side
+        for j in range(7 if not D.get('cap') else 5): n_ = (7 if not D.get('cap') else 5) - 1; u = j / n_ * 2 - 1; tuft((u * hw * .46, -hd * .44, hh * (.97 if not D.get('cap') else .86)), (.45 + u * .35 + rn(j) * .5, -.62, -.50 - .25 * abs(u) + .25 * (j % 2)), .100 + .028 * (j % 3), .078, H3[1 + j % 2], h, rn(j))      # fringe (short enough to leave the brows free), swept to one side
         for sd in (-1, 1):
             for j in range(3): tuft((sd * hw * .50, -hd * .22 + .085 * j, hh * .84), (sd * .22, -.10, -1), .15 + .03 * (j % 2), .070, H3[1 + j % 2], h, pi / 2)
             for j in range(0): pass
@@ -39,10 +39,10 @@ class Hero(Bloc):
         if D.get('stripes'): [B(0, F - .010, to * (.12 + .18 * q), tw * .41, .014, to * .085, mat('#fff3dc', .95), .004) for q in range(5)]
         else: [B(0, F - .010, to * (.34 + .17 * q), .026, .012, .026, go if des_a(D) else G, .008) for q in range(4)]
         for sd in (-1, 1):
-            B(sd * tw * .335, F - .014, to * .46, tw * .345, .050, to * 1.02, J, .018); B(sd * tw * .170, F - .030, to * .46, .024, .034, to * 1.03, G, .008); B(sd * tw * .27, F - .030, to * .90, tw * .21, .046, tw * .17, JD, .014, R('Y', sd * .42)); B(sd * tw * .345, F - .046, to * .30, tw * .22, .018, to * .22, J, .012); B(sd * tw * .345, F - .054, to * .395, tw * .235, .016, to * .065, JD, .008); B(sd * tw * .345, F - .064, to * .385, .024, .012, .024, go, .007)
-        B(0, td * .02, -.020, tw * 1.075, td * 1.20, .085, J, .022) if not des_b(D) else None; B(0, td * .02, -.062, tw * 1.085, td * 1.22, .022, G, .008)
+            B(sd * tw * .335, F - .014, to * .575, tw * .345, .050, to * .80, J, .018); B(sd * tw * .170, F - .030, to * .575, .024, .034, to * .81, G, .008); B(sd * tw * .27, F - .030, to * .90, tw * .21, .046, tw * .17, JD, .014, R('Y', sd * .42)); B(sd * tw * .345, F - .046, to * .36, tw * .22, .018, to * .20, J, .012); B(sd * tw * .345, F - .054, to * .445, tw * .235, .016, to * .065, JD, .008); B(sd * tw * .345, F - .064, to * .435, .024, .012, .024, go, .007)
+        B(0, td * .02, .100, tw * 1.075, td * 1.20, .080, J, .022) if not des_b(D) else None; B(0, td * .02, .062, tw * 1.085, td * 1.22, .022, G, .008)
         # ---- belt with buckle and pouches
-        B(0, 0, -.105, tw * 1.05, td * 1.13, .060, led, .014); B(0, F - .035, -.105, .085, .03, .078, go, .012); B(0, F - .050, -.105, .045, .02, .040, led, .006); [(B(sd * tw * .37, F - .050, -.135, .12, .065, .12, le, .018), B(sd * tw * .37, F - .060, -.095, .128, .065, .045, led, .012), B(sd * tw * .37, F - .096, -.110, .022, .012, .022, go, .006)) for sd in (-1, 1)]
+        B(0, 0, .030, tw * 1.05, td * 1.13, .060, led, .014); B(0, F - .035, .030, .085, .03, .078, go, .012); B(0, F - .050, .030, .045, .02, .040, led, .006); [(B(sd * tw * .37, F - .050, .000, .12, .065, .12, le, .018), B(sd * tw * .37, F - .060, .040, .128, .065, .045, led, .012), B(sd * tw * .37, F - .096, .025, .022, .012, .022, go, .006)) for sd in (-1, 1)]
         # ---- sleeves: folded cuff, trim, shoulder cap; gloves
         for sd, u, cu, ha, _ in s.ar:
             A = s.armw; L = s.AL; B(0, 0, -.045, A * 1.07, A * 1.09, .10, JD, .03, None, u); B(0, 0, -.100, A * 1.08, A * 1.10, .018, G, .006, None, u); B(0, 0, -L * .655, A * 1.10, A * 1.12, L * .13, JD, .022, None, u); B(0, 0, -L * .585, A * 1.105, A * 1.125, .016, G, .006, None, u)

@@ -23,7 +23,7 @@ def look(im):
     g = np.asarray(im.resize((w // 8, h // 8), 2).filter(ImageFilter.GaussianBlur(9))).astype('f'); g = np.clip(g - 150, 0, 255) * .22; g = np.asarray(Image.fromarray(g.astype('u1')).resize((w, h), 2)).astype('f'); a = np.asarray(im).astype('f') * VIG[0]; a = 255 - (255 - a) * (1 - g / 255); q = a / 255 - .5; return np.clip(a + 255 * .12 * q * (1 - np.abs(2 * q)), 0, 255).astype('u1')
 def montage(OUT, FR, step, log, name=None):
     import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
-    ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}.mp4'); tmp = os.path.join(OUT, 'work.mp4')
+    ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); J = f'{H}/audio/{EP}.json'; lek = not os.path.exists(J) or json.load(open(J))['lektor']; out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}' + ('' if lek else '_BEZ_LEKTORA') + '.mp4'); tmp = os.path.join(OUT, 'work.mp4')
     for enc in (['h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '19', '-b:v', '12M', '-maxrate', '18M', '-bufsize', '24M'], ['libx264', '-preset', 'veryfast', '-crf', '18']):
         p = subprocess.Popen([ff, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', f'{H}/audio/{EP}.wav', '-c:v', *enc, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{NF / FPS:.3f}', tmp], stdin=subprocess.PIPE)
         try:
@@ -61,14 +61,25 @@ def extras(OUT, st, D, shoot):
             if box: d.rounded_rectangle((b[0] - 34, b[1] - 22, b[2] + 34, b[3] + 22), 34, fill=box); d.text((540, y), txt, font=f, anchor='mm', fill=fill)
             else: d.text((540, y), txt, font=f, anchor='mm', fill=fill, stroke_width=size // 8, stroke_fill='#2a1b2c')
         im.save(os.path.join(OUT, name), quality=95); os.remove(t); print('Gotowe:', name, flush=True)
+def accept(OUT):
+    """the long render starts only after a person has looked at the test frames"""
+    if os.environ.get('BEZ_PYTANIA'): return
+    print(f'\nObejrzyj TEST_{EP[2:]}_1, _2 i _3 w folderze {OUT}.\nDobre: wpisz T i Enter, rusza caly film.  Zle: wpisz N i Enter, nic wiecej sie nie liczy.', flush=True)
+    if os.name == 'nt': os.startfile(OUT)
+    while True:
+        try: a = input('T/N: ').strip().lower()
+        except EOFError: a = 'n'
+        if a in ('t', 'tak'): return
+        if a in ('n', 'nie'): print('Zatrzymane przed renderem. Klatki probne zostaja w folderze.'); sys.exit(3)
 def main(OUT, shoot, gpu_name):
     import hashlib, glob, bpy; from lib.stage import Stage, avatar; M = importlib.import_module(f'episodes.{EP}'); X = importlib.import_module(f'episodes.{EP}_story')
     if EP == 'ep01' and not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
-    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12, getattr(M, 'WHO', None)); hasattr(M, 'extra') and M.extra(st); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
-    C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 20)), step=int(os.environ.get('CO', 2)))      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
+    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 20)), step=int(os.environ.get('CO', 2))); h += f"_p{C['samples']}_co{C['step']}"; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12, getattr(M, 'WHO', None)); hasattr(M, 'extra') and M.extra(st); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
+    OK_ = FR + '/zaakceptowane.txt'      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
     for k, (i, q) in enumerate(getattr(X, 'TEST', []), 1):
         p = os.path.join(OUT, f'TEST_{EP[2:]}_{k}.png')
-        if not os.path.exists(p): ev.taa_render_samples = 32; D.at(next(c['a'] for c in CUES if c['id'] == i) + q); tt = time.time(); shoot(p, 'PNG'); print(f'Klatka probna: {p}  {time.time() - tt:.1f} s', flush=True)
+        if not os.path.exists(OK_): ev.taa_render_samples = 32; D.at(next(c['a'] for c in CUES if c['id'] == i) + q); tt = time.time(); shoot(p, 'PNG'); print(f'Klatka probna: {p}  {time.time() - tt:.1f} s', flush=True)
+    if getattr(X, 'TEST', []) and not os.path.exists(OK_): accept(OUT); open(OK_, 'w').write('ok')
     ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in range(0, NF, step) if not os.path.exists(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {math.ceil(NF / step)} ({C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
     for k, i in enumerate(todo):
         for pr in range(3):
