@@ -1,0 +1,8 @@
+Textures: Poly Haven, CC0 (public domain). https://polyhaven.com/license
+wood: https://polyhaven.com/a/fine_grained_wood
+stone: https://polyhaven.com/a/rock_face_03
+plaster: https://polyhaven.com/a/white_plaster_02
+rust: https://polyhaven.com/a/rusty_metal_02
+rock: https://polyhaven.com/a/cliff_side
+grass: https://polyhaven.com/a/leafy_grass
+cobble: https://polyhaven.com/a/grassy_cobblestone
