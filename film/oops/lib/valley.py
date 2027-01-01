@@ -120,17 +120,24 @@ def rim(a, b, r): d = (b - a); d.z = 0; d.normalize(); return a + d * (r + .3) -
 def ladder(a, b, w=.9):
     K = Kit(33); ps = wood_('#c98a45'); d = (b - a).normalized(); x = d.cross(Vector((0, 0, 1))).normalized() * w / 2; [K.beam(a + x * s, b + x * s, .16, .16, ps) for s in (-1, 1)]; n = int((b - a).length / .55); [K.beam(a + d * .55 * i - x, a + d * .55 * i + x, .12, .09, ps) for i in range(1, n)]; K.obj()
 def pier():
-    """Milo's wooden pier in the near corner.  local frame: he stands at the origin and looks along -y"""
-    e = empty(); K = Kit(61); bd, b2, ps = wood_('#eab268'), wood_('#a8662f'), wood_('#9a5f2c'); P = parts()
-    for i in range(17): x = -2.55 + i * .32; K.box(.316, 3.9 + .1 * rnd(i * 5), .08, bd, T(x, -.55 + .03 * (-1) ** i, -.04), .014)
-    for y in (1.15, 0, -1.2): K.box(5.5, .18, .2, b2, T(0, y, -.19), .03)
-    K.box(5.5, .12, .26, b2, T(0, 1.44, -.1), .025); px = (-2.5, -1.25, 0., 1.25, 2.5)
-    for x in px: K.box(.15, .15, .92, ps, T(x, 1.28, 0), .025, 'b'); K.ball(.105, ps, T(x, 1.28, .97), 10)
-    for y in (.1, -1.1): K.box(.15, .15, .92, ps, T(2.5, y, 0), .025, 'b'); K.ball(.105, ps, T(2.5, y, .97), 10)
-    for z in (.42, .78): [K.beam(Vector((a, 1.28, z)), Vector((b, 1.28, z)), .07, .09, ps) for a, b in zip(px, px[1:])]; K.beam(Vector((2.5, 1.28, z)), Vector((2.5, .1, z)), .07, .09, ps); K.beam(Vector((2.5, .1, z)), Vector((2.5, -1.1, z)), .07, .09, ps)
-    K.box(1.3, .26, .24, b2, T(1.45, 1.06, .12), .02)
-    for i in range(9): x = .92 + i * .132; K.ball(.085, mat('#4fae3a', .9), T(x, 1.04 + .05 * (-1) ** i, .28), 8); K.ball(.075, mat(FL[i % 5], .9), T(x, 1.0 + .07 * (-1) ** i, .40 + .03 * (i % 3)), 8)
-    K.obj(e); inst(P['barrel'], T(-1.75, .72, 0) @ Sc(.85, .85, .85), e); inst(P['crate'], T(-2.1, -.25, 0) @ R('Z', .35) @ Sc(.75, .75, .75), e); return e
+    """Milo's round wooden platform in the near corner: planks laid in rings, railing running round the circle, open towards us.
+    local frame: he stands at the origin and looks along -y"""
+    e = empty(); C = T(.36, .93, 0); rr = 1.56; K = Kit(61); bd, b2, ps = wood_('#eab268'), wood_('#a8662f'), wood_('#9a5f2c'); P = parts(); pt = lambda q, a, z=0.: Vector((q * cos(a), q * sin(a), z))
+    K.lathe([(.001, -.05), (rr - .02, -.05)], wood_('#5f3a1c'), C, 48, False)
+    for j in range(8):          # curved planks: every ring is cut into arcs
+        q0, q1 = .012 + j * rr / 8, (j + 1) * rr / 8 - .012; n = (1, 2, 2, 3, 3, 4, 4, 5)[j]
+        for i in range(n):
+            g = 0 if n == 1 else .014 / q1; a0, a1 = (i + .37 * j) * 2 * pi / n + g, (i + 1 + .37 * j) * 2 * pi / n - g; m = max(4, int((a1 - a0) * q1 / .09)); z = .006 * (rnd(i * 5 + j * 11) - .5); V = []; F = []
+            for u in range(m + 1): a = lerp(a0, a1, u / m); V += [pt(q0, a, z - .012), pt(q0 + .012, a, z), pt(q1 - .012, a, z), pt(q1, a, z - .012), pt(q1, a, z - .06)]
+            for u in range(m): F += [(5 * u + v, 5 * u + v + 1, 5 * u + v + 6, 5 * u + v + 5) for v in range(4)]
+            F = [f[::-1] for f in F]; K.add([tuple(v) for v in V], F, bd, C)
+    K.lathe([(rr - .03, -.02), (rr + .015, .012), (rr + .06, -.01), (rr + .075, -.06), (rr + .075, -.20), (rr + .05, -.24), (rr - .05, -.25)], b2, C, 72); K.lathe([(rr - .06, -.24), (rr - .02, -.25), (rr - .02, -.40), (rr - .30, -.44)], wood_('#8a5228'), C, 72); K.lathe([(rr - .28, -.42), (.35, -1.0)], wood_('#7a4a24'), C, 36, False)
+    a0, a1 = math.radians(-38), math.radians(218); n = 10
+    for i in range(n + 1): a = lerp(a0, a1, i / n); M_ = C @ T(*pt(rr - .07, a)) @ R('Z', a); K.box(.11, .11, .60, ps, M_, .02, 'b'); K.ball(.078, ps, M_ @ T(0, 0, .64), 12)
+    for z, q in ((.28, .030), (.51, .040)): K.tube([C @ pt(rr - .07, lerp(a0, a1, i / 90), z) for i in range(91)], q, ps, None, 10)
+    K.obj(e); K = Kit(62)
+    for i in range(7): a = math.radians(38 + i * 6.); M_ = C @ T(*pt(rr - .25, a)) @ R('Z', a); K.box(.17, .17, .13, b2, M_, .015, 'b'); K.ball(.07, mat('#4fae3a', .9), M_ @ T(0, 0, .17), 8); K.ball(.06, mat(FL[i % 5], .9), M_ @ T(-.02, 0, .26 + .02 * (i % 3)), 8)
+    K.obj(e); inst(P['barrel'], C @ T(-1.02, .55, 0) @ Sc(.50, .50, .50), e); inst(P['crate'], C @ T(-1.16, .05, 0) @ R('Z', .5) @ Sc(.42, .42, .42), e); return e
 def build():
     rocks(); old = set(bpy.context.scene.collection.objects); n = 0
     sets = ((TQ, RD, BL, YE, TQ), (PK, OR, VI, RD, YE), (VI, TQ, PK, OR, BL), (RD, YE, TQ, PK, VI), (BL, PK, OR, GR, VI), (OR, VI, RD, TQ, YE)); tw = (RD, TQ, YE, VI, OR, PK); wl = ('#ffe9c4', '#fff6e6', '#f4f1ff', '#ffe0d0', '#fff3df', '#ffe9c4'); sch = kit.house(3, '#2b9fd8', '#fff3df', 'sch', '#d8402f'); bak = kit.house(4, '#ff9a1f', '#ffe9c4', 'bak', '#8a5228'); mil = kit.house(21, '#35b04a', '#fff6e6', 'two', '#d8402f'); lm = (sch, bak, mil, None, mil, bak); W_ = [kit.house(31 + i, tw[i], wl[i], 'big', YE if i % 2 else BL) for i in range(6)]; cnt = []
@@ -145,7 +152,7 @@ def build():
     # the giant is part of the net: wrists and shoulders hold chains, a plank path between his hands
     for p, q, k, sag, w in ((rim(Q['m1'][0], H(-16, 47, 14), 10.5), H(-29, 50, 13.6), 1.6, 3, 1), (rim(Q['m2'][0], H(16, 47, 14), 10), H(29, 47, 13.6), 1.5, 4, 0), (H(-7.6, 48, 13), H(7.6, 48, 13), 1.1, .6, 1), (rim(Q['m3'][0], H(30, 90, 15), 11), H(31, 90, 14), 2.0, 5, 0), (rim(Q['m4'][0], H(-30, 90, 15), 11), H(-31, 90, 14), 2.0, 5, 0)): chain(curve(p, q, sag), k, bool(w), 2.6)
     # giant chains across the sky, bolted to the spires, and the ones the towns hang on
-    for p, q, k, sag in ((at(-60, 205, 66), at(1140, 120, 80), 1.55, 8), (at(-60, 330, 150), at(1060, 290, 260), 2.3, 16), (at(1140, 560, 70), Q['m2'][0] + Vector((7, 3, -.5)), 1.6, 3), (at(-80, 760, 58), Q['n1'][0] + Vector((4, 8, -.5)), 1.5, 2), (at(1160, 1130, 46), Q['n2'][0] + Vector((2, 7, -.5)), 1.35, 1.5), (at(30, 380, 250), Q['f1'][0] + Vector((-6, -5, -1)), 2.8, 6), (at(1040, 330, 270), Q['f2'][0] + Vector((7, -6, -1)), 2.8, 8), (at(-60, 1560, 40), at(310, 2000, 30), 1.2, 1)): chain(curve(p, q, sag), k)
+    for p, q, k, sag in ((at(-60, 300, 70), at(1140, 215, 88), 1.0, 7), (at(-60, 400, 150), at(1060, 330, 260), 1.9, 16), (at(1140, 560, 70), Q['m2'][0] + Vector((7, 3, -.5)), 1.6, 3), (at(-80, 760, 58), Q['n1'][0] + Vector((4, 8, -.5)), 1.5, 2), (at(1160, 1130, 46), Q['n2'][0] + Vector((2, 7, -.5)), 1.35, 1.5), (at(30, 380, 250), Q['f1'][0] + Vector((-6, -5, -1)), 2.8, 6), (at(1040, 330, 270), Q['f2'][0] + Vector((7, -6, -1)), 2.8, 8), (at(-60, 1560, 40), at(310, 2000, 30), 1.2, 1)): chain(curve(p, q, sag), k)
     ladder(Q['n2'][0] + Vector((-5.5, -6.8, -.6)), at(790, 2000, 34)); ladder(Q['n1'][0] + Vector((6, 7.5, -.5)), Q['m1'][0] + Vector((-3, -11, -.8))) if 0 else None
     sea()
     for px, py, t, r, k in SPIRES: p = at(px, py, t); gi.cliff(p.x, p.y, r, p.z, k, z0=-60, tr=16)
