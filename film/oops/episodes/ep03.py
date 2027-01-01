@@ -127,7 +127,7 @@ def belly(s, t, d, wob=0.): s.p['finger'].root.matrix_basis = T(X0 + .36 + d, -.
 def s12(s, L, w):
     s.use('street', 'milo', 'finger'); m = s.c['milo']; K = [w('closer.') - .15, next(i for i in [w('closer.')]) + .75, w('closer!') - .1]
     def f(t):
-        near(s, t); s.g2.eye(-1, 1., (.1, -.5)); D = 4.6 - 1.4 * ss(t, .1, K[0]) - 1.0 * ss(t, K[0], K[0] + .3) - 1.0 * ss(t, K[1], K[1] + .3) - .85 * ss(t, K[2], K[2] + .3); n = ss(t, 0, L); belly(s, t, D, .02 * sin(t * 5)); m.p.update(pos=(X0 - .0, 0, 0), yaw=.30, lean=-.12 * n, roll=-.10 * n + .012 * sin(t * 55), f=dict(PANIC, look=(.8, -.1)) if t < K[2] else dict(OUCH_), hr=(-.38, -.28, .48), hl=(.38, -.28, .48)); s.shot((X0 + 1.1, -5.6, 1.5), (X0 + 1.1, 0, 1.25), 24, (X0 + .45, -3.7, 1.3), (X0 + .45, 0, 1.12), t, L)
+        near(s, t); s.g2.eye(-1, 1., (.1, -.5)); D = 3.3 - .9 * ss(t, .1, K[0]) - .75 * ss(t, K[0], K[0] + .3) - .75 * ss(t, K[1], K[1] + .3) - .55 * ss(t, K[2], K[2] + .3); n = ss(t, 0, L); belly(s, t, D, .02 * sin(t * 5)); m.p.update(pos=(X0 - .0, 0, 0), yaw=.30, lean=-.12 * n, roll=-.10 * n + .012 * sin(t * 55), f=dict(PANIC, look=(.8, -.1)) if t < K[2] else dict(OUCH_), hr=(-.38, -.28, .48), hl=(.38, -.28, .48)); s.shot((X0 + 1.1, -5.6, 1.5), (X0 + 1.1, 0, 1.25), 24, (X0 + .45, -3.7, 1.3), (X0 + .45, 0, 1.12), t, L)
     return f
 OUCH_ = dict(sqz=1, grit=1, bang=.4)
 @shot
@@ -165,7 +165,7 @@ def s16(s, L, w):
 def s17(s, L, w):
     s.use('palm', 'nest', 'bird', 'h1', 'school', 'milo', 'h2'); P = [w('house.') - .15, w('school.') - .15, w('you."') - .15]; m = s.c['milo']
     def f(t):
-        s.g2.place((X1, 48, -22), 0); both(s, .8, (0, -.7)); s.p['nest'].at((X1 - 1.5, -1.6, .12), 0, 0, 0, .8); s.p['bird'].at((X1 - 1.5, -2.0, .45 + .08 * abs(sin(t * 8))), .3, 0, 0, .85); K = [popk(t, p) + .001 for p in P]; s.p['h1'].at((X1 - 2.2, 4.4, 0), .25, 0, 0, K[0] * .8); s.p['school'].at((X1 + 2.3, 5.4, 0), -.2, 0, 0, K[1] * .72); s.p['h2'].at((X1 - .1, 10.5, 0), 0, 0, 0, popk(t, P[1] + .3) * .8 + .001); m.show(t >= P[2]); m.p.update(pos=(X1 + .1, -1.6, hop(t, 2.4, .10)), k=K[2], f=JOY, hl=(.52, -.15, .95 + .1 * sin(t * 15))); s.burst[0].tick(t - P[2], (X1 + .1, -1.7, 1.), .8)
+        s.g2.place((X1, 48, -22), 0); both(s, .8, (0, -.7)); s.p['nest'].at((X1 - 1.5, -1.6, -.16), 0, 0, 0, .8); s.p['bird'].at((X1 - 1.5, -2.0, .19 + .08 * abs(sin(t * 8))), .3, 0, 0, .85); K = [popk(t, p) + .001 for p in P]; s.p['h1'].at((X1 - 2.2, 4.4, 0), .25, 0, 0, K[0] * .8); s.p['school'].at((X1 + 2.3, 5.4, 0), -.2, 0, 0, K[1] * .72); s.p['h2'].at((X1 - .1, 10.5, 0), 0, 0, 0, popk(t, P[1] + .3) * .8 + .001); m.show(t >= P[2]); m.p.update(pos=(X1 + .1, -1.6, hop(t, 2.4, .10)), k=K[2], f=JOY, hl=(.52, -.15, .95 + .1 * sin(t * 15))); s.burst[0].tick(t - P[2], (X1 + .1, -1.7, 1.), .8)
         s.shot((X1, -10.5, 3.2), (X1, 4, 3.6), 25, (X1, -8.4, 2.3), (X1, 4, 2.9), t, L)
     return f
 @shot
