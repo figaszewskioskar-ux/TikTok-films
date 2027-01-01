@@ -13,7 +13,7 @@ T = lambda *v: Matrix.Translation(Vector(v))
 def R(ax, a): return Matrix.Rotation(a, 4, ax)
 def Sc(*s): return Matrix.Diagonal((*s, 1.))
 MATS = {}
-def vivid(c, k=1.28):
+def vivid(c, k=1.06):
     r, g, b, a = hexk(c); l = .3 * r + .6 * g + .1 * b; return tuple(clamp(l + (x - l) * k) for x in (r, g, b)) + (a,)
 def mat(col, rough=.62, emit=0., spec=.35, metal=0., vary=0., scale=6., name=None, twoside=True):
     if rough < .92: rough = min(rough, .44); spec = max(spec, .5)      # glossy toy-block plastic

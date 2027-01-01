@@ -11,6 +11,19 @@ def locks(L, m, par):
             V += [tuple(p + q @ Vector((r * math.cos(a), r * .72 * math.sin(a), 0))) for a in np.arange(g) * 2 * pi / g]
         F += [(k0 + i * g + j, k0 + i * g + (j + 1) % g, k0 + (i + 1) * g + (j + 1) % g, k0 + (i + 1) * g + j) for i in range(n) for j in range(g)]
     return mesh(V, F, m, par, None, True)
+def dk(c, k=.72): return '#' + ''.join('%02x' % int(clamp(int(c[i:i + 2], 16) * k, 0, 255)) for i in (1, 3, 5))
+def bits(L, m, par):
+    """many tiny straight boxes in one mesh.  L = (centre, size, matrix or None)"""
+    V, F = [], []
+    for c, z, M in L:
+        k = len(V); V += [tuple(Vector(c) + (M or Matrix()) @ Vector((a * z[0] / 2, b * z[1] / 2, e * z[2] / 2))) for a in (-1, 1) for b in (-1, 1) for e in (-1, 1)]; F += [tuple(k + i for i in f) for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))]
+    return mesh(V, F, m, par)
+def ring(w, d, z, n=7, e=.005, h=.007):
+    """dashed seam around a box w x d at height z"""
+    return [((w * ((i + .5) / n - .5), sd * (d / 2 + .001), z), (w / n * .58, e, h), None) for i in range(n) for sd in (-1, 1)] + [((sd * (w / 2 + .001), d * ((i + .5) / n - .5), z), (e, d / n * .58, h), None) for i in range(n) for sd in (-1, 1)]
+def sq(x, y, z, w, n=4, e=.005, h=.007):
+    """dashed square seam on a front face"""
+    o = [(i + .5) / n - .5 for i in range(n)]; return [((x + w * a, y, z + sd * w / 2), (w / n * .6, e, h), None) for a in o for sd in (-1, 1)] + [((x + sd * w / 2, y, z + w * a), (h, e, w / n * .6), None) for a in o for sd in (-1, 1)]
 class DotFace(Face):
     """small simple face: black oval eyes with a glint; white eyes only for a shock; happy closed arcs (arc=1)"""
     def draw(s, lid=1., tilt=0., look=(0, 0), brow=0., bang=0., mw=1., mo=0., sm=.4, mx=0., pup=1., wob=0., arc=0.):
@@ -30,7 +43,31 @@ class Bloc(Human):
         for _, w, p, h, l, b in s.face.eyes: b.data = box(E * .78, .012, hh * .036, mat('#2a1712', .7), s.hd, None, .005).data
         for o in list(s.hd.children):
             if o.data and o.matrix_basis == Matrix() and o.data.name.startswith('box') and all(o is not e[5] for e in s.face.eyes): bpy.data.objects.remove(o)
-        s.dress(kind, hr, hw, hd, hh, torso, tw, td, top, skin); CUR['col'] = None; s.p = dict(cast.REST); s.seed = sum(map(ord, n)); s.hands = {}
+        s.dress(kind, hr, hw, hd, hh, torso, tw, td, top, skin); s.detail(kind, torso, tw, td, top, pants, shoe, sleeve, hw, hd, hh, hair); CUR['col'] = None; s.p = dict(cast.REST); s.seed = sum(map(ord, n)); s.hands = {}
+    def detail(s, k, to, tw, td, top, pants, shoe, sleeve, hw, hd, hh, hair):
+        """tailoring that makes a plain block look made: belt, pockets, collar, seams, patches, laced boots"""
+        if s.n in ('baby', 'bmilo'): return
+        g = tw / .6; fr = k in ('milo', 'otto', 'boy', 'mom', 'mayor', 'baker'); b = s.body; F = -td * .5; th = mat('#f6e3bd', .95); th2 = mat('#e9cf9a', .95); le = mat('#5c3a24', .7); sl = sleeve or top; ld = s.leg
+        if k != 'boy':
+            box(tw * 1.035, td * 1.05, .062 * g, le, b, T(0, 0, .012), .012, org='b'); box(.10 * g, .03, .078 * g, mat('#e0a92e', .3, metal=.5), b, T(0, F - .020, .043 * g), .008); box(.055 * g, .034, .038 * g, le, b, T(0, F - .022, .043 * g), .004)
+            bits([((sd * tw * .31, F - .016, .043 * g), (.030, .016, .088 * g), None) for sd in (-1, 1)], mat(dk(pants, .8), .9), b)
+        if not fr:
+            a, c = mat(dk(top, .80), .9), mat(dk(top, .64), .9); box(.075 * g, .016, to * .86, a, b, T(0, F - .004, to * .53), .005); bits([((sd * .030 * g, F - .0135, to * (.15 + .095 * i)), (.006, .006, .024 * g), None) for sd in (-1, 1) for i in range(9)], th, b)
+            for i in range(4): lathe([(0, 0), (.015 * g, 0), (.013 * g, .010), (0, .010)], mat('#fff3df', .5), b, T(0, F - .011, to * (.24 + .19 * i)) @ R('X', pi / 2), 10, False)
+            for sd in (-1, 1):
+                x = sd * tw * .28; w = .15 * g; box(w, .020, w * .95, a, b, T(x, F - .005, to * .60), .010); box(w * 1.08, .030, w * .32, c, b, T(x, F - .009, to * .60 + w * .42), .008); bits(sq(x, F - .0165, to * .60 - .012, w * .80), th, b); lathe([(0, 0), (.011 * g, 0), (.009 * g, .008), (0, .008)], mat('#e0a92e', .35), b, T(x, F - .024, to * .60 + w * .36) @ R('X', pi / 2), 8, False)
+                box(tw * .25, .05, .085 * g, c, b, T(sd * tw * .145, F - .010, to * .965) @ R('Y', sd * .42), .012)
+        if k not in ('otto', 'boy'): bits(ring(tw * 1.005, td * 1.01, .105 * g, 9), th, b)
+        sd0 = 0
+        for sd, u, *_ in s.ar:      # sleeves: folds, seams, one stitched elbow patch
+            A, a2 = s.armw, mat(dk(sl, .87), .9); Lz = s.AL * .72; bits([((0, -A * .512, -Lz * (.40 + .09 * i)), (A * (.72 - .16 * i), .007, .010), R('Y', sd * (.20 - .22 * i))) for i in range(3)] + [((sd * A * .502, 0, -Lz * (.44 + .10 * i)), (.007, A * .6, .010), R('X', .2 - .3 * i)) for i in range(2)], a2, u); bits(ring(A, A * 1.02, -Lz * .90, 5), th, u); bits(ring(A, A * 1.02, -Lz * .10, 5), a2, u)
+            if sd > 0 and k != 'mayor': pc = mat({'milo': '#ffc21f', 'otto': '#8a4a2e'}.get(k, '#c98a4b'), .9); w = A * .46; box(w, .012, w, pc, u, T(0, -A * .512, -Lz * .55), .008); box(.012, w, w, pc, u, T(A * .503, 0, -Lz * .55), .008); bits(sq(0, -A * .512 - .007, -Lz * .55, w * .78), th, u)
+        for sd, l in s.lg:          # trousers and boots
+            w = s.lw; f = -td * .97 / 2; p2 = mat(dk(pants, .84), .9); so = mat('#3a261c', .8); B = -ld; h = ld * .20
+            bits([((w * sd * .22, f - .003, -ld * (.13 + .035 * i)), (w * .42, .006, .007), R('Y', -sd * .35)) for i in (0, 1)], th2, l); bits([((0, f - .002, -ld * (.44 + .07 * i)), (w * (.7 - .2 * i), .006, .009), R('Y', .22 - .30 * i)) for i in range(3)], p2, l); bits([((sd * w * .5, 0, -ld * (.06 + .055 * i)), (.005, .008, ld * .03), None) for i in range(13)], th2, l)
+            if sd < 0 and k != 'mayor': q = w * .46; box(q, .012, q, mat({'otto': '#9a7a5a', 'milo': '#5a72b8', 'boy': '#9a7a5a'}.get(k, dk(pants, 1.35)), .9), l, T(w * .05, f - .005, -ld * .50) @ R('Y', .10), .006); bits(sq(w * .05, f - .012, -ld * .50, q * .78), th, l)
+            box(w * 1.07, td * 1.08, ld * .055, so, l, T(0, -.006, B), .010, org='b'); box(w * 1.06, td * 1.07, ld * .05, mat(dk(shoe, .78), .7), l, T(0, -.004, B + h), .012, org='b'); y = -td * .515 - .008
+            if k != 'milo': box(w * .42, .014, h * .80, mat(dk(shoe, .82), .8), l, T(0, y + .003, B + h * .62), .005); bits([((0, y - .006, B + h * (.38 + .17 * i)), (w * .46, .007, .010), R('Y', (-1) ** i * .32)) for i in range(4)], th, l)
     def M_root(s): p = s.p; k = p.get('k', 1.); return T(*p['pos']) @ R('Z', p['yaw']) @ Sc(k * (2 - p['sq']), k * (2 - p['sq']), k * p['sq'])
     def apply(s, t):
         keep = s.ar; s.ar = []; super().apply(t); s.ar = keep; p = s.p; MR, MB = s.M_root(), s.M_body(); inv = (MR @ MB).inverted()
@@ -71,6 +108,10 @@ class Bloc(Human):
             m = mat('#2a1d1d', .8); [B(sd * hw * .49, .05, hh * .55, .06, hd * .7, hh * .36, m, .025) for sd in (-1, 1)]; B(0, hd * .46, hh * .5, hw * .9, .07, hh * .3, m, .03); locks([((sd * .01, s.y - .016, hh * .35), (sd, -.1, .25 - .4 * i), .125, .028, .0) for sd in (-1, 1) for i in range(2)], m, h); sa = mat('#e8333f', .9); box(.13, .02, to * 1.15, sa, b, T(0, -td * .53, to * .47) @ R('Y', .62), .006); [B(0, -td * .52, to * z, .035, .02, .035, mat('#ffd15a', .3), .008, p=b) for z in (.2, .5)]; lathe([(0, -.012), (.055, -.012), (.055, .012), (0, .012)], mat('#ffd15a', .3), b, T(.17, -td * .56, to * .22) @ R('X', pi / 2), 12, False)
         elif k == 'mom':
             m = mat('#e0661c', .7, vary=.1, scale=9.); B(0, .015, hh * .92, hw * 1.06, hd * 1.05, hh * .22, m, .07); B(0, hd * .30, hh * .50, hw * 1.08, hd * .5, hh * .98, m, .08); locks([((sd * hw * .5, -.10 + .07 * i, hh * .85), (sd * .25, -.05, -1), .36, .06, -.02) for sd in (-1, 1) for i in range(4)] + [((-hw * .1 + hw * .13 * i, -hd * .47, hh * .98), (-.9 + .45 * i, -.5, -.35), .17, .05, .03) for i in range(4)], m, h); ap = mat('#fff3df', .95); B(0, -td * .53, to * .42, tw * .70, .03, to * .95, ap, .015, p=b); [B(-.12 + .12 * i, -td * .56, to * .3, .05, .012, .05, mat(c, .9), .01, p=b) for i, c in enumerate(('#ff5d5d', '#ffd93b', '#5fd068'))]; lathe([(.055, -.01), (.06, 0), (.055, .01)], mat('#ffd15a', .3), h, T(hw * .52, -.02, hh * .28) @ R('Y', pi / 2), 12)
+        elif k == 'beard':
+            m = mat('#33221c', .75, vary=.15, scale=12.); B(0, .012, hh * .95, hw * 1.05, hd * 1.05, hh * .15, m, .05); B(0, hd * .30, hh * .62, hw * 1.05, hd * .48, hh * .62, m, .05); locks([((hw * (-.42 + .105 * i), -hd * .30 + hd * .30 * j, hh * 1.0), (rn(i * 3 + j) * .9, -.30 + .25 * j, .55), .085 + .03 * rnd(i + j), .045, .01) for i in range(9) for j in range(3)], m, h)
+            for sd in (-1, 1): B(sd * hw * .49, -hd * .20, hh * .36, .035, hd * .50, hh * .62, m, .014)
+            B(0, s.y - .002, hh * .055, hw * 1.02, .05, hh * .15, m, .018); locks([((hw * (-.45 + .1 * i), s.y - .012, hh * .10), (rn(i) * .4, -.25, -1), .065 + .035 * math.sin(pi * i / 9) + .015 * rnd(i), .036, .0) for i in range(10)], m, h); locks([((sd * .008, s.y - .012, hh * .385), (sd, -.05, -.20), .095, .020, .012) for sd in (-1, 1)], m, h)
         else: super().dress(k, hr, hw, hd, hh, to, tw, td, top, skin); s.n == 'kbaker' and B(0, -.01, hh * .46, hw * 1.16, hd * 1.18, hh * .62, mat('#ffffff', .85), .04, org='b'); k == 'pony' and s.n == 'teach' and glasses(1.05)
 cast.Human = Bloc
 OT = dict(skin='#f3bf98', top='#3fa35a', pants='#6b6470', shoe='#7a4a2e', hair='#fbfaf5', browh=.04, sole='#5f3820')
