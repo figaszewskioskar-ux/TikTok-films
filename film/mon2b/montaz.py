@@ -1,8 +1,8 @@
 """Montaż odc. 2. python montaz.py katalog_klatek wyjście.mp4 [szerokość] [klatki: a b wynik.png …]"""
-from plan import PLAN, KON, KARTA, SL; nowy = stary = lambda t: t
+from plan import PLAN, KON, KARTA, SL, POCZ, I5, I7; nowy = stary = lambda t: t
 import sys, os, json, glob, subprocess, math, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from functools import lru_cache
-KL, WY = sys.argv[1:3]; W = int(sys.argv[3]) if len(sys.argv) > 3 else 1080; H = W * 16 // 9; S = W / 1080; FPS = 24; KON = float(os.environ.get('KON', KON)); OS = json.load(open('os.json')); rs = np.random.RandomState(1)
+KL, WY = sys.argv[1:3]; W = int(sys.argv[3]) if len(sys.argv) > 3 else 1080; H = W * 16 // 9; S = W / 1080; FPS = 24; OS = json.load(open('os.json')); rs = np.random.RandomState(1)
 import re; CZ = {n: (a, b) for n, a, b in PLAN}
 g = lambda x: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, x)))
 @lru_cache(64)
@@ -47,7 +47,7 @@ def dodaj_chmury(n, im, i):
     q = CH.resize((int(w * 2.2), int(H0 * 1.25)), Image.BILINEAR, (0, 0, 1600, 760)); o = int((i / FPS * w * .016 + sum(map(ord, n)) * 97) % (w * 1.1)); q = np.asarray(q.crop((o, 0, o + w, H0))).astype('f4'); al = q[..., 3:] / 255 * m[:H0, :, None]; x[:H0] = x[:H0] * (1 - al) + q[..., :3] * al; return Image.fromarray(x.clip(0, 255).astype('u1'))
 from scipy import ndimage
 # szybkie najazdy w rytm słów
-ZOOM = {'H01': ([(SL('01', 3) - .05, 1.16)], .5, .60), 'H06': ([(SL('02', 7) - .05, 1.14)], .5, .62), 'H10': ([(SL('04', 3) - .05, 1.16)], .5, .62), 'H18': ([(SL('07', 6) - .05, 1.18)], .5, .6), 'H27': ([(SL('10', 4) - .05, 1.16)], .5, .6), 'H33': ([(SL('12', 8) - .05, 1.10)], .5, .62), 'H37': ([(SL('15', 1) - .05, 1.16)], .5, .62), 'H40': ([(SL('17', 6) - .05, 1.10)], .5, .6)}
+ZOOM = {'N05': ([(SL('N2', 8) - .05, 1.12)], .5, .62), 'N07': ([(SL('N3', 10) - .05, 1.07)], .5, .5), 'H10': ([(SL('04', 3) - .05, 1.16)], .5, .62), 'H18': ([(SL('07', 6) - .05, 1.18)], .5, .6), 'H27': ([(SL('10', 4) - .05, 1.16)], .5, .6), 'H33': ([(SL('12', 8) - .05, 1.10)], .5, .62), 'H37': ([(SL(I5, 1) - .05, 1.16)], .5, .62), 'H40': ([(SL(I7, 2) - .05, 1.10)], .5, .6)}
 B_ = lambda r: F(r, 400, 'Bungee-Regular'); zS = lambda q: tuple(int(v * S) for v in q)
 yy, xx = np.mgrid[0:H, 0:W].astype('f4'); nx, ny = xx / W - .5, yy / H - .5; WIN = np.clip(1.10 - 1.05 * (nx ** 2 * 1.3 + ny ** 2 * 1.1), .55, 1)[..., None]
 ZI = [rs.randn(H // 2 + 1, W // 2 + 1).astype('f4').repeat(2, 0).repeat(2, 1)[:H, :W, None] * 1.3 for _ in range(6)]
@@ -81,7 +81,7 @@ def plyta(im, cx, cy, w, h, kat, rys, tlo_='#14100e', ob='#ffd95a', r=26, gr=7):
     """obrócona tabliczka z rysunkiem rys(d, w, h)"""
     W_, H_ = int((w + 60) * S), int((h + 60) * S); p = Image.new('RGBA', (W_, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(p); d.rounded_rectangle((30 * S, 30 * S, W_ - 30 * S, H_ - 30 * S), int(r * S), fill=tlo_, outline=ob, width=int(gr * S)); rys(d, W_, H_); p = p.rotate(kat, Image.BICUBIC); im.paste(p, (int(cx * S - W_ / 2), int(cy * S - H_ / 2)), p)
 wsp = lambda u, a=16, f=26: math.exp(-u * a) * math.cos(u * f)
-T_T = CZ['H02'][0] + .05   # tytuł wjeżdża z boku, kołysze się i kurczy do znaczka w rogu
+T_T = CZ['N03'][0] + .05   # tytuł wjeżdża z boku, kołysze się i kurczy do znaczka w rogu
 def nakladka(im, t):
     """MONITORING 24/7 jako nakładka w ruchu: najpierw tabliczka, potem żywy znaczek kamery z zegarem"""
     u = t - T_T
@@ -90,12 +90,18 @@ def nakladka(im, t):
     def r(d, w, h):
         f = B_(int(84 * sk)); a, b = f.getlength('MONITORING '), f.getlength('24/7'); R = 17 * S * sk; x = w / 2 - (a + b) / 2 + R * 1.6; d.ellipse((x - R * 3.2, h / 2 - R, x - R * 1.2, h / 2 + R), fill='#ff3b30' if t % .9 < .55 else '#5a1410'); d.text((x, h / 2), 'MONITORING ', font=f, fill='#fff7e6', anchor='lm'); d.text((x + a, h / 2), '24/7', font=f, fill='#ff5a48', anchor='lm')
     plyta(im, cx, cy, 980 * sk, 150 * sk, kat, r, (20, 16, 14, 235), '#ffd95a', 30 * sk, max(3, 7 * sk))
-HK = [w for w in OS['napisy'] if w[3] == '01'][:4]
-def hak(im, t):
-    """krzyk jako wielki napis od pierwszej klatki"""
-    b = HK[1][0] - .04; a, L, kol = (-.06, ('EJ!',), '#ffd95a') if t < b else (b, ('TY', 'Z TELEFONEM!'), '#ff5a48'); u = t - a; d = ImageDraw.Draw(im); k = 1 + .16 * math.exp(-u * 14) + .012 * math.sin(t * 50); dx, dy = 7 * math.sin(t * 71), 6 * math.cos(t * 63)
-    if len(L) == 1: tx(d, 540 + dx, 290 + dy, L[0], B_(int(300 * k)), kol, 20)
-    else: r = 190 * 850 * S / B_(190).getlength(L[1]); tx(d, 540 + dx, 200 + dy, L[0], B_(int(150 * k)), '#fff', 15); tx(d, 540 + dx, 350 + dy, L[1], B_(int(r * k)), kol, 16)
+T_L = SL('N3', 1) - .02; T_K = CZ['Y43'][0] + .35   # licznik do odjazdu autobusu
+def licznik(im, t):
+    """czerwony zegar: ile zostało do autobusu z pieniędzmi"""
+    u = t - T_L
+    if u < 0: return
+    z = max(0, 60 * (1 - (t - T_L) / (T_K - T_L))); z = math.ceil(z - 1e-6); k = g((u - 1.25) / .28); wj = g(u / .18); sk = (1 + (.50 - 1) * k) * (1 + .22 * math.exp(-u * 16)) + .03 * k * math.exp(-((t * 1.0) % 1) * 9) * (z <= 15); cx = 540 + (800 - 540) * k; cy = -160 + (395 + 160) * wj; cy += (176 - 395) * k; kat = (-2.5 + 6 * wsp(u, 6, 18)) * (1 - k); zly = z <= 15 and t % .5 < .25
+    def r(d, w, h):
+        f, f2 = B_(int(58 * sk)), B_(int(136 * sk)); s_ = f'{z // 60}:{z % 60:02d}'; a = f2.getlength(s_); d.text((w * .11, h * .37), 'AUTOBUS', font=f, fill='#fff7e6', anchor='lm'); d.text((w * .11, h * .64), 'ODJEŻDŻA ZA', font=F(int(58 * sk), 800), fill='#ffd95a', anchor='lm'); d.text((w * .90, h / 2), s_, font=f2, fill='#ffffff' if zly else '#ff4030', anchor='rm')
+    plyta(im, cx, cy, 860 * sk, 232 * sk, kat, r, (20, 10, 10, 240), '#ff4030', 34 * sk, max(3, 8 * sk))
+def odbicia(im, t):
+    """dwie smugi światła na zamkniętej szybie"""
+    d = Image.new('L', (W // 2, H // 2), 0); q = ImageDraw.Draw(d); o = 8 * math.sin(t * 2); [q.polygon([((x + o) * S / 2, 0), ((x + b + o) * S / 2, 0), ((x + b - 620 + o) * S / 2, H / 2), ((x - 620 + o) * S / 2, H / 2)], fill=v) for x, b, v in ((560, 120, 34), (720, 40, 26), (1210, 190, 24))]; d = d.filter(ImageFilter.GaussianBlur(3)).resize((W, H)); im.paste((226, 238, 255), (0, 0, W, H), d)
 @lru_cache(1)
 def okna():
     A, B = (opis(n)[1].resize((540, 960)) for n in ('Y28', 'Y28x')); D = np.abs(np.asarray(A).astype('f4') - np.asarray(B)).max(-1); M_ = ndimage.binary_dilation(ndimage.binary_closing(D > 26, iterations=3), iterations=4); L, n = ndimage.label(M_); q = ndimage.sum(M_, L, range(1, n + 1)); r = np.random.RandomState(4).permutation(n); return L, n, r, ndimage.gaussian_filter(M_.astype('f4'), 1.2)
@@ -123,7 +129,7 @@ def napis_u_gory(im, t, a, s_, kol='#ffd95a', y=330, kat=-3, rr=100):
 def strzalki(im, t, a):
     u = t - a
     if u < 0: return
-    for i, (z, s_) in enumerate((('LEWO', -1), ('PRAWO', 1))):
+    for i, (z, s_) in enumerate((('WSIADŁ', -1), ('NIE', 1))):
         v = u - .12 * i
         if v < 0: continue
         def r(d, w, h, z=z, s_=s_):
@@ -170,30 +176,31 @@ def klatka(i):
     k = max(k, 1 + 2 * max(abs(kx), abs(ky))); w, h = im.size; cw, ch = w / k, h / k; cx, cy = w * (zx + kx), h * ((zy if zy is not None else (.46 if not lo else .5)) + ky); x0 = min(max(0, cx - cw / 2), w - cw); y0 = min(max(0, cy - ch / 2), h - ch); im = im.resize((W, H), Image.LANCZOS, (x0, y0, x0 + cw, y0 + ch))
     if w < W: im = im.filter(ImageFilter.UnsharpMask(1.5 * S, 45, 2))
     x = np.asarray(im).astype('f4'); bl = np.asarray(Image.fromarray(np.clip((x - 190) * 3, 0, 255).astype('u1')).resize((W // 6, H // 6)).filter(ImageFilter.GaussianBlur(7 * S)).resize((W, H))).astype('f4'); x = x + bl * .18
-    if n[0] == 'Y': x = 255 * (np.clip(x, 0, 255) / 255) ** .86
-    x = (x - 128) * 1.07 + 129; m = x.mean(-1, keepdims=True); x = (m + (x - m) * (1.16 if n[0] == 'Y' else 1.07)) * np.array([.99, 1., 1.015], 'f4'); x = x * WIN
+    dwr = n[0] == 'Y' or n in ('N03', 'N04', 'N06')
+    if dwr: x = 255 * (np.clip(x, 0, 255) / 255) ** .86
+    x = (x - 128) * 1.07 + 129; m = x.mean(-1, keepdims=True); x = (m + (x - m) * (1.16 if dwr else 1.07)) * np.array([.99, 1., 1.015], 'f4'); x = x * WIN
     if lo: x = x * LOR * (1 - .45 * LOR2)
     x += ZI[i % 6]; im = Image.fromarray(np.clip(x, 0, 255).astype('u1'))
     if o.get('kurz'): kurz(im, t, a)
     if o.get('gwiazdki'):
         d = ImageDraw.Draw(im); X0, Y0 = GW
         for j in range(5): q = t * 5 + j * 1.257; px, py = X0 + 190 * math.cos(q), Y0 + 45 * math.sin(q); R = 32 if math.sin(q) > 0 else 22; d.polygon([((px + R * (1 if v % 2 == 0 else .45) * math.sin(v * math.pi / 5 + q)) * S, (py - R * (1 if v % 2 == 0 else .45) * math.cos(v * math.pi / 5 + q)) * S) for v in range(10)], fill='#ffd95a', outline='#7a4a10')
-    if n == 'H01': hak(im, t); return im
-    nakladka(im, t)
+    if n == 'N01': odbicia(im, t)
+    nakladka(im, t); licznik(im, t)
     if o.get('kolko'): kolko(im, t, n, im)
     if o.get('brak'): braki(im, t)
     if o.get('tajemnica'): napis_u_gory(im, t, a + .15, 'KTO TO?!')
-    if o.get('pytanie') == 1: strzalki(im, t, SL('17', 2) - .05)
+    if o.get('pytanie') == 1: strzalki(im, t, SL(I7, 0) + .05)
     if o.get('koncowka'): napis_u_gory(im, t, a + .30, 'OBSERWUJ!', rr=120)
-    napisy(im, t, 1500, a); return im
-GW = (540, 560)
+    napisy(im, t, {'N02': 330}.get(n, 1500), a); return im
+GW = (540, 560); N0 = round(POCZ * FPS)
 if __name__ == '__main__':
     if len(sys.argv) > 4:
-        for q in sys.argv[4:]: a, p = q.split('='); klatka(int(float(a) * FPS)).save(p)
+        for q in sys.argv[4:]: a, p = q.split('='); klatka(int(float(a) * FPS) + N0).save(p)
         sys.exit()
-    from multiprocessing import Pool; N = int(float(os.environ.get('ILE', KON)) * FPS); n = min(4, os.cpu_count())
+    from multiprocessing import Pool; N = int(float(os.environ.get('ILE', KON - POCZ)) * FPS); n = min(4, os.cpu_count())
     ff = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', 'dzwiek.wav', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18' if W > 800 else '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', WY], stdin=subprocess.PIPE)
     def f(i): return klatka(i).tobytes()
     with Pool(n) as p:
-        for x in p.imap(f, range(N), 24): ff.stdin.write(x)
+        for x in p.imap(f, range(N0, N0 + N), 24): ff.stdin.write(x)
     ff.stdin.close(); ff.wait(); print('film', WY)

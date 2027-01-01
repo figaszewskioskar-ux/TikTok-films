@@ -31,6 +31,7 @@ def rower():
     R = Rower('#8a6a34')
     for o in R.g.children_recursive:
         if o.name.startswith('odb'): o.location.y -= .047   # lampka siedzi na błotniku, nie obok
+    from rekw_n import puszka; R.pu = puszka(R.g); R.pu.location = (0, .565, .578); R.pu.rotation_euler = (0, 0, -1.0)
     return R
 def kij(g=None):
     """szczotka na kiju: kij w +x od 0, włosie na końcu opiera się o bagażnik"""

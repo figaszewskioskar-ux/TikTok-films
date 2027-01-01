@@ -19,4 +19,13 @@ K = [
  ('16', 'H', 'Pięćdziesiąt trzy lata. Na rowerze sąsiada.', '[hoarse whisper, hurt] Pięćdziesiąt trzy lata. Na rowerze sąsiada.'),
  ('17', 'H', 'Ty! Widziałeś, w którą stronę skręcił? Pisz w komentarzu. Tylko szybko, bo ma moje klucze!', '[shouting, fast] TY! Widziałeś, w którą stronę skręcił?! Pisz w komentarzu. [panicking] Tylko SZYBKO, bo ma moje KLUCZE!'),
 ]
-SC = dict(A=['01', '02', '03', '04', '05', '06'], B=['07', '08', '09', '10', '11'], C=['12', '13', '14', '15', '16', '17'])
+# nowe otwarcie i zakończenie (stawka: pieniądze na pogrzeb), zastępują 01–03, 15 i 17
+K += [
+ ('N1', 'H', 'To moja stówa.', _o + 'very quiet, deadly serious, slow] To moja... stówa.'),
+ ('N2', 'H', 'A tam jedzie reszta. Czterdzieści tysięcy. Na MÓJ POGRZEB!', '[low, tense, fast] A tam jedzie RESZTA. [bitter] Czterdzieści TYSIĘCY. [screaming, voice cracking] Na MÓJ POGRZEB!!!'),
+ ('N3', 'H', 'Za minutę autobus do Ciechocinka. Jak on wsiądzie, chowają mnie w kartonie!', '[urgent, fast] Za MINUTĘ autobus do Ciechocinka. [outraged] Jak on WSIĄDZIE, [screaming] chowają mnie w KARTONIE!!!'),
+ ('N5', 'H', 'ZDZISIEK! K***a! A mój pogrzeb?!', _o + 'screaming at the top of her lungs, voice cracking] ZDZISIEK!!! KURWA!!! A MÓJ POGRZEB?!'),
+ ('N7', 'H', 'Wsiadł czy nie wsiadł? Pisz, bo ja nie patrzę!', '[panicking, fast] Wsiadł czy NIE wsiadł?! [yelling] PISZ, bo ja nie PATRZĘ!'),
+]
+LISTA = ['N1', 'N2', 'N3', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', 'N5', '16', 'N7']   # kolejność w filmie
+SC = dict(D=['N1', 'N2', 'N3'], E=['N5', 'N7'], A=['01', '02', '03', '04', '05', '06'], B=['07', '08', '09', '10', '11'], C=['12', '13', '14', '15', '16', '17'])

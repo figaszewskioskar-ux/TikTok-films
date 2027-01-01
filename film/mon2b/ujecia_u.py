@@ -1,5 +1,5 @@
 """Reszta odcinka: od „Duchy?” do karty."""
-from ujecia_r import *; from ujecia_r import _rv
+from ujecia_r import *; from rekw_n import *; import sety as _SE; from ujecia_n import Lecace; from ujecia_r import _rv
 LU = ((-.3, -1, -.1), (0, -.3, 1), (1, .1, -.5))
 def lewa(p, x=.24, y=-.17, z=.16): rekaS(p.H, 'l', (OX + x, y, OZ + z), 'luz', *LU)
 def otwarte(p, t, q='p', x=.27, z=.33, f=3.): s = -1 if q == 'p' else 1; rekaS(p.H, q, (OX + s * x, -.20, OZ + z + .02 * fala(t, f, x * 9)), 'otwarta', (s * .35, -.75, .6), (0, .55, .85) if 0 else (s * .1, .6, -.8), (s, .3, -.8))   # dłoń wnętrzem do góry: „no i co?”
@@ -141,7 +141,7 @@ def _h31(p, t, u, v): hal(p, t, 'lornetka', patrz=0, yaw=.22, pitch=.16, roll=-.
 H('H31', (.22, -1.20, .52, .46, 42), _h31)
 def zlodziejaszek(R):
     """Zdzisiek: garnek na głowie, pelargonia w koszyku, walizka na bagażniku"""
-    X = zdzisiekR(); X.gar = garnek(X.M.gl.g, 1.20); X.pel = pelargonia(R.kier); X.pel.location = (0, -.19, .24); X.pel.scale = (1.35,) * 3; X.wal = walizka(R.g); X.wal.location = (0, .60, .585); [setattr(o, 'hide_render', True) for o in R.g.children_recursive if o.name.split('.')[0] in ('mleko', 'kapsel')]; return X
+    X = zdzisiekR(); X.gar = garnek(X.M.gl.g, 1.20); X.pel = pelargonia(R.kier); X.pel.location = (0, -.19, .24); X.pel.scale = (1.35,) * 3; X.wal = walizka(R.g); X.wal.location = (0, .60, .585); R.pu.location = (0, .60, .948); [setattr(o, 'hide_render', True) for o in R.g.children_recursive if o.name.split('.')[0] in ('mleko', 'kapsel')]; return X
 NA_OCZACH = (0, -.02, -.20)
 @sc('Y32')
 def _():
@@ -184,15 +184,32 @@ def _h39(p, t, u, v): hal(p, t, 'x', yaw=.03 * fala(u, 1.4), pitch=-.20, roll=.0
 H('H39', (.02, -.96, .48, .515, 40, -.38), _h39, (1.0, 1.14), bez=True)
 # ---------- Ty! Widziałeś?
 def _h40(p, t, u, v):
-    k = gladko((t - SL('17', 6) + .05) / .18); hal(p, t, 'x', yaw=.05 * fala(u, 7), pitch=-.14, roll=.05 * fala(u, 6), brew=.8, brewk=.2 - .4 * k, szer=.9, wych=.17); lewa(p)
+    k = gladko((t - SL(I7, 2) + .05) / .18); hal(p, t, 'x', yaw=.05 * fala(u, 7), pitch=-.14, roll=.05 * fala(u, 6), brew=.8, brewk=.2 - .4 * k, szer=.9, wych=.17); lewa(p)
     if k < .5: palec(p, t, (-.16, -.40, .27))
     else: rekaS(p.H, 'p', (OX - .17, -.36, OZ + .36 - .05 * abs(fala(u, 9))), 'wskaz', (.10, -.35, -.95), (-.3, -.9, .3), (-1, .2, .1))   # palec w dół: komentarze
 H('H40', (.03, -1.05, .50, .46, 34, -.32), _h40, (1.0, 1.08), pytanie=1)
-def _h42(p, t, u, v): hal(p, t, 'x', us=krz(t, 1.1), yaw=.07 * fala(u, 10), pitch=-.12 + .04 * fala(u, 9), roll=.08 * fala(u, 8), brew=.9, brewk=-.9, szer=1., wych=.18, mrugn=0); [rekaS(p.H, q, (OX + s * .19, -.36, OZ + .28 + .035 * fala(u, 13, s)), 'otwarta', (-s * .1, -.45, .85), (s * .4, .8, .2), (s, .3, -.9)) for q, s in (('p', -1), ('l', 1))]
+def _h42(p, t, u, v):
+    k = gladko((t - SL(I7, 5) + .02) / .16); z_ = gladko((t - SL(I7, 8)) / .14)   # „ja nie patrzę”: zasłania oczy, a potem podgląda jednym
+    hal(p, t, 'x', us=krz(t, 1.1), yaw=.05 * fala(u, 10), pitch=-.08 + .04 * fala(u, 9), roll=.06 * fala(u, 8), brew=.9, brewk=-.9, szer=1., wych=.16, mrugn=0)
+    for q, s in (('p', -1), ('l', 1)):
+        o = z_ * (s < 0); A = V(OX + s * .19, -.36, OZ + .28 + .03 * fala(u, 13, s)); B = V(OX + s * (.125 + .055 * o), -.43, OZ + .395 - .05 * o); rekaS(p.H, q, A * (1 - k) + B * k, 'otwarta' if k < .5 else 'plask', nrm(V(-s * (.1 + .38 * k), -.45 * (1 - k) + .05 * k, .85)), nrm(V(s * .4 * (1 - k), .8 - 1.8 * k, .2)), (s, .3 - .2 * k, -.9))
 H('H42', (-.05, -1.04, .50, .47, 34, -.32), _h42, (1.0, 1.10), pytanie=2)
+@sc('Y41')
+def _():
+    # autobus trąbi: ostatnie sekundy
+    st = (_SE.auto, _SE.kiosk); _SE.auto = _SE.kiosk = lambda *a, **k: None
+    try: dwor()
+    finally: _SE.auto, _SE.kiosk = st
+    a0 = CZ['Y41'][0]; B = autobus(1.75, -13.05); kamera((5.6, -16.6, .95), (1.5, -13.2, 1.62), 33, (1.8, -13.3, 1.6), 4.5); lampa('AREA', (5.6, -16.8, 3.6), 260, '#ffd6a0', 1.4, (1.7, -13.2, 1.5)); W = [o for o in B.children_recursive if o.name.startswith('lam')]
+    def a(t): u = t - a0; e = sum(math.exp(-((u - k) / .13) ** 2) for k in (.42, .88)); B.location = (1.75, -13.05, .015 * fala(t, 34) + .05 * e); B.rotation_euler = (.01 * fala(t, 31, 1), .012 * e, 0)
+    return a, [B], dict(ruch=(1.0, 1.16, 1))
 @sc('Y43')
 def _():
-    # odjeżdża z kluczami w dłoni
-    dwor(); p = Para('h', hx=0, zx=0); p.halina(CZ['Y43'][0], 'macha', us=dict(open=1.), yaw=.1, pitch=.1); sw_al(0, 1.2, -7.4, 1.4); R = rower(); X = zlodziejaszek(R); a0 = CZ['Y43'][0]; kl = pusty('kl', None); klucze(kl, -.02); kl.scale = (1.9,) * 3; kamera((1.55, -10.3, 1.80), (-.08, -7.3, 1.56), 44, (0, -7.2, 1.7), 3.6)
-    def a(t): u = t - a0; R.jedz(.06 * fala(u, 5), -6.9 - .55 * u, .06 * fala(u, 6), 1.15 * u, .05 * fala(u, 7), skret=.12 * fala(u, 8)); X.na_rowerze(R, fala(u, 8), pitch=-.06, yaw=.42, brew=.5, brewl=.9, usta=dict(smile=.9), mrugl=clamp(1 - abs(u - .9) / .2, 0, 1)); X.M.was(.25 + .1 * fala(u, 9), .25 - .1 * fala(u, 9), .1, t); P = X.M; X.gar.location.z = .47; n = V(-.42, -.30, .14); P.reka('p', n, 'szczypta', (.0, -.2, 1), (-.3, .9, .2), (-1, .3, -.6)); bpy.context.view_layer.update(); D = P.D['p']; c = swiat(P, n + V(.01, -.03, .115)); kl.location = c; kl.rotation_euler = (pi, .5 * fala(u, 12), .3)
-    return a, [R.g, kl], dict(ruch=(1.0, 1.06), koncowka=1)
+    # przystanek: drzwi otwarte, pelargonia, walizka i puszka pędzą prosto do autobusu; ucięte w ostatniej sekundzie
+    st = (_SE.auto, _SE.kiosk); _SE.auto = _SE.kiosk = lambda *a, **k: None
+    try: dwor()
+    finally: _SE.auto, _SE.kiosk = st
+    p = Para('h', hx=0, zx=0); p.halina(CZ['Y43'][0], 'macha', us=dict(open=1.), yaw=.1, pitch=.1); B = autobus(1.75, -13.05); przystanek(-1.35, -15.2, .30); R = rower(); X = zlodziejaszek(R); a0, b0 = CZ['Y43']; Yj = -16.45; L_ = Lecace(14, .12, 5, .20, 1.5, (-.7, -.3, .1)); kamera((3.1, -20.6, 1.25), (-.25, -15.2, 1.55), 31, (-.6, Yj, 1.2), 4.5); lampa('AREA', (2.6, -19.8, 4.2), 420, '#ffd6a0', 1.6, (-.4, -15.6, 1.2)); lampa('AREA', (-4.8, -19.4, 3.2), 150, '#86a4ff', 1.6, (-1.5, -15.1, 1.4))
+    X0, V0 = -3.3, 1.02
+    def a(t): u = t - a0; B.location = (1.75, -13.05, .012 * fala(t, 34) * (.5 + .5 * abs(fala(t, 3)))); jazda(R, t, a0, X0, V0, Yj); X.na_rowerze(R, fala(t, 9), yaw=-.55, pitch=-.06, brew=.7, brewl=.5, usta=dict(smile=.9)); X.gar.location.z = .47; L_.ustaw(t, lambda q: (X0 + V0 * (q - a0) - .6, Yj, 1.10))
+    return a, [B, R.g] + L_.o, dict(ruch=(1.0, 1.14, 1), koncowka=1)

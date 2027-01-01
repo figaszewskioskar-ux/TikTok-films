@@ -15,7 +15,7 @@ def scena(s, w, tempo=None):
     for i, p, q in zip(nr, G, G[1:]):
         kto = NAP[i][1]; y = X[int(p * SR):int(q * SR)].copy(); ws = [(z['start'] - p, z['end'] - p, z['text']) for z in W if p <= (z['start'] + z['end']) / 2 < q]; pik = [[a - .05, b + .06] for a, b, t in ws if re.match('kurw|pierdo', t.lower())]
         for a, b in pik: y[int(max(0, a) * SR):int(b * SR)] = 0
-        h = int(.01 * SR); e = np.array([np.sqrt((y[k:k + h] ** 2).mean()) for k in range(0, len(y) - h, h)]); mx = np.percentile(e, 96); ci = e < mx * .045; zo = np.ones(len(e), bool); k = 0
+        h = int(.01 * SR); e = np.array([np.sqrt((y[k:k + h] ** 2).mean()) for k in range(0, len(y) - h, h)]); mx = np.percentile(e, 96); ci = e < mx * (.16 if i == 'N1' else .045); zo = np.ones(len(e), bool); k = 0
         for a, b in pik: ci[int(max(0, a) * 100):int(b * 100)] = False
         while k < len(e):
             if ci[k]:
@@ -23,7 +23,7 @@ def scena(s, w, tempo=None):
                 while n < len(e) and ci[n]: n += 1
                 if k == 0: zo[:max(0, n - 4)] = False
                 elif n == len(e): zo[k + 8:] = False
-                elif n - k > CIS[kto] * 100: m = int(CIS[kto] * 50); zo[k + m:n - m] = False
+                elif n - k > (cs := .07 if i in ('N2', 'N3') else CIS[kto]) * 100: m = int(cs * 50); zo[k + m:n - m] = False
                 k = n
             else: k += 1
         cum = np.r_[0, np.cumsum(zo)] * .01; g = lambda t: float(np.interp(t, np.arange(len(cum)) * .01, cum)); B = np.nonzero(np.diff(np.r_[0, zo.astype(int), 0]))[0].reshape(-1, 2); L = []
