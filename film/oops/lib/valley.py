@@ -120,24 +120,22 @@ def rim(a, b, r): d = (b - a); d.z = 0; d.normalize(); return a + d * (r + .3) -
 def ladder(a, b, w=.9):
     K = Kit(33); ps = wood_('#c98a45'); d = (b - a).normalized(); x = d.cross(Vector((0, 0, 1))).normalized() * w / 2; [K.beam(a + x * s, b + x * s, .16, .16, ps) for s in (-1, 1)]; n = int((b - a).length / .55); [K.beam(a + d * .55 * i - x, a + d * .55 * i + x, .12, .09, ps) for i in range(1, n)]; K.obj()
 def pier():
-    """Milo's round wooden platform in the near corner: planks laid in rings, railing running round the circle, open towards us.
+    """the big wooden deck Milo stands on: runs out of frame left, right and below; only its far edge shows, a gentle curve with a railing along it.
     local frame: he stands at the origin and looks along -y"""
-    e = empty(); C = T(.36, .93, 0); rr = 1.56; K = Kit(61); bd, b2, ps = wood_('#eab268'), wood_('#a8662f'), wood_('#9a5f2c'); P = parts(); pt = lambda q, a, z=0.: Vector((q * cos(a), q * sin(a), z))
-    K.lathe([(.001, -.05), (rr - .02, -.05)], wood_('#5f3a1c'), C, 48, False)
-    for j in range(8):          # curved planks: every ring is cut into arcs
-        q0, q1 = .012 + j * rr / 8, (j + 1) * rr / 8 - .012; n = (1, 2, 2, 3, 3, 4, 4, 5)[j]
-        for i in range(n):
-            g = 0 if n == 1 else .014 / q1; a0, a1 = (i + .37 * j) * 2 * pi / n + g, (i + 1 + .37 * j) * 2 * pi / n - g; m = max(4, int((a1 - a0) * q1 / .09)); z = .006 * (rnd(i * 5 + j * 11) - .5); V = []; F = []
-            for u in range(m + 1): a = lerp(a0, a1, u / m); V += [pt(q0, a, z - .012), pt(q0 + .012, a, z), pt(q1 - .012, a, z), pt(q1, a, z - .012), pt(q1, a, z - .06)]
-            for u in range(m): F += [(5 * u + v, 5 * u + v + 1, 5 * u + v + 6, 5 * u + v + 5) for v in range(4)]
-            F = [f[::-1] for f in F]; K.add([tuple(v) for v in V], F, bd, C)
-    K.lathe([(rr - .03, -.02), (rr + .015, .012), (rr + .06, -.01), (rr + .075, -.06), (rr + .075, -.20), (rr + .05, -.24), (rr - .05, -.25)], b2, C, 72); K.lathe([(rr - .06, -.24), (rr - .02, -.25), (rr - .02, -.40), (rr - .30, -.44)], wood_('#8a5228'), C, 72); K.lathe([(rr - .28, -.42), (.35, -1.0)], wood_('#7a4a24'), C, 36, False)
-    a0, a1 = math.radians(-38), math.radians(218); n = 10
-    for i in range(n + 1): a = lerp(a0, a1, i / n); M_ = C @ T(*pt(rr - .07, a)) @ R('Z', a); K.box(.11, .11, .60, ps, M_, .02, 'b'); K.ball(.078, ps, M_ @ T(0, 0, .64), 12)
-    for z, q in ((.28, .030), (.51, .040)): K.tube([C @ pt(rr - .07, lerp(a0, a1, i / 90), z) for i in range(91)], q, ps, None, 10)
+    e = empty(); rr = 2.5; cx, cy = .36, .80 - rr; C = T(cx, cy, 0); K = Kit(61); bd, b2, ps = wood_('#eab268'), wood_('#a8662f'), wood_('#9a5f2c'); P = parts(); pt = lambda q, a, z=0.: Vector((q * cos(a), q * sin(a), z)); far = lambda x: max(0, rr ** 2 - x * x) ** .5
+    K.lathe([(.001, -.06), (rr - .02, -.06)], wood_('#5f3a1c'), C, 72, False); w = .40; n = int(rr / w)
+    for i in range(-n, n + 1):       # straight planks running away from us, far ends cut to the curve
+        x0, x1 = (i - .5) * w + .011, (i + .5) * w - .011; x0, x1 = max(x0, -rr + .05), min(x1, rr - .05); z = .007 * (rnd(i * 5 + 90) - .5); xs = [x0, x0 + .012] + [lerp(x0 + .012, x1 - .012, u / 6) for u in range(1, 6)] + [x1 - .012, x1]; m = len(xs); V = []
+        for k, x in enumerate(xs): e_ = -.012 * (k in (0, m - 1)); V += [(x, -rr * .55, z + e_), (x, far(x) - .03, z + e_)]
+        V += [(x0, -rr * .55, -.055), (x0, far(x0) - .03, -.055), (x1, -rr * .55, -.055), (x1, far(x1) - .03, -.055)]; q = 2 * m
+        K.add(V, [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(m - 1)] + [(q, 0, 1, q + 1), (q + 3, 2 * m - 1, 2 * m - 2, q + 2)], bd, C)
+    K.lathe([(rr - .035, -.02), (rr + .01, .014), (rr + .07, -.01), (rr + .085, -.06), (rr + .085, -.20), (rr + .05, -.24), (rr - .05, -.25)], b2, C, 144); K.lathe([(rr - .06, -.24), (rr - .02, -.25), (rr - .02, -.42), (rr - .4, -.5)], wood_('#8a5228'), C, 144)
+    da = .62 / rr; A = [pi / 2 + da * (i - .5) for i in range(-4, 6)]
+    for a in A: M_ = C @ T(*pt(rr - .09, a)) @ R('Z', a); K.box(.115, .115, .60, ps, M_, .02, 'b'); K.ball(.08, ps, M_ @ T(0, 0, .645), 14)
+    for z, q in ((.28, .030), (.51, .040)): K.tube([C @ pt(rr - .09, lerp(A[0], A[-1], i / 90), z) for i in range(91)], q, ps, None, 10)
     K.obj(e); K = Kit(62)
-    for i in range(7): a = math.radians(38 + i * 6.); M_ = C @ T(*pt(rr - .25, a)) @ R('Z', a); K.box(.17, .17, .13, b2, M_, .015, 'b'); K.ball(.07, mat('#4fae3a', .9), M_ @ T(0, 0, .17), 8); K.ball(.06, mat(FL[i % 5], .9), M_ @ T(-.02, 0, .26 + .02 * (i % 3)), 8)
-    K.obj(e); inst(P['barrel'], C @ T(-1.02, .55, 0) @ Sc(.50, .50, .50), e); inst(P['crate'], C @ T(-1.16, .05, 0) @ R('Z', .5) @ Sc(.42, .42, .42), e); return e
+    for i in range(7): a = math.radians(81.5 - i * 2.5); M_ = C @ T(*pt(rr - .28, a)) @ R('Z', a); K.box(.17, .135, .13, b2, M_, .015, 'b'); K.ball(.066, mat('#4fae3a', .9), M_ @ T(0, 0, .17), 8); K.ball(.058, mat(FL[i % 5], .9), M_ @ T(-.02, 0, .26 + .02 * (i % 3)), 8)
+    K.obj(e); inst(P['barrel'], T(-1.0, .13, 0) @ Sc(.50, .50, .50), e); inst(P['crate'], T(1.72, -.02, 0) @ R('Z', -.45) @ Sc(.42, .42, .42), e); return e
 def build():
     rocks(); old = set(bpy.context.scene.collection.objects); n = 0
     sets = ((TQ, RD, BL, YE, TQ), (PK, OR, VI, RD, YE), (VI, TQ, PK, OR, BL), (RD, YE, TQ, PK, VI), (BL, PK, OR, GR, VI), (OR, VI, RD, TQ, YE)); tw = (RD, TQ, YE, VI, OR, PK); wl = ('#ffe9c4', '#fff6e6', '#f4f1ff', '#ffe0d0', '#fff3df', '#ffe9c4'); sch = kit.house(3, '#2b9fd8', '#fff3df', 'sch', '#d8402f'); bak = kit.house(4, '#ff9a1f', '#ffe9c4', 'bak', '#8a5228'); mil = kit.house(21, '#35b04a', '#fff6e6', 'two', '#d8402f'); lm = (sch, bak, mil, None, mil, bak); W_ = [kit.house(31 + i, tw[i], wl[i], 'big', YE if i % 2 else BL) for i in range(6)]; cnt = []
