@@ -10,7 +10,7 @@ def czupryna(L, kol, z=1, styl='fala', gora=40, bok=.17):
     for j in range(gora):   # góra: fala zaczesana na bok, z końcówkami uniesionymi nad czołem
         u = rs.uniform(-1, 1); y0 = rs.uniform(-.15, .45); x0 = u * .62; h = rs.uniform(.10, .24) * (1 if styl == 'fala' else 1.5); k = rs.uniform(.55, .95); pas([(x0 - .30, y0 + .28, .66), (x0 - .14, y0, .72 + h * .8), (x0 + .05, y0 - .30, .74 + h), (x0 + .22, min(y0 - .52, -.40) * k - .18, .66 + h * .75), (x0 + .40, min(y0 - .62, -.52) * k - .24, .60 + h * .95)], rs.uniform(.10, .145), .6)
     for j, u in enumerate(np.linspace(-.92, .78, 9)):   # grzywka: kilka wyraźnych kosmyków z różną długością
-        d = (.02, .10, .04, .13, .05, .11, .03, .09, .0)[j]; pas([(u * .60 - .16, -.28, .74), (u * .62 - .05, -.56, .72), (u * .66 + .03, -.70, .56), (u * .68 + .10, -.72, .44 - d * .5), (u * .70 + .17, -.68, .36 - d * .8)], .118, .6)
+        d = (.02, .10, .04, .13, .05, .11, .03, .09, .0)[j]; pas([(u * .60 - .16, -.28, .74), (u * .62 - .05, -.56, .72), (u * .66 + .03, -.70, .56), (u * .68 + .10, -.72, .48 - d * .5), (u * .70 + .17, -.68, .42 - d * .7)], .118, .6)
     for x, y, q in ((-.16, .06, .75), (-.06, .16, 1.15)): (pas([(x, y, .70), (x + q * .04, y + .02, 1.02), (x + q * .16, y - .02, 1.28), (x + q * .36, y - .10, 1.30)], .095, .7) if gora > 20 else None)   # sterczący kogucik = znak rozpoznawczy
     siatka('czu', np.concatenate(V_), F_, m, uv=np.concatenate(UV), rodzic=L.gl, sub=1)
 def plaster(L, x, z, a): pass
@@ -22,7 +22,7 @@ def ollie(loc=(0, 0, 0), rot=0., krok=0., **t):
     pudlo('ty', 1.26, .13, 1.16, zk, (0, .275, 1.90), faz=.05, rodzic=g); a = np.linspace(-.30 * pi, 1.30 * pi, 40); x, y = sup(a, 2.8); P = np.stack([x * .50, y * .40 + .03, 2.46 + .10 * np.sin(a).clip(0, 1)], 1); rura('kap', P, .125 * np.interp(np.sin(a), [-1, 0, 1], [.75, .95, 1.5]), zk, 18, rodzic=g, sub=1); rura('kpd', P * V(.90, .90, 1) + V(0, 0, .065), .075, tu, 12, rodzic=g, sub=1)
     pudlo('pl', .95, .42, 1.0, gr, (0, .55, 1.95), faz=.10, rodzic=g); pudlo('pk', .70, .14, .45, cz, (0, .80, 1.72), faz=.05, rodzic=g)
     bryla('em', .155, .020, .155, cz, g, (.44, -.352, 2.13), e=2., k=14); tekst('!', .32, kr, g, (.445, -.380, 2.125), gr=.008, faz=.003); L.bl, L.ma = zk, tu; czupryna(L, '#7a4220', 3); L.twarz(**t)
-    Q = np.array(S(.40, -.16, .012)); p = pusty('pla', L.gl, tuple(Q)); p.rotation_euler = (0, .45, .18); bryla('pl', .135, .014, .055, mat('#e89a68', .6), p, e=5, k=10); bryla('pl2', .050, .018, .048, mat('#ffe2c8', .7), p, e=5, k=8); return L
+    Q = np.array(S(.43, -.265, .012)); p = pusty('pla', L.gl, tuple(Q)); p.rotation_euler = (0, .45, .18); bryla('pl', .135, .014, .055, mat('#e89a68', .6), p, e=5, k=10); bryla('pl2', .050, .018, .048, mat('#ffe2c8', .7), p, e=5, k=8); return L
 def maks(loc=(0, 0, 0), rot=0., **t):
     """MAX: odwrócona czerwona czapka, bluza w pasy i ogrodniczki"""
     L = Klocek(loc, rot, 'c', '#4a9a3a', '#1f1512'); g = L.g; b = sukno('#fff6e6', .5); og = sukno('#2f62b8', .6); kr = mat('#e03a34', .45, lak=.25); zl = mat('#ffcf4a', .25, met=.9); L.nogi('#2f62b8', '#ffcf3a', '#fffaf0'); L.tulow(b); [pudlo('ps', 1.237, .607, .10, sukno('#e8432e', .4), (0, 0, z), faz=.01, rodzic=g) for z in (1.72, 1.92, 2.12, 2.32)]; pudlo('og', 1.25, .625, .42, og, (0, 0, 1.44), faz=.03, rodzic=g); pudlo('sl', .80, .05, .55, og, (0, -.325, 1.86), faz=.03, rodzic=g); pudlo('kw', .46, .04, .28, og, (0, -.360, 1.86), faz=.025, rodzic=g); tekst('OOPS', .17, mat('#ffcf3a', .5), g, (0, -.385, 1.86), gr=.006, faz=.002)

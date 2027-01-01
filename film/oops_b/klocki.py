@@ -45,7 +45,7 @@ class Klocek(Ludzik):
             H = V(q * .925, 0, 2.17); K = V(*s.rece.get(q, (q * 1.0, -.10, .9))); d = nrm(K - H); x = V(1, 0, 0); 
             if abs(d[0]) > .9: x = V(0, 0, 1)
             y = nrm(np.cross(d, x)); x = np.cross(y, d); g = pusty('reka', s.g); M_ = Matrix(np.stack([x, y, d], 1).tolist()).to_4x4(); M_.translation = Vector(H); g.matrix_local = M_; pudlo('rek', .605, .60, .92, s.bl, (0, 0, .16), faz=.06, rodzic=g); pudlo('mank', .632, .627, .13, s.ma, (0, 0, .60), faz=.035, rodzic=g); s.skm(pudlo('dl', .575, .57, .34, None, (0, 0, .78), faz=.065, rodzic=g)); ck = '#%02x%02x%02x' % tuple(int(int(s.sk[j:j + 2], 16) * f) for j, f in zip((1, 3, 5), (.78, .66, .60)))
-            for yy in (-.287, .287): [pudlo('ro', .012, .008, .15, mat(ck, .6), (-.14 + .14 * i, yy, .86), faz=.003, rodzic=g) for i in range(3)]
+            for yy in (-.287, .287): [pudlo('ro', .012, .008, .13, mat(ck, .6), (-.14 + .14 * i, yy * .992, .80), faz=.003, rodzic=g) for i in range(3)]
 def milo(loc=(0, 0, 0), rot=0., **tw):
     s = Klocek(loc, rot, 'a', '#2f9a34', '#9a3a12'); g = s.g; f = sukno('#6a22c8', .6); zo = mat('#ffc81e', .6); ci = sukno('#4a1496', .3); bl = sukno('#fdf8ec', .5); s.nogi('#24386e', '#ffc81e', lata=True); s.tulow(sukno('#fdf8ec', .5), 1.16, .56); pudlo('pas', 1.165, .565, .20, zo, (0, 0, 1.72), faz=.01, rodzic=g)
     for q in (-1, 1):
