@@ -16,9 +16,12 @@ class Director:
             return next(x[1] for x in c['words'] if x[0] == k) - c['a']
         return w
 VIG = []
+GRADE = getattr(importlib.import_module(f'episodes.{EP}_story'), 'GRADE', None)
 def look(im):
     """film finish: soft glow of bright areas, warm tint, gentle contrast and vignette (same as the approved still)"""
     import numpy as np; from PIL import Image, ImageFilter; w, h = im.size
+    if GRADE:      # colours of the accepted frame v6 (same as grade.py)
+        a = np.asarray(im).astype('f'); L = (a @ np.array([.2126, .7152, .0722], 'f'))[..., None]; b = L + (a - L) * GRADE; b = np.where(b > 205, 205 + (b - 205) * .62, b); b = np.where(b < 90, b - (90 - b) * .10, b); return np.clip(b, 0, 255).astype('u1')
     if not VIG: y, x = np.mgrid[0:h, 0:w]; d = ((x / w - .5) ** 2 * 1.1 + (y / h - .5) ** 2) * 2; VIG.append(((1 - .30 * d[..., None] ** 1.4) * np.array([1.025, 1., .945])).astype('f'))
     g = np.asarray(im.resize((w // 8, h // 8), 2).filter(ImageFilter.GaussianBlur(9))).astype('f'); g = np.clip(g - 150, 0, 255) * .22; g = np.asarray(Image.fromarray(g.astype('u1')).resize((w, h), 2)).astype('f'); a = np.asarray(im).astype('f') * VIG[0]; a = 255 - (255 - a) * (1 - g / 255); q = a / 255 - .5; return np.clip(a + 255 * .12 * q * (1 - np.abs(2 * q)), 0, 255).astype('u1')
 def montage(OUT, FR, step, log, name=None):

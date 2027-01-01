@@ -51,7 +51,7 @@ def parts():
     if SET: return SET
     SET.update(barrel=kit.barrel(), barrel2=kit.barrel('#2f8f4a'), crate=kit.crate(), laundry=kit.laundry(), sign=kit.signpost(), sign2=kit.signpost('book'), sign3=kit.signpost('bed')); H_ = ['#7a4426', '#2b211d', '#f0c04a', '#c8502a', '#fff6e6']; S_ = ['#f2c39b', '#8a5a3c', '#ffd9b8', '#5e3c2a']; C_ = ['#e8452f', '#3b7fe0', '#ffc22e', '#8a46c9', '#54c46a', '#ff8a3a', '#ff6fa8', '#1fa392']; SET['who'] = [kit.person(C_[i % 8], ['#3a4a78', '#7a4a28', '#4a4456'][i % 3], S_[i % 4], H_[i % 5]) for i in range(10)]; return SET
 def hedge(par, x, y, s, k=0, col=None): gi.tree(x, y, 0, s, k, par, col)
-def town(M, r, roofs, landmark, n=(10, 5), seed=0, people=5, sc=1., col=3, tower=None):
+def town(M, r, roofs, landmark, n=(10, 5), seed=0, people=5, sc=1., col=3, tower=None, bare=False):
     P = parts(); e = empty(None, M); K = Kit(seed); bd, b2, ps = wood_('#eab268'), wood_('#a8662f'), wood_('#9a5f2c'); R0 = r * .47; rr = r + .7; N = max(14, int(2 * pi * r / 2.1))
     for i in range(int(2 * rr / .52)): x = -rr + (i + .5) * .52; h = (rr ** 2 - x * x) ** .5 if abs(x) < rr else 0; (h > .4) and K.box(.49, 2 * h, .14, bd, T(x, 0, -.07), .018)
     for z, q, h, w in ((-.34, rr + .05, .42, .26), (-.95, rr * .93, .36, .4), (-1.5, rr * .80, .34, .4)):
@@ -59,18 +59,19 @@ def town(M, r, roofs, landmark, n=(10, 5), seed=0, people=5, sc=1., col=3, tower
     for i in range(N): a = (i + .5) * 2 * pi / N; K.beam(R('Z', a) @ Vector((0, -rr * .98, -.4)), R('Z', a) @ Vector((0, -rr * .62, -2.1)), .26, .26, b2)
     K.lathe([(rr * .62, -2.1), (rr * .97, -.3)], wood_('#7a4a24'), None, N, False)
     for i in range(N):
+        if bare and sin((i + .5) * 2 * pi / N) < -.35: continue      # open towards the camera
         a, b = [j * 2 * pi / N for j in (i, i + 1)]; A, B = [Vector((rr * .98 * cos(x), rr * .98 * sin(x), 0)) for x in (a, b)]; K.box(.18, .18, 1.1, ps, T(*A), .025, 'b'); K.ball(.13, ps, T(*A) @ T(0, 0, 1.16), 8); [K.beam(A + Vector((0, 0, z)), B + Vector((0, 0, z)), .09, .11, ps) for z in (.48, .92)]
     K.obj(e); V = [kit.house(seed * 9 + i, roofs[i % len(roofs)], ('#fff6e6', '#ffe9c4', '#f4f1ff', '#ffe0d0')[i % 4], ('two', 'cot', 'tow', 'cot', 'two')[i % 5], ('#2f8f4a', '#d8402f', '#e8a02e', '#3b7fe0', '#8a46c9')[i % 5]) for i in range(5)]; c = 0
     for ring, m in zip((.83, .56, .30), n):
         for i in range(m): a = lerp(-.42, pi + .42, (i + .5) / m) if ring > .6 else lerp(-.05, pi + .05, (i + .5) / m) if ring > .5 else lerp(.5, pi - .5, (i + .5) / m); q = r * ring; yaw = -cos(a) * .75 + (rnd(seed + i * 7) - .5) * .5; inst(V[(c * 3 + i) % 5], T(q * cos(a), q * sin(a) * (.98 if ring > .6 else .8), 0) @ R('Z', yaw + (pi / 2 if (i + seed) % 4 == 1 else 0)) @ Sc(*[sc * (.86 + .22 * rnd(seed * 3 + c))] * 3), e); c += 1
     if landmark: inst(landmark, T(0, r * .02 - .6, 0) @ Sc(1.15 * sc, 1.15 * sc, 1.15 * sc), e); c += 1
     if tower: inst(tower, T(r * .05, r * .42, 0) @ Sc(1.25 * sc, 1.25 * sc, 1.25 * sc), e); c += 1
-    for i, (nm, a, q) in enumerate((('barrel', -2.6, .62), ('barrel2', -2.5, .69), ('crate', -2.35, .60), ('crate', -.7, .66), ('barrel', -.55, .60), ('sign', -1.0, .80), ('sign2', -2.2, .84), ('laundry', -1.57, .90), ('barrel2', -.35, .74), ('crate', -2.9, .76))): inst(P[nm], T(r * q * cos(a), r * q * sin(a), .05) @ R('Z', i * .7 * (nm != 'laundry')), e)
+    for i, (nm, a, q) in enumerate((('barrel', -2.6, .62), ('barrel2', -2.5, .69), ('crate', -2.35, .60), ('crate', -.7, .66), ('barrel', -.55, .60), ('sign', -1.0, .80), ('sign2', -2.2, .84), ('laundry', -1.57, .90), ('barrel2', -.35, .74), ('crate', -2.9, .76))[:0 if bare else None]): inst(P[nm], T(r * q * cos(a), r * q * sin(a), .05) @ R('Z', i * .7 * (nm != 'laundry')), e)
     for i in range(7): a = lerp(-.9, pi + .9, i / 6) + .17; hedge(e, r * .97 * cos(a), r * .97 * sin(a), .55 + .25 * rnd(i + seed), i + seed, col if i % 2 else None)
     for i in range(people): a = rnd(seed * 5 + i) * 6.28; q = R0 * .85 * rnd(seed + i * 3 + 1) ** .5; inst(P['who'][(seed * 3 + i) % 10], T(q * cos(a), -r * .36 + q * sin(a), .09) @ R('Z', rnd(i + seed) * 2 - 1) @ Sc(1.5, 1.5, 1.5), e)
     k2 = Kit(seed + 5); gm = mat('#4fae3a', .9)
-    for i in range(22): a = -pi / 2 + (rnd(i * 3 + seed) - .5) * 3.6; q = r * (.90 + .07 * rnd(i + 9)); M_ = T(q * cos(a), q * sin(a), .05); k2.ball(.13, gm, M_, 6); k2.ball(.09, mat(FL[i % 5], .9), M_ @ T(0, 0, .14), 6)
-    k2.obj(e); return e, c
+    for i in range(0 if bare else 22): a = -pi / 2 + (rnd(i * 3 + seed) - .5) * 3.6; q = r * (.90 + .07 * rnd(i + 9)); M_ = T(q * cos(a), q * sin(a), .05); k2.ball(.13, gm, M_, 6); k2.ball(.09, mat(FL[i % 5], .9), M_ @ T(0, 0, .14), 6)
+    bare or k2.obj(e); return e, c
 BASE = Vector((0, 90, -12))
 def limb(m, a, b, r0, r1, k=.35):
     a, b = Vector(a), Vector(b); d = b - a; q = d.to_track_quat('Z', 'Y').to_matrix().to_4x4(); return gi.blob(m, T(*((a + b) / 2)) @ q @ Sc(r0, r1, d.length / 2 * 1.12), k, .22)
@@ -79,8 +80,9 @@ def body():
     g = gi.Giant(BASE); [bpy.data.objects.remove(o, do_unlink=True) for o in list(g.e.children) if o not in (g.h, g.w)]; [bpy.data.objects.remove(o, do_unlink=True) for o in (*g.fore.children, *g.w.children, g.w)]; m = gi.rock('giant'); B = gi.blob
     B(m, T(0, 97, -16) @ Sc(25, 14, 29), .3, .25); B(m, T(0, 84, -19) @ Sc(20, 12, 17), .3, .22, p=2.8)
     for sd in (-1, 1):
-        B(m, T(sd * 26, 93, 5) @ R('Y', sd * .22) @ Sc(11, 10.5, 9.5), .35, .2); limb(m, (sd * 33, 92, 3), (sd * 42, 77, -3), 7.4, 7.8); B(m, T(sd * 42, 76, -2) @ Sc(8.6, 8.6, 8.2), .35, .2); limb(m, (sd * 41, 76, -1), (sd * 24, 57, 7.5), 6.6, 6.4); hand(m, sd)
+        B(m, T(sd * 26, 93, 5) @ R('Y', sd * .22) @ Sc(11, 10.5, 9.5), .35, .2); limb(m, (sd * 33, 92, 3), (sd * 42, 77, -3), 7.4, 7.8); B(m, T(sd * 42, 76, -2) @ Sc(8.6, 8.6, 8.2), .35, .2); b4 = set(bpy.context.scene.objects); limb(m, (sd * 41, 76, -1), (sd * 24, 57, 7.5), 6.6, 6.4); hand(m, sd); ARM[sd] = [o for o in bpy.context.scene.objects if o not in b4]
     return g
+ARM = {}; LOOSE = []
 HAND = Vector((16.3, 47, 13.)); HR = 11.4
 def hand(m, sd):
     """open palm; four fingers and a thumb curl up around the town"""
@@ -137,22 +139,35 @@ def pier():
     for i in range(7): a = math.radians(81.5 - i * 2.5); M_ = C @ T(*pt(rr - .28, a)) @ R('Z', a); K.box(.17, .135, .13, b2, M_, .015, 'b'); K.ball(.066, mat('#4fae3a', .9), M_ @ T(0, 0, .17), 8); K.ball(.058, mat(FL[i % 5], .9), M_ @ T(-.02, 0, .26 + .02 * (i % 3)), 8)
     K.obj(e); inst(P['barrel'], T(-1.0, .13, 0) @ Sc(.50, .50, .50), e); inst(P['crate'], T(1.72, -.02, 0) @ R('Z', -.45) @ Sc(.42, .42, .42), e); return e
 def build():
-    rocks(); old = set(bpy.context.scene.collection.objects); n = 0
+    rocks(); CO = CUR['col'] or bpy.context.scene.collection; old = set(CO.objects); n = 0
     sets = ((TQ, RD, BL, YE, TQ), (PK, OR, VI, RD, YE), (VI, TQ, PK, OR, BL), (RD, YE, TQ, PK, VI), (BL, PK, OR, GR, VI), (OR, VI, RD, TQ, YE)); tw = (RD, TQ, YE, VI, OR, PK); wl = ('#ffe9c4', '#fff6e6', '#f4f1ff', '#ffe0d0', '#fff3df', '#ffe9c4'); sch = kit.house(3, '#2b9fd8', '#fff3df', 'sch', '#d8402f'); bak = kit.house(4, '#ff9a1f', '#ffe9c4', 'bak', '#8a5228'); mil = kit.house(21, '#35b04a', '#fff6e6', 'two', '#d8402f'); lm = (sch, bak, mil, None, mil, bak); W_ = [kit.house(31 + i, tw[i], wl[i], 'big', YE if i % 2 else BL) for i in range(6)]; cnt = []
     PR = [proto(lambda i=i: cnt.append(town(T(0, 0, 0), 10, sets[i], lm[i], (13, 6, 2), i + 1, 11, .80, (3, None, 4)[i % 3], W_[i])[1])) for i in range(6)]
     # the sleeping giant, middle distance
-    g = body(); g.h.matrix_basis = T(0, 0, 6) @ g.h.matrix_basis; gi.blob(gi.rock('giant'), T(0, 92, 8) @ Sc(13, 10, 11), .35, .2); hp = HAND + Vector((0, 0, 1.9)); s = HR / 10; [show(PR[i], T(sd * hp.x, hp.y, hp.z) @ Sc(s, s, s)) for i, sd in ((0, -1), (1, 1))]; n += cnt[0] + cnt[1]
-    G = empty(); G.name = 'GIANT'; [setattr(o, 'parent', G) for o in bpy.context.scene.collection.objects if o not in old and o.parent is None and o is not G]; GM = T(*(at(553, 765, 138) - Vector((0, 88, 24)))); G.matrix_basis = GM
+    g = body(); g.h.matrix_basis = T(0, 0, 6) @ g.h.matrix_basis; gi.blob(gi.rock('giant'), T(0, 92, 8) @ Sc(13, 10, 11), .35, .2); hp = HAND + Vector((0, 0, 1.9)); s = HR / 10; [ARM[sd].append(show(PR[i], T(sd * hp.x, hp.y, hp.z) @ Sc(s, s, s))) for i, sd in ((0, -1), (1, 1))]; n += cnt[0] + cnt[1]
+    G = empty(); G.name = 'GIANT'; [setattr(o, 'parent', G) for o in list(CO.objects) if o not in old and o.parent is None and o is not G]; GM = T(*(at(553, 765, 138) - Vector((0, 88, 24)))); G.matrix_basis = GM
     Q = {k: (at(*v[:3]), v[3]) for k, v in NET.items()}
     for i, (k, v) in enumerate(NET.items()): q = v[3] / 10; show(PR[v[4]], T(*Q[k][0]) @ R('Z', .5 * (rnd(i * 7) - .5)) @ Sc(q, q, q)); n += cnt[v[4]]
     for a, b, k, w in LINKS: (A, ra), (B, rb) = Q[a], Q[b]; p, q = rim(A, B, ra), rim(B, A, rb); chain(curve(p, q, (q - p).length * .10), k, bool(w), 2.4)
     H = lambda x, y, z: GM @ Vector((x, y, z))
+    LOOSE[:] = []
     # the giant is part of the net: wrists and shoulders hold chains, a plank path between his hands
-    for p, q, k, sag, w in ((rim(Q['m1'][0], H(-16, 47, 14), 10.5), H(-29, 50, 13.6), 1.6, 3, 1), (rim(Q['m2'][0], H(16, 47, 14), 10), H(29, 47, 13.6), 1.5, 4, 0), (H(-7.6, 48, 13), H(7.6, 48, 13), 1.1, .6, 1), (rim(Q['m3'][0], H(30, 90, 15), 11), H(31, 90, 14), 2.0, 5, 0), (rim(Q['m4'][0], H(-30, 90, 15), 11), H(-31, 90, 14), 2.0, 5, 0)): chain(curve(p, q, sag), k, bool(w), 2.6)
+    for p, q, k, sag, w in ((rim(Q['m1'][0], H(-16, 47, 14), 10.5), H(-29, 50, 13.6), 1.6, 3, 1), (rim(Q['m2'][0], H(16, 47, 14), 10), H(29, 47, 13.6), 1.5, 4, 0), (H(-7.6, 48, 13), H(7.6, 48, 13), 1.1, .6, 1), (rim(Q['m3'][0], H(30, 90, 15), 11), H(31, 90, 14), 2.0, 5, 0), (rim(Q['m4'][0], H(-30, 90, 15), 11), H(-31, 90, 14), 2.0, 5, 0)): b4 = set(bpy.context.scene.objects); chain(curve(p, q, sag), k, bool(w), 2.6); LOOSE.append([o for o in bpy.context.scene.objects if o not in b4])
     # giant chains across the sky, bolted to the spires, and the ones the towns hang on
     for p, q, k, sag in ((at(-60, 300, 70), at(1140, 215, 88), 1.0, 7), (at(-60, 400, 150), at(1060, 330, 260), 1.9, 16), (at(1140, 560, 70), Q['m2'][0] + Vector((7, 3, -.5)), 1.6, 3), (at(-80, 760, 58), Q['n1'][0] + Vector((4, 8, -.5)), 1.5, 2), (at(1160, 1130, 46), Q['n2'][0] + Vector((2, 7, -.5)), 1.35, 1.5), (at(30, 380, 250), Q['f1'][0] + Vector((-6, -5, -1)), 2.8, 6), (at(1040, 330, 270), Q['f2'][0] + Vector((7, -6, -1)), 2.8, 8), (at(-60, 1560, 40), at(310, 2000, 30), 1.2, 1)): chain(curve(p, q, sag), k)
     ladder(Q['n2'][0] + Vector((-5.5, -6.8, -.6)), at(790, 2000, 34)); ladder(Q['n1'][0] + Vector((6, 7.5, -.5)), Q['m1'][0] + Vector((-3, -11, -.8))) if 0 else None
     sea()
     for px, py, t, r, k in SPIRES: p = at(px, py, t); gi.cliff(p.x, p.y, r, p.z, k, z0=-60, tr=16)
     for px, t, r, dx, w in ((15, 262, 30, .55, 8), (1085, 285, 30, -.5, 7), (860, 560, 32, .2, 10)): p = at(px, 400, t); z = at(px, {15: 270, 1085: 215, 860: 300}[px], t).z; gi.fall(p.x + dx * r, p.y - r * 1.02, z - 3, w, z + 30)
-    return g, pier(), n
+    build.G = G; build.GM = GM; return g, pier(), n
+
+def living():
+    """valley + handles for animation -> (giant, deck, V).  V.breathe(b), V.wave(k, a), V.cam(...)"""
+    g, p, _ = build(); g.hm = T(0, 0, 6) @ g.hm; g.wave = lambda *a: None; G, GM = build.G, build.GM; c = CUR['col'] or bpy.context.scene.collection
+    class V: pass
+    v = V(); v.deck = p; v.DM = T(*at(415, 1835, 3.35)) @ R('X', math.radians(-27)); el = Vector((41, 76, -1)); v.arm = empty(G, T(*el)); wr = Vector((20, 52, 9)); v.hand = empty(v.arm, T(*(wr - el)))
+    for o in ARM[1][:1]: o.parent = v.arm; o.matrix_basis = T(*-el) @ o.matrix_basis
+    for o in ARM[1][1:]: o.parent = v.hand; o.matrix_basis = T(*-wr) @ o.matrix_basis
+    def breathe(b): G.matrix_basis = T(0, 0, b) @ GM; p.matrix_basis = T(0, 0, b * .035) @ v.DM
+    def wave(k, a=0.):
+        q = .62 * k; v.arm.matrix_basis = T(*el) @ R('Y', q + a * .35) ; v.hand.matrix_basis = T(*(wr - el)) @ R('Y', -q * .9 + a); [setattr(o, 'hide_render', k > .02) for i in (1, 2) for o in LOOSE[i]]
+    v.breathe, v.wave = breathe, wave; breathe(0); return g, p, v
