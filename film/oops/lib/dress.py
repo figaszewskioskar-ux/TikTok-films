@@ -13,7 +13,7 @@ def bunting(a, b, sag=.5, n=14):
     a, b = Vector(a), Vector(b); C = ('#f04848', '#ffc928', '#3fae5c', '#3b8fe0', '#ffffff', '#ff8a2a'); p = lambda k: a.lerp(b, k) - Vector((0, 0, sag * 4 * k * (1 - k))); tube([p(i / 20) for i in range(21)], .018, mat('#f4ead8', .8)); th = math.atan2(b.y - a.y, b.x - a.x)
     for i in range(n): q = p((i + .5) / n); mesh([(-.17, 0, 0), (.17, 0, 0), (0, 0, -.40), (-.17, .02, 0), (.17, .02, 0), (0, .02, -.40)], [(0, 1, 2), (5, 4, 3)], mat(C[i % 6], .8), None, T(*q) @ R('Z', th) @ R('X', .15 * math.sin(i * 2)))
 def puff(x, y, z, s, k=0):
-    m = mat('#ffffff', 1., .16, name='puff')
+    m = mat('#f4f8ff', 1., .42, name='puff')
     for i in range(16): u = rnd(k * 50 + i); v = rnd(k * 50 + i + 99); X = (u - .5) * 5.4; r = (1.25 - .30 * abs(X) / 2.7) * (.55 + .6 * v); ball(1, m, None, T(x + X * s, y + (v - .5) * s, z + (r * .55 + .9 * v * (1 - abs(X) / 2.9)) * s) @ Sc(r * s, r * s, r * .9 * s), 24)
 def dress(t):
     CUR['col'] = t.c['square']; TE = ('#c8503c', '#d9634a', '#b84434'); BL = ('#3f6fb4', '#4f80c6', '#37639f'); GR = ('#3c8f78', '#4aa389', '#327c68')
