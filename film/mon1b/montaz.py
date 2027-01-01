@@ -91,7 +91,7 @@ HK = [(w[0], w[1], w[2].upper()) for w in OS['napisy'] if w[3] == '00']
 def hak(im, t):
     """krzyk jako wielki napis: najpierw W PUDEŁKU, potem PO ZAPAŁKACH; wpada z uderzeniem i trzęsie się"""
     b = HK[2][0] - .03; a, z, kol = (0., ('W', 'PUDEŁKU'), '#ffd95a') if t < b else (b, ('PO', 'ZAPAŁKACH!'), '#ff5a48'); u = t - a; d = ImageDraw.Draw(im); q = F(200, 400, 'Bungee-Regular'); r = min(230, 200 * 960 * S / q.getlength(z[1])); k = 1 + .30 * math.exp(-u * 16) * (a > 0) + .015 * math.sin(t * 50); dx, dy = 7 * math.sin(t * 71), 6 * math.cos(t * 63)
-    tx(d, 540 + dx, 1235 + dy, z[0], F(int(150 * k), 400, 'Bungee-Regular'), '#ffffff', 15); tx(d, 540 + dx, 1400 + dy, z[1], F(int(r * k), 400, 'Bungee-Regular'), kol, 17)
+    tx(d, 540 + dx, 262 + dy, z[0], F(int(150 * k), 400, 'Bungee-Regular'), '#ffffff', 15); tx(d, 540 + dx, 425 + dy, z[1], F(int(r * k), 400, 'Bungee-Regular'), kol, 17)
 def tytul(im, t, a):
     """tytuł tylko jako nakładka na akcję (pierwsze ~2,6 s ujęcia)"""
     tn = nowy(t) - nowy(a); u = tn; d = ImageDraw.Draw(im, 'RGBA'); k = g(u / .16) * (1 - g((u - 2.5) / .18)); z = lambda q: tuple(int(v * S) for v in q)
@@ -114,7 +114,7 @@ def karta(t, a):
 KR = np.clip(1.25 - 1.9 * (np.abs(nx * 2) ** 5 * .55 + np.abs(ny * 2) ** 6 * .55) - .55 * (nx ** 2 + ny ** 2), 0, 1)[..., None]
 def sepia(x, i):
     """stary film: brąz, drżenie jasności, rysy, zaokrąglone rogi"""
-    r = np.random.RandomState(i // 2); L = (x @ np.array([.34, .54, .12], 'f4'))[..., None] / 255; L = np.clip((L - .5) * 1.12 + .54, 0, 1) ** .92; s = L * np.array([255, 226, 178], 'f4') + (1 - L) * np.array([26, 15, 8], 'f4'); s = s * .84 + x * .16; s = s * (1 + .035 * r.randn()) * KR
+    x = np.clip(x * 1.14, 0, 255); r = np.random.RandomState(i // 2); L = (x @ np.array([.34, .54, .12], 'f4'))[..., None] / 255; L = np.clip((L - .5) * 1.12 + .54, 0, 1) ** .92; s = L * np.array([255, 226, 178], 'f4') + (1 - L) * np.array([26, 15, 8], 'f4'); s = s * .84 + x * .16; s = s * (1 + .035 * r.randn()) * KR
     im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
     for _ in range(r.randint(0, 3)): a = r.randint(0, W); d.line([(a, 0), (a + r.randint(-6, 7) * S, H)], fill=int(r.randint(40, 95)), width=max(1, int(1.5 * S)))
     for _ in range(r.randint(1, 6)): a, b, q = r.randint(0, W), r.randint(0, H), r.randint(1, 5) * S; d.ellipse((a, b, a + q * 1.4, b + q), fill=int(r.randint(60, 150)))
@@ -139,7 +139,11 @@ def klatka(i):
     if w < W: im = im.filter(ImageFilter.UnsharpMask(1.6 * S, 55, 2))
     if o.get('para'): d = Image.new('L', (W // 4, H // 4), 0); q = ImageDraw.Draw(d); [(lambda f: q.ellipse(((.80 - .06 * f + .02 * math.sin(f * 7 + j)) * W / 4 - 6 - 26 * f, (.42 - .30 * f) * H / 4 - 6 - 26 * f, (.80 - .06 * f + .02 * math.sin(f * 7 + j)) * W / 4 + 6 + 26 * f, (.42 - .30 * f) * H / 4 + 6 + 26 * f), fill=int(120 * (1 - f) * min(1, f * 6))))(((t * .55 + j / 9) % 1)) for j in range(9)]; d = d.filter(ImageFilter.GaussianBlur(9 * S * 1.5)).resize((W, H)); im.paste((255, 246, 236), (0, 0, W, H), d)
     x = np.asarray(im).astype('f4'); bl = np.asarray(Image.fromarray(np.clip((x - 190) * 3, 0, 255).astype('u1')).resize((W // 6, H // 6)).filter(ImageFilter.GaussianBlur(7 * S)).resize((W, H))).astype('f4'); x = x + bl * .16; x = (x - 128) * 1.05 + 128; m = x.mean(-1, keepdims=True); x = (m + (x - m) * 1.05) * np.array([.985, 1., 1.02], 'f4'); x = x * WIN
-    if o.get('sepia'): x = sepia(x, i)
+    if o.get('sepia'): 
+        cz = None
+        if n in ('P06s', 'P08s'): cz = np.clip((x[..., :1] - 1.9 * x[..., 1:].max(-1, keepdims=True) - 12) / 30, 0, 1); x0_ = np.clip(x * 1.15, 0, 255); x = np.clip(x * 1.35, 0, 255)   # sama główka zapałki zostaje czerwona
+        x = sepia(x, i)
+        if cz is not None: x = x * (1 - cz) + (x0_ * .9 + x * .1) * cz
     if o.get('snieg'): x = snieg(x, t)
     if lo: x = x * LOR * (1 - .45 * LOR2)
     x += ZI[i % 6]; im = Image.fromarray(np.clip(x, 0, 255).astype('u1'))
@@ -153,7 +157,7 @@ def klatka(i):
     if n == 'P05': hak(im, t); return im
     if n == 'P06': (tytul(im, t, CZ['P06'][0]), napisy(im, t))
     elif o.get('plansza') == 'pytanie': (pytanie(im, t, a), napisy(im, t))
-    else: napisy(im, t)
+    else: napisy(im, t, 1125 if n in ('P05s', 'P06t') else 1440)   # napis „ZAPAŁKI” ma zostać czytelny
     return im
 if __name__ == '__main__':
     if len(sys.argv) > 4:

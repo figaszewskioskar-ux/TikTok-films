@@ -69,6 +69,6 @@ def _():
     return a, [p.H.g, p.Z.g], dict(ruch=(1.0, 1.06))
 @sc('P07')
 def _():
-    p = okn(); kamH(.16, 56)
-    def a(t): hal(p, t, 'macha', yaw=.12, pitch=-.02, brew=.6, szer=.8, usm=.2); zdz(p, t, yaw=-.45, pitch=.06, brew=.1)
+    p = okn(); kamH(.06, 46)
+    def a(t): hal(p, t, 'macha', us=krz(t, 1.3), yaw=.10 + .08 * math.sin(t * 12), pitch=-.05 + .05 * math.sin(t * 10), roll=.07 * math.sin(t * 9), brew=.9, brewk=.5, szer=1.1, wych=.10, mrugn=0); zdz(p, t, yaw=-.45, pitch=.06, brew=.1)
     return a, [p.H.g, p.Z.g], dict(ruch=(1.0, 1.15, 1))
