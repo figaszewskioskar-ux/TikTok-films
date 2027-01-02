@@ -19,6 +19,7 @@ def shoulder(r):
     v = r[2]; e = empty(va.build.G, T(*SH)); gi.blob(gi.rock('lawn'), T(0, 0, -1.2) @ Sc(6.6, 5, 1.4), .3, .05, par=e, p=3.); va.inst(kit.house(91, '#f0362a', '#fff6e6', 'two', '#3b7fe0'), T(1.4, 1.5, 0) @ Sc(.9, .9, .9), e); [gi.tree(x, y, 0, .7, i, e, c) for i, (x, y, c) in enumerate(((-4.6, 2.2, 3), (5.6, 1.6, None)))]; pr = va.parts(); pl.sway(va.inst(pr['laundry'], T(-2.6, .9, 0) @ R('Z', .15) @ Sc(.85, .85, .95), e), 'Y', .012); va.inst(pr['barrel'], T(3.5, .2, 0), e); k = kit.Kit(45); pl.flowers(k, 1.9, -.6, 1.5, .4, 14); pl.flowers(k, 3.9, 1.5, .6, 1.8, 12); k.obj(e); return r
 def reg(s, name, f):
     c = group(name); r = f(); CUR['col'] = None; s.town.c[name] = c; c.hide_render = True; return r
+MEM = {}
 def extra(s):
     bpy.context.scene.camera.data.clip_end = 900; s.p['notes'] = props.Prop(lambda r: None); s.g, s.pier, s.v = reg(s, 'vista', lambda: shoulder(va.living())); s.g2 = reg(s, 'g2', lambda: gi.Giant((X0, 50, -20))); reg(s, 'street', lambda: (square(X0), pl.market(X0))); reg(s, 'lane', lambda: pl.lane(X4)); reg(s, 'plaza', lambda: pl.plaza(X5)); reg(s, 'deck', pl.deck); reg(s, 'bridge', pl.bridge); reg(s, 'class', lambda: pl.classroom(X9)); reg(s, 'classb', lambda: pl.schoolback(X9)); reg(s, 'garden', lambda: p2.garden(XG)); reg(s, 'play', lambda: p2.play(XP)); reg(s, 'yard', lambda: p2.yard(XY)); reg(s, 'palm', lambda: (pl.palm(X1), __import__('episodes.ep03_sky', fromlist=['x']).under_sea(X1))); s.c['milo'] = hero.Hero('milo', 'a'); CUR['col'] = None; s.ride = empty(); s.c['milo'].root.parent = s.ride; s.cam.data.clip_end = 1500; W = gi.wood; P = s.p
     def sign(r):
@@ -46,13 +47,17 @@ def extra(s):
     for n, h in s.c.items(): h.root.parent = s.ride
     for o in P.values(): o.show(False)
     gi.haze(430., '#b3c0e5', .72, 120); s.lk = DAY; base = s.finish; rs = s.reset; us = s.use
-    def reset(): rs(); s.g.reset(); s.g2.reset(); s.v.breathe(0); s.v.wave(0); s.g.h.matrix_basis = s.g.hm; s.lk = DAY; s.town.c['g2'].hide_render = True
+    def reset(): MEM.clear(); rs(); s.g.reset(); s.g2.reset(); s.v.breathe(0); s.v.wave(0); s.g.h.matrix_basis = s.g.hm; s.lk = DAY; s.town.c['g2'].hide_render = True
     def use(place, *n, **k):      # deck, home and bridge stand inside the valley, in world coordinates
         us(place, *n, **k); inn = place in ('deck', 'home', 'bridge'); s.ride.matrix_basis = s.v.DM if place == 'vista' else Matrix(); s.town.c['g2'].hide_render = place not in ('street', 'palm', 'lane', 'play'); s.town.c['classb'].hide_render = True; [h.socks(place != 'vista') for n, h in s.c.items() if n != 'biscotti']; [setattr(o, 'hide_render', inn) for o in s.v.deck.children_recursive]
         if inn: s.town.c['vista'].hide_render = False
+    MEM.clear(); li_ = lambda d: sorted((k, v) for k, v in d.items() if k in ('fill', 'ex'))
     def fin(t, **k):
-        base(t); pl.tick(t); L = s.lk; s.spot.hide_render = L is not NIGHT or s.place not in ('vista', 'bridge', 'deck'); s.sky.last = None; [setattr(e, 'color', c if isinstance(c, tuple) else hexk(c)) for e, c in zip(s.sky.e, L['sky'])]; lamp(s, L['lamp']); li = LIGHT.get(getattr(s, 'sid', ''), {}); s.sky.k.default_value = L['wk'] * li.get('fill', 1.); bpy.context.scene.view_settings.exposure = li.get('ex', 0.); s.sky.l.data.energy = L['en']; s.sky.l.data.angle = .026; s.sky.l.data.color = L['col'] if isinstance(L['col'], tuple) else hexk(L['col'])[:3]; s.sky.l.rotation_euler = Vector(L['sun']).to_track_quat('-Z', 'Y').to_euler(); z = L.get('z', 1. * (L is NIGHT))
+        base(t); pl.tick(t); L = s.lk; s.spot.hide_render = L is not NIGHT or s.place not in ('vista', 'bridge', 'deck'); LI = LIGHT.get(getattr(s, 'sid', ''), {}); ky = repr((sorted(L.items()), li_(LI), s.sky.last, L is NIGHT, L is EVE)); lamp(s, L['lamp'])
+        if ky == MEM.get('ky'): return
+        [setattr(e, 'color', c if isinstance(c, tuple) else hexk(c)) for e, c in zip(s.sky.e, L['sky'])]; li = LI; s.sky.k.default_value = L['wk'] * li.get('fill', 1.); bpy.context.scene.view_settings.exposure = li.get('ex', 0.); s.sky.l.data.energy = L['en']; s.sky.l.data.angle = .026; s.sky.l.data.color = L['col'] if isinstance(L['col'], tuple) else hexk(L['col'])[:3]; s.sky.l.rotation_euler = Vector(L['sun']).to_track_quat('-Z', 'Y').to_euler(); z = L.get('z', 1. * (L is NIGHT))
         for m in HZ: m.inputs[0].default_value = tuple(lerp(a, b, z) for a, b in zip(hexk('#ffcfa6' if L is EVE else '#b3c0e5'), hexk('#4a55a0')))
+        MEM['ky'] = ky      # only when something changed: writing them every frame sent ~400 materials to the card again
     E = s.sky.e; E[0].position = 0.; E[1].position = .40; E.new(.05); E.new(.16); ld = bpy.data.lights.new('milo', 'AREA'); ld.size = .9; ld.color = hexk('#ffdcae')[:3]; lo = bpy.data.objects.new('milo', ld); bpy.context.scene.collection.objects.link(lo)
     def lamp(s, e):      # the small warm light that keeps Milo's face bright
         m = s.c['milo']; on = 'milo' in s.on and not m.col.hide_render; lo.hide_render = not on; ld.energy = e

@@ -120,7 +120,11 @@ def accept(OUT, mins=0):
         except EOFError: a = 'n'
         if a in ('t', 'tak'): return
         if a in ('n', 'nie'): print('Zatrzymane przed renderem. Klatki probne zostaja w folderze.'); sys.exit(3)
-def main(OUT, shoot, gpu_name):
+def whole(p):
+    """a finished JPEG ends with FF D9; a picture cut off by a crash does not"""
+    if not os.path.exists(p) or os.path.getsize(p) < 3000: return False
+    with open(p, 'rb') as f: f.seek(-2, 2); return f.read() == b'\xff\xd9'
+def main(OUT, shoot, gpu_name, anim=None):
     import bpy; from lib.stage import Stage, avatar; M = importlib.import_module(f'episodes.{EP}'); X = importlib.import_module(f'episodes.{EP}_story')
     if EP == 'ep01' and not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
     FR, C = frames_dir(OUT); PT = part(); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12, getattr(M, 'WHO', None)); bpy.context.scene.render.resolution_percentage = int(os.environ.get('SKALA', 100)); hasattr(M, 'extra') and M.extra(st); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
@@ -129,9 +133,18 @@ def main(OUT, shoot, gpu_name):
         p = os.path.join(OUT, f'TEST_{EP[2:]}_{k}.png')
         if not os.path.exists(OK_): ev.taa_render_samples = 32; D.at(next(c['a'] for c in CUES if c['id'] == i) + q); tt = time.time(); shoot(p, 'PNG'); print(f'Klatka probna: {p}  {time.time() - tt:.1f} s', flush=True)
     if getattr(X, 'TEST', []) and not os.path.exists(OK_): accept(OUT, tt * C['samples'] / 32 * NF / C['step'] / 60); open(OK_, 'w').write('ok')
-    ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in PT if i % step == 0 and not os.path.exists(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {len(PT)} (klatki {PT[0]}-{PT[-1]}, {C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
+    ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in PT if i % step == 0 and not whole(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {len(PT)} (klatki {PT[0]}-{PT[-1]}, {C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
     COST = {}
-    for k, i in enumerate(todo):
+    if anim and CUTS and step == 1 and os.environ.get('CIAGLY', '1') != '0':      # one unbroken run per shot; resumes at the first missing frame
+        sh = lambda i: max(j for j, (_, a) in enumerate(CUTS) if a <= i / FPS + 1e-6); R_ = []; done = [0]
+        for i in todo: R_[-1].append(i) if R_ and i == R_[-1][-1] + 1 and sh(i) == sh(R_[-1][-1]) else R_.append([i])
+        def tick(i, dt):
+            done[0] += 1; COST.setdefault(CUTS[sh(i)][0], []).append(dt)
+            if done[0] % 5 == 0: r = (time.time() - t) / done[0]; sys.stderr.write(f'\r{done[0]}/{len(todo)}  {r:.2f} s/klatke  zostalo {(len(todo) - done[0]) * r / 60:.1f} min   '); sys.stderr.flush()
+        for r_ in R_: D.at(r_[0] / FPS); anim(FR, r_, FPS, D, tick, lambda i: not whole(fn(i)))
+        todo_ = [i for i in todo if not whole(fn(i))]      # anything that failed is tried again one by one
+    else: todo_ = todo
+    for k, i in enumerate(todo_):
         for pr in range(3):
             try: t1 = time.time(); q = D.at(i / FPS); shoot(fn(i)); COST.setdefault(str(q), []).append(time.time() - t1); break
             except RuntimeError as e:
@@ -141,6 +154,6 @@ def main(OUT, shoot, gpu_name):
     log['render'] = time.time() - t; json.dump(COST, open(f'{FR}/czas_{PT[0]:05d}.json', 'w')); miss = [i for i in PT if i % step == 0 if not os.path.exists(fn(i))]
     if miss: raise RuntimeError(f'Brakuje klatek: {miss[:9]}')
     print('\ns/klatke wg ujec:', {k: round(sum(v) / len(v), 2) for k, v in COST.items()})
-    if any(not os.path.exists(fn(i)) for i in range(0, NF, step)): print(f'\nCZESC GOTOWA: klatki {PT[0]}-{PT[-1]} w {FR}'); return
+    if os.environ.get('CZESC') or any(not os.path.exists(fn(i)) for i in range(0, NF, step)): print(f'\nCZESC GOTOWA: klatki {PT[0]}-{PT[-1]} w {FR}'); return
     t = time.time(); out = join(OUT) if CUTS else montage(OUT, FR, step, log); log['montaz'] = time.time() - t; log['razem'] = time.time() - t0
     extras(OUT, st, D, shoot); import imageio_ffmpeg; r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-i', out], capture_output=True, text=True, errors='replace').stderr; i = [l.strip() for l in r.splitlines() if 'Duration' in l or 'Stream' in l]; L = [f'{k}: {v:.1f} s' for k, v in log.items()] + [f"{len(todo)} klatek, {log['render'] / max(1, len(todo)):.2f} s na klatke, {C}", 'Karta: ' + gpu_name()] + i; open(os.path.join(OUT, 'TIMES_FILM.txt'), 'w', encoding='utf-8').write('\n'.join(L)); print('\n'.join(L)); print('\nFILM:', out)

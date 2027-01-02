@@ -56,6 +56,16 @@ def _tmpl():
     return o
 _F = _tmpl(); _SG = np.array([s for s, _ in _V], float); _IN = np.array([[0. if i == k else 1. for i in range(3)] for _, k in _V])
 _C8 = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float); _F8 = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; KITS = []
+_O6 = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]; _O8 = [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]
+_DIR = [np.array((cos(i * 2.39996) * math.sqrt(1 - z * z), sin(i * 2.39996) * math.sqrt(1 - z * z), z)) for i in range(26) for z in [1 - 2 * (i + .5) / 26]]
+SEEN = {}
+def _see(save=False):
+    """which faces of the far houses are hidden: worked out once, kept in lib/ukryte.bin (delete it after changing a house; it is made again)"""
+    import pickle; p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ukryte.bin')
+    if save:
+        if os.environ.get('UKRYTE'): pickle.dump(SEEN, open(p, 'wb'))
+    elif not SEEN and os.path.exists(p): SEEN.update(pickle.load(open(p, 'rb')))
+    return SEEN
 class Kit:
     def __init__(s, seed=0): s.v, s.f, s.m, s.j, s.uo, s.mats, s.n, s.g, s.lc, s.sm = [], [], [], [], [], [], 0, np.random.default_rng(seed), [], []; s.nf, s.bx = [], {}
     def add(s, v, f, mt, M=None, smooth=False, grain=None):
@@ -68,13 +78,40 @@ class Kit:
         s.add(v, _F, mt, M); c = _C8 * h; c[:, 2] += {'c': 0, 'b': sz / 2, 't': -sz / 2}[org]
         if tap != 1: c[_C8[:, 2] > 0, :2] *= tap
         A = None if M is None else np.array(M); s.bx[len(s.lc) - 1] = (c, c if A is None else c @ A[:3, :3].T + A[:3, 3], r)
-    def low(s):
-        """the same parts for far away: boxes without the tiny rounded edges (12 triangles instead of 44), everything else unchanged"""
-        q = Kit(); i = 0; q.mats = s.mats
+    def low(s, far=False):
+        """the same parts for far away: boxes without the tiny rounded edges (12 triangles instead of 44) and without the faces nobody can ever see
+        (pressed against a wall or under the roof).  far: also little balls become 8 triangles and edges thinner than half a pixel go"""
+        from mathutils.bvhtree import BVHTree
+        P = []
         for n, (loc, f, gr, o) in enumerate(s.lc):
             V, L, F_ = s.v[n], loc, f
             if n in s.bx: L, V, _ = s.bx[n]; F_ = _F8
-            k = len(F_); q.v.append(V); q.f += [[a + q.n for a in x] for x in F_]; q.n += len(V); q.m += [s.m[i]] * k; q.j += [s.j[i]] * k; q.sm += [s.sm[i]] * k; q.lc.append((L, F_, gr, o)); q.nf.append(k); i += s.nf[n]
+            elif far and len(f) > 12 and np.ptp(V, 0).max() < .45:
+                a, b = loc.min(0), loc.max(0); c, h = (a + b) / 2, (b - a) / 2; L = np.array([c + h * d for d in _O6]); A = np.linalg.lstsq(np.c_[loc, np.ones(len(loc))], V, rcond=None)[0]; V = np.c_[L, np.ones(6)] @ A; F_ = _O8
+            P.append((np.asarray(V), L, F_, gr, o))
+        v = np.concatenate([p[0] for p in P]); ky = f'{int(far)}_{len(P)}_{len(v)}_{round(float(np.abs(v).sum()))}'; SEE = _see(); done = ky in SEE; bits = iter(np.unpackbits(np.frombuffer(SEE[ky], 'u1')).tolist()) if done else None; out = []; off = np.cumsum([0] + [len(p[0]) for p in P]); B = None if done else BVHTree.FromPolygons(v.tolist(), [[a + k for a in x] for p, k in zip(P, off) for x in p[2]]); H = Vector(np.ptp(v, 0)).length
+        def hidden(Q, c):
+            if done: return next(bits) == 1
+            out.append(test(Q, c)); return out[-1]
+        def test(Q, c):
+            n = np.cross(Q[1] - Q[0], Q[2] - Q[0]); k = np.linalg.norm(n)
+            if k < 1e-12: return True
+            n /= k; n = n if n @ (Q.mean(0) - c) > 0 else -n; m = Q.mean(0)
+            e0, e1 = np.linalg.norm(Q[1] - Q[0]), np.linalg.norm(Q[2] - Q[1]); G = [m] + [m + (q - m) * .92 for q in Q]
+            if max(e0, e1) > 1.2 and min(e0, e1) > .25: return False      # walls and floors always stay
+            if len(Q) == 4:      # a point every 8 cm: a wall between beams is not hidden
+                a, b = [max(2, min(16, int(e / .08) + 1)) for e in (e0, e1)]; G += [(1 - v) * ((1 - u) * Q[0] + u * Q[1]) + v * ((1 - u) * Q[3] + u * Q[2]) for u in np.linspace(.04, .96, a) for v in np.linspace(.04, .96, b)]
+            for p in G:
+                for d in _DIR:
+                    d = d if d @ n > 0 else -d; d = d + n * .05
+                    if B.ray_cast(Vector(p + n * 2e-3), Vector(d), H)[0] is None: return False
+            return True
+        q = Kit(); i = 0; q.mats = s.mats
+        for n, (V, L, F_, gr, o) in enumerate(P):
+            c = V.mean(0); F_ = [x for x in F_ if not (far and len(x) == 4 and n in s.bx and min(np.linalg.norm(V[x[1]] - V[x[0]]), np.linalg.norm(V[x[2]] - V[x[1]])) < .06) and not hidden(V[list(x)], c)]; k = len(F_)
+            if k: q.v.append(V); q.f += [[a + q.n for a in x] for x in F_]; q.n += len(V); q.m += [s.m[i]] * k; q.j += [s.j[i]] * k; q.sm += [s.sm[i]] * k; q.lc.append((L, F_, gr, o)); q.nf.append(k)
+            i += s.nf[n]
+        if not done: SEE[ky] = np.packbits(np.array(out, 'u1')).tobytes(); _see(True)
         return q.mesh('low', False)
     def beam(s, a, b, w, d, mt, r=.02):
         a, b = Vector(a), Vector(b); s.box(w, d, (b - a).length, mt, T(*((a + b) / 2)) @ (b - a).to_track_quat('Z', 'Y').to_matrix().to_4x4(), r)

@@ -3,15 +3,15 @@ switched off; meshes whose triangles would be smaller than a pixel or two get a 
 SZYBKO=0 switches everything off (for comparison)."""
 import os, math, time, bpy, numpy as np
 from mathutils import Vector
-ON = os.environ.get('SZYBKO', '1') != '0'; DENS = float(os.environ.get('GESTOSC', .12)); LEV = (.5, .25, .12, .05, .02, .008); MIN = 400
+FAR = 14; ON = os.environ.get('SZYBKO', '1') != '0'; DENS = float(os.environ.get('GESTOSC', .08)); CLOUD = .012; LEV = (.5, .25, .12, .05, .02, .008); MIN = 300
 S = {}; LOD = {}; LAST = {}
 def tris(m): return len(m.loops) - 2 * len(m.polygons)
 def lod(m, k):
     """k-th lighter copy of a mesh (made when first needed, from the previous one)"""
     if k == -1: return m
     q = (m.name, k)
-    if k == -2:
-        if q not in LOD: from .kit import KITS; LOD[q] = KITS[m['kit']].low()
+    if k <= -2:
+        if q not in LOD: from .kit import KITS; LOD[q] = KITS[m['kit']].low(k == -3)
         return LOD[q]
     if q not in LOD:
         a = lod(m, k - 1) if tris(m) * LEV[k] > MIN and k else m; o = S['tmp']; o.data = a; d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1., LEV[k] * tris(m) / max(1, tris(a))); d.use_collapse_triangulate = True
@@ -39,6 +39,9 @@ def start(st):
         if o.data.name not in B: v = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); a, b = v.min(0), v.max(0); c = (a + b) / 2; B[o.data.name] = (*c, float(np.sqrt(((v - c) ** 2).sum(1).max())), tris(o.data))
     S['loc'] = np.array([B[o.data.name] for o in O], 'f8'); S['mesh'] = [o.data for o in O]; S['one'] = np.array([len(o.data.materials) <= 1 for o in O]); S['mod'] = np.array([bool(o.modifiers) or o.data.shape_keys is not None for o in O]); S['L'] = [o for o in bpy.data.objects if o.type == 'LIGHT' and o.data.type == 'POINT']; W = {o.name: c for c in bpy.data.collections for o in c.objects}; S['cols'] = [W.get(o.name) for o in O]
     for m in bpy.data.materials: m.use_transparent_shadow = False
+    for o in O:
+        if o.data.name.split('.')[0] == 'cl': o.visible_shadow = False      # clouds are soft and bright anyway: their shadows cost a lot and are hardly seen
+    S['sh'] = np.array([o.visible_shadow for o in O])
 def world():
     a = np.empty(S['n'] * 16, 'f'); bpy.data.objects.foreach_get('matrix_world', a); M = a.reshape(-1, 4, 4)[S['ix']].transpose(0, 2, 1).astype('f8'); c = S['loc']; p = np.einsum('nij,nj->ni', M[:, :3, :3], c[:, :3]) + M[:, :3, 3]; k = np.sqrt((M[:, :3, :3] ** 2).sum(1)).max(1); return p, k * c[:, 3]
 def view():
@@ -54,19 +57,19 @@ def shot(st, run, L):
     if not ON: return
     if not S: start(st)
     t0 = time.time(); nl = len(LOD); O = S['O']; n = len(O); F = []; HID = np.zeros(n, bool); P = []; sun = None
-    for u in (0., .2, .4, .6, .8, 1.):
+    for u in ((0., .5, 1.) if L < 2.5 else (0., .2, .4, .6, .8, 1.)):
         run(max(0., min(L - .001, L * u))); bpy.context.view_layer.update(); p, r = world(); P.append((p, r)); F.append(view()); h = np.empty(S['n'], bool); bpy.data.objects.foreach_get('hide_render', h); HID |= h[S['ix']]; cs = {c: c.hide_render for c in set(S['cols']) if c}; HID |= np.array([bool(c and cs[c]) for c in S['cols']])
     sl = st.sky.l; sun = np.array(sl.matrix_world.to_3x3() @ Vector((0, 0, -1))); spot = getattr(st, 'spot', None); spot = np.array(spot.location) if spot and not spot.hide_render else None
-    mv = np.max([np.sqrt(((p - P[0][0]) ** 2).sum(1)) for p, _ in P], 0) + np.max([np.abs(r - P[0][1]) for _, r in P], 0); cam = max(np.sqrt(((F[i + 1][0] - F[i][0]) ** 2).sum()) for i in range(5)); pad = np.where(mv > 1e-3, 1.5, 0) + .15
+    mv = np.max([np.sqrt(((p - P[0][0]) ** 2).sum(1)) for p, _ in P], 0) + np.max([np.abs(r - P[0][1]) for _, r in P], 0); cam = max(np.sqrt(((F[i + 1][0] - F[i][0]) ** 2).sum()) for i in range(len(F) - 1)); pad = np.where(mv > 1e-3, 1.5, 0) + .15
     keep = np.zeros(n, bool); dist = np.full(n, 1e9); hero = [np.array(st.c['milo'].root.matrix_world.translation)] if 'milo' in st.on else []
     for V, (p, r) in zip(F, P):
         a, d = seen(V, p, r + pad); keep |= a; dist = np.where(a, np.minimum(dist, d), dist); C = np.array(bpy.context.scene.camera.matrix_world.translation)
     see = keep.copy(); near = np.zeros(n, bool)
-    for p, r in P[::3]:
+    for p, r in P[::len(P) // 2]:
         for h in hero: near |= np.sqrt(((p - h) ** 2).sum(1)) - r < 7
     keep |= near; dist = np.where(near, np.minimum(dist, 3.), dist)
-    for V, (p, r) in list(zip(F, P))[::3]:      # shadows thrown into the picture
-        I = np.nonzero(~see & ~HID)[0]
+    for V, (p, r) in list(zip(F, P))[::len(P) // 2]:      # shadows thrown into the picture
+        I = np.nonzero(~see & ~HID & S['sh'])[0]
         for src in [sun] + ([spot] if spot is not None else []):
             d = np.broadcast_to(src, (len(I), 3)) if src is sun else (lambda q: q / np.linalg.norm(q, axis=1)[:, None])(p[I] - src)
             for k in np.arange(0, 160, 2.5): a, e = seen(V, p[I] + d * k, r[I] + pad[I] + 1.3); keep[I] |= a; dist[I] = np.where(a, np.minimum(dist[I], e), dist[I])
@@ -79,9 +82,9 @@ def shot(st, run, L):
         b += T[i]; x = T[i]
         m = S['mesh'][i]
         if not S['mod'][i] and 'kit' in m:      # houses, people, carts: rounded edges smaller than a pixel -> plain edges
-            if .022 * R[i] / S['loc'][i, 3] < .65 or (not see[i] and not near[i]): LO.append((O[i], m, -2)); x = T[i] * .35
+            if .022 * R[i] / S['loc'][i, 3] < .65 or (not see[i] and not near[i]): LO.append((O[i], m, -3 if R[i] / S['loc'][i, 3] < FAR else -2)); x = tris(lod(m, LO[-1][2]))
         elif T[i] > MIN and not S['mod'][i] and S['one'][i] and use[m.name] > 15000:      # clouds, rocks, leaves, chains: one smooth material
-            w_ = want[i] if see[i] or near[i] else want[i] * .1; k = next((k for k in range(len(LEV) - 1, -1, -1) if T[i] * LEV[k] >= max(w_, min(MIN if T[i] < 20000 else 1700, T[i] * .5))), -1)
+            w_ = (want[i] if see[i] or near[i] else want[i] * .1) * (CLOUD / DENS if m.name.startswith('cl') else 1); k = next((k for k in range(len(LEV) - 1, -1, -1) if T[i] * LEV[k] >= max(w_, min(MIN if T[i] < 20000 else 700 if m.name.startswith('cl') else 1700, T[i] * .5))), -1)
             if k >= 0: LO.append((O[i], m, k)); x = T[i] * LEV[k]
         a += x; BY[S['mesh'][i].name.split('.')[0]] = BY.get(S['mesh'][i].name.split('.')[0], 0) + x
     run(0.)

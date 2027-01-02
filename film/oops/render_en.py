@@ -14,6 +14,21 @@ def shoot(path, fmt='JPEG'):
     with Quiet(): bpy.ops.render.render(write_still=True)
     if not os.path.exists(tmp) or os.path.getsize(tmp) < 3000: raise RuntimeError('pusta klatka: ' + path)
     os.replace(tmp, path)
+def anim(FR, A, FPS, D, tick, bad):
+    """frames A (one unbroken run of one shot) as one animation render: Blender keeps the scene on the card between frames"""
+    s = bpy.context.scene; s.render.image_settings.file_format = 'JPEG'; s.render.use_file_extension = True; s.render.filepath = FR + '/#####'; s.render.use_overwrite = True; s.render.use_placeholder = False
+    s.frame_start, s.frame_end, s.frame_step = A[0], A[-1], 1; H_ = bpy.app.handlers; err = []; T = [time.time()]
+    def pre(sc, *a):
+        try: D.at(sc.frame_current / FPS)
+        except Exception as e: err.append((sc.frame_current, e))
+    def done(sc, *a): tick(sc.frame_current, time.time() - T[0]); T[0] = time.time()
+    H_.frame_change_pre.append(pre); H_.render_write.append(done)
+    try:
+        with Quiet(): bpy.ops.render.render(animation=True)
+    finally: H_.frame_change_pre.remove(pre); H_.render_write.remove(done)
+    for i in [i for i, _ in err] + [i for i in A if bad(i)]:
+        if os.path.exists(f'{FR}/{i:05d}.jpg'): os.remove(f'{FR}/{i:05d}.jpg')
+    if err: raise err[0][1]
 def gpu_name():
     try: import gpu; return f'{gpu.platform.renderer_get()} / {gpu.platform.backend_type_get()}'
     except Exception as e: return f'? ({e})'
@@ -32,4 +47,4 @@ if __name__ == '__main__':
     elif m == 'zloz': import film; film.join(OUT)
     elif m == 'banner':
         from lib.stage import Stage; import brand; from PIL import Image; st = Stage(2560, 1440, 48); brand.scene(st); p = os.path.join(OUT, 'BANNER.png'); shoot(p, 'PNG'); brand.letter(Image.open(p).convert('RGB')).save(p); print('Gotowe:', p)
-    else: import film; film.main(OUT, shoot, gpu_name)
+    else: import film; film.main(OUT, shoot, gpu_name, anim)
