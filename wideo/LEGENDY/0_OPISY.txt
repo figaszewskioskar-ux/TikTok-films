@@ -377,3 +377,5 @@ NUMEREK (plan 3.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka
 HACHISHAKUSAMA (plan 3.01.2027, 11:30) – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_HACHISHAKUSAMA.txt
 
 KOJARZYSZ TEGO KOTA? – osobne opisy i hashtagi dla YouTube, TikToka i Instagrama: wideo/PUBLIKACJA_KOJARZYSZ_KOTA.txt
+
+REKLAMA APLIKACJI WARSZTAT – osobne opisy i hashtagi: wideo/PUBLIKACJA_REKLAMA_APLIKACJA.txt

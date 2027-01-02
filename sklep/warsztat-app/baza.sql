@@ -136,3 +136,6 @@ grant execute on function public.po_przypomnij(text, boolean), public.po_wypisz(
 grant execute on function public.ma_stan(), public.ma_klucz(text), public.ma_tresc_daj(), public.ma_zapisz(jsonb) to authenticated;
 select cron.schedule('po-maile', '*/5 * * * *', 'select public.po_budz()');
 select cron.schedule('ma-sprzatanie', '17 3 * * *', $$delete from public.ma_proby where kiedy < now() - interval '2 days'; delete from public.ma_reset where wygasa < now(); delete from public.ma_wgranie where wygasa < now()$$);
+-- pliki paczki: prywatny magazyn „warsztat”, czyta tylko konto z aktywnym kluczem (i właściciel)
+-- insert into storage.buckets (id, name, public) values ('warsztat', 'warsztat', false) on conflict do nothing;
+-- create policy warsztat_czyta on storage.objects for select to authenticated using (bucket_id = 'warsztat' and (public.ma_ma() or public.po_ja()));
