@@ -219,3 +219,8 @@
 - **Klimat dreszczyku, bez gore** – dostępny też dla młodszych widzów.
 - **Komplet w każdym odcinku:** epilog „Mówi się, że…” z mocną puentą obrazem tuż przed głosowaniem A/B, stop-klatka Warsztatu 8–10 s z własną ceną (nigdy z progiem ceny), trzy osobne opisy (TikTok, YouTube Shorts, Instagram) z hasztagami, które się nie powtarzają.
 - Narracja trzyma jedną osobę (skoro hook mówi „kolega Kuby”, dalej też „Kuba”, a nie „ja”).
+
+## Nazwa produktu i marki (uwagi użytkownika, 02.01.2027)
+- Produkt nazywa się teraz **„Warsztat Filmów”** (wcześniej „Warsztat Grozy”), po angielsku **„Video Workshop”**. Nową nazwę stosujemy w nowych filmach, opisach i na stronie. Gotowych filmów nie przerabiamy.
+- Po angielsku marka to **„Survivor Protocol”** (po polsku zostaje „Protokół Ocaleni”).
+- Strona ma wersję PL/EN i walutę zł/€ (pliki: `sklep/jezyk/`). Każdy nowy polski tekst na stronie trzeba dopisać do `en.txt` albo `dyn.json` i złożyć słownik (`slownik.py`, `zloz.py`).

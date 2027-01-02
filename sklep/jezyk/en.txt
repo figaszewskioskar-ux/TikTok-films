@@ -1,4 +1,4 @@
-0=Make AI horror videos for TikTok · Video Workshop
+0=Make AI videos for TikTok · Video Workshop
 3=Behind the scenes
 4=Partnerships
 5=Support us
@@ -8,7 +8,7 @@
 11=What you get
 12=How it works
 13=Questions
-15=AI draws these horrors.
+15=AI draws these videos.
 16=You can be the director.
 21=Never ask “who’s there?”
 23=The Clown of Koszalin
@@ -16,16 +16,16 @@
 26=Don’t open for the “police”
 30=WATCH WITH SOUND ✦ WATCH NOW ✦
 32=views in under 2 months
-33=PLN 10,000+
+33=10,000 zł+
 34=already earned by our channel
-35=Video Workshop is a kit for making animated horror videos with AI. No drawing needed, and it works from your phone too. The kit itself is in Polish for now.
+35=Video Workshop is a kit for making animated videos with AI. No drawing needed, and it works from your phone too. The kit itself is in Polish for now.
 37=Watch the video
 38=Pay once. Download the kit right away.
 39=This isn’t theory.
 40=This is how our channel earns.
 44=Earned with our videos
 45=over
-46=PLN 10,000
+46=10,000 zł
 47=Partnerships
 48=Views
 49=in under 2 months
@@ -48,7 +48,7 @@
 74=Open it.
 75=Guide
 76=22 pages
-77=Horror Creator
+77=Video Creator
 78=new
 79=3D kit
 80=2D kit

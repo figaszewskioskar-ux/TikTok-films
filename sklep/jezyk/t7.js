@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const {otworz}=require('./test.js');
+(async()=>{const b=await chromium.launch();await Promise.all([[{loc:'pl-PL',kraj:'PL'},'plzl'],[{kraj:'US',eur:1},'eneur'],[{loc:'pl-PL',kraj:'DE',eur:1},'pleur'],[{loc:'en-GB',kraj:'PL'},'enzl']].map(async([o,n])=>{const g=await otworz(b,'/',{...o,dpr:2,czek:3500});if(n==='enzl'){await g.click('[data-mj]:visible');await g.waitForTimeout(600)}await g.screenshot({path:'h_'+n+'.png'});
+const t=await g.evaluate(()=>{const x=document.documentElement.textContent;return [x.match(/.{25}(10.000|2.300).{8}/g),(document.body.innerText.match(/.*(horror|groz).*/gi)||[])]});console.log(n,JSON.stringify(t),g.bledy)
+const e=await g.$('.t1 .duz');await e.scrollIntoViewIfNeeded();await g.waitForTimeout(2500);await (await g.$('.t1')).screenshot({path:'z_'+n+'.png'})}));await b.close()})()
