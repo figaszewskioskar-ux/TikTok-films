@@ -25,7 +25,7 @@ z("[['Kup', kup], ['Płatność', kasa], ['Zakup', kupno]]", "[['Widzieli cenę'
 # kliknięcia liczymy od startu panelu, więc procenty też (historia wejść z Shopify nie ma kliknięć)
 z("proc = n => o ? Math.min(100, n / o * 100) : 0", "baza = D.licz, proc = n => baza ? Math.min(100, n / baza * 100) : 0")
 z("D.godz) { const a = PO.findIndex(([x, y]) => +r.hour_of_day >= x && +r.hour_of_day < y), b = +r.day_of_week; if (h[a] && b >= 0 && b < 7) h[a][b] += +r.sessions; }", "D.godz) { const a = PO.findIndex(([x, y]) => r.h >= x && r.h < y); if (h[a]) h[a][r.d] += +r.n; }")
-j = re.sub(r"  \$\('auto'\)\.innerHTML = .*?;\n", "  $('auto').innerHTML = 'Od 20 zł czat zgadza się sam. Zamówienia zobaczysz w <a href=\"https://admin.shopify.com/store/10bmih-m0/orders\" target=\"_blank\" rel=\"noopener\">Shopify</a>.';\n", j, count=1, flags=re.S)
+j = re.sub(r"  \$\('auto'\)\.innerHTML = .*?;\n", "  $('auto').innerHTML = 'Część propozycji czat przyjmuje sam, resztę sprawdzasz tutaj. Zamówienia zobaczysz w <a href=\"https://admin.shopify.com/store/10bmih-m0/orders\" target=\"_blank\" rel=\"noopener\">Shopify</a>.';\n", j, count=1, flags=re.S)
 # przyjęta albo odrzucona bez wysłanego e-maila nadal czeka na Ciebie
 z("ile = s => all.filter(x => x.st === s).length, nowe = ile('nowa')", "czeka = x => x.st === 'nowa' || (x.mail && !x.wyslane), swieza = x => !x.mail && Date.now() - new Date(x.data) < 864e5, nowe = all.filter(czeka).length")
 z("all.filter(x => !st || x.st === st)", "all.filter(x => !st || (st === 'nowa' ? czeka(x) || (S.widok === 'start' && swieza(x)) : x.st === st || (st === 'ok' && (x.st === 'auto' || x.st === 'kontra'))))")

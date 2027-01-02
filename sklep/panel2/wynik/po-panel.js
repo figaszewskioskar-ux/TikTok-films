@@ -89,7 +89,7 @@ function lista() {
   const pc = []; for (const [a, v] of Object.entries(D.kl)) { const m = /^cena-(\d+)$/.exec(a); if (m) for (let i = 0; i < v; i++) pc.push(+m[1]); } const c = (pc.length ? pc : all.map(x => x.cena)).filter(Boolean).sort((a, b) => a - b), K = [[5, 9], [10, 19], [20, 29], [30, 39], [40, 49]], n = K.map(([a, b]) => c.filter(x => x >= a && x <= b).length), mx = Math.max(1, ...n);
   $('med').textContent = c.length ? `połowa daje co najmniej ${zl(c[Math.floor(c.length / 2)])}` : '';
   $('ile').innerHTML = K.map(([a, b], i) => `<div><b>${n[i]}</b><i style="--v:${n[i] / mx * 100}%"></i>${a}–${b} zł</div>`).join('');
-  $('auto').innerHTML = 'Od 20 zł czat zgadza się sam. Zamówienia zobaczysz w <a href="https://admin.shopify.com/store/10bmih-m0/orders" target="_blank" rel="noopener">Shopify</a>.';
+  $('auto').innerHTML = 'Część propozycji czat przyjmuje sam, resztę sprawdzasz tutaj. Zamówienia zobaczysz w <a href="https://admin.shopify.com/store/10bmih-m0/orders" target="_blank" rel="noopener">Shopify</a>.';
 }
 // ---- podpowiedzi na wykresach ----
 function dymek(e, tekst, kont) { Q('.dy').forEach(x => x.remove()); if (!tekst) return; const r = e.getBoundingClientRect(), k = kont.getBoundingClientRect(), d = document.createElement('div'); d.className = 'dy'; const b = document.createElement('b'); b.textContent = tekst[0]; d.append(b, tekst[1]); kont.style.position = 'relative'; kont.append(d); const s = d.offsetWidth / 2, i = e.querySelector('i')?.getBoundingClientRect() || r; d.style.left = Math.min(k.width - s, Math.max(s, r.left - k.left + r.width / 2)) + 'px'; d.style.top = i.top - k.top - 8 + 'px'; }
