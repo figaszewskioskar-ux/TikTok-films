@@ -27,7 +27,7 @@ class Ludek(object):
         """poza = ((biodro, kolano) lewa strona kadru, (…) prawa); biodro + = do przodu, kolano + = zgięte do tyłu"""
         m = mata(kol, .6)
         for q, (h, kn) in zip((-1, 1), poza):
-            b = pusty('bio', s.g, (q * .308, 0, 1.28)); b.rotation_euler = (-h, 0, 0); blok('udo', .60, .60, .72, m, b, (0, 0, -.30)); k = pusty('kol', b, (0, .02, -.64)); k.rotation_euler = (kn, 0, 0)
+            b = pusty('bio', s.g, (q * .308, 0, 1.28)); b.rotation_euler = (-h, 0, 0); blok('udo', .60, .60, .72, m, b, (0, 0, -.30)); k = pusty('kol', b, (0, .02, -.64)); k.rotation_euler = (kn, 0, 0); s.__dict__.setdefault('nog', []).append((b, k))
             if krotkie: blok('lyd', .50, .50, .50, s.sk, k, (0, 0, -.15), f=.06); blok('skar', .525, .525, .16, mata(skarp, .2), k, (0, 0, -.36), f=.04)
             else: blok('lyd', .575, .58, .60, m, k, (0, 0, -.16)); blok('man', .60, .60, .09, m, k, (0, 0, -.41), f=.03)
             blok('but', .58, .72, .20, mata(but, .15), k, (0, -.05, -.515), f=.07); blok('pod', .60, .75, .075, mat('#efe9dc', .7), k, (0, -.055, -.605), f=.025); [blok('sz', .24, .03, .025, mat('#f6f2e8', .7), k, (0, -.38 + .06 * i, -.47 + .045 * i), (-.6, 0, 0), f=.008) for i in range(2)]
@@ -35,8 +35,9 @@ class Ludek(object):
         """IK z łokciem; cel = środek dłoni; lok = kierunek łokcia (x na zewnątrz)"""
         H = V(q * .90, 0, 2.17); K = V(*cel); L1, L2 = .60, .68; v = K - H; r = np.linalg.norm(v); r1 = min(r, .99 * (L1 + L2)); u = v / r; K = H + u * r1; c = (L1 ** 2 + r1 ** 2 - L2 ** 2) / (2 * r1); h = math.sqrt(max(0, L1 ** 2 - c ** 2)); b = V(*lok) * V(q, 1, 1); b = nrm(b - (b @ u) * u); E = H + u * c + b * h; m = rekaw or s.kosz
         def seg(A, B, n):
-            d = nrm(B - A); x = V(1, 0, 0) if abs(d[0]) < .85 else V(0, 0, 1); y = nrm(np.cross(d, x)); x = np.cross(y, d); g = pusty(n, s.g); M_ = Matrix(np.stack([x, y, d], 1).tolist()).to_4x4(); M_.translation = Vector(A); g.matrix_local = M_; return g
-        a, f = seg(H, E, 'ra'), seg(E, K, 'pr'); W_ = .54
+            d = nrm(B - A); x = V(1, 0, 0) if abs(d[0]) < .85 else V(0, 0, 1); y = nrm(np.cross(d, x)); x = np.cross(y, d); M_ = Matrix(np.stack([x, y, d], 1).tolist()).to_4x4(); M_.translation = Vector(A); st = s.__dict__.setdefault('ram', {}); nowy = (n, q) not in st; g = st.setdefault((n, q), None) or pusty(n, s.g); st[(n, q)] = g; g.matrix_local = M_; return g
+        stara = ('ra', q) in s.__dict__.get('ram', {}); a, f = seg(H, E, 'ra'), seg(E, K, 'pr'); W_ = .54
+        if stara: return   # ramię już zbudowane: tylko nowa poza
         if krotki: blok('rk', W_ + .05, W_ + .05, .74, m, a, (0, 0, .10), f=.09); blok('rs', W_, W_, .50, s.sk, a, (0, 0, .42), f=.08); blok('pz', W_ - .01, W_ - .01, .98, s.sk, f, (0, 0, .30), f=.09)
         else: blok('rk', W_ + .03, W_ + .03, .96, m, a, (0, 0, .22), f=.09); blok('pz', W_ + .02, W_ + .02, .72, m, f, (0, 0, .13), f=.09); blok('mk', W_ + .04, W_ + .04, .10, mank or m, f, (0, 0, .47), f=.03); blok('dl', W_ - .03, W_ - .03, .36, s.sk, f, (0, 0, .62), f=.08)
         ck = mat('#7a4a30', .8)
