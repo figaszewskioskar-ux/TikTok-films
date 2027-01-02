@@ -1,0 +1,93 @@
+diff --git a/film/oops/episodes/ep03.py b/film/oops/episodes/ep03.py
+index f525268..5474094 100644
+--- a/film/oops/episodes/ep03.py
++++ b/film/oops/episodes/ep03.py
+@@ -57,7 +57,7 @@ def extra(s):
+     def lamp(s, e):      # the small warm light that keeps Milo's face bright
+         m = s.c['milo']; on = 'milo' in s.on and not m.col.hide_render; lo.hide_render = not on; ld.energy = e
+         if on: B = s.ride.matrix_basis @ T(*m.p['pos']); D = B.inverted() @ s.cam.location; D.z = 0; D.normalize(); q = B @ (D * 2.3 + Vector((-D.y * .6, D.x * .6, 1.9))); lo.location = q; lo.rotation_euler = ((B @ Vector((0, 0, 1.2))) - q).to_track_quat('-Z', 'Y').to_euler()
+-    sp = bpy.data.lights.new('town', 'SPOT'); sp.energy = 2.6e5; sp.color = hexk('#ffd6a4')[:3]; sp.spot_size = 1.0; sp.spot_blend = .8; sp.shadow_soft_size = 3.; so = bpy.data.objects.new('town', sp); bpy.context.scene.collection.objects.link(so); so.location = va.build.GM @ Vector((4, -25, 62)); so.rotation_euler = (va.build.GM @ Vector((12, 72, 20)) - so.location).to_track_quat('-Z', 'Y').to_euler(); s.spot = so      # at night the lanterns of the towns light his face and his hand
++    sp = bpy.data.lights.new('town', 'SPOT'); sp.energy = 1.0e5; sp.color = hexk('#ffd6a4')[:3]; sp.spot_size = 1.0; sp.spot_blend = .8; sp.shadow_soft_size = 3.; so = bpy.data.objects.new('town', sp); bpy.context.scene.collection.objects.link(so); so.location = va.build.GM @ Vector((4, -25, 62)); so.rotation_euler = (va.build.GM @ Vector((12, 72, 20)) - so.location).to_track_quat('-Z', 'Y').to_euler(); s.spot = so      # at night the lanterns of the towns light his face and his hand
+     HZ = [n for m in bpy.data.materials if m.get('hz') and 'halo' not in m.name for n in m.node_tree.nodes if n.type == 'EMISSION']; s.reset, s.use, s.finish = reset, use, fin
+ 
+ # ---------- camera language: sizes are Milo's height as a share of the frame (reference: wide 6-9 %, medium 27-33 %, closer about 45 %)
+diff --git a/film/oops/episodes/ep03_koszt.json b/film/oops/episodes/ep03_koszt.json
+new file mode 100644
+index 0000000..6f698ec
+--- /dev/null
++++ b/film/oops/episodes/ep03_koszt.json
+@@ -0,0 +1 @@
++{"1": 2.7, "2": 2.7, "3": 2.7, "4": 2.7, "5": 2.7, "6": 1.0, "7": 2.7, "8": 2.7, "9": 2.7, "10": 2.7, "11": 2.7, "12": 2.7, "13": 1.0, "14": 1.0, "15": 1.0, "16": 1.0, "17": 1.0, "18": 1.0, "19": 1.0, "20": 1.0, "21": 1.0, "22": 1.0, "23": 1.0, "24": 1.0, "25": 1.0, "26": 1.0, "27": 1.0, "28": 1.0, "29": 1.0, "30": 1.0, "31": 1.0, "32": 1.0, "33": 1.0, "34": 1.0, "35": 2.7, "36": 1.0, "37": 1.0, "38": 1.0, "39": 1.0, "39b": 1.0, "40": 2.7, "41": 2.7, "42": 2.7, "43": 2.7, "43b": 2.7, "44": 2.7, "44b": 1.0, "45": 1.0, "46": 2.7, "47": 1.0, "48": 1.0, "49": 1.0, "50": 1.0, "51": 1.0, "52": 1.0, "53": 2.7, "54": 2.7, "55": 1.0, "56": 1.0, "57": 1.0, "58": 1.0, "59": 1.0, "60": 1.0, "61": 2.7, "62": 2.7, "63": 2.7, "64": 2.7, "65": 2.7, "66": 2.7, "67": 1.0, "68": 2.7, "69": 2.7, "70": 2.7}
+\ No newline at end of file
+diff --git a/film/oops/episodes/ep03_reuse.json b/film/oops/episodes/ep03_reuse.json
+index d965a15..174f523 100644
+--- a/film/oops/episodes/ep03_reuse.json
++++ b/film/oops/episodes/ep03_reuse.json
+@@ -1 +1 @@
+-{"old": ["f1f1ce49_p20_co1", "484a3c37_p20_co1"], "keep": ["6", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "36", "37", "38", "39", "39b", "44b", "45", "47", "48", "49", "50", "51", "52", "55", "56", "57", "58", "59", "60", "67"]}
+\ No newline at end of file
++{"old": ["f1f1ce49_p20_co1", "484a3c37_p20_co1"], "keep": ["6", "13", "14", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "36", "37", "38", "39", "39b", "44b", "45", "49", "50", "51", "52", "55", "56", "57", "58", "59", "60", "67"]}
+\ No newline at end of file
+diff --git a/film/oops/film.py b/film/oops/film.py
+index 50816dd..0d8890d 100644
+--- a/film/oops/film.py
++++ b/film/oops/film.py
+@@ -81,15 +81,17 @@ def calibrate(OUT, FR):
+         im = Image.open(f).convert('RGB').resize((540, 960), Image.BOX); TONE.setdefault(n, {})['tone'] = t = tone.fit(im.resize((120, 213), Image.BOX), light.T(n)); x = tone.apply(im, t); m = tone.measure(x); ok = tone.ok(m, light.T(n)); bad += not ok; rows.append(f"{n:>5} {m[0]:5.0f} {m[1]:6.0f} {m[2]:6.0f}   {m[3]:.2f}   {'OK' if ok else 'POZA'}{'  noc' if n in light.NI else ''}"); A.paste(Image.fromarray(x).resize((180, 320)), (i % 12 * 180, i // 12 * 340 + 20)); d.text((i % 12 * 180 + 4, i // 12 * 340 + 4), n, fill='white'); print(f'\rJasnosc ujec {i + 1}/{len(CUTS)}  ', end='', flush=True)
+     rows.append(f'poza zakresem: {bad}'); open(os.path.join(OUT, f'JASNOSC_{EP}.txt'), 'w', encoding='utf-8').write('\n'.join(rows)); A.save(os.path.join(OUT, f'KADRY_{EP}.jpg'), quality=92); print('\n' + '\n'.join(rows), flush=True)
+ def part(q=None):
+-    """CZESC=3/6: frames of that part (whole shots side by side, balanced by measured cost); OD / DO: plain frame range"""
++    """CZESC=3/6: frames of that part (whole shots side by side, balanced by measured cost); OD / DO: plain frame range; WOLNE=1: without the shots finished earlier"""
+     q = q or os.environ.get('CZESC', '1/1'); k, n = (int(x) for x in q.split('/')); assert 1 <= k <= n, q
+-    if os.environ.get('OD') or os.environ.get('DO'): return range(int(os.environ.get('OD') or 0), min(NF, int(os.environ.get('DO') or NF - 1) + 1))
+-    if n == 1: return range(NF)
+-    p = f'{H}/episodes/{EP}_koszt.json'; K = json.load(open(p)) if os.path.exists(p) else {}; name = lambda i: CUTS[max(j for j, (_, a) in enumerate(CUTS) if a <= i / FPS + 1e-6)][0] if CUTS else ''; c = [float(K.get(name(i), 1.)) for i in range(NF)]; T = sum(c); e = [0]; s = 0.
++    if os.environ.get('OD') or os.environ.get('DO'): return list(range(int(os.environ.get('OD') or 0), min(NF, int(os.environ.get('DO') or NF - 1) + 1)))
++    R = json.load(open(f'{H}/episodes/{EP}_reuse.json')).get('keep', []) if os.environ.get('WOLNE') else []; A = [i for i in range(NF) if shot_of(i) not in R]      # WOLNE=1: only the shots that cannot be taken over from the older render
++    if n == 1: return A
++    p = f'{H}/episodes/{EP}_koszt.json'; K = json.load(open(p)) if os.path.exists(p) else {}; c = [float(K.get(shot_of(i), 1.)) for i in A]; T = sum(c); e = [0]; s = 0.
+     for i, x in enumerate(c):
+         s += x
+         while len(e) < n and s >= T * len(e) / n: e.append(i + 1)
+-    e += [NF] * (n + 1 - len(e)); return range(e[k - 1], e[k])
++    e += [len(A)] * (n + 1 - len(e)); return A[e[k - 1]:e[k]]
++shot_of = lambda i: CUTS[max(j for j, (_, a) in enumerate(CUTS) if a <= i / FPS + 1e-6)][0] if CUTS else ''
+ def frames_dir(OUT, M=None):
+     import hashlib, glob; X = importlib.import_module(f'episodes.{EP}_story'); C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 20)), step=int(os.environ.get('CO', 1 if GRADE else 2)))
+     h = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob(H + '/lib/*.py'), key=os.path.basename) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'] + ([f'{H}/episodes/{EP}_story.py', f'{H}/episodes/{EP}_light.json'] if CUTS else []))).hexdigest()[:8] + f"_p{C['samples']}_co{C['step']}"; h += '' if os.environ.get('SKALA', '100') == '100' else '_proba' + os.environ['SKALA']; return os.path.join(OUT, f'frames_{EP}_{h}'), C
+diff --git a/film/oops/lib/fast.py b/film/oops/lib/fast.py
+index a03340a..a550120 100644
+--- a/film/oops/lib/fast.py
++++ b/film/oops/lib/fast.py
+@@ -3,7 +3,7 @@ switched off; meshes whose triangles would be smaller than a pixel or two get a
+ SZYBKO=0 switches everything off (for comparison)."""
+ import os, math, time, bpy, numpy as np
+ from mathutils import Vector
+-ON = os.environ.get('SZYBKO', '1') != '0'; DENS = float(os.environ.get('GESTOSC', .12)); LEV = (.5, .25, .12, .05, .02, .008); MIN = 400
++ON = os.environ.get('SZYBKO', '1') != '0'; DENS = float(os.environ.get('GESTOSC', .05)); LEV = (.5, .35, .25, .17, .12, .08, .05, .03, .02, .012, .008); MIN = 400
+ S = {}; LOD = {}; LAST = {}
+ def tris(m): return len(m.loops) - 2 * len(m.polygons)
+ def lod(m, k):
+@@ -81,7 +81,7 @@ def shot(st, run, L):
+         if not S['mod'][i] and 'kit' in m:      # houses, people, carts: rounded edges smaller than a pixel -> plain edges
+             if .022 * R[i] / S['loc'][i, 3] < .65 or (not see[i] and not near[i]): LO.append((O[i], m, -2)); x = T[i] * .35
+         elif T[i] > MIN and not S['mod'][i] and S['one'][i] and use[m.name] > 15000:      # clouds, rocks, leaves, chains: one smooth material
+-            w_ = want[i] if see[i] or near[i] else want[i] * .1; k = next((k for k in range(len(LEV) - 1, -1, -1) if T[i] * LEV[k] >= max(w_, min(MIN if T[i] < 20000 else 1700, T[i] * .5))), -1)
++            w_ = (want[i] if see[i] or near[i] else want[i] * .1) * (4 if m.name.startswith('link') else 1); k = next((k for k in range(len(LEV) - 1, -1, -1) if T[i] * LEV[k] >= max(w_, min(MIN if T[i] < 20000 else 1700, T[i] * .5))), -1)
+             if k >= 0: LO.append((O[i], m, k)); x = T[i] * LEV[k]
+         a += x; BY[S['mesh'][i].name.split('.')[0]] = BY.get(S['mesh'][i].name.split('.')[0], 0) + x
+     run(0.)
+diff --git a/film/oops/lib/places.py b/film/oops/lib/places.py
+index d1294ce..a68ee71 100644
+--- a/film/oops/lib/places.py
++++ b/film/oops/lib/places.py
+@@ -154,7 +154,8 @@ def classroom(x0):
+     for i in range(int(W / .37)): x = -W / 2 + (i + .5) * .37; k.box(.355, .06, 1.0, wn, X(x, D - .03), .012, 'b')
+     for i in range(24): [k.box(.06, .355, 1.0, wn, X(sd * (W / 2 - .03), D - .2 - i * .37), .012, 'b') for sd in (-1, 1)]
+     k.box(W, .14, .10, dk, X(0, D - .06, 1.04), .02); k.box(W, .10, .18, dk, X(0, D - .05, .09), .02); [k.box(.10, 9, .10, dk, X(sd * (W / 2 - .05), -1, 1.04), .02) for sd in (-1, 1)]; [k.box(.20, .20, Hh, dk, X(x, D - .02), .03, 'b') for x in (-W / 2 + .1, W / 2 - .1)]; k.box(W, .24, .26, dk, X(0, D - .04, Hh - .1), .03)
+-    c = Kit(97); cb = wood_('#e8b878'); [c.box(.285, 9, .06, cb, X(-W / 2 + (i + .5) * .30, -1, Hh + .22), .01) for i in range(25)]; [c.box(.20, 9, .24, dk, X(x, -1, Hh + .05), .03) for x in (-2.5, 0, 2.5)]; o = c.obj(); o.visible_shadow = o.visible_diffuse = False      # a ceiling that lets the day in
++    u_ = Kit(96); u_.box(W + .2, 11, .05, dk, X(0, -1.9, -.13), .01); u_.obj()      # no daylight between the boards
++    c = Kit(97); cb = wood_('#e8b878'); [c.box(.285, 9, .06, cb, X(-W / 2 + (i + .5) * .30, -1, Hh + .22), .01) for i in range(25)]; [c.box(.20, 9, .24, dk, X(x, -1, Hh + .05), .03) for x in (-2.5, 0, 2.5)]; c.box(W + .2, 9, .04, dk, X(0, -1, Hh + .30), .01); o = c.obj(); o.visible_shadow = o.visible_diffuse = False      # a ceiling that lets the day in
+     # blackboard
+     k.box(2.0, .06, 1.35, mat('#245c4c', .95), X(-2.25, D - .06, 2.05), .01); [k.box(2.2, .10, .10, fl, X(-2.25, D - .09, 2.05 + z), .02) for z in (-.71, .71)]; [k.box(.10, .10, 1.5, fl, X(-2.25 + s, D - .09, 2.05), .02) for s in (-1.05, 1.05)]; k.box(1.5, .14, .04, fl, X(-2.25, D - .17, 1.31), .01); [k.box(.10, .03, .03, mat(c, .9), X(-2.7 + .22 * i, D - .18, 1.35), .01) for i, c in enumerate(('#ffffff', '#ff8ac0', '#ffd93b', '#8fdcff'))]
+     # painting frame: gold, stepped
