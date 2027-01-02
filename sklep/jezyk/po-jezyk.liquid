@@ -1,0 +1,15 @@
+{%- comment -%} Język PL/EN i waluta PLN/EUR. Ręczny wybór wygrywa, w przeciwnym razie kraj z adresu IP. Źródło: repo, sklep/jezyk {%- endcomment -%}
+{%- assign po_eur = '' -%}{%- for c in localization.available_countries -%}{%- if c.currency.iso_code == 'EUR' -%}{%- if po_eur == '' or c.iso_code == 'DE' -%}{%- assign po_eur = c.iso_code -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+<style>.jz body{opacity:0}</style>
+<script>(function(w,d){var H=d.documentElement,L=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}},Z=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
+var bot=/bot|crawl|spider|slurp|lighthouse|facebookexternalhit/i.test(navigator.userAgent),ed=w.Shopify&&Shopify.designMode,pl=/^pl/i.test(navigator.language||'');
+var P=w.poJ={j:'pl',w:{{ cart.currency.iso_code | default: shop.currency | json }},eur:{{ po_eur | json }},kraj:Z('po_kraj')||''};
+function auto(){return P.kraj?(P.kraj==='PL'||pl?'pl':'en'):(pl?'pl':'en')}
+P.lad=function(){if(P.s)return;P.s=1;var s=d.createElement('script');s.async=true;s.src={{ 'po-en-1.js' | file_url | json }};s.onerror=function(){H.classList.remove('jz')};d.head.appendChild(s)};
+P.ust=function(j){P.j=j;H.setAttribute('data-j',j);if(w.poEN)j==='en'?poEN.wlacz():poEN.wylacz();else if(j==='en')P.lad();P.op&&P.op()};
+P.zap=L;var q=(location.search.match(/[?&]lang=(pl|en)\b/)||[])[1];if(q)L('po_jezyk',q);
+var r=L('po_jezyk'),j=bot||ed?'pl':r||auto();H.setAttribute('data-j',j);H.setAttribute('data-w',P.w);P.j=j;if(j==='en'){H.classList.add('jz');setTimeout(function(){H.classList.remove('jz')},1600);P.lad()}
+P.wal=function(x){var f=d.createElement('form');f.method='post';f.action='/localization';var k=x==='PLN'?'PL':P.eur===''?'':(P.kraj&&P.kraj!=='PL'&&P.lista.indexOf(P.kraj)>-1?P.kraj:P.eur);if(!k)return;[['_method','put'],['form_type','localization'],['country_code',k],['return_to',location.pathname+location.search+location.hash]].forEach(function(a){var i=d.createElement('input');i.type='hidden';i.name=a[0];i.value=a[1];f.appendChild(i)});(d.body||H).appendChild(f);f.submit()};
+P.lista={{ localization.available_countries | map: 'iso_code' | json }};
+if(!bot&&!ed){var po=function(){var k=P.kraj;if(!k)return;if(!L('po_jezyk')&&auto()!==P.j)P.ust(auto());var m=L('po_waluta'),c=m||(k==='PL'?'PLN':'EUR');if(P.eur&&c!==P.w&&(c==='PLN'||c==='EUR')&&!Z('po_w_'+c)){Z('po_w_'+c,'1');P.wal(c)}};var go=function(){if(P.kraj)return po();fetch('/browsing_context_suggestions.json?country%5Benabled%5D=true').then(function(x){return x.json()}).then(function(x){P.kraj=x.detected_values.country.handle||'';Z('po_kraj',P.kraj);po()}).catch(function(){})};d.readyState==='loading'?d.addEventListener('DOMContentLoaded',go):go()}
+})(window,document)</script>
