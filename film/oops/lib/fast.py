@@ -5,22 +5,25 @@ import os, math, time, bpy, numpy as np
 from mathutils import Vector
 from .core import CUT, ZERO
 FAR = 14; ON = os.environ.get('SZYBKO', '1') != '0'; DENS = float(os.environ.get('GESTOSC', .08)); CLOUD = .012; LEV = (.5, .25, .12, .05, .02, .008); MIN = 300
+# (collapsing far houses to ~1000 triangles was tried: beams vanish, roofs and decks get holes, 3.1/255 - rejected)
 S = {}; LOD = {}
 def tris(m): return len(m.loops) - 2 * len(m.polygons)
 def lod(m, k):
     """k-th lighter copy of a mesh (made when first needed, from the previous one)"""
     if k == -1: return m
     q = (m.name, k)
-    if k <= -2:
-        if q not in LOD: from .kit import KITS; LOD[q] = KITS[m['kit']].low(k == -3)
-        return LOD[q]
     if q not in LOD:
-        from . import cache; ck = f"{m.get('id') or m.name}_{k}_{tris(m)}"; n = cache.get(ck, f'{m.name}_l{k}', list(m.materials))
-        if n is None:
-            a = lod(m, k - 1) if tris(m) * LEV[k] > MIN and k else m; o = S['tmp']; o.data = a; d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1., LEV[k] * tris(m) / max(1, tris(a))); d.use_collapse_triangulate = True
-            vl = S['sc'].view_layers[0]; vl.update(); g = vl.depsgraph; n = bpy.data.meshes.new_from_object(o.evaluated_get(g), preserve_all_data_layers=True, depsgraph=g); n.name = f'{m.name}_l{k}'; o.modifiers.clear(); o.data = S['nil']; cache.put(ck, n)
-        LOD[q] = n
+        if k in (-2, -3): from .kit import KITS; LOD[q] = KITS[m['kit']].low(k == -3)
+        else:
+            from . import cache; ck = f"{m.get('id') or m.name}_{k}_{tris(m)}"; n = cache.get(ck, f'{m.name}_l{k}', list(m.materials))
+            if n is None:
+                a = lod(m, k - 1) if tris(m) * LEV[k] > MIN and k else m; goal = LEV[k] * tris(m); o = S['tmp']; o.data = a; d = o.modifiers.new('d', 'DECIMATE'); d.ratio = min(1., goal / max(1, tris(a))); d.use_collapse_triangulate = True
+                vl = S['sc'].view_layers[0]; vl.update(); g = vl.depsgraph; n = bpy.data.meshes.new_from_object(o.evaluated_get(g), preserve_all_data_layers=True, depsgraph=g); n.name = f'{m.name}_l{k}'; o.modifiers.clear(); o.data = S['nil']; cache.put(ck, n)
+            LOD[q] = n
     return LOD[q]
+def whose(m):
+    """all objects that show this mesh, also when a lighter copy of it is in use right now"""
+    return [o for o, q in zip(S['O'], S['mesh']) if q == m] if S.get('O') else [o for o in bpy.data.objects if o.data == m]
 def realize():
     """hanging towns are copies of whole collections: give every copy its own objects (same meshes), so that each one can be judged by its own distance"""
     from . import places as pl; W = {o.name: c for c in bpy.data.collections for o in c.objects}; SW = {q[0].name: q for q in pl.SWAY}; FO = {q[0].name: q for q in pl.FOLK}
@@ -62,9 +65,9 @@ def shot(st, run, L):
     """run(t) poses everything at time t of the shot; called once at its start"""
     if not ON: return
     if not S.get('O'): start(st)
-    t0 = time.time(); T_ = [t0]; nl = len(LOD); O = S['O']; n = len(O); F = []; HID = np.zeros(n, bool); P = []; sun = None
+    t0 = time.time(); T_ = [t0]; nl = len(LOD); O = S['O']; n = len(O); F = []; HID = np.zeros(n, bool); NEV = ~HID; P = []; sun = None
     for u in ((0., .5, 1.) if L < 2.5 else (0., .2, .4, .6, .8, 1.)):
-        run(max(0., min(L - .001, L * u))); bpy.context.view_layer.update(); p, r = world(); P.append((p, r)); F.append(view()); h = np.empty(S['n'], bool); bpy.data.objects.foreach_get('hide_render', h); h = h[S['ix']]; h[list(S['off'])] = [CUT[S['nm'][i]] for i in S['off']]; HID |= h; HID |= np.array([ZERO.get(k, False) for k in S['nm']]); ch = np.array([c.hide_render for c in S['cols']] + [False])[S['ci']]; HID |= ch; T_.append(time.time())
+        run(max(0., min(L - .001, L * u))); bpy.context.view_layer.update(); p, r = world(); P.append((p, r)); F.append(view()); h = np.empty(S['n'], bool); bpy.data.objects.foreach_get('hide_render', h); h = h[S['ix']]; h[list(S['off'])] = [CUT[S['nm'][i]] for i in S['off']]; zz = np.array([ZERO.get(k, False) for k in S['nm']]); HID |= h | zz; ch = np.array([c.hide_render for c in S['cols']] + [False])[S['ci']]; HID |= ch; NEV &= h | zz | ch; T_.append(time.time())
     sl = st.sky.l; sun = np.array(sl.matrix_world.to_3x3() @ Vector((0, 0, -1))); spot = getattr(st, 'spot', None); spot = np.array(spot.location) if spot and not spot.hide_render else None
     mv = np.max([np.sqrt(((p - P[0][0]) ** 2).sum(1)) for p, _ in P], 0) + np.max([np.abs(r - P[0][1]) for _, r in P], 0); cam = max(np.sqrt(((F[i + 1][0] - F[i][0]) ** 2).sum()) for i in range(len(F) - 1)); pad = np.where(mv > 1e-3, 1.5, 0) + .15
     keep = np.zeros(n, bool); dist = np.full(n, 1e9); hero = [np.array(st.c['milo'].root.matrix_world.translation)] if 'milo' in st.on else []
@@ -88,7 +91,7 @@ def shot(st, run, L):
         b += T[i]; x = T[i]
         m = S['mesh'][i]
         if not S['mod'][i] and 'kit' in m:      # houses, people, carts: rounded edges smaller than a pixel -> plain edges
-            if .022 * R[i] / S['loc'][i, 3] < .65 or (not see[i] and not near[i]): LO.append((i, m, -3 if R[i] / S['loc'][i, 3] < FAR else -2)); x = tris(lod(m, LO[-1][2]))
+            if .022 * R[i] / S['loc'][i, 3] < .65 or (not see[i] and not near[i]): u_ = R[i] / S['loc'][i, 3]; LO.append((i, m, -3 if u_ < FAR else -2)); x = tris(lod(m, LO[-1][2]))
         elif T[i] > MIN and not S['mod'][i] and S['one'][i] and use[m.name] > 15000:      # clouds, rocks, leaves, chains: one smooth material
             w_ = (want[i] if see[i] or near[i] else want[i] * .1) * (CLOUD / DENS if m.name.startswith('cl') else 1); k = next((k for k in range(len(LEV) - 1, -1, -1) if T[i] * LEV[k] >= max(w_, min(MIN if T[i] < 20000 else 700 if m.name.startswith('cl') else 1700, T[i] * .5))), -1)
             if k >= 0: LO.append((i, m, k)); x = T[i] * LEV[k]
@@ -98,7 +101,7 @@ def shot(st, run, L):
     for i in off - old: CUT[S['nm'][i]] = O[i].hide_render; O[i].hide_render = True
     S['off'] = off; now = {i: lod(m, k) for i, m, k in LO}; was = S['lod']
     for i in was.keys() - now.keys():
-        if vis[i] and keep[i]: O[i].data = S['mesh'][i]
+        if vis[i] and keep[i] or HID[i] and not NEV[i]: O[i].data = S['mesh'][i]
         else: now[i] = was[i]      # not in this picture: leave it as it is
     for i, q in now.items():
         if was.get(i) is not q: O[i].data = q

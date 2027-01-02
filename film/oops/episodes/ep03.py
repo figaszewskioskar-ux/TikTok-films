@@ -629,7 +629,7 @@ CF = lambda: Vector(AD(.25, -5.6, 2.35)); FAR = lambda: CF() + Vector((-20, 190,
 def somebody(s, t, k, a=0., lamp=1., b=0.):
     """clear sky, dark mountains and behind them another giant with a small warm light in his hand; k = how far he has come up"""
     F = FAR(); r = s.p['far']; r.at((F.x, F.y, F.z - 62 + 62 * k), 0, 0, .03 * sin(t * 2), 1.); r.arm.matrix_basis = T(20, 0, -6) @ R('Y', -.10 + a); s.p['ridge'].at((F.x + 4, F.y - 22, F.z + 3), 0, 0, 0, 1.)
-    if not CH: m = va.LINK[0].data if hasattr(va.LINK[0], 'data') else va.LINK[0]; CH.extend(o for o in bpy.data.objects if o.data == m)
+    if not CH: m = va.LINK[0].data if hasattr(va.LINK[0], 'data') else va.LINK[0]; from lib import fast; CH.extend(fast.whose(m))
     [hid(o, True) for o in CH]; s.undo = lambda: [hid(o, False) for o in CH]
     fl = 1 + .08 * sin(t * 15) + .05 * sin(t * 23); H = r.root.matrix_basis @ r.arm.matrix_basis @ Vector((0, -9, 34)) if b else F + Vector((18, -6, 17)); q = s.p['spark']; q.at(tuple(H), 0, 0, 0, 1.); q.b.matrix_basis = Sc(*[max(.001, 1.5 * lamp * fl)] * 3); [setattr(o, 'matrix_basis', Sc(*[max(.001, 1.5 * lamp * fl * (1 + .06 * sin(t * 5 + i)))] * 3)) for i, o in enumerate(q.g)]; return H
 @shot

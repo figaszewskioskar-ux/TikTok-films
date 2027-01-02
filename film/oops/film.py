@@ -12,10 +12,10 @@ class Director:
         s.st.rain.sh = []; t = g - c['a']; s.f.sky = {}; s.f(t); s.st.finish(t, **s.f.sky); return c['id']
     def cut(s, g):
         """many shots, free of the narration lines: CUTS says where each one starts"""
-        from lib import motion, fast; i = max(k for k, (n, a) in enumerate(CUTS) if a <= g + 1e-6); n, a = CUTS[i]; b = CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR; by = {c['id']: c for c in CUES}
+        from lib import motion, fast, core; i = max(k for k, (n, a) in enumerate(CUTS) if a <= g + 1e-6); n, a = CUTS[i]; b = CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR; by = {c['id']: c for c in CUES}
         if s.cur != n:
-            fast.undo(); u = getattr(s.st, 'undo', None); u and u(); s.st.undo = None; s.st.reset(); s.st.g0 = a; s.st.sid = n; s.cur = None; s.f = s.m.SHOTS[n](s.st, b - a, lambda c, k: by[c]['words'][k][1] - a); s.cur = n; fast.shot(s.st, lambda t: (motion.play(s.st, s.f, t), s.st.finish(t)), b - a)
-        motion.play(s.st, s.f, g - a); s.st.finish(g - a); return n
+            fast.undo(); u = getattr(s.st, 'undo', None); u and u(); s.st.undo = None; core.later(); s.st.reset(); s.st.g0 = a; s.st.sid = n; s.cur = None; s.f = s.m.SHOTS[n](s.st, b - a, lambda c, k: by[c]['words'][k][1] - a); s.cur = n; fast.shot(s.st, lambda t: (motion.play(s.st, s.f, t), core.flush(), s.st.finish(t)), b - a)
+        motion.play(s.st, s.f, g - a); core.flush(); s.st.finish(g - a); return n
     @staticmethod
     def word(c):
         def w(k):
@@ -63,7 +63,7 @@ def finished(a):
 def montage(OUT, FR, step, log, name=None, OD=0):
     import imageio_ffmpeg, multiprocessing as mp; ff = imageio_ffmpeg.get_ffmpeg_exe(); global TONE
     if TONE is None: p = f'{H}/episodes/{EP}_light.json'; TONE = json.load(open(p)) if os.path.exists(p) else {}
-    J = f'{H}/audio/{EP}.json'; lek = not os.path.exists(J) or json.load(open(J))['lektor']; out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}' + ('' if lek else '_BEZ_LEKTORA') + '.mp4'); tmp = os.path.join(OUT, 'work.mp4'); ins = insert(OUT); t0 = time.time()
+    J = f'{H}/audio/{EP}.json'; lek = not os.path.exists(J) or json.load(open(J))['lektor']; out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}' + ('' if lek else '_BEZ_LEKTORA') + '.mp4'); tmp = os.path.join(OUT, 'work.mp4'); ins = insert(OUT); t0 = time.time(); ok = False; enc = ['?']
     os.environ['OOPS_MONTAZ'] = '1'; [os.environ.setdefault(k, '1') for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS')]; n = max(2, min(12, (os.cpu_count() or 4) - 1)); pool = mp.get_context('spawn').Pool(n)
     try:
         for enc in (['h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '19', '-b:v', '12M', '-maxrate', '18M', '-bufsize', '24M'], ['libx264', '-preset', 'veryfast', '-crf', '18']):
@@ -71,10 +71,13 @@ def montage(OUT, FR, step, log, name=None, OD=0):
             p = subprocess.Popen([ff, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-ss', f'{OD / FPS:.3f}', '-i', f'{H}/audio/{EP}.wav', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', *enc, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{(NF - OD) / FPS:.3f}', tmp], stdin=subprocess.PIPE)
             try:
                 for a in range(OD, NF, 4 * n):      # a few pictures ahead, never the whole film in memory
-                    for b in pool.map(finished, [(i, i // step * step, FR, ins, TONE) for i in range(a, min(NF, a + 4 * n))], 1): p.stdin.write(b)
+                    P = pool.map(finished, [(i, i // step * step, FR, ins, TONE) for i in range(a, min(NF, a + 4 * n))], 1)      # a broken picture stops everything with its own message
+                    try: [p.stdin.write(b) for b in P]
+                    except OSError: break      # the encoder gave up
                     print(f'\rMontaz {(a - OD) * 100 // (NF - OD)}%  ', end='', flush=True)
-                p.stdin.close(); ok = p.wait() == 0
-            except (BrokenPipeError, OSError): ok = False; p.wait()
+                else: p.stdin.close(); ok = p.wait() == 0
+            finally:
+                if p.poll() is None: p.kill(); p.wait()
             if ok: break
             print('\nTen koder nie dziala, probuje nastepny', flush=True)
     finally: pool.terminate(); os.environ.pop('OOPS_MONTAZ', None)
@@ -118,7 +121,7 @@ def frames_dir(OUT, M=None):
     h = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob(H + '/lib/*.py'), key=os.path.basename) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'] + ([f'{H}/episodes/{EP}_story.py', f'{H}/episodes/{EP}_light.json'] if CUTS else []))).hexdigest()[:8] + f"_p{C['samples']}_co{C['step']}"; h += '' if os.environ.get('SKALA', '100') == '100' else '_proba' + os.environ['SKALA']; return os.path.join(OUT, f'frames_{EP}_{h}'), C
 def join(OUT):
     """all parts are in one folder -> brightness, captions, sound, one MP4 (no scene needed)"""
-    FR, C = frames_dir(OUT); miss = [i for i in range(0, NF, C['step']) if not os.path.exists(f'{FR}/{i:05d}.jpg')]
+    FR, C = frames_dir(OUT); miss = [i for i in range(0, NF, C['step']) if not whole(f'{FR}/{i:05d}.jpg')]
     if miss: sys.exit(f'Brakuje {len(miss)} klatek z {NF}, pierwsze: {miss[:9]}  ({FR})')
     if CUTS and os.path.exists(f'{H}/episodes/{EP}_light.json'): calibrate(OUT, FR)
     out = montage(OUT, FR, C['step'], {}); print('\nFILM:', out); return out

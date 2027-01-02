@@ -55,8 +55,16 @@ def blink(o, v):
     if o.parent is None: return hid(o, v)
     if not v: hid(o, False)
     PINV.setdefault(o.name, o.matrix_parent_inverse.copy()); ZERO[o.name] = v; o.matrix_parent_inverse = Matrix.Diagonal((1e-5, 1e-5, 1e-5, 1)) @ PINV[o.name] if v else PINV[o.name]
+WAIT = None
+def later():
+    """between two shots everything is switched off and on again; only the final state is written (every switch of a collection = the whole scene sorted again, ~1 s)"""
+    global WAIT; WAIT = {}
+def flush():
+    global WAIT; w, WAIT = WAIT, None
+    for c, v in (w or {}).values(): hidc(c, v)
 def hidc(c, v):
     v = bool(v)
+    if WAIT is not None: WAIT[c.name] = (c, v); return
     if c.hide_render != v: c.hide_render = v
 CO = {}
 def setv(o, v):

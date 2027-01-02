@@ -41,5 +41,5 @@ T = {}
 for f in glob.glob(Q + '/tempo_*.txt'): T[os.path.basename(f)] = [l.split() for l in open(f)]
 F = [f for f in sorted(glob.glob(FR + '/?????.jpg')) if open(f, 'rb').read()[-2:] == b'\xff\xd9']
 with zipfile.ZipFile(f'{W}/klatki.zip', 'w', zipfile.ZIP_STORED) as z: [z.write(f, os.path.basename(f)) for f in F]
-json.dump(dict(tag=tag, klatek=len(F), z=todo, start=round(start), razem=round(time.time() - t0), karty=NG, tempo=T), open(f'{W}/wynik.json', 'w')); say(f'ODDANE {len(F)} z {todo} klatek')
+json.dump(dict(tag=tag, id=Z.get('id'), klatek=len(F), z=todo, start=round(start), razem=round(time.time() - t0), karty=NG, tempo=T), open(f'{W}/wynik.json', 'w')); say(f'ODDANE {len(F)} z {todo} klatek')
 if not F: sys.exit('Zadna klatka sie nie policzyla, zobacz karta_0.log')

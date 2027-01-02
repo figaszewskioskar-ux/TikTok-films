@@ -21,6 +21,9 @@ def get(k, name, mats):
     m.name = name; [m.materials.append(x) for x in mats]; NEW[k] = m; return m
 def put(k, m): NEW[k] = m; ST['dirty'] = True
 def save():
+    try: _save()
+    except Exception as e: print('cache nie zapisany (nic sie nie stalo):', e)      # e.g. another Blender is reading it right now
+def _save():
     if not ST.get('dirty') or os.environ.get('BEZ_CACHE'): return
     p = path(); os.makedirs(os.path.dirname(p), exist_ok=True); C = []
     if os.path.exists(p):      # another worker may have written meanwhile: keep its meshes too
