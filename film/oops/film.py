@@ -1,14 +1,21 @@
 """Episode engine: frames (resumable) + captions + sound -> EPISODE_xx.mp4"""
 import os, sys, json, time, importlib, subprocess, math, io
-H = os.path.dirname(os.path.abspath(__file__)); EP = os.environ.get('EP', 'ep01'); FPS = 24; CUES = json.load(open(f'{H}/episodes/{EP}_cues.json')); DUR = CUES[-1]['b']; NF = round(DUR * FPS)
+H = os.path.dirname(os.path.abspath(__file__)); EP = os.environ.get('EP', 'ep01'); FPS = 24; CUES = json.load(open(f'{H}/episodes/{EP}_cues.json')); DUR = CUES[-1]['b']; _S = importlib.import_module(f'episodes.{EP}_story'); FPS = getattr(_S, 'FPS', FPS); CUTS = getattr(_S, 'CUTS', None); NF = round(DUR * FPS)
 class Director:
     def __init__(s, st): s.st = st; s.m = importlib.import_module(f'episodes.{EP}'); s.cur = None
     def at(s, g):
+        if CUTS: return s.cut(g)
         c = next((x for x in CUES if g < x['b'] - 1e-6), CUES[-1])
         if s.cur != c['id']: s.st.reset(); s.f = s.m.SHOTS[c['id']](s.st, c['b'] - c['a'], s.word(c)); s.cur = c['id']
         for n, h in s.st.c.items():
             if n in s.st.on: h.rest() if n == 'biscotti' else setattr(h, 'p', dict(__import__('lib.cast', fromlist=['REST']).REST, f={}))
         s.st.rain.sh = []; t = g - c['a']; s.f.sky = {}; s.f(t); s.st.finish(t, **s.f.sky); return c['id']
+    def cut(s, g):
+        """many shots, free of the narration lines: CUTS says where each one starts"""
+        i = max(k for k, (n, a) in enumerate(CUTS) if a <= g + 1e-6); n, a = CUTS[i]; b = CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR; by = {c['id']: c for c in CUES}
+        if s.cur != n:
+            u = getattr(s.st, 'undo', None); u and u(); s.st.undo = None; s.st.reset(); s.st.g0 = a; s.cur = None; s.f = s.m.SHOTS[n](s.st, b - a, lambda c, k: by[c]['words'][k][1] - a); s.cur = n
+        from lib import motion; motion.play(s.st, s.f, g - a); s.st.finish(g - a); return n
     @staticmethod
     def word(c):
         def w(k):

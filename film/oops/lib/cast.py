@@ -66,7 +66,7 @@ class Human:
     def M_body(s): p = s.p; return T(0, 0, s.leg) @ R('Z', p['twist']) @ R('X', p['lean']) @ R('Y', p['roll'])
     def apply(s, t):
         p = s.p; MR = s.M_root(); MB = s.M_body(); s.root.matrix_basis = MR; s.body.matrix_basis = MB; h = p['head']; s.hd.matrix_basis = T(0, 0, s.torso) @ R('Z', h[1]) @ R('X', h[0]) @ R('Y', h[2]); inv = (MR @ MB).inverted(); s.hands = {}
-        for (sd, l), a in zip(s.lg, p['legs']): l.matrix_basis = T(sd * s.tw * .245, 0, s.leg + .02) @ R('Y', -sd * p['spread']) @ R('X', a)
+        for (sd, l), a, up in zip(s.lg, p['legs'], p.get('lift', (0, 0))): l.matrix_basis = T(sd * s.tw * .245, 0, s.leg + .02 + up) @ R('Y', -sd * p['spread']) @ R('X', a)
         for (sd, u, f, ha, th), key in zip(s.ar, ('hr', 'hl')):
             q = p[key]; S = Vector((sd * (s.tw * .46 + s.armw * .42), 0, s.torso - s.armw * .55)); L = s.L
             if q is None: q = S + Vector((sd * .05, -.05, -2 * L * .97))

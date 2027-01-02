@@ -17,6 +17,12 @@ class Hero(Bloc):
     def __init__(s, n='milo', des='a'):
         s.D_ = D = DES[des]; s.des = des; iris0 = None
         super().__init__(n, True, 'hero', D['skin'], D['jacket'], D['pants'], D['shoe'], D['hair'][1], None, dict(leg=.55, torso=.55, tw=.55, td=.275, head=(.365, .345, .345), arm=.272, al=.444))      # measured on the reference: torso = legs = arms, arm = half a torso, head 1.3 of an arm
+        h, b = s.hd, s.body; cc = CUR['col']; CUR['col'] = s.col; s.hairp = empty(h); s.tail_ = T(s.tw * .165, -s.td / 2 - .07, s.torso * .95); s.tail = empty(b); CUR['col'] = cc      # curls and the loose scarf ends hang on their own pivots
+        for o in list(h.children):
+            if o.data is None and o is not s.hairp and o.children and o.location.z > s.head[2] * .80: o.parent = s.hairp
+        for o in list(b.children):
+            q = o.matrix_basis.translation
+            if o.data is not None and s.tw * .1 < q.x < s.tw * .30 and q.y < -s.td / 2 - .055 and s.torso * .5 < q.z < s.torso * .88: o.parent = s.tail
     def detail(s, *a): pass
     def dress(s, k, hr, hw, hd, hh, to, tw, td, top, skin):
         D = s.D_; h, b = s.hd, s.body; B = lambda x, y, z, sx, sy, sz, m, r=.02, M=None, p=b, **q: box(sx, sy, sz, m, p, T(x, y, z) @ (M or Matrix()), r, **q); rn = lambda i: rnd(i * 7 + 3) - .5; J = mat(D['jacket'], .95, vary=.08, scale=30.); JD = mat(dk(D['jacket'], .74), .95); G = mat(D['trim'], .5); S = mat(D['shirt'], .95); le = mat('#6b3d1e', .7, vary=.12, scale=14.); led = mat('#4a2913', .7); go = mat('#ffc93a', .25, metal=.5); F = -td / 2; th = mat('#f6e3bd', .95); H3 = [mat(c, .7, name='hr' + c) for c in D['hair']]
