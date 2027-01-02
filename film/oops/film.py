@@ -14,7 +14,7 @@ class Director:
         """many shots, free of the narration lines: CUTS says where each one starts"""
         i = max(k for k, (n, a) in enumerate(CUTS) if a <= g + 1e-6); n, a = CUTS[i]; b = CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR; by = {c['id']: c for c in CUES}
         if s.cur != n:
-            u = getattr(s.st, 'undo', None); u and u(); s.st.undo = None; s.st.reset(); s.st.g0 = a; s.cur = None; s.f = s.m.SHOTS[n](s.st, b - a, lambda c, k: by[c]['words'][k][1] - a); s.cur = n
+            u = getattr(s.st, 'undo', None); u and u(); s.st.undo = None; s.st.reset(); s.st.g0 = a; s.st.sid = n; s.cur = None; s.f = s.m.SHOTS[n](s.st, b - a, lambda c, k: by[c]['words'][k][1] - a); s.cur = n
         from lib import motion; motion.play(s.st, s.f, g - a); s.st.finish(g - a); return n
     @staticmethod
     def word(c):
@@ -24,6 +24,13 @@ class Director:
         return w
 VIG = []
 GRADE = getattr(importlib.import_module(f'episodes.{EP}_story'), 'GRADE', None)
+TONE = None
+def toned(im, g):
+    """every shot has the brightness and colour of the accepted frame v6 (constants from light.py)"""
+    global TONE
+    from lib import tone
+    if TONE is None: p = f'{H}/episodes/{EP}_light.json'; TONE = json.load(open(p)) if os.path.exists(p) else {}
+    n = CUTS[max(k for k, (_, a) in enumerate(CUTS) if a <= g + 1e-6)][0] if CUTS else ''; return tone.apply(im, TONE[n]['tone']) if n in TONE else look(im)
 def look(im):
     """film finish: soft glow of bright areas, warm tint, gentle contrast and vignette (same as the approved still)"""
     import numpy as np; from PIL import Image, ImageFilter; w, h = im.size
@@ -40,7 +47,7 @@ def montage(OUT, FR, step, log, name=None):
             last = None
             for i in range(NF):
                 j = i // step * step
-                if j != last: im = look(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')) if EP != 'ep01' else np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
+                if j != last: im = toned(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB'), j / FPS) if EP != 'ep01' else np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
                 p.stdin.write(cap.draw(im.copy(), i / FPS).tobytes())
                 if i % 48 == 0: print(f'\rMontaz {i * 100 // NF}%  ', end='', flush=True)
             p.stdin.close(); ok = p.wait() == 0
