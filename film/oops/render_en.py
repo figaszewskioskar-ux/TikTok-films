@@ -3,7 +3,8 @@
 import os, sys, time, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); OUT = os.environ.get('OOPS_OUT') or ('C:\\film_en' if os.name == 'nt' else os.path.join(H, 'out')); os.makedirs(OUT, exist_ok=True)
 if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
-import bpy
+try: import bpy
+except ImportError: bpy = None      # joining the parts needs no Blender
 class Quiet:
     """hides Blender's per-frame chatter"""
     def __enter__(s): sys.stdout.flush(); s.o = os.dup(1); n = os.open(os.devnull, os.O_WRONLY); os.dup2(n, 1); os.close(n)
@@ -28,6 +29,7 @@ def step1():
 if __name__ == '__main__':
     m = sys.argv[1] if len(sys.argv) > 1 else 'film'
     if m == 'step1': step1()
+    elif m == 'zloz': import film; film.join(OUT)
     elif m == 'banner':
         from lib.stage import Stage; import brand; from PIL import Image; st = Stage(2560, 1440, 48); brand.scene(st); p = os.path.join(OUT, 'BANNER.png'); shoot(p, 'PNG'); brand.letter(Image.open(p).convert('RGB')).save(p); print('Gotowe:', p)
     else: import film; film.main(OUT, shoot, gpu_name)

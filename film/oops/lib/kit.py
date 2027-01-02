@@ -55,16 +55,27 @@ def _tmpl():
     for f in F: n = np.cross(pts[f[1]] - pts[f[0]], pts[f[2]] - pts[f[0]]); o.append(f if n @ pts[f].mean(0) > 0 else f[::-1])
     return o
 _F = _tmpl(); _SG = np.array([s for s, _ in _V], float); _IN = np.array([[0. if i == k else 1. for i in range(3)] for _, k in _V])
+_C8 = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float); _F8 = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; KITS = []
 class Kit:
-    def __init__(s, seed=0): s.v, s.f, s.m, s.j, s.uo, s.mats, s.n, s.g, s.lc, s.sm = [], [], [], [], [], [], 0, np.random.default_rng(seed), [], []
+    def __init__(s, seed=0): s.v, s.f, s.m, s.j, s.uo, s.mats, s.n, s.g, s.lc, s.sm = [], [], [], [], [], [], 0, np.random.default_rng(seed), [], []; s.nf, s.bx = [], {}
     def add(s, v, f, mt, M=None, smooth=False, grain=None):
         v = np.asarray(v, float); loc = v; mi = s.mats.index(mt) if mt in s.mats else (s.mats.append(mt) or len(s.mats) - 1)
         if M is not None: A = np.array(M); v = v @ A[:3, :3].T + A[:3, 3]
-        s.v.append(v); s.f += [[i + s.n for i in q] for q in f]; s.n += len(v); k = len(f); s.m += [mi] * k; s.j += [s.g.random()] * k; s.sm += [smooth] * k; e = np.ptp(loc, 0); s.lc.append((loc, f, int(np.argmax(e)) if grain is None else grain, s.g.random(2) * 9))
+        s.v.append(v); s.f += [[i + s.n for i in q] for q in f]; s.n += len(v); k = len(f); s.nf.append(k); s.m += [mi] * k; s.j += [s.g.random()] * k; s.sm += [smooth] * k; e = np.ptp(loc, 0); s.lc.append((loc, f, int(np.argmax(e)) if grain is None else grain, s.g.random(2) * 9))
     def box(s, sx, sy, sz, mt, M=None, r=.015, org='c', tap=1.):
         h = np.array([sx, sy, sz]) / 2; v = _SG * (h - min(r, h.min() * .45) * _IN); v[:, 2] += {'c': 0, 'b': sz / 2, 't': -sz / 2}[org]
         if tap != 1: u = _SG[:, 2] > 0; v[u, :2] *= tap
-        s.add(v, _F, mt, M)
+        s.add(v, _F, mt, M); c = _C8 * h; c[:, 2] += {'c': 0, 'b': sz / 2, 't': -sz / 2}[org]
+        if tap != 1: c[_C8[:, 2] > 0, :2] *= tap
+        A = None if M is None else np.array(M); s.bx[len(s.lc) - 1] = (c, c if A is None else c @ A[:3, :3].T + A[:3, 3], r)
+    def low(s):
+        """the same parts for far away: boxes without the tiny rounded edges (12 triangles instead of 44), everything else unchanged"""
+        q = Kit(); i = 0; q.mats = s.mats
+        for n, (loc, f, gr, o) in enumerate(s.lc):
+            V, L, F_ = s.v[n], loc, f
+            if n in s.bx: L, V, _ = s.bx[n]; F_ = _F8
+            k = len(F_); q.v.append(V); q.f += [[a + q.n for a in x] for x in F_]; q.n += len(V); q.m += [s.m[i]] * k; q.j += [s.j[i]] * k; q.sm += [s.sm[i]] * k; q.lc.append((L, F_, gr, o)); q.nf.append(k); i += s.nf[n]
+        return q.mesh('low', False)
     def beam(s, a, b, w, d, mt, r=.02):
         a, b = Vector(a), Vector(b); s.box(w, d, (b - a).length, mt, T(*((a + b) / 2)) @ (b - a).to_track_quat('Z', 'Y').to_matrix().to_4x4(), r)
     def lathe(s, prof, mt, M=None, seg=20, smooth=True):
@@ -74,14 +85,14 @@ class Kit:
         P = [Vector(p) for p in P]; v = []; n = len(P)
         for i in range(n): q = (P[min(n - 1, i + 1)] - P[max(0, i - 1)]).to_track_quat('Z', 'Y'); v += [tuple(P[i] + q @ Vector((r * cos(a), r * sin(a), 0))) for a in np.arange(seg) * 2 * pi / seg]
         s.add(v, [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(n - 1) for j in range(seg)], mt, M, True)
-    def mesh(s, name='kit'):
+    def mesh(s, name='kit', rec=True):
         m = bpy.data.meshes.new(name); m.from_pydata(np.concatenate(s.v).tolist(), [], s.f); [m.materials.append(x) for x in s.mats]; m.polygons.foreach_set('material_index', np.array(s.m, 'i')); m.polygons.foreach_set('use_smooth', np.array(s.sm, bool)); uv = []
         for loc, f, gr, o in s.lc:
             for q in f:
                 p = loc[list(q)]; n = np.abs(np.cross(p[1] - p[0], p[2] - p[0])); k = int(n.argmax()); a = [i for i in range(3) if i != k]
                 if a[0] == gr: a = a[::-1]
                 uv += [(x[a[0]] + o[0], x[a[1]] + o[1]) for x in p]
-        m.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(uv, 'f').ravel()); c = m.color_attributes.new('j', 'FLOAT_COLOR', 'CORNER'); J = np.repeat(np.array(s.j, 'f'), [len(q) for q in s.f]); c.data.foreach_set('color', np.c_[J, J, J, np.ones_like(J)].astype('f').ravel()); m.update(); return m
+        m.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(uv, 'f').ravel()); c = m.color_attributes.new('j', 'FLOAT_COLOR', 'CORNER'); J = np.repeat(np.array(s.j, 'f'), [len(q) for q in s.f]); c.data.foreach_set('color', np.c_[J, J, J, np.ones_like(J)].astype('f').ravel()); m.update(); rec and len(s.bx) > 8 and (KITS.append(s), m.__setitem__('kit', len(KITS) - 1)); return m
     def obj(s, par=None, M=None): return put(bpy.data.objects.new('kit', s.mesh()), par, M)
 # ---------- parts ----------
 GLASS = lambda: mat('#ffd98a', .2, .55, name='glass'); DARK = '#5f3a20'; FL = ('#ff5f8f', '#ffffff', '#ffc22e', '#a95bff', '#ff4a3d')

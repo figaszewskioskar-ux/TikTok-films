@@ -12,10 +12,10 @@ class Director:
         s.st.rain.sh = []; t = g - c['a']; s.f.sky = {}; s.f(t); s.st.finish(t, **s.f.sky); return c['id']
     def cut(s, g):
         """many shots, free of the narration lines: CUTS says where each one starts"""
-        i = max(k for k, (n, a) in enumerate(CUTS) if a <= g + 1e-6); n, a = CUTS[i]; b = CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR; by = {c['id']: c for c in CUES}
+        from lib import motion, fast; i = max(k for k, (n, a) in enumerate(CUTS) if a <= g + 1e-6); n, a = CUTS[i]; b = CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR; by = {c['id']: c for c in CUES}
         if s.cur != n:
-            u = getattr(s.st, 'undo', None); u and u(); s.st.undo = None; s.st.reset(); s.st.g0 = a; s.st.sid = n; s.cur = None; s.f = s.m.SHOTS[n](s.st, b - a, lambda c, k: by[c]['words'][k][1] - a); s.cur = n
-        from lib import motion; motion.play(s.st, s.f, g - a); s.st.finish(g - a); return n
+            fast.undo(); u = getattr(s.st, 'undo', None); u and u(); s.st.undo = None; s.st.reset(); s.st.g0 = a; s.st.sid = n; s.cur = None; s.f = s.m.SHOTS[n](s.st, b - a, lambda c, k: by[c]['words'][k][1] - a); s.cur = n; fast.shot(s.st, lambda t: (motion.play(s.st, s.f, t), s.st.finish(t)), b - a)
+        motion.play(s.st, s.f, g - a); s.st.finish(g - a); return n
     @staticmethod
     def word(c):
         def w(k):
@@ -38,6 +38,7 @@ def look(im):
         a = np.asarray(im).astype('f'); L = (a @ np.array([.2126, .7152, .0722], 'f'))[..., None]; b = L + (a - L) * GRADE; b = np.where(b > 205, 205 + (b - 205) * .62, b); b = np.where(b < 90, b - (90 - b) * .10, b); return np.clip(b, 0, 255).astype('u1')
     if not VIG: y, x = np.mgrid[0:h, 0:w]; d = ((x / w - .5) ** 2 * 1.1 + (y / h - .5) ** 2) * 2; VIG.append(((1 - .30 * d[..., None] ** 1.4) * np.array([1.025, 1., .945])).astype('f'))
     g = np.asarray(im.resize((w // 8, h // 8), 2).filter(ImageFilter.GaussianBlur(9))).astype('f'); g = np.clip(g - 150, 0, 255) * .22; g = np.asarray(Image.fromarray(g.astype('u1')).resize((w, h), 2)).astype('f'); a = np.asarray(im).astype('f') * VIG[0]; a = 255 - (255 - a) * (1 - g / 255); q = a / 255 - .5; return np.clip(a + 255 * .12 * q * (1 - np.abs(2 * q)), 0, 255).astype('u1')
+big = lambda im: im if im.size == (1080, 1920) else im.resize((1080, 1920))      # only for small test runs (SKALA)
 def montage(OUT, FR, step, log, name=None):
     import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
     ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); J = f'{H}/audio/{EP}.json'; lek = not os.path.exists(J) or json.load(open(J))['lektor']; out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}' + ('' if lek else '_BEZ_LEKTORA') + '.mp4'); tmp = os.path.join(OUT, 'work.mp4')
@@ -47,7 +48,7 @@ def montage(OUT, FR, step, log, name=None):
             last = None
             for i in range(NF):
                 j = i // step * step
-                if j != last: im = toned(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB'), j / FPS) if EP != 'ep01' else np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
+                if j != last: im = toned(big(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')), j / FPS) if EP != 'ep01' else np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
                 p.stdin.write(cap.draw(im.copy(), i / FPS).tobytes())
                 if i % 48 == 0: print(f'\rMontaz {i * 100 // NF}%  ', end='', flush=True)
             p.stdin.close(); ok = p.wait() == 0
@@ -60,14 +61,44 @@ def reuse(OUT, FR):
     """new package, same film: take over finished frames of every shot that did not change"""
     import shutil; p = f'{H}/episodes/{EP}_reuse.json'
     if not os.path.exists(p): return
-    R = json.load(open(p)); O = os.path.join(OUT, f"frames_{EP}_{R['old']}"); n = 0
-    if not os.path.isdir(O): return
-    for c in CUES:
-        if c['id'] in R['changed']: continue
-        for i in range(math.ceil(c['a'] * FPS - 1e-6), math.ceil(c['b'] * FPS - 1e-6)):
-            a, b = f'{O}/{i:05d}.jpg', f'{FR}/{i:05d}.jpg'
-            if os.path.exists(a) and not os.path.exists(b): shutil.copy2(a, b); n += 1
+    R = json.load(open(p)); n = 0; SH = [(c['id'], c['a'], c['b']) for c in CUES] if 'changed' in R else [(x, a, CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR) for i, (x, a) in enumerate(CUTS)]
+    for o in R['old'] if isinstance(R['old'], list) else [R['old']]:
+        O = os.path.join(OUT, f'frames_{EP}_{o}')
+        if not os.path.isdir(O) or os.path.abspath(O) == os.path.abspath(FR): continue
+        for x, a_, b_ in SH:
+            if x in R.get('changed', ()) or ('keep' in R and x not in R['keep']): continue
+            for i in range(math.ceil(a_ * FPS - 1e-6), math.ceil(b_ * FPS - 1e-6)):
+                a, b = f'{O}/{i:05d}.jpg', f'{FR}/{i:05d}.jpg'
+                if os.path.exists(a) and not os.path.exists(b): shutil.copy2(a, b); n += 1
     print(f'Przejete gotowe klatki z poprzedniej paczki: {n}', flush=True)
+def calibrate(OUT, FR):
+    """brightness of the accepted frame v6, measured on the finished frames: middle frame of every shot -> constants per shot, table and contact sheet"""
+    global TONE
+    import light; from lib import tone; from PIL import Image, ImageDraw; toned(Image.new('RGB', (8, 8)), 0); rows, bad, A = ['ujecie  p5  mediana  p95  nasycenie  wynik'], 0, Image.new('RGB', (12 * 180, -(-len(CUTS) // 12) * 340), '#111'); d = ImageDraw.Draw(A)
+    for i, (n, a) in enumerate(CUTS):
+        b = CUTS[i + 1][1] if i + 1 < len(CUTS) else DUR; f = f'{FR}/{int((a + b) / 2 * FPS):05d}.jpg'
+        if not os.path.exists(f): continue
+        im = Image.open(f).convert('RGB').resize((540, 960), Image.BOX); TONE.setdefault(n, {})['tone'] = t = tone.fit(im.resize((120, 213), Image.BOX), light.T(n)); x = tone.apply(im, t); m = tone.measure(x); ok = tone.ok(m, light.T(n)); bad += not ok; rows.append(f"{n:>5} {m[0]:5.0f} {m[1]:6.0f} {m[2]:6.0f}   {m[3]:.2f}   {'OK' if ok else 'POZA'}{'  noc' if n in light.NI else ''}"); A.paste(Image.fromarray(x).resize((180, 320)), (i % 12 * 180, i // 12 * 340 + 20)); d.text((i % 12 * 180 + 4, i // 12 * 340 + 4), n, fill='white'); print(f'\rJasnosc ujec {i + 1}/{len(CUTS)}  ', end='', flush=True)
+    rows.append(f'poza zakresem: {bad}'); open(os.path.join(OUT, f'JASNOSC_{EP}.txt'), 'w', encoding='utf-8').write('\n'.join(rows)); A.save(os.path.join(OUT, f'KADRY_{EP}.jpg'), quality=92); print('\n' + '\n'.join(rows), flush=True)
+def part(q=None):
+    """CZESC=3/6: frames of that part (whole shots side by side, balanced by measured cost); OD / DO: plain frame range"""
+    q = q or os.environ.get('CZESC', '1/1'); k, n = (int(x) for x in q.split('/')); assert 1 <= k <= n, q
+    if os.environ.get('OD') or os.environ.get('DO'): return range(int(os.environ.get('OD') or 0), min(NF, int(os.environ.get('DO') or NF - 1) + 1))
+    if n == 1: return range(NF)
+    p = f'{H}/episodes/{EP}_koszt.json'; K = json.load(open(p)) if os.path.exists(p) else {}; name = lambda i: CUTS[max(j for j, (_, a) in enumerate(CUTS) if a <= i / FPS + 1e-6)][0] if CUTS else ''; c = [float(K.get(name(i), 1.)) for i in range(NF)]; T = sum(c); e = [0]; s = 0.
+    for i, x in enumerate(c):
+        s += x
+        while len(e) < n and s >= T * len(e) / n: e.append(i + 1)
+    e += [NF] * (n + 1 - len(e)); return range(e[k - 1], e[k])
+def frames_dir(OUT, M=None):
+    import hashlib, glob; X = importlib.import_module(f'episodes.{EP}_story'); C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 20)), step=int(os.environ.get('CO', 1 if GRADE else 2)))
+    h = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob(H + '/lib/*.py'), key=os.path.basename) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'] + ([f'{H}/episodes/{EP}_story.py', f'{H}/episodes/{EP}_light.json'] if CUTS else []))).hexdigest()[:8] + f"_p{C['samples']}_co{C['step']}"; h += '' if os.environ.get('SKALA', '100') == '100' else '_proba' + os.environ['SKALA']; return os.path.join(OUT, f'frames_{EP}_{h}'), C
+def join(OUT):
+    """all parts are in one folder -> brightness, captions, sound, one MP4 (no scene needed)"""
+    FR, C = frames_dir(OUT); miss = [i for i in range(0, NF, C['step']) if not os.path.exists(f'{FR}/{i:05d}.jpg')]
+    if miss: sys.exit(f'Brakuje {len(miss)} klatek z {NF}, pierwsze: {miss[:9]}  ({FR})')
+    if CUTS and os.path.exists(f'{H}/episodes/{EP}_light.json'): calibrate(OUT, FR)
+    out = montage(OUT, FR, C['step'], {}); print('\nFILM:', out); return out
 def extras(OUT, st, D, shoot):
     """cover and Story card: two clean high-quality stills + lettering"""
     import bpy, numpy as np; from PIL import Image, ImageDraw, ImageFont; import importlib; X = importlib.import_module(f'episodes.{EP}_story').STILLS; bpy.context.scene.eevee.taa_render_samples = 32
@@ -90,23 +121,26 @@ def accept(OUT, mins=0):
         if a in ('t', 'tak'): return
         if a in ('n', 'nie'): print('Zatrzymane przed renderem. Klatki probne zostaja w folderze.'); sys.exit(3)
 def main(OUT, shoot, gpu_name):
-    import hashlib, glob, bpy; from lib.stage import Stage, avatar; M = importlib.import_module(f'episodes.{EP}'); X = importlib.import_module(f'episodes.{EP}_story')
+    import bpy; from lib.stage import Stage, avatar; M = importlib.import_module(f'episodes.{EP}'); X = importlib.import_module(f'episodes.{EP}_story')
     if EP == 'ep01' and not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
-    h = hashlib.md5(b''.join(open(f, 'rb').read() for f in sorted(glob.glob(H + '/lib/*.py')) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'])).hexdigest()[:8]; C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 20)), step=int(os.environ.get('CO', 1 if GRADE else 2))); h += f"_p{C['samples']}_co{C['step']}"; FR = os.path.join(OUT, f'frames_{EP}_{h}'); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12, getattr(M, 'WHO', None)); hasattr(M, 'extra') and M.extra(st); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
+    FR, C = frames_dir(OUT); PT = part(); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12, getattr(M, 'WHO', None)); bpy.context.scene.render.resolution_percentage = int(os.environ.get('SKALA', 100)); hasattr(M, 'extra') and M.extra(st); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
     OK_ = FR + '/zaakceptowane.txt'      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
     for k, (i, q) in enumerate(getattr(X, 'TEST', []), 1):
         p = os.path.join(OUT, f'TEST_{EP[2:]}_{k}.png')
         if not os.path.exists(OK_): ev.taa_render_samples = 32; D.at(next(c['a'] for c in CUES if c['id'] == i) + q); tt = time.time(); shoot(p, 'PNG'); print(f'Klatka probna: {p}  {time.time() - tt:.1f} s', flush=True)
     if getattr(X, 'TEST', []) and not os.path.exists(OK_): accept(OUT, tt * C['samples'] / 32 * NF / C['step'] / 60); open(OK_, 'w').write('ok')
-    ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in range(0, NF, step) if not os.path.exists(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {math.ceil(NF / step)} ({C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
+    ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in PT if i % step == 0 and not os.path.exists(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {len(PT)} (klatki {PT[0]}-{PT[-1]}, {C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
+    COST = {}
     for k, i in enumerate(todo):
         for pr in range(3):
-            try: D.at(i / FPS); shoot(fn(i)); break
+            try: t1 = time.time(); q = D.at(i / FPS); shoot(fn(i)); COST.setdefault(str(q), []).append(time.time() - t1); break
             except RuntimeError as e:
                 if pr == 2: raise
                 D.cur = None
         if k % 5 == 4: r = (time.time() - t) / (k + 1); print(f'\r{k + 1}/{len(todo)}  {r:.2f} s/klatke  zostalo {(len(todo) - k - 1) * r / 60:.1f} min   ', end='', flush=True)
-    log['render'] = time.time() - t; miss = [i for i in range(0, NF, step) if not os.path.exists(fn(i))]
+    log['render'] = time.time() - t; json.dump(COST, open(f'{FR}/czas_{PT[0]:05d}.json', 'w')); miss = [i for i in PT if i % step == 0 if not os.path.exists(fn(i))]
     if miss: raise RuntimeError(f'Brakuje klatek: {miss[:9]}')
-    t = time.time(); print(); out = montage(OUT, FR, step, log); log['montaz'] = time.time() - t; log['razem'] = time.time() - t0
+    print('\ns/klatke wg ujec:', {k: round(sum(v) / len(v), 2) for k, v in COST.items()})
+    if any(not os.path.exists(fn(i)) for i in range(0, NF, step)): print(f'\nCZESC GOTOWA: klatki {PT[0]}-{PT[-1]} w {FR}'); return
+    t = time.time(); out = join(OUT) if CUTS else montage(OUT, FR, step, log); log['montaz'] = time.time() - t; log['razem'] = time.time() - t0
     extras(OUT, st, D, shoot); import imageio_ffmpeg; r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-i', out], capture_output=True, text=True, errors='replace').stderr; i = [l.strip() for l in r.splitlines() if 'Duration' in l or 'Stream' in l]; L = [f'{k}: {v:.1f} s' for k, v in log.items()] + [f"{len(todo)} klatek, {log['render'] / max(1, len(todo)):.2f} s na klatke, {C}", 'Karta: ' + gpu_name()] + i; open(os.path.join(OUT, 'TIMES_FILM.txt'), 'w', encoding='utf-8').write('\n'.join(L)); print('\n'.join(L)); print('\nFILM:', out)

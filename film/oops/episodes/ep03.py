@@ -174,7 +174,7 @@ def soupset(s): r, tb = s.p['soup'], s.p['table']; r.root.parent = tb.root.paren
 def s8(s, L, w):
     s.use('home', 'milo', 'mom'); m, o = s.c['milo'], s.c['mom']; c = w('04', 2)
     def f(t):
-        b = breathe(s, t, .35); on = path(m, t, AH(s, 1.5, -1.2), AH(s, .55, -2.9), 'walk', -.35, arms=False); m.p['pos'] = (*m.p['pos'][:2], m.p['pos'][2] + b); m.p['yaw'] = lerp(.25, m.p['yaw'], on) if on > .02 else .25; m.p.update(hl=up(m, 1, .10 * sin(t * 11)), f=dict(JOY if t < c else GLAD, mo=.15 + .6 * VO(s, t)))
+        b = breathe(s, t, .35); on = path(m, t, AH(s, 1.0, -1.1), AH(s, .5, -2.9), 'walk', -.35, arms=False); m.p['pos'] = (*m.p['pos'][:2], m.p['pos'][2] + b); m.p['yaw'] = lerp(.25, m.p['yaw'], on) if on > .02 else .25; m.p.update(hl=up(m, 1, .10 * sin(t * 11)), f=dict(JOY if t < c else GLAD, mo=.15 + .6 * VO(s, t)))
         o.p.update(pos=AH(s, -2.5, .1, 0, b), yaw=2.6 + .15 * sin(t), hr=up(o, -1, .06 * sin(t * 5), .2, .9), hl=up(o, 1, .06 * sin(t * 5 + 1), .2, .9), f=GLAD); cm(s, t, L, AH(s, .3, -2.9, 0, b), .40, .50, .28, .18, 1.3, 1.3, 1.02, 1.08)
     return f
 @shot
