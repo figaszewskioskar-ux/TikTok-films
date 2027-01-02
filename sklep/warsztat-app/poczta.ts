@@ -4,7 +4,9 @@ const SKLEP = 'protokolocaleni@gmail.com', WWW = 'https://protokolocaleni.online
 const U = Deno.env.get('SUPABASE_URL')!, KL = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const rpc = (n: string, d: unknown) => fetch(`${U}/rest/v1/rpc/${n}`, { method: 'POST', headers: { apikey: KL, Authorization: 'Bearer ' + KL, 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
 const esc = (s: string) => s.replace(/[&<>"']/g, (z) => `&#${z.charCodeAt(0)};`);
-const kup = (kod?: string) => `${WWW}/cart/${WAR}:1${kod ? '?discount=' + encodeURIComponent(kod) : ''}`;
+// do koszyka (tam jest zgoda na treść cyfrową), zawsze 1 sztuka, z kodem już wpisanym
+const kosz = `/cart/update?updates[${WAR}]=1`;
+const kup = (kod?: string) => kod ? `${WWW}/discount/${encodeURIComponent(kod)}?redirect=${encodeURIComponent(kosz)}` : WWW + kosz.replace('[', '%5B').replace(']', '%5D');
 const kiedy = (d: string) => new Date(d).toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 type L = { temat: string; tyt: string; ak: string[]; duze?: string; guz: string; url: string; stopka: string; wypis?: string };
 function list(typ: string, d: Record<string, any>): L | null {
