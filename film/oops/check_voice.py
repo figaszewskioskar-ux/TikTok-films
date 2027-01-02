@@ -1,5 +1,5 @@
 """Every narrator take: what was really said (speech to text), pitch and loudness next to the rest.   check_voice.py ep03"""
-import sys, os, json, re, subprocess, difflib, numpy as np, soundfile as sf; EP = sys.argv[1]; H = os.path.dirname(os.path.abspath(__file__)); C = json.load(open(f'{H}/episodes/{EP}_cues.json')); SR = 24000; A = np.zeros(int(C[-1]['b'] * SR) + SR, 'f'); R = {}
+import sys, os, json, re, subprocess, difflib, numpy as np, soundfile as sf; EP = sys.argv[1]; H = os.path.dirname(os.path.abspath(__file__)); C = [c for c in json.load(open(f'{H}/episodes/{EP}_cues.json')) if c['id'] not in ('WF', 'PT')]; SR = 24000; A = np.zeros(int(C[-1]['b'] * SR) + SR, 'f'); R = {}
 def f0(x):
     o = []
     for i in range(0, len(x) - 1200, 480):

@@ -15,7 +15,7 @@ Z odcinków 1-3 użyty jest tylko Milo. Wspólne z silnikiem są jedynie narzęd
 | jedna klatka 1080x1920, 16 próbek, bez karty | 29-39 s (cały film w chmurze = ok. 40 h, odpada) |
 | różnica 16 i 20 próbek, ujęcia 1/15/38/65 (ep03) | 0,41 / 0,22 / 0,37 / 0,26 na 255 (limit 1) |
 | dźwięk bez lektora | -13,0 LUFS, szczyt -1,5 dBTP |
-| wywołania ElevenLabs | 0 |
+| lektor (po zgodzie właściciela 2.01) | jedno nagranie całości, 941 kredytów; 34/34 kwestie zgodne z tekstem, głos 13,0 dB nad muzyką, całość -13,0 LUFS, szczyt -1,5 dBTP |
 
 ## Prognoza na GTX 1660 Ti: SZACUNEK, ta scena nie była jeszcze liczona na tej karcie
 Dane z tej karty: prosta scena 0,98 s/klatkę przy 12 próbkach i 1,27 s przy 20, więc ok. 1,1 s przy 16. Ciężki ep03: 3,2 s przy 20 próbkach.
