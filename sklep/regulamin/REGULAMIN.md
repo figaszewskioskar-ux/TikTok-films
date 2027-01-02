@@ -23,7 +23,7 @@ Kupić może każdy, kto ukończył 13 lat. Osoby w wieku 13–17 lat mogą kupi
 Umowę zawieramy, gdy zaakceptujesz ten regulamin, złożysz zamówienie z obowiązkiem zapłaty i je opłacisz. Ceny są w złotych i są cenami końcowymi. Metody płatności widzisz w kasie. Potwierdzenie zamówienia wysyłamy na e-mail. Na prośbę wystawiamy dokument sprzedaży zgodny z przepisami, które nas dotyczą.
 
 ## 6. Propozycja własnej ceny
-W czacie na stronie możesz zaproponować swoją cenę. Pełne kwoty od 20 zł akceptujemy automatycznie, niższe sprawdzamy ręcznie i odpowiadamy na e-mail. Możemy odmówić. Propozycja do niczego Cię nie zobowiązuje, dopóki nie zapłacisz.
+W czacie na stronie możesz zaproponować swoją cenę. Propozycję przyjmujemy automatycznie albo sprawdzamy ręcznie i odpowiadamy na e-mail. Możemy odmówić. Propozycja do niczego Cię nie zobowiązuje, dopóki nie zapłacisz.
 
 ## 7. Dostawa
 Link do pobrania dostajesz od razu po zaksięgowaniu płatności: na ekranie i na e-mail. Jeśli nie przyszedł, sprawdź spam i napisz do nas, wyślemy go ponownie. Zapisz kopię pliku u siebie.

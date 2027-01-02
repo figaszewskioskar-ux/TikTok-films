@@ -198,7 +198,7 @@
 246=Tick the box to go to payment.
 247=Pay
 248=Download right after payment.
-249=We review prices below 20 zł in person. Leave your email and we’ll reply with a decision.
+249=We’ll review this price in person. Leave your email and we’ll reply with a decision.
 250=Your email (required)
 251=Why you?
 252=Optional, but it helps ·
@@ -459,7 +459,7 @@
 583=5. Order and payment
 584=The contract is concluded when you accept these terms, place an order with an obligation to pay and pay for it. Prices are in Polish zloty and are final. You see the payment methods at checkout. We send the order confirmation by email. On request we issue a sales document in line with the regulations that apply to us.
 585=6. Naming your own price
-586=In the chat on the site you can suggest your own price. Whole amounts from 20 zł are accepted automatically; we review lower ones by hand and reply by email. We may refuse. An offer does not oblige you to anything until you pay.
+586=In the chat on the site you can suggest your own price. We accept an offer automatically or review it by hand and reply by email. We may refuse. An offer does not oblige you to anything until you pay.
 587=7. Delivery
 588=You get the download link as soon as the payment is credited: on screen and by email. If it hasn’t arrived, check your spam folder and write to us, and we’ll send it again. Keep your own copy of the file.
 589=8. No refunds after purchase

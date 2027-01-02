@@ -5,7 +5,7 @@
 var bot=/bot|crawl|spider|slurp|lighthouse|facebookexternalhit/i.test(navigator.userAgent),ed=w.Shopify&&Shopify.designMode,pl=/^pl/i.test(navigator.language||'');
 var P=w.poJ={j:'pl',w:{{ cart.currency.iso_code | default: shop.currency | json }},eur:{{ po_eur | json }},kraj:Z('po_kraj')||''};
 function auto(){return P.kraj?(P.kraj==='PL'||pl?'pl':'en'):(pl?'pl':'en')}
-P.lad=function(){if(P.s)return;P.s=1;var s=d.createElement('script');s.async=true;s.src={{ 'po-en-4.js' | file_url | json }};s.onerror=function(){H.classList.remove('jz')};d.head.appendChild(s)};
+P.lad=function(){if(P.s)return;P.s=1;var s=d.createElement('script');s.async=true;s.src={{ 'po-en-5.js' | file_url | json }};s.onerror=function(){H.classList.remove('jz')};d.head.appendChild(s)};
 P.ust=function(j){P.j=j;H.setAttribute('data-j',j);if(w.poEN)j==='en'?poEN.wlacz():poEN.wylacz();else if(j==='en')P.lad();P.op&&P.op()};
 P.zap=L;var q=(location.search.match(/[?&]lang=(pl|en)\b/)||[])[1];if(q)L('po_jezyk',q);
 var r=L('po_jezyk'),j=bot||ed?'pl':r||auto();H.setAttribute('data-j',j);H.setAttribute('data-w',P.w);P.j=j;if(j==='en'){H.classList.add('jz');setTimeout(function(){H.classList.remove('jz')},1600);P.lad()}
