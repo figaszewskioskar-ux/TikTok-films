@@ -1,5 +1,5 @@
 -- Aplikacja „Warsztat” (konta, klucze, postęp, treść) i kolejka maili (klucz, przypomnienie o koszyku, cena z czatu, nowe hasło)
--- STAN 2.01.2027: w bazie są tylko tabele. Funkcje i zadania cron czekają na zgodę właściciela, nie są wgrane.
+-- STAN 2.01.2027: tabele, funkcje i zadania cron są wgrane. Zmienia i kasuje tylko wiersze nowych tabel (ma_*, po_koszyki, po_maile).
 create extension if not exists pg_cron;
 create table if not exists public.ma_klucze (id bigint generated always as identity primary key, klucz text not null unique, zam text unique, mail text not null default '', uid uuid unique references auth.users(id) on delete set null, aktywny boolean not null default true, utworzony timestamptz not null default now(), przypisany timestamptz);
 create table if not exists public.ma_postep (uid uuid primary key references auth.users(id) on delete cascade, dane jsonb not null default '{}', zm timestamptz not null default now());
@@ -135,4 +135,4 @@ grant execute on function public.po_maile_wez(text), public.po_maile_wynik(text,
 grant execute on function public.po_przypomnij(text, boolean), public.po_wypisz(uuid), public.ma_wgraj(text, jsonb) to anon, authenticated;
 grant execute on function public.ma_stan(), public.ma_klucz(text), public.ma_tresc_daj(), public.ma_zapisz(jsonb) to authenticated;
 select cron.schedule('po-maile', '*/5 * * * *', 'select public.po_budz()');
-select cron.schedule('ma-sprzatanie', '17 3 * * *', $$delete from public.ma_proby where kiedy < now() - interval '2 days'; delete from public.ma_reset where wygasa < now(); delete from public.ma_wgranie where wygasa < now(); delete from cron.job_run_details where end_time < now() - interval '3 days'$$);
+select cron.schedule('ma-sprzatanie', '17 3 * * *', $$delete from public.ma_proby where kiedy < now() - interval '2 days'; delete from public.ma_reset where wygasa < now(); delete from public.ma_wgranie where wygasa < now()$$);
