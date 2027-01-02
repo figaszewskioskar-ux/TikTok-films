@@ -97,6 +97,7 @@ def loaf(r):
 def drop(r): lathe([(0, -.05), (.035, -.035), (.045, -.01), (.03, .03), (.012, .06), (0, .08)], mat('#ff8a3a', .2), r.root, None, 16)
 def spark(r):
     """the small warm light far behind the mountains"""
+    mat('#ffa63a', .5, 1.9, name='sparkB')['hz'] = 1
     r.b = ball(1, mat('#ffa63a', .5, 1.9, name='sparkB'), r.root, None, 24); r.g = []
     for i, (k, a) in enumerate(((2.3, .9), (4.6, .42))):      # soft warm halo round it
         m = bpy.data.materials.new('halo%d' % i); m.use_nodes = True; m['hz'] = 1; t = m.node_tree; t.nodes.clear(); N = lambda x: t.nodes.new('ShaderNode' + x); o, x, e, c, w, p = N('OutputMaterial'), N('MixShader'), N('Emission'), N('BsdfTransparent'), N('LayerWeight'), N('MapRange')

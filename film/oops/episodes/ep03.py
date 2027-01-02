@@ -37,7 +37,7 @@ def extra(s):
             m = mat(c, 1.); m['hz'] = 1; X = np.linspace(-150, 170, 65); H = [dz + amp * (13 * abs(((x / 46. + q * .4) % 1) - .5) * 2 - 6 + 2.6 * (rnd(n * 7 + q) - .5)) for n, x in enumerate(X)]
             V = [(x, 9 * q, h) for n, (x, h) in enumerate(zip(X, H))] + [(x, 9 * q - 14, -110) for x in X]; n_ = len(X); mesh(V, [(a, n_ + a, n_ + a + 1, a + 1) for a in range(n_ - 1)], m, r.root)
     def far(r):      # somebody else, far away behind the mountains
-        m = gi.rock('giantB', ('#a8a0d0', '#c0b6e2', '#d8cdf0', '#ece2fa'), ('#4a7fa0', '#7fc0c8'), sc=.16, lo=.3, hi=.7); gi.blob(m, T(0, 0, 12) @ Sc(13, 11, 13), .3, .2, par=r.root); gi.blob(m, T(0, 4, -14) @ Sc(20, 11, 18), .3, .2, par=r.root); r.arm = empty(r.root, T(20, 0, -6)); gi.blob(m, T(0, 0, 14) @ Sc(4.6, 4.6, 16), .3, .2, par=r.arm); gi.blob(m, T(0, -.5, 33) @ Sc(6.6, 3.4, 6.4), .3, .15, par=r.arm); [gi.blob(m, T((i - 1.5) * 3.4, -.5, 42 - .5 * abs(i - 1.5) ** 2) @ R('Y', (i - 1.5) * .1) @ Sc(1.6, 1.7, 4.6), .6, .1, par=r.arm, seg=4) for i in range(4)]; gi.blob(m, T(-7.6, -.5, 33) @ R('Y', -.75) @ Sc(1.7, 1.7, 4.), .6, .1, par=r.arm, seg=4); k = mat('#2a2440', 1.); m['hz'] = k['hz'] = 1
+        m = gi.rock('giantB', ('#a8746a', '#c88e78', '#e8ad8c', '#ffcda6'), ('#4a7fa0', '#7fc0c8'), sc=.16, lo=.3, hi=.7); gi.blob(m, T(0, 0, 12) @ Sc(13, 11, 13), .3, .2, par=r.root); gi.blob(m, T(0, 4, -14) @ Sc(20, 11, 18), .3, .2, par=r.root); r.arm = empty(r.root, T(20, 0, -6)); gi.blob(m, T(0, 0, 14) @ Sc(4.6, 4.6, 16), .3, .2, par=r.arm); gi.blob(m, T(0, -.5, 33) @ Sc(6.6, 3.4, 6.4), .3, .15, par=r.arm); [gi.blob(m, T((i - 1.5) * 3.4, -.5, 42 - .5 * abs(i - 1.5) ** 2) @ R('Y', (i - 1.5) * .1) @ Sc(1.6, 1.7, 4.6), .6, .1, par=r.arm, seg=4) for i in range(4)]; gi.blob(m, T(-7.6, -.5, 33) @ R('Y', -.75) @ Sc(1.7, 1.7, 4.), .6, .1, par=r.arm, seg=4); k = mat('#2a2440', 1.); m['hz'] = k['hz'] = 1
         for sd in (-1, 1): tube([(sd * 5 + 2.6 * math.cos(a), -11.3, 13 + 2.0 * math.sin(a)) for a in np.linspace(.1, pi - .1, 11)], .42, k, r.root); ball(1, mat('#ff9ab0', 1.), r.root, T(sd * 8.3, -10.2, 9.6) @ Sc(1.9, .8, 1.1)); [gi.inst(gi.lump(i % 4, gi.leafm('4', '#e07a9a', '#ffb7cc'), 3, .45, 2.2), T(sd * (2 + 3.1 * i), -1, 25.5 - .5 * i) @ Sc(3.2, 3.2, 2.8), r.root) for i in range(4)]
         tube([(4.6 * math.sin(a), -11.3, 8.6 - 2.2 * math.cos(a)) for a in np.linspace(-1.2, 1.2, 15)], .42, k, r.root); gi.inst(gi.lump(1, gi.leafm('5', '#d9861f', '#ffc24a'), 3, .45, 2.2), T(9.5, -8, 22) @ Sc(2.6, 2., 2.6), r.root)
     P.update(rail=props.Prop(lambda r: (box(4.6, .15, .17, W(), r.root, T(0, 0, .92), .04), [box(.17, .17, 1.05, W('post', '#8a4f22', '#cc8640', 2, 1.6), r.root, T(x, 0, 0), .03, org='b') for x in (-2.0, -.95, .95, 2.0)])), sign=props.Prop(sign), soup=props.Prop(soup), pil=props.Prop(pillow), pil2=props.Prop(lambda r: pillow(r, '#ffc7d8')), finger=props.Prop(finger), nest=props.Prop(nest), bird=props.Prop(bird), h1=props.Prop(house(11, 1.3)), h2=props.Prop(house(30, 1.3)), school=props.Prop(school), socks=props.Prop(socks), ridge=props.Prop(ridge), far=props.Prop(far), table=props.Prop(lambda r: (box(1.5, .8, .08, W(), r.root, T(0, 0, .70), .03), [box(.1, .1, .70, W(), r.root, T(x, y, 0), .02, org='b') for x in (-.62, .62) for y in (-.3, .3)])), stars=props.Prop(lambda r: [ball(.55 + .5 * rnd(i), mat('#fff6d8', .5, 2.5, name='star'), r.root, T(lerp(-170, 170, rnd(i * 3)), 330, lerp(45, 230, rnd(i * 3 + 1))), 6) for i in range(90)]), feather=props.Prop(lambda r: setattr(r, 'o', [box(.05, .02, .12, mat('#ffffff', .9), r.root, None, .01) for i in range(26)])))
@@ -58,7 +58,7 @@ def extra(s):
         m = s.c['milo']; on = 'milo' in s.on and not m.col.hide_render; lo.hide_render = not on; ld.energy = e
         if on: B = s.ride.matrix_basis @ T(*m.p['pos']); D = B.inverted() @ s.cam.location; D.z = 0; D.normalize(); q = B @ (D * 2.3 + Vector((-D.y * .6, D.x * .6, 1.9))); lo.location = q; lo.rotation_euler = ((B @ Vector((0, 0, 1.2))) - q).to_track_quat('-Z', 'Y').to_euler()
     sp = bpy.data.lights.new('town', 'SPOT'); sp.energy = 2.6e5; sp.color = hexk('#ffd6a4')[:3]; sp.spot_size = 1.0; sp.spot_blend = .8; sp.shadow_soft_size = 3.; so = bpy.data.objects.new('town', sp); bpy.context.scene.collection.objects.link(so); so.location = va.build.GM @ Vector((4, -25, 62)); so.rotation_euler = (va.build.GM @ Vector((12, 72, 20)) - so.location).to_track_quat('-Z', 'Y').to_euler(); s.spot = so      # at night the lanterns of the towns light his face and his hand
-    HZ = [n for m in bpy.data.materials if m.get('hz') for n in m.node_tree.nodes if n.type == 'EMISSION']; s.reset, s.use, s.finish = reset, use, fin
+    HZ = [n for m in bpy.data.materials if m.get('hz') and 'halo' not in m.name for n in m.node_tree.nodes if n.type == 'EMISSION']; s.reset, s.use, s.finish = reset, use, fin
 
 # ---------- camera language: sizes are Milo's height as a share of the frame (reference: wide 6-9 %, medium 27-33 %, closer about 45 %)
 def cam(s, t, L, p, fr, fr2=None, az=0., az2=None, h=1.35, h2=None, tz=.98, tz2=None, lens=24, shake=0., dx=0.):
@@ -141,7 +141,7 @@ def s3(s, L, w):
     return f
 @shot
 def s4(s, L, w):
-    P = [('kid1', AD(1.5, .7), AD(-3, .8), 'tip', -.3), ('kid2', AD(2.5, .8), AD(-3, .9), 'tip', -.3), ('mail', AD(1.75, 1.3), -.35, 'shh'), ('bob', AD(-1.75, 1.35), .4, 'shh')]; s.use('deck', 'rules', *N_(P)); s.p['rules'].root.matrix_basis = T(*AD(0, 2.2, .45)) @ Sc(1.12, 1.12, 1.12)
+    P = [('kid1', AD(2.2, .7), AD(1.15, .8), 'tip', -.3), ('kid2', AD(3.2, .8), AD(2.0, .9), 'tip', -.3), ('mail', AD(1.75, 1.3), -.35, 'shh'), ('bob', AD(-1.75, 1.35), .4, 'shh')]; s.use('deck', 'rules', *N_(P)); s.p['rules'].root.matrix_basis = T(*AD(0, 2.2, .45)) @ Sc(1.12, 1.12, 1.12)
     def f(t): breathe(s, t, .5); ppl(s, t, P); s.shot(AD(-.55, -3.5, 2.1), AD(-.05, 2.2, 1.55), 20, AD(.35, -3.2, 2.1), AD(.05, 2.2, 1.62), t, L)
     return f
 @shot
@@ -635,7 +635,7 @@ def s68(s, L, w):
 @shot
 def s69(s, L, w):
     s.use('deck', 'stars', 'spark', 'far', 'ridge'); night(s); p0 = w('23', 5) + .30
-    def f(t): k = back((t - p0) / .5, 1.8) if t > p0 else 0; H = somebody(s, t, 0, 0, k); C = CF(); s.shot(tuple(C), tuple(H + Vector((-6, 0, -22))), 52, tuple(C + Vector((0, 8, 0))), tuple(H + Vector((-3, 0, -14))), t, L)
+    def f(t): k = back((t - p0) / .5, 1.8) if t > p0 else 0; H = somebody(s, t, 0, 0, .5 * k); C = CF(); s.shot(tuple(C), tuple(H + Vector((-6, 0, -22))), 52, tuple(C + Vector((0, 8, 0))), tuple(H + Vector((-3, 0, -14))), t, L)
     return f
 @shot
 def s70(s, L, w):
