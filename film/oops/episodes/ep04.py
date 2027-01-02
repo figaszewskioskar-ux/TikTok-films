@@ -200,7 +200,7 @@ def s7(s, L, w):
 @shot
 def s8(s, L, w):
     s.use('k2', 'tomo', 'bl', 'sleigh')
-    def f(t): [setattr(o, 'hide_render', t >= 0) for o in s.p['sleigh'].rope]; s.p['sleigh'].root.matrix_basis = T(.35, 1.0, 0) @ R('Z', .15) @ Sc(1.25, 1.25, 1.25); b = 1 - (1 - clamp((t - .35) / .35)) ** 2; pup(s, 'bl', (.35, 1.1, .5), .1, k=3.1, sit=1., head=(.35 * b, .35 * b, .25 * b), mo=1. + .9 * b, lid=1 - .5 * b); kid(s, 'tomo', (-.75, -.75), .15, dict(JOY) if t > .6 else dict(WOW, look=(.5, .5)), 'up' if t > .6 else None, head=(-.1, -.2, .12 * sin(t * 6) * b)); s.shot((.1, -4.6, 1.35), (.05, .6, 1.62), 23, (.1, -4.3, 1.35), (.05, .6, 1.6), t, L)
+    def f(t): [setattr(o, 'hide_render', t >= 0) for o in s.p['sleigh'].rope]; s.p['sleigh'].root.matrix_basis = T(.35, 1.0, 0) @ R('Z', .15) @ Sc(1.25, 1.25, 1.25); b = 1 - (1 - clamp((t - .35) / .35)) ** 2; pup(s, 'bl', (.35, 1.1, .5), .1, k=3.1, sit=1., head=(.35 * b, .35 * b, .25 * b), mo=1. + .9 * b); kid(s, 'tomo', (-.75, -.75), .15, dict(JOY) if t > .6 else dict(WOW, look=(.5, .5)), 'up' if t > .6 else None, head=(-.1, -.2, .12 * sin(t * 6) * b)); s.shot((.1, -4.6, 1.35), (.05, .6, 1.62), 23, (.1, -4.3, 1.35), (.05, .6, 1.6), t, L)
     return f
 def heap():
     """a mountain of puppies in front of Pip's door"""
