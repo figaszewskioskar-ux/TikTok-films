@@ -19,7 +19,7 @@ Przerwany przebieg można uruchomić ponownie, gotowe klatki zostają. Blender, 
 | przygotowanie 73 ujęć | ok. 6 min | 118 s | < 90 s – NIE, zostaje ok. 0,7 s na zmianę obsady ujęcia |
 | montaż, kolory jednej klatki | 250 ms | 57 ms | – |
 
-Obraz po zmianach w kodzie Pythona: 0,000/255 wobec Rundy 1 (ujęcia 3, 15, 31, 42, 57, 67, 70).
+Obraz po zmianach w kodzie Pythona wobec Rundy 1, wyrenderowane ujęcia 3, 7, 8, 11, 15, 31, 42, 53, 57, 62, 63, 64, 69: 0,00/255, ujęcie 70: 0,01/255. Stan sceny we wszystkich 73 ujęciach jest taki sam niezależnie od kolejności liczenia (ważne, bo PC i Kaggle biorą ujęcia w różnej kolejności).
 
 | ujęcie | trójkąty przed → po (mln) | czas procesora przed → po | różnica /255 |
 |---|---|---|---|
@@ -45,3 +45,9 @@ Obraz po zmianach w kodzie Pythona: 0,000/255 wobec Rundy 1 (ujęcia 3, 15, 31, 
 
 ## Wstawka
 `wstawka/WSTAWKA_SAMOLOT_EN.mov` (z 44e8ccd) wchodzi na ostatnie 4 s **każdego** odcinka: 100% rozmiaru, x = 0, y = 126. Robi to `montage()` w `film.py`, brak pliku zatrzymuje montaż.
+
+## Sprawdzone na sucho, bez karty i bez prawdziwego Kaggle
+Pełny przebieg od startu do MP4 (małe klatki, 1 próbka, większość klatek podstawiona, udawany Kaggle): zatrzymanie przed renderem przy za długiej prognozie, podział klatek, odbiór z Kaggle, awaria Kaggle przejęta przez PC, ubity Blender wznowiony, film 148,7 s z dźwiękiem. Montaż 4461 klatek: ok. 4 min na 4 zajętych rdzeniach bez NVENC.
+
+## Niesprawdzone
+Czas klatki na GTX 1660 Ti i T4, NVENC, rysowanie na kartach Kaggle (EGL), blokady plików w Windows, zgodność klatek Kaggle z PC (≤ 1/255), próbny odcinek ≤ 60 min. Szacunek bez pomiaru: 1,6–2,2 s/klatkę na GTX 1660 Ti, czyli sam PC 2–2,7 h. Limit 60 minut wymaga Kaggle.
