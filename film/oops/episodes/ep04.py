@@ -512,8 +512,8 @@ def s60(s, L, w):
     return f
 @shot
 def s61(s, L, w):
-    s.use('k9', 'bed', 'milo'); s.lk = EVE
-    def f(t): a = .32; q = max(0, sin(clamp((t - a) / .28) * pi)); s.p['bed'].root.matrix_basis = T(0, 1.0, 0) @ Sc(1 + .05 * q, 1 + .05 * q, 1 + .22 * q); k = W_(t, a + .15, a + .3); M0(s, (-.1, 2.35), 0, dict(WOW, mo=.3, look=(0, -.9)) if t > a + .1 else dict(JOY), lean=.26 * k, head=(.20 * k, 0, 0), hr=(-.5, -.15, .55), hl=(.5, -.15, .55)); s.shot((0, -3.4, 1.35), (0, 1.3, .92), 27.5)
+    s.use('k9', 'bed', 'milo', *PUPS); s.lk = EVE
+    def f(t): a = .32; [pup(s, n, (x, y - .2, .19 + .05 * max(0, sin(clamp((t - a) / .28) * pi))), yw, curl=1., lid=.08 if t < a + .2 or n != 'w1' else 1., wag=0., head=(.0, .2, .2)) for n, x, y, yw in SLP]; q = max(0, sin(clamp((t - a) / .28) * pi)); s.p['bed'].root.matrix_basis = T(0, 1.0, 0) @ Sc(1 + .05 * q, 1 + .05 * q, 1 + .22 * q); k = W_(t, a + .15, a + .3); M0(s, (-.1, 2.35), 0, dict(WOW, mo=.3, look=(0, -.9)) if t > a + .1 else dict(JOY), lean=.26 * k, head=(.20 * k, 0, 0), hr=(-.5, -.15, .55), hl=(.5, -.15, .55)); s.shot((0, -3.5, 2.15), (0, 1.35, .98), 26.5)
     return f
 @shot
 def s62(s, L, w):
@@ -538,12 +538,12 @@ def s65(s, L, w):
 @shot
 def s66(s, L, w):
     s.use('k9', 'bed', 'milo', *PUPS, 'glow', 'slp'); s.lk = EVE
-    def f(t): BED(s, .3); [pup(s, n, (x, y - .9, .17), a, curl=1., lid=.08, wag=0., head=(.12, .2, .2)) for n, x, y, a in SLP]; M0(s, (-1.45, .9), pi - .75, dict(HMM, sm=.3), head=(-.05, .2, .1)); g = .5 + .5 * sin(t * 5); s.p['glow'].at((1.5, 6.0, 1.75 + .06 * g), 0, 0, 0, k=.50 + .06 * g); s.shot((0, -5.2, 2.2), (.1, 2.2, 1.35), 24, (.2, -4.3, 2.0), (.5, 2.8, 1.3), t, L)
+    def f(t): BED(s, .3); [pup(s, n, (x, y - .9, .17), a, curl=1., lid=.08, wag=0., head=(.12, .2, .2)) for n, x, y, a in SLP]; s.p['slp'].hop(t, .0, 1., (0, -.9, 0)); M0(s, (-.85, 2.15), pi - 1.15, dict(HMM, sm=.3), head=(-.05, .2, .1)); g = .5 + .5 * sin(t * 5); s.p['glow'].at((1.35, 4.3, 1.78 + .05 * g), 0, 0, 0, k=.36 + .05 * g); s.shot((0, -5.2, 2.2), (.1, 2.2, 1.35), 24, (.2, -4.3, 2.0), (.5, 2.8, 1.3), t, L)
     return f
 @shot
 def s67(s, L, w):
     s.use('k9', 'bed', *PUPS, 'pip', 'tomo', 'flake', 'cocoa', 'milo', 'glow', 'slp'); s.lk = EVE
-    def f(t): night(s, t); M0(s, (-1.42, -.05), 1.0, dict(WARM, arc=1.), head=(.15, 0, .2)); g = .5 + .5 * sin(t * 5 + 2); s.p['glow'].at((2.0, 5.6, 2.35 + .06 * g), 0, 0, 0, k=.50 + .06 * g); s.shot((0, -5.8, 2.9), (0, 1.9, 1.3), 23.5, (0, -6.1, 3.1), (0, 1.9, 1.35), t, L)
+    def f(t): night(s, t); M0(s, (-1.42, -.05), 1.0, dict(WARM, arc=1.), head=(.15, 0, .2)); g = .5 + .5 * sin(t * 5 + 2); s.p['glow'].at((1.55, 4.3, 2.45 + .05 * g), 0, 0, 0, k=.36 + .05 * g); s.shot((0, -5.8, 2.9), (0, 1.9, 1.3), 23.5, (0, -6.1, 3.1), (0, 1.9, 1.35), t, L)
     return f
 def spots(n, r0, r1, c, seed=0, gap=.62, z=0., skip=None):
     K = []
