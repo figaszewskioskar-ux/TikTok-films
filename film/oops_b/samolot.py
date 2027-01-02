@@ -1,13 +1,16 @@
-"""Nakładka EN 1080x1920 z przezroczystym tłem: bohater w samolociku ciągnie baner z adresem strony. 3,2 s, 30 kl./s.
+"""Nakładka EN 1080x1920 z przezroczystym tłem: bohater w samolociku ciągnie baner z adresem strony. 4 s, 30 kl./s.
 python samolot.py szer próbki katalog od do [krok]   (1 jednostka = 100 px przy szer. 1080)"""
 import sys, os, time; from odkrywca import *; from PIL import ImageFont
-W, SP, KAT, OD, DO = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); KR = int(sys.argv[6]) if len(sys.argv) > 6 else 1; FPS, N = 30, 96
+W, SP, KAT, OD, DO = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); KR = int(sys.argv[6]) if len(sys.argv) > 6 else 1; FPS, N = 30, 120
 czysto(); ustawienia(W, W * 16 // 9, SP); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = 4; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.fps = FPS; s.render.use_motion_blur = True; s.render.motion_blur_shutter = .35
 s.render.use_border = True; s.render.use_crop_to_border = False; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0, 1, .58, .955
 w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = hexk('#dfe9ff'); b.inputs[1].default_value = .65
 lampa('SUN', (-5, -7, 8), 3.6, '#ffe6c4', .05, (0, 0, 0)); lampa('AREA', (7, 5, 12), 900, '#ffd08a', 4., (2, 0, 5.5)); lampa('AREA', (3, -10, 5), 260, '#cfe0ff', 5., (0, 0, 5.5)); s.view_settings.look = 'AgX - High Contrast'; s.view_settings.exposure = -.15
 def sm(t, a, b): x = min(1, max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x)
 def spr(t, t0, k=5.5, f=2.6): d = t - t0; return 0. if d <= 0 else 1 - math.exp(-k * d * 1.6) * math.cos(2 * pi * f * d)
+def TOR(t):
+    """tor lotu (x, z): miękkie wyhamowanie, zawis, lekkie cofnięcie i płynny odlot"""
+    a = min(1, t / 1.0); b = min(1.2, max(0, (t - 3.02) / .90)); x = -13.2 * (1 - a) ** 3.6 + .16 * math.sin(pi * sm(t, .55, 1.35)) - .20 * math.sin(pi * sm(t, 2.72, 3.52)) + 13.6 * b ** 3; return x, -1.0 * (1 - a) ** 2.4 + 1.5 * b ** 2.6
 CALY = pusty('caly'); SA = pusty('sam', CALY, (3.30, 0, 0)); cz, kr, zo, te, ciem = mat('#dc1f18', .42, lak=.08), pl('#fff4dc', .35), pl('#ffc21a', .2), pl('#0b9a82', .3), pl('#3a2a2a', .5)
 # ---------- samolot (nos w +x) ----------
 blok('kad', 2.3, 1.56, 1.12, cz, SA, (-.05, 0, -.62), f=.22); blok('maska', .55, 1.40, 1.0, zo, SA, (1.28, 0, -.62), f=.20); blok('ogon', 1.1, .80, .62, cz, SA, (-1.40, 0, -.42), (0, .10, 0), f=.16); blok('pasek', 2.1, 1.60, .20, kr, SA, (-.05, 0, -.74), f=.05); blok('rant', 1.66, 1.62, .16, ciem, SA, (-.12, 0, -.06), f=.07)
@@ -71,18 +74,19 @@ rs = np.random.RandomState(5); GW = []
 def gwiazda(r, m, g): a = np.arange(10) * pi / 5; R = np.where(np.arange(10) % 2 == 0, r, r * .48); c = np.stack([R * np.sin(a), R * np.cos(a)], 1); P = np.concatenate([[(0, -.35 * r, 0)], np.column_stack([c[:, 0], 0 * a, c[:, 1]]), [(0, .35 * r, 0)]]); return siatka('gw', P, [(0, 1 + (i + 1) % 10, 1 + i) for i in range(10)] + [(11, 1 + i, 1 + (i + 1) % 10) for i in range(10)], m, gladka=False, rodzic=g)
 for i in range(26): o = gwiazda(rs.uniform(.10, .24), mat(('#ffd21f', '#ffffff', '#ff5fa0', '#35d0b0')[i % 4], .3, ems=.35), None); GW.append((o, rs.uniform(-5.0, 4.9), rs.choice([-1, 1]) * rs.uniform(1.25, 1.75) , rs.uniform(0, 6), rs.uniform(-5, 5)))
 DY = []; bia = mat('#ffffff', .9, ems=.22, sss=.2)
-for i in range(22):
+for i in range(23):
     o = pusty('dym'); [bryla('dy', r_, r_, r_, bia, o, (x_, 0, z_), e=2., k=9) for x_, z_, r_ in ((0, 0, .20), (.17, .05, .15), (-.17, .03, .14), (.04, .15, .14))]; DY.append((o, i * .145 + .05, rs.uniform(-.10, .10), rs.uniform(-.5, .5)))
-SX = lambda t: (-14.5 * (1 - spr(t, 0., 3.4, 1.05)) + 15.5 * max(0, (t - 2.62) / .52) ** 2.3, 1.6 * max(0, (t - 2.62) / .52) ** 2 - .9 * (1 - sm(t, 0, .5)))
+SX = TOR
 Z0 = 5.55; kamera((0, -40, 0), (0, 0, 0), 75, False)
 def klatka(t):
-    wj = spr(t, 0., 3.4, 1.05); wy = max(0, (t - 2.62) / .52); x = -14.5 * (1 - wj) + 15.5 * wy ** 2.3 - .35 * math.sin(pi * sm(t, 2.42, 2.72)); dx = -.06 + .14 * math.sin(1.9 * (t - .6)) * sm(t, .5, .9); CALY.scale = (.96,) * 3; CALY.location = (x + dx, 0, Z0 + .13 * math.sin(4.4 * t) + 1.6 * wy ** 2 - .9 * (1 - sm(t, 0, .5))); pi_ = -.16 * (1 - sm(t, .1, .55)) - .10 * sm(t, 2.5, 2.9); SA.rotation_euler = (.20 + .07 * math.sin(4.4 * t + .8), pi_ + .045 * math.sin(4.4 * t + 1.6), .05 * math.sin(3 * t)); SA.location = (3.30, 0, .06 * math.sin(6 * t)); SM.rotation_euler = (t * 31, 0, 0)
-    f = 2 * pi * 2.3 * t; L.reka(-1, (-1.35 + .42 * math.sin(f), -.45, 3.6)); L.reka(1, (1.00, -.80, 1.66 + .05 * math.sin(f))); L.gl.rotation_euler = (-.04 + .05 * math.sin(f), .10 * math.sin(f / 2), -.40 + .06 * math.sin(f / 2)); L.szal.rotation_euler = (-.25 + .2 * math.sin(f * 1.3), .45 + .22 * math.sin(f * 1.3 + 1), 0)
-    zt = max(.0001, spr(t, .42, 5, 2.2)); TA.scale = (zt * (1 + .05 * math.exp(-((t - 1.5) / .07) ** 2) + .05 * math.exp(-((t - 1.95) / .07) ** 2)),) * 3; TA.rotation_euler = (.10 * math.sin(5 * t), .30 * math.exp(-1.6 * max(0, t - .42)) * math.cos(7 * (t - .42)) + .05 * math.sin(4.2 * t) + .22 * sm(t, 2.55, 2.85), 0)
-    u = sm(t, 1.0, 1.38); kl = math.exp(-((t - 1.50) / .05) ** 2) + math.exp(-((t - 1.95) / .05) ** 2); zz = max(.0001, u * (1 - sm(t, 2.3, 2.45))); KU.scale = (zz * (1 - .18 * kl),) * 3; KU.location = (.02 + 1.2 * (1 - u), -.45 + .15 * kl, -1.26 - 1.3 * (1 - u)); kz = max(.0001, max(sm(t, 1.49, 1.58) * (1 - sm(t, 1.66, 1.78)), sm(t, 1.94, 2.03) * (1 - sm(t, 2.11, 2.23)))); KL.scale = (kz * 1.05,) * 3; KL.location = (.02, -.42, -1.26)
+    x, z = TOR(t); v = (TOR(t + .02)[0] - TOR(t - .02)[0]) / .04 if t > .02 else 20; sp = math.tanh(v / 16); CALY.scale = (.96,) * 3; CALY.location = (x - .06 + .10 * math.sin(1.7 * (t - .8)) * sm(t, .8, 1.4), 0, Z0 + z + .11 * math.sin(3.3 * t))
+    SA.rotation_euler = (.20 + .06 * math.sin(3.3 * t + .8), -.15 * sp + .035 * math.sin(3.3 * t + 1.6), .045 * math.sin(2.3 * t)); SA.location = (3.30, 0, .04 * math.sin(5 * t)); SM.rotation_euler = (t * 31, 0, 0)
+    f = 2 * pi * 1.75 * t; L.reka(-1, (-1.35 + .42 * math.sin(f), -.45, 3.6)); L.reka(1, (1.00, -.80, 1.66 + .05 * math.sin(f))); L.gl.rotation_euler = (-.04 + .05 * math.sin(f), .10 * math.sin(f / 2), -.40 + .06 * math.sin(f / 2)); L.szal.rotation_euler = (-.25 + .2 * math.sin(f * 1.3), .45 + .22 * math.sin(f * 1.3 + 1), 0)
+    zt = max(.0001, spr(t, .70, 5, 1.8)); TA.scale = (zt * (1 + .05 * math.exp(-((t - 1.70) / .07) ** 2) + .05 * math.exp(-((t - 2.30) / .07) ** 2)),) * 3; TA.rotation_euler = (.10 * math.sin(5 * t), .30 * math.exp(-1.6 * max(0, t - .70)) * math.cos(6 * (t - .70)) + .05 * math.sin(4.2 * t) + .30 * sm(t, 3.15, 3.7), 0)
+    u = sm(t, 1.10, 1.58); kl = math.exp(-((t - 1.70) / .06) ** 2) + math.exp(-((t - 2.30) / .06) ** 2); zz = max(.0001, u * (1 - sm(t, 2.62, 2.84))); KU.scale = (zz * (1 - .18 * kl),) * 3; KU.location = (.02 + 1.2 * (1 - u), -.45 + .15 * kl, -1.26 - 1.3 * (1 - u)); kz = max(.0001, max(sm(t, 1.69, 1.80) * (1 - sm(t, 1.90, 2.06)), sm(t, 2.29, 2.40) * (1 - sm(t, 2.50, 2.66)))); KL.scale = (kz * 1.05,) * 3; KL.location = (.02, -.42, -1.26)
     for o, t0_, dz_, ro in DY:
         d = t - t0_; x0_, z0_ = SX(t0_); z = max(.0001, sm(d, 0, .10) * (1 - sm(d, .30, .62)) * (.75 + .9 * max(0, d))) if d > 0 else .0001; o.scale = (z,) * 3; o.location = (x0_ + 3.62 - 1.5 * (1 - math.exp(-3 * max(0, d))), -1.15, Z0 + z0_ - 1.42 + dz_ - .55 * max(0, d)); o.rotation_euler = (0, ro + d, 0)
-    for o, gx, gz, r0, vr in GW: op = .18 + (4.9 - gx) * .028 if 0 else .12 + (gx + 5) * .030; z = max(.0001, spr(t, op, 5, 2.) * (1 - sm(t, op + .55 + abs(r0) * .12, op + 1.0 + abs(r0) * .12))); z2 = max(.0001, spr(t, 2.60 + (gx + 5) * .030, 6, 2.) * (1 - sm(t, 2.80 + (gx + 5) * .024, 3.10))); z = max(z, z2); o.scale = (z,) * 3; o.location = (gx, .6, Z0 + gz - .25 * max(0, t - op) * .6); o.rotation_euler = (.3, r0 + vr * t, .5 * math.sin(t * 3 + r0))
+    for o, gx, gz, r0, vr in GW: op = .15 + (gx + 5) * .045; z = max(.0001, spr(t, op, 5, 2.) * (1 - sm(t, op + .9 + abs(r0) * .16, op + 1.5 + abs(r0) * .16))); z2 = max(.0001, spr(t, 3.12 + (gx + 5) * .040, 6, 2.) * (1 - sm(t, 3.45 + (gx + 5) * .025, 3.93))); z = max(z, z2); o.scale = (z,) * 3; o.location = (gx, .6, Z0 + gz - .25 * max(0, t - op) * .6); o.rotation_euler = (.3, r0 + vr * t, .5 * math.sin(t * 3 + r0))
 ob = [CALY, TA, SA, SM, L.gl, L.szal, KU, KL, *[g[0] for g in GW], *[d[0] for d in DY], *L.ram.values()]
 for o in L.ram.values(): o.rotation_mode = 'QUATERNION'
 pop = {}
@@ -93,7 +97,7 @@ for k in range(-1, N + 1):
         if o.rotation_mode == 'QUATERNION':
             q = o.rotation_quaternion.copy(); (o.name in pop and q.make_compatible(pop[o.name])); pop[o.name] = q; o.rotation_quaternion = q; o.keyframe_insert('rotation_quaternion', frame=k)
         else: o.keyframe_insert('rotation_euler', frame=k)
-    t = k / FPS; sm_ = 1.55 < t < 2.25
+    t = k / FPS; sm_ = 1.75 < t < 2.55
     for i, G in enumerate((M0, M1)):
         for o in G: o.hide_render = sm_ != bool(i); o.keyframe_insert('hide_render', frame=k)
 for a in bpy.data.actions:
