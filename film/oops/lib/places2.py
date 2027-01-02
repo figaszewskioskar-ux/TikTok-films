@@ -75,7 +75,7 @@ def bus(r):
     k.box(L_, W_, .14, d, T(0, 0, .56), .04); [k.box(L_, .10, .98, y, T(0, s * W_ / 2, .55), .045, 'b') for s in (-1, 1)]; [k.box(.10, W_, .98, y, T(s * L_ / 2, 0, .55), .045, 'b') for s in (-1, 1)]; [k.box(L_ + .03, .13, .10, d, T(0, s * W_ / 2, .98), .02) for s in (-1, 1)]; k.box(.62, W_ * .94, .72, y, T(L_ / 2 + .28, 0, .50), .12, 'b')
     for x in (-2.45, -1.28, -.10, 1.08, 2.3): [k.box(.12, .10, 1.15, y, T(x, s * W_ / 2, 1.5), .02, 'b') for s in (-1, 1)]
     k.box(L_ + .18, W_ + .16, .20, y, T(-.03, 0, 2.72), .09); k.box(L_ * .7, W_ * .6, .10, c, T(-.1, 0, 2.86), .05); [k.ball(.15, mat('#fff3b0', .2, 2., name='lit'), T(L_ / 2 + .58, s * .62, .92) @ Sc(.5, 1, 1), 12) for s in (-1, 1)]; k.box(.12, W_, .16, d, T(L_ / 2 + .58, 0, .58), .04); k.box(1.5, .05, .34, d, T(-.1, -W_ / 2 - .07, 2.46), .03); k.obj(u); text('OOPS TOWN', .25, mat('#ffd93b', .5, .5), u, T(-.1, -W_ / 2 - .105, 2.46) @ R('X', pi / 2), .005)
-    r.sk = [(x, s * .68, sock(empty(e), *(('#ff5f8f', '#fff6e0') if (x > 0) == (s > 0) else ('#3fb0e8', '#fff6e0')), 1.05)) for x in (-1.65, 1.60) for s in (-1, 1)]
+    r.sk = [(x, s * .58, sock(empty(e), *(('#ff5f8f', '#fff6e0') if (x > 0) == (s > 0) else ('#3fb0e8', '#fff6e0')), 1.05)) for x in (-1.65, 1.60) for s in (-1, 1)]
     def step(t, amp=1., f=1.25):
         z = 0.
         for i, (x, y_, o) in enumerate(r.sk):
@@ -97,4 +97,7 @@ def loaf(r):
 def drop(r): lathe([(0, -.05), (.035, -.035), (.045, -.01), (.03, .03), (.012, .06), (0, .08)], mat('#ff8a3a', .2), r.root, None, 16)
 def spark(r):
     """the small warm light far behind the mountains"""
-    r.b = ball(1, mat('#ffe2a0', .5, 14., name='sparkB'), r.root, None, 16); r.g = [mesh([(0, 0, 1), (.10, 0, 0), (0, 0, -1), (-.10, 0, 0)], [(0, 1, 2, 3)], mat('#fff0c8', .5, 5., name='sparkR'), r.root, R('Y', i * pi / 2)) for i in range(2)]
+    r.b = ball(1, mat('#ffa63a', .5, 1.9, name='sparkB'), r.root, None, 24); r.g = []
+    for i, (k, a) in enumerate(((2.3, .9), (4.6, .42))):      # soft warm halo round it
+        m = bpy.data.materials.new('halo%d' % i); m.use_nodes = True; m['hz'] = 1; t = m.node_tree; t.nodes.clear(); N = lambda x: t.nodes.new('ShaderNode' + x); o, x, e, c, w, p = N('OutputMaterial'), N('MixShader'), N('Emission'), N('BsdfTransparent'), N('LayerWeight'), N('MapRange')
+        e.inputs[0].default_value = (1., .36, .05, 1); e.inputs[1].default_value = 1.6; w.inputs[0].default_value = .5; p.inputs['From Min'].default_value = 1.; p.inputs['From Max'].default_value = .1; p.inputs['To Max'].default_value = a; L = t.links.new; L(w.outputs['Facing'], p.inputs['Value']); L(p.outputs[0], x.inputs[0]); L(c.outputs[0], x.inputs[1]); L(e.outputs[0], x.inputs[2]); L(x.outputs[0], o.inputs[0]); r.g.append(ball(k, m, r.root, None, 24))

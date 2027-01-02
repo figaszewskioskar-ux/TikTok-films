@@ -144,7 +144,7 @@ class Bloc(Human):
             d = q - S; k = clamp(d.length / s.AL, .72, 1.25); z = d.normalized(); E = S + z * s.AL * k; top = S - z * s.armw * .38; up = Vector((-sd * .20, 0, .46)) * s.armw * max(0, z.z) * (p[key] is not None and p[key][0] != 'w'); top += up; E += up; seg(u, top, E); u.matrix_basis = u.matrix_basis @ Sc(1, 1, k); w = top + z * s.AL * .76 * k; seg(cu, w, E); seg(ha, w, E); ha.matrix_basis = ha.matrix_basis @ Sc(1, 1, k * (1 + .38 * s.armw / s.AL)); s.hands[key] = MR @ MB @ E
         for (sd, *_), key, o in zip(s.ar, ('hr', 'hl'), s.idx):
             q, r = p[key], p['hl' if key == 'hr' else 'hr']; num = lambda v: v is not None and v[0] != 'w'; on = num(q) and abs(q[0]) < .125 and q[1] < -s.td * .5 and -.30 < q[2] - s.torso < 0 and not (num(r) and abs(r[0]) < .2); o.hide_render = not on
-            if on: o.matrix_basis = T(q[0], q[1] - .01, q[2] + s.armw * .10) @ R('Y', -sd * .06)
+            if on: o.matrix_basis = T(q[0] + sd * .02, q[1] - .01, q[2] + s.armw * .06) @ R('Y', -sd * .10) @ Sc(.92, .92, .78)
         v = p.get('fin', 0.)
         for j, L in enumerate(s.fin):
             for q, o in enumerate(L):

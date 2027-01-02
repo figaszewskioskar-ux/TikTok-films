@@ -170,5 +170,5 @@ def living():
     for o in ARM[1][1:]: o.parent = v.hand; o.matrix_basis = T(*-wr) @ o.matrix_basis
     def breathe(b): G.matrix_basis = T(0, 0, b) @ GM; p.matrix_basis = T(0, 0, b * .035) @ v.DM
     def wave(k, a=0.):
-        q = .62 * k; v.arm.matrix_basis = T(el.x - 1. * k, el.y - 4. * k, el.z + 15. * k) @ R('Y', q + a * .35) ; v.hand.matrix_basis = T(*(wr - el)) @ R('Y', -q * .9 + a); [setattr(o, 'hide_render', k > .02) for i in (1, 2) for o in LOOSE[i]]
+        q = .62 * k; v.arm.matrix_basis = T(el.x - 1. * k, el.y - 4. * k, el.z + 15. * k) @ R('Y', q + a * .35) ; v.hand.matrix_basis = T(*(wr - el)) @ R('Y', -q * .9 + a) @ Sc(1 + .30 * k, 1 + .30 * k, 1 + .30 * k); [setattr(o, 'hide_render', k > .02) for i in (1, 2) for o in LOOSE[i]]
     v.breathe, v.wave = breathe, wave; breathe(0); return g, p, v

@@ -26,17 +26,21 @@ def extra(s):
         [tube([(sd * .18 + .11 * math.cos(a), -.14, 1.80 + .07 * math.sin(a)) for a in np.linspace(pi, 2 * pi, 9)], .02, k, r.root) for sd in (-1, 1)]; tube([(.12 * math.sin(a), -.14, 1.60 - .06 * math.cos(a)) for a in np.linspace(-1.2, 1.2, 9)], .018, k, r.root); text('SHHH!', .36, mat('#fff6e0', .8, .1, name='shh'), r.root, T(0, -.11, 1.14) @ R('X', pi / 2), .02); [text('Z', .15 + .06 * i, mat('#ffc93a', .6, .2, name='zz'), r.root, T(.50 + .12 * i, -.11, 1.92 + .15 * i) @ R('X', pi / 2) @ R('Z', -.2), .02) for i in range(3)]
     def soup(r): lathe([(.10, 0), (.20, .05), (.24, .16), (.22, .16), (.18, .07), (0, .06)], mat('#4fa8e8', .3), r.root, None, 24); r.liq = lathe([(0, .0), (.205, .0), (.19, -.05), (0, -.06)], mat('#ff8a3a', .3), r.root, None, 20); r.drop = [ball(.028 + .012 * (i % 3), mat('#ff8a3a', .3), r.root, None, 12) for i in range(7)] + [box(.06, .06, .06, mat('#6fc24a', .6), r.root, None, .015) for i in range(3)]
     def pillow(r, c='#ffffff'): box(.95, .30, .68, mat(c, .95), r.root, None, .14, seg=5)
-    def finger(r): m = kit.pbr('fing', 'plaster', '#b39a78', .25, .5, .5, (.6, .95), 0); [gi.blob(m, T(0, .62 + 1.05 * i, 0) @ Sc(.66 + .04 * i, .80, .66 + .04 * i), .9, .05, par=r.root, p=2.7) for i in range(6)]; gi.blob(kit.pbr('nail', 'plaster', '#f7ddb4', .2, .3, .4, (.5, .8), 0), T(0, .36, .50) @ Sc(.40, .44, .20), .9, .01, par=r.root, p=3., seg=4); [gi.inst(gi.lump(i % 4, gi.leafm('1', '#2f7d2a', '#66b53a'), 3, .45, 2.2), T((i % 3 - 1) * .3, 2.2 + .55 * i, .55) @ Sc(.42, .42, .26), r.root) for i in range(6)]
+    def finger(r): m = kit.pbr('fing', 'plaster', '#b39a78', .25, .5, .5, (.6, .95), 0); [gi.blob(m, T(0, .62 + 1.05 * i, 0) @ Sc(.66 + .04 * i, .80, .66 + .04 * i), .9, .05, par=r.root, p=2.7) for i in range(6)]; gi.blob(kit.pbr('nail', 'plaster', '#f7ddb4', .2, .3, .4, (.5, .8), 0), T(0, .36, .50) @ Sc(.40, .44, .20), .9, .01, par=r.root, p=3., seg=4); [tube([(.70 * math.cos(a), y + .05 * math.sin(3 * a), .70 * math.sin(a)) for a in np.linspace(0, 2 * pi, 25)], .035, mat('#8a7355', .9), r.root) for y in (1.55, 1.68, 2.95, 3.08)]
     def nest(r): m = mat('#9a6a3a', .95, vary=.2, scale=20.); [tube([(1.0 * math.cos(a + .6 * u) * (1 + .12 * rnd(i)), 1.0 * math.sin(a + .6 * u) * (1 + .12 * rnd(i)), .10 + .34 * rnd(i + 9) + .12 * math.sin(u * 3)) for u in np.linspace(0, 2, 9)], .045, m, r.root) for i in range(36) for a in (i * 1.7,)]; lathe([(0, .10), (.8, .12), (1.0, .42), (1.05, .05), (0, 0)], mat('#7a5028', .95), r.root, None, 20); [ball(.20, mat('#bfe6f5', .5), r.root, T(.28 * math.cos(a), .28 * math.sin(a) - .1, .32) @ Sc(.85, .85, 1.1), 16) for a in (0, 2.1, 4.2)]
     def bird(r): b = mat('#3f9df0', .7); ball(.34, b, r.root, T(0, 0, .36) @ Sc(1, 1.1, .95), 24); ball(.25, mat('#fff1d6', .8), r.root, T(0, -.16, .30), 20); ball(.25, b, r.root, T(0, -.08, .74), 24); [ball(.062, mat('#fffdf5', .3), r.root, T(sd * .11, -.285, .79) @ Sc(1, .5, 1.1), 14) for sd in (-1, 1)]; [ball(.036, mat('#1d1a26', .2), r.root, T(sd * .11, -.315, .79) @ Sc(1, .5, 1.1), 12) for sd in (-1, 1)]; lathe([(.06, 0), (0, .15)], mat('#ffb52e', .5), r.root, T(0, -.30, .71) @ R('X', pi / 2), 10); r.wing = [ball(.22, mat('#2b7ccc', .7), r.root, T(sd * .32, .05, .40) @ Sc(.3, 1, .7), 16) for sd in (-1, 1)]; box(.20, .34, .05, mat('#2b7ccc', .7), r.root, T(0, .44, .40) @ R('X', .4), .02); [box(.03, .03, .12, mat('#ffb52e', .5), r.root, T(sd * .1, -.02, -.01), .01) for sd in (-1, 1)]; [ball(.05, b, r.root, T(.03 * i, -.05 + .05 * i, 1.0 + .04 * i) @ Sc(.6, .6, 1.4), 8) for i in range(3)]
     def house(k, sc): return lambda r: [setattr(o, 'parent', r.root) for o in [va.inst(kit.house(k, ('#f0362a', '#2f7cf4')[k % 2], '#fff6e6', 'two', '#35b84a'), T(0, 0, 0) @ Sc(.9, .9, .9))]]
     def school(r): va.inst(kit.house(3, '#2b9fd8', '#fff3df', 'sch', '#d8402f'), T(0, 0, 0) @ Sc(1.1, 1.1, 1.1), r.root)
     def socks(r): r.leg = []; [r.leg.append(e) or [box(.36, .44, .09, mat('#ff5f8f' if i % 2 == j else '#fff6e0', .95), e, T(0, -.02, .10 + .088 * i), .035) for i in range(3)] + [box(.37, .62, .19, mat('#ff5f8f' if j == 0 else '#3fb0e8', .95), e, T(0, -.10, .09), .07)] for j, e in enumerate((empty(r.root), empty(r.root)))]
+    def ridge(r):      # the dark mountains in front of somebody
+        for q, (c, dz, amp) in enumerate((('#20264f', -3, 1.), ('#39427e', 5, .8))):      # two rows of jagged peaks
+            m = mat(c, 1.); m['hz'] = 1; X = np.linspace(-150, 170, 65); H = [dz + amp * (13 * abs(((x / 46. + q * .4) % 1) - .5) * 2 - 6 + 2.6 * (rnd(n * 7 + q) - .5)) for n, x in enumerate(X)]
+            V = [(x, 9 * q, h) for n, (x, h) in enumerate(zip(X, H))] + [(x, 9 * q - 14, -110) for x in X]; n_ = len(X); mesh(V, [(a, n_ + a, n_ + a + 1, a + 1) for a in range(n_ - 1)], m, r.root)
     def far(r):      # somebody else, far away behind the mountains
-        m = gi.rock('giantB', ('#6f6a8a', '#8a84a6', '#a59fbd', '#bdb8d0'), ('#4a7fa0', '#7fc0c8'), sc=.16, lo=.3, hi=.7); gi.blob(m, T(0, 0, 12) @ Sc(13, 11, 13), .3, .2, par=r.root); gi.blob(m, T(0, 4, -14) @ Sc(20, 11, 18), .3, .2, par=r.root); r.arm = empty(r.root, T(20, 0, -6)); gi.blob(m, T(0, 0, 14) @ Sc(4.6, 4.6, 16), .3, .2, par=r.arm); gi.blob(m, T(0, -.5, 33) @ Sc(6.6, 3.4, 6.4), .3, .15, par=r.arm); [gi.blob(m, T((i - 1.5) * 3.4, -.5, 42 - .5 * abs(i - 1.5) ** 2) @ R('Y', (i - 1.5) * .1) @ Sc(1.6, 1.7, 4.6), .6, .1, par=r.arm, seg=4) for i in range(4)]; gi.blob(m, T(-7.6, -.5, 33) @ R('Y', -.75) @ Sc(1.7, 1.7, 4.), .6, .1, par=r.arm, seg=4); k = mat('#2a2440', 1.)
+        m = gi.rock('giantB', ('#a8a0d0', '#c0b6e2', '#d8cdf0', '#ece2fa'), ('#4a7fa0', '#7fc0c8'), sc=.16, lo=.3, hi=.7); gi.blob(m, T(0, 0, 12) @ Sc(13, 11, 13), .3, .2, par=r.root); gi.blob(m, T(0, 4, -14) @ Sc(20, 11, 18), .3, .2, par=r.root); r.arm = empty(r.root, T(20, 0, -6)); gi.blob(m, T(0, 0, 14) @ Sc(4.6, 4.6, 16), .3, .2, par=r.arm); gi.blob(m, T(0, -.5, 33) @ Sc(6.6, 3.4, 6.4), .3, .15, par=r.arm); [gi.blob(m, T((i - 1.5) * 3.4, -.5, 42 - .5 * abs(i - 1.5) ** 2) @ R('Y', (i - 1.5) * .1) @ Sc(1.6, 1.7, 4.6), .6, .1, par=r.arm, seg=4) for i in range(4)]; gi.blob(m, T(-7.6, -.5, 33) @ R('Y', -.75) @ Sc(1.7, 1.7, 4.), .6, .1, par=r.arm, seg=4); k = mat('#2a2440', 1.); m['hz'] = k['hz'] = 1
         for sd in (-1, 1): tube([(sd * 5 + 2.6 * math.cos(a), -11.3, 13 + 2.0 * math.sin(a)) for a in np.linspace(.1, pi - .1, 11)], .42, k, r.root); ball(1, mat('#ff9ab0', 1.), r.root, T(sd * 8.3, -10.2, 9.6) @ Sc(1.9, .8, 1.1)); [gi.inst(gi.lump(i % 4, gi.leafm('4', '#e07a9a', '#ffb7cc'), 3, .45, 2.2), T(sd * (2 + 3.1 * i), -1, 25.5 - .5 * i) @ Sc(3.2, 3.2, 2.8), r.root) for i in range(4)]
         tube([(4.6 * math.sin(a), -11.3, 8.6 - 2.2 * math.cos(a)) for a in np.linspace(-1.2, 1.2, 15)], .42, k, r.root); gi.inst(gi.lump(1, gi.leafm('5', '#d9861f', '#ffc24a'), 3, .45, 2.2), T(9.5, -8, 22) @ Sc(2.6, 2., 2.6), r.root)
-    P.update(rail=props.Prop(lambda r: (box(4.6, .15, .17, W(), r.root, T(0, 0, .92), .04), [box(.17, .17, 1.05, W('post', '#8a4f22', '#cc8640', 2, 1.6), r.root, T(x, 0, 0), .03, org='b') for x in (-2.0, -.95, .95, 2.0)])), sign=props.Prop(sign), soup=props.Prop(soup), pil=props.Prop(pillow), pil2=props.Prop(lambda r: pillow(r, '#ffc7d8')), finger=props.Prop(finger), nest=props.Prop(nest), bird=props.Prop(bird), h1=props.Prop(house(11, 1.3)), h2=props.Prop(house(30, 1.3)), school=props.Prop(school), socks=props.Prop(socks), far=props.Prop(far), table=props.Prop(lambda r: (box(1.5, .8, .08, W(), r.root, T(0, 0, .70), .03), [box(.1, .1, .70, W(), r.root, T(x, y, 0), .02, org='b') for x in (-.62, .62) for y in (-.3, .3)])), stars=props.Prop(lambda r: [ball(.55 + .5 * rnd(i), mat('#fff6d8', .5, 2.5, name='star'), r.root, T(lerp(-170, 170, rnd(i * 3)), 330, lerp(45, 230, rnd(i * 3 + 1))), 6) for i in range(90)]), feather=props.Prop(lambda r: setattr(r, 'o', [box(.05, .02, .12, mat('#ffffff', .9), r.root, None, .01) for i in range(26)])))
+    P.update(rail=props.Prop(lambda r: (box(4.6, .15, .17, W(), r.root, T(0, 0, .92), .04), [box(.17, .17, 1.05, W('post', '#8a4f22', '#cc8640', 2, 1.6), r.root, T(x, 0, 0), .03, org='b') for x in (-2.0, -.95, .95, 2.0)])), sign=props.Prop(sign), soup=props.Prop(soup), pil=props.Prop(pillow), pil2=props.Prop(lambda r: pillow(r, '#ffc7d8')), finger=props.Prop(finger), nest=props.Prop(nest), bird=props.Prop(bird), h1=props.Prop(house(11, 1.3)), h2=props.Prop(house(30, 1.3)), school=props.Prop(school), socks=props.Prop(socks), ridge=props.Prop(ridge), far=props.Prop(far), table=props.Prop(lambda r: (box(1.5, .8, .08, W(), r.root, T(0, 0, .70), .03), [box(.1, .1, .70, W(), r.root, T(x, y, 0), .02, org='b') for x in (-.62, .62) for y in (-.3, .3)])), stars=props.Prop(lambda r: [ball(.55 + .5 * rnd(i), mat('#fff6d8', .5, 2.5, name='star'), r.root, T(lerp(-170, 170, rnd(i * 3)), 330, lerp(45, 230, rnd(i * 3 + 1))), 6) for i in range(90)]), feather=props.Prop(lambda r: setattr(r, 'o', [box(.05, .02, .12, mat('#ffffff', .9), r.root, None, .01) for i in range(26)])))
     D = type('D', (), {})(); D.col = group('dog'); D.root = empty(); rooms.dog(D); CUR['col'] = None; D.show = lambda v: setattr(D.col, 'hide_render', not v); P['dog'] = D
     P.update(rules=props.Prop(pl.rules), poster=props.Prop(pl.poster), counter=props.Prop(pl.counter), bus=props.Prop(p2.bus), bell=props.Prop(p2.bell), hicc=props.Prop(p2.hicc), loaf=props.Prop(p2.loaf), drop=props.Prop(p2.drop), spark=props.Prop(p2.spark), cake=rooms.Cake(9))
     for n, h in s.c.items(): h.root.parent = s.ride
@@ -47,12 +51,13 @@ def extra(s):
         us(place, *n, **k); inn = place in ('deck', 'home', 'bridge'); s.ride.matrix_basis = s.v.DM if place == 'vista' else Matrix(); s.town.c['g2'].hide_render = place not in ('street', 'palm', 'lane', 'play'); s.town.c['classb'].hide_render = True; [h.socks(place != 'vista') for n, h in s.c.items() if n != 'biscotti']; [setattr(o, 'hide_render', inn) for o in s.v.deck.children_recursive]
         if inn: s.town.c['vista'].hide_render = False
     def fin(t, **k):
-        base(t); pl.tick(t); L = s.lk; s.sky.last = None; [setattr(e, 'color', c if isinstance(c, tuple) else hexk(c)) for e, c in zip(s.sky.e, L['sky'])]; lamp(s, L['lamp']); li = LIGHT.get(getattr(s, 'sid', ''), {}); s.sky.k.default_value = L['wk'] * li.get('fill', 1.); bpy.context.scene.view_settings.exposure = li.get('ex', 0.); s.sky.l.data.energy = L['en']; s.sky.l.data.angle = .026; s.sky.l.data.color = L['col'] if isinstance(L['col'], tuple) else hexk(L['col'])[:3]; s.sky.l.rotation_euler = Vector(L['sun']).to_track_quat('-Z', 'Y').to_euler(); z = L.get('z', 1. * (L is NIGHT))
+        base(t); pl.tick(t); L = s.lk; s.spot.hide_render = L is not NIGHT or s.place not in ('vista', 'bridge', 'deck'); s.sky.last = None; [setattr(e, 'color', c if isinstance(c, tuple) else hexk(c)) for e, c in zip(s.sky.e, L['sky'])]; lamp(s, L['lamp']); li = LIGHT.get(getattr(s, 'sid', ''), {}); s.sky.k.default_value = L['wk'] * li.get('fill', 1.); bpy.context.scene.view_settings.exposure = li.get('ex', 0.); s.sky.l.data.energy = L['en']; s.sky.l.data.angle = .026; s.sky.l.data.color = L['col'] if isinstance(L['col'], tuple) else hexk(L['col'])[:3]; s.sky.l.rotation_euler = Vector(L['sun']).to_track_quat('-Z', 'Y').to_euler(); z = L.get('z', 1. * (L is NIGHT))
         for m in HZ: m.inputs[0].default_value = tuple(lerp(a, b, z) for a, b in zip(hexk('#ffcfa6' if L is EVE else '#b3c0e5'), hexk('#4a55a0')))
     E = s.sky.e; E[0].position = 0.; E[1].position = .40; E.new(.05); E.new(.16); ld = bpy.data.lights.new('milo', 'AREA'); ld.size = .9; ld.color = hexk('#ffdcae')[:3]; lo = bpy.data.objects.new('milo', ld); bpy.context.scene.collection.objects.link(lo)
     def lamp(s, e):      # the small warm light that keeps Milo's face bright
         m = s.c['milo']; on = 'milo' in s.on and not m.col.hide_render; lo.hide_render = not on; ld.energy = e
         if on: B = s.ride.matrix_basis @ T(*m.p['pos']); D = B.inverted() @ s.cam.location; D.z = 0; D.normalize(); q = B @ (D * 2.3 + Vector((-D.y * .6, D.x * .6, 1.9))); lo.location = q; lo.rotation_euler = ((B @ Vector((0, 0, 1.2))) - q).to_track_quat('-Z', 'Y').to_euler()
+    sp = bpy.data.lights.new('town', 'SPOT'); sp.energy = 2.6e5; sp.color = hexk('#ffd6a4')[:3]; sp.spot_size = 1.0; sp.spot_blend = .8; sp.shadow_soft_size = 3.; so = bpy.data.objects.new('town', sp); bpy.context.scene.collection.objects.link(so); so.location = va.build.GM @ Vector((4, -25, 62)); so.rotation_euler = (va.build.GM @ Vector((12, 72, 20)) - so.location).to_track_quat('-Z', 'Y').to_euler(); s.spot = so      # at night the lanterns of the towns light his face and his hand
     HZ = [n for m in bpy.data.materials if m.get('hz') for n in m.node_tree.nodes if n.type == 'EMISSION']; s.reset, s.use, s.finish = reset, use, fin
 
 # ---------- camera language: sizes are Milo's height as a share of the frame (reference: wide 6-9 %, medium 27-33 %, closer about 45 %)
@@ -92,9 +97,9 @@ def act(h, t, k):
     if k == 'idle': face(lid=1., brow=.25, sm=1., mo=.05 + .12 * max(0, sin(q * 2.1))); p['twist'] = .07 * sin(q * 1.4)
     elif k == 'shh': face(lid=1., brow=.35, mo=.18 + .10 * max(0, sin(q * 5)), mw=.34, sm=0.); p['hr'] = lip(h, -1); p['lean'] = .07 + .03 * sin(q * 2.2); p['head'] = (.06, .14 * sin(q * 1.6), 0)
     elif k == 'hush': face(lid=.85, brow=.3, look=(.5, 0), mo=.12 + .30 * abs(sin(q * 7) * sin(q * 2.3)), mw=.6, sm=.5); p['hl'] = (.33, -h.td / 2 - .16, h.torso + h.head[2] * .06); p['lean'] = .08; p['head'] = (.05, .22 * sin(q * 1.1), .08)
-    elif k == 'gig': b = abs(sin(q * 9)); face(arc=1., brow=.4, mo=.12 + .2 * b, sm=1., blush=1.); p['hr'], p['hl'] = lip(h, -1, .15, -.02), lip(h, 1, .15, -.02); p['shr'] = .03 * b; p['sq'] *= 1 - .018 * b; p['head'] = (.10 + .05 * b, 0, .10 * sin(q * 3)); p['lean'] = .06
+    elif k == 'gig': b = abs(sin(q * 9)); face(arc=1., brow=.4, mo=.12 + .2 * b, sm=1., blush=1.); p['hr'], p['hl'] = lip(h, -1, .03, .0), lip(h, 1, .03, .0); p['shr'] = .03 * b; p['sq'] *= 1 - .018 * b; p['head'] = (.10 + .05 * b, 0, .10 * sin(q * 3)); p['lean'] = .06
     elif k == 'gasp': face(lid=1.15, brow=.6, mo=.62 + .12 * sin(q * 6), mw=.72, sm=0., pup=.8); p['hr'], p['hl'] = cheek(h, -1), cheek(h, 1); p['lean'] = -.05
-    elif k == 'cover': face(lid=1.13, brow=.55, mo=.1, mw=.5, sm=.2, pup=.85); p['hr'], p['hl'] = lip(h, -1, .15, -.02), lip(h, 1, .15, -.02); p['head'] = (-.06, .08 * sin(q * 1.9), 0)
+    elif k == 'cover': face(lid=1.13, brow=.55, mo=.1, mw=.5, sm=.2, pup=.85); p['hr'], p['hl'] = lip(h, -1, .03, .0), lip(h, 1, .03, .0); p['head'] = (-.06, .08 * sin(q * 1.9), 0)
     elif k == 'look': face(lid=1.1, brow=.5, look=(.1 * sin(q), .7), mo=.18 + .1 * sin(q * 2), mw=.6, sm=.2); p['head'] = (-.30 + .03 * sin(q * 1.7), .10 * sin(q * .9), 0); p['lean'] = -.05; (rnd(i + 2) > .5) and p.update(hr=lip(h, -1, .15, -.10))
     elif k == 'wave': face(arc=float(sin(q * .9) > .3), lid=1., brow=.4, mo=.45 + .15 * sin(q * 3), sm=.9); p['hl'] = up(h, 1, .10 * sin(q * 10)); p['roll'] = .05 * sin(q * 5); p['lean'] = -.03
     elif k == 'cheer': b = abs(sin(q * 5.2)); face(arc=1., brow=.5, mo=.6 + .15 * b, sm=.9); p['hl'], p['hr'] = up(h, 1, .10 * sin(q * 10.4)), up(h, -1, .10 * sin(q * 10.4 + 1)); p['pos'] = (*p['pos'][:2], p['pos'][2] + .11 * b); p['sq'] *= 1 + .03 * b
@@ -137,7 +142,7 @@ def s3(s, L, w):
 @shot
 def s4(s, L, w):
     P = [('kid1', AD(1.5, .7), AD(-3, .8), 'tip', -.3), ('kid2', AD(2.5, .8), AD(-3, .9), 'tip', -.3), ('mail', AD(1.75, 1.3), -.35, 'shh'), ('bob', AD(-1.75, 1.35), .4, 'shh')]; s.use('deck', 'rules', *N_(P)); s.p['rules'].root.matrix_basis = T(*AD(0, 2.2, .45)) @ Sc(1.12, 1.12, 1.12)
-    def f(t): breathe(s, t, .5); ppl(s, t, P); s.shot(AD(-.55, -3.4, 2.1), AD(-.05, 2.2, 1.98), 22, AD(.35, -3.0, 2.1), AD(.05, 2.2, 2.05), t, L)
+    def f(t): breathe(s, t, .5); ppl(s, t, P); s.shot(AD(-.55, -3.5, 2.1), AD(-.05, 2.2, 1.55), 20, AD(.35, -3.2, 2.1), AD(.05, 2.2, 1.62), t, L)
     return f
 @shot
 def s5(s, L, w):
@@ -174,7 +179,7 @@ def s8(s, L, w):
     return f
 @shot
 def s9(s, L, w):
-    s.use('home', 'milo', 'kid1', 'mail', 'baby'); m = s.c['milo']; c = w('04', 7) - .05; P = [('kid1', 1.45, -5.0, pi - .5, 'cheer'), ('mail', -1.5, -4.6, pi - .2, 'wave'), ('baby', .95, -5.3, pi - .3, 'sway')]
+    s.use('home', 'milo', 'kid1', 'mail', 'baby'); m = s.c['milo']; c = w('04', 7) - .05; P = [('kid1', 1.45, -5.0, pi - .5, 'cheer'), ('mail', -1.05, -4.0, pi - .2, 'wave'), ('baby', .95, -5.3, pi - .3, 'sway')]
     def f(t):
         b = breathe(s, t, .35); ppl(s, t, [(n, AH(s, x, y, 0, b), a, k) for n, x, y, a, k in P]); m.p.update(pos=AH(s, .3, -4.1, 0, b + jump(t - c, .22, .45)), yaw=-.35 + pi * 1.0, hl=(.72, -.30, .62) if t < c else up(m, 1, .1 * sin(t * 11)), hr=None if t < c else up(m, -1, .1 * sin(t * 11)), head=(-.05, .1, 0)); s.shot(AH(s, 1.5, -1.3, 2.3, b), AH(s, -2.0, -9, -.2), 17, AH(s, 1.3, -1.0, 2.6, b), AH(s, -2.6, -9, -.8), t, L)
     return f
@@ -199,7 +204,7 @@ def s12(s, L, w):
     def f(t):
         b = breathe(s, t, .2); soup(s, t, b, 9); q = t - h; z = m.head[2]; y = -m.head[1] / 2
         m.p.update(pos=AH(s, .2, -3.1, 0, b), yaw=.03, head=(-.22 if q < 0 else .03, 0, .10 * ss(q, .5, .8)), f=dict(lid=1.1, brow=.5, look=(0, .9), mo=.25, mw=.6, sm=0) if q < 0 else dict(lid=1.12, brow=.3, pup=.8, look=(0, -.55), mo=.05, mw=.6, sm=-.2) if q < .45 else dict(lid=.55, tilt=-.1, brow=-.1, bang=.2, look=(0, -.3), mo=.04 + .5 * VO(s, t), mw=.7, sm=-.6), sq=1 - .05 * math.exp(-((q - .03) / .05) ** 2)); s.cross = q > 0
-        H2.root.matrix_basis = T(0, y - .03, z * .36 + (max(0, -q) * 2.6 if q < 0 else -.030 * ss(q, .6, 1.5))) @ R('X', pi / 2 * 0) @ Sc(1.15, .8, (1.3 if q < 0 else .85 + .1 * sin(q * 18) * math.exp(-4 * q)))
+        H2.root.matrix_basis = T(0, y - .03, z * .36 + (max(0, -q) * 2.6 if q < 0 else -.030 * ss(q, .6, 1.5))) @ R('X', pi / 2 * 0) @ Sc(.72, .55, (.9 if q < 0 else .56 + .1 * sin(q * 18) * math.exp(-4 * q))) if q < .55 else Sc(0, 0, 0)
         cm(s, t, L, AH(s, .2, -3.1, 0, b), .92, 1.10, .05, -.02, 1.32, 1.34, 1.22, 1.27)
     return f
 # 13-19: the quiet town
@@ -231,11 +236,11 @@ def s15(s, L, w):
     def f(t):
         pupils(s, N)
         for i, n in enumerate(N): h = s.c[n]; q = t - .45 - .10 * i; h.p.update(hl=(.16, -.44, h.torso * .55), hr=lip(h, -1) if q > 0 else (-.16, -.44, h.torso * .55), lean=.06, head=(-.06, .12 * sin(t * 1.7 + i), .05 * sin(t * 2 + i)), f=dict(SHH, mo=.30 * (q > .1) * (.5 + .5 * sin(t * 7 + i)), lid=1.05) if q > 0 else dict(GLAD, mo=.05))
-        T_.p.update(pos=A9(.05, .75), yaw=.35, hr=lip(T_, -1), lean=.10, head=(.08, 0, .05 * sin(t * 4)), f=dict(SHH)); s.shot(A9(-.9, 2.75, 2.25), A9(.75, -1.6, .85), 14, A9(-.55, 2.5, 2.1), A9(.85, -1.6, .85), t, L)
+        T_.p.update(pos=A9(-.05, -.35), yaw=pi - .1, hr=lip(T_, -1), lean=.10, head=(.08, 0, .05 * sin(t * 4)), f=dict(SHH)); s.shot(A9(-.9, 2.75, 2.25), A9(.75, -1.6, .85), 14, A9(-.55, 2.5, 2.1), A9(.85, -1.6, .85), t, L)
     return f
 @shot
 def s16(s, L, w):
-    N = ('milo', 'kid1', 'boy', 'kid2', 'nia'); s.use('class', *N, 'teach'); T_ = s.c['teach']; XS = (-.79, -.45, -.20, .03, .29, .55, .80)
+    N = ('milo', 'baby', 'boy', 'kid2', 'nia'); s.use('class', *N, 'teach'); T_ = s.c['teach']; XS = (-.79, -.45, -.20, .03, .29, .55, .80)
     def f(t):
         pupils(s, N); [s.c[n].p.update(head=(-.12 + .12 * max(0, sin(t * 6 + i)) * (t > .5), .1 * sin(t + i), 0), hl=(.16, -.44, .28), hr=(-.16, -.44, .28)) for i, n in enumerate(N)]; u = clamp((t - .05) / (L - .75)) * 7; n = int(u); [setattr(o, 'hide_render', i >= n + (u - n > .5)) for i, o in enumerate(pl.WHI)]; i = min(6, n); x = lerp(XS[i], XS[min(6, i + 1)], ss(u - n, .6, 1.)) if u < 7 else XS[6]
         T_.p.update(pos=A9(-2.25 + x + .55, 2.62), yaw=pi - .55 if u < 7 else -.3, hl=None, hr=None, f=GLAD); q = (X9 - 2.25 + x, 3.28, 2.05 + .17 * sin(u * 2 * pi) * (u < 7)); T_.p.update(**({'hl': ('w', q)} if u < 7 else {'hr': lip(T_, -1), 'f': SHH})); s.shot(A9(-.9, -2.3, 2.15), A9(-1.78, 3.3, 1.95), 23, A9(-1.0, -1.6, 2.1), A9(-1.80, 3.3, 1.95), t, L)
@@ -249,17 +254,17 @@ def s17(s, L, w):
 def busrun(s, t, x0, v=1.45, y=-3.4, amp=1.):
     """the tiptoeing bus with everybody in it; returns its x"""
     r = s.p['bus']; x = x0 + v * t; r.at(A4(x, y)); r.step(t, amp); U = r.root.matrix_basis @ r.up.matrix_basis
-    for n, dx, dy in (('mail', 1.75, 0.), ('kid1', .5, -.45), ('mayor', -.1, .35), ('bob', -.72, -.40), ('baker', -1.35, .35), ('nia', -1.90, -.45)):
+    for n, dx, dy in (('mail', 1.75, 0.), ('kid1', .5, -.22), ('mayor', -.1, .35), ('bob', -.72, -.20), ('baker', -1.35, .35), ('nia', -1.90, -.22)):
         if n in s.on: h = s.c[n]; h.p.update(pos=tuple(U @ Vector((dx, dy, .63 + (.35 if n in ('kid1', 'nia') else 0)))), yaw=(pi / 2 - .35) if n == 'mail' else .35 + .2 * sin(t + dx), roll=.07 * sin(t * 2 * pi * 1.25 + dx), head=(0, .15 * sin(t * 1.5 + dx), .05 * sin(t * 5 + dx)), f=dict(SHH) if n in ('mail', 'bob') else dict(GLAD, mo=.1)); n == 'mail' and h.p.update(hr=(-.18, -.42, h.torso * .75), hl=(.18, -.42, h.torso * .75))
     return X4 + x
 @shot
 def s18(s, L, w):
-    P = [('otto', A4(1.9, -5.5), pi + .75, 'wave'), ('kid2', A4(1.15, -5.8), pi + .6, 'wave'), ('mom', A4(2.6, -5.2), pi + .9, 'wave')]; s.use('lane', 'bus', 'mail', 'kid1', 'mayor', 'bob', 'baker', 'nia', *N_(P)); lanegiant(s); both(s, 0)
-    def f(t): x = busrun(s, t, -3.2, 1.25) - X4; ppl(s, t, P); s.shot(A4(x * .55 - .3, -12.2, 1.9), A4(x * .8 + .3, -3, 1.75), 24, None, None, t, L)
+    P = [('otto', A4(1.9, -5.5), pi + .75, 'wave'), ('kid2', A4(1.15, -5.8), pi + .6, 'wave'), ('mom', A4(2.6, -5.2), pi + .9, 'wave')]; s.use('lane', 'bus', 'mail', 'kid1', 'mayor', 'bob', 'baker', 'nia', *N_(P)); lanegiant(s); both(s, 0); [s.c[n].socks(False) for n in ('mail', 'kid1', 'mayor', 'bob', 'baker', 'nia')]
+    def f(t): x = busrun(s, t, -3.2, 1.25) - X4; ppl(s, t, P); s.shot(A4(x * .55 - .3, -12.2, 1.2), A4(x * .8 + .3, -3, 1.45), 24, None, None, t, L)
     return f
 @shot
 def s19(s, L, w):
-    s.use('lane', 'bus', 'mail', 'kid1', 'nia'); lanegiant(s); both(s, 0)
+    s.use('lane', 'bus', 'mail', 'kid1', 'nia'); lanegiant(s); both(s, 0); [s.c[n].socks(False) for n in ('mail', 'kid1', 'nia')]
     def f(t): x = busrun(s, t + .2, -2.6, 1.05) - X4; s.shot(A4(x + 2.6, -8.6, .75), A4(x + 1.5, -4.0, .55), 27, A4(x + 2.3, -7.8, .6), A4(x + 1.5, -4.0, .5), t, L)
     return f
 # 20-23: the quiet birthday
@@ -304,7 +309,7 @@ def s24(s, L, w):
 @shot
 def s25(s, L, w):
     P = [('kid2', A5(-.95, .35), .6, 'gig'), ('kid1', A5(1.0, .3), -.6, 'shh'), ('beard', A5(2.3, 1.6), A5(-3, 1.5), 'tip', -.3)]; s.use('plaza', 'poster', *N_(P)); s.p['poster'].root.matrix_basis = T(*A5(0, 1.25, .62)) @ Sc(1.1, 1.1, 1.1); s.p['dog'].show(False)
-    def f(t): ppl(s, t, P); s.shot(A5(-.35, -3.0, 2.0), A5(0, 1.2, 2.05), 25, A5(.15, -2.5, 2.1), A5(0, 1.2, 2.2), t, L)
+    def f(t): ppl(s, t, P); s.shot(A5(-.35, -3.0, 2.0), A5(0, 1.2, 1.55), 22, A5(.15, -2.7, 2.1), A5(0, 1.2, 1.68), t, L)
     return f
 @shot
 def s26(s, L, w):
@@ -335,7 +340,7 @@ chute_ = p2.chute
 @shot
 def s29(s, L, w):
     N = [q[0] for q in PK[:5]]; s.use('play', 'milo', *N); m = s.c['milo']; s.g2.place((XP + 7, 50, -21), 0); both(s, 0)
-    def f(t): swings(t); kids(s, t, 'hush', 5); k = ss(t, .15, L); j = .010 * sin(t * 46) * k; m.p.update(pos=AP(-1.2, -1.5), yaw=.03, hr=lip(m, -1, .14, .06), hl=lip(m, 1, .14, .06), shr=.07 * k, sq=1 + .05 * k, roll=j, f=dict(lid=1.0 + .12 * k, brow=.1 + .4 * k, bang=-.25 * k, look=(.35 * sin(t * 7), 0), puff=1.25 * k, sweat=float(t > .5), mo=0, mw=.5, sm=0)); cm(s, t, L, AP(-1.2, -1.5), .74, .98, .06, -.02, 1.45, 1.4, 1.10, 1.20)
+    def f(t): swings(t); kids(s, t, 'hush', 5); k = ss(t, .15, L); j = .010 * sin(t * 46) * k; m.p.update(pos=AP(-1.2, -1.5), yaw=.03, hr=lip(m, -1, .02, .05), hl=lip(m, 1, .02, .05), shr=.07 * k, sq=1 + .05 * k, roll=j, f=dict(lid=1.0 + .12 * k, brow=.1 + .4 * k, bang=-.25 * k, look=(.35 * sin(t * 7), 0), puff=1.25 * k, sweat=float(t > .5), mo=0, mw=.5, sm=0)); cm(s, t, L, AP(-1.2, -1.5), .74, .98, .06, -.02, 1.45, 1.4, 1.10, 1.20)
     return f
 @shot
 def s30(s, L, w):
@@ -358,14 +363,14 @@ def board_(s, d=0.): s.p['counter'].root.matrix_basis = T(*A0(0, 3.0, -.55)) @ R
 @shot
 def s32(s, L, w):
     P = [('kid1', A0(-1.3, .6), pi - .3, 'look'), ('baker', A0(1.45, .9), pi + .3, 'look'), ('boy', A0(-.55, .2), pi, 'look')]; s.use('street', 'counter', *N_(P)); near(s, 0); s.g2.eye(-1, 1, (.1, -.4)); c = s.p['counter']
-    def f(t): k = ss(t, L * .35, L); ppl(s, t, P); board_(s, sin(t * 47) * k); c.flip(.035 * k * max(0, sin(t * 31))); s.shot(A0(-.5, -3.6, 1.7), A0(0, 3, 2.2), 23, A0(-.1, -2.3, 1.9), A0(0, 3, 2.32), t, L)
+    def f(t): k = ss(t, L * .35, L); ppl(s, t, P); board_(s, sin(t * 47) * k); c.flip(.035 * k * max(0, sin(t * 31))); s.shot(A0(-.5, -3.6, 1.7), A0(0, 3, 1.72), 22, A0(-.1, -2.3, 1.9), A0(0, 3, 1.78), t, L)
     return f
 @shot
 def s33(s, L, w):
     P = [('kid1', (-1.6, .9), pi - .4), ('boy', (-.8, .4), pi), ('kbeard', (2.1, .6), pi + .5), ('mom', (-2.4, 1.6), pi - .7), ('otto', (2.5, 1.9), pi + .8)]; s.use('street', 'counter', 'baker', 'loaf', *N_(P)); b = s.c['baker']; c = s.p['counter']; z = w('N7', 12) - .05; tn = z + 1.0
     def f(t):
         near(s, t); s.g2.eye(-1, 1, (.1, -.4)); c.flip(clamp((t - z) / .55)); board_(s, sin(t * 47) * (t < z + .5)); q = t - z - .25; ppl(s, t, [(n, A0(*p), y if t < tn - .2 else -.10 * p[0], 'look' if t < tn - .2 else 'gasp') for n, p, y in P]); b.p.update(pos=A0(1.15, .1), yaw=pi + .3 if t < tn - .3 else -.15, f=dict(WOW, look=(0, -.4)), hr=(-.22, -.46, b.torso * .55 - .06 * (.28 < q < .4)), hl=(.22, -.46, b.torso * .55 - .06 * (.28 < q < .4))); M = b.M_root(); h = b.leg + b.torso * .62 + .10; zl = h + (.55 if q < 0 else max(0, .55 - 4.9 * q * q * 1.3)) - .05 * math.exp(-((q - .38) / .05) ** 2); pp = M @ Vector((0, -.50, zl)); s.p['loaf'].at(tuple(pp), b.p['yaw'], 0, .3 * (q > 0) * cos(q * 9) * math.exp(-2 * max(0, q)))
-        k = ss(t, tn - .1, tn + .45); s.shot(tuple(Vector(A0(-.1, -2.3, 1.9)).lerp(Vector(A0(.2, -5.4, 1.9)), k)), tuple(Vector(A0(0, 3, 2.32)).lerp(Vector(A0(0, 2, 1.75)), k)), 23, None, None, t, L)
+        k = ss(t, tn - .1, tn + .45); s.shot(tuple(Vector(A0(-.1, -2.3, 1.9)).lerp(Vector(A0(.2, -5.4, 1.9)), k)), tuple(Vector(A0(0, 3, 1.78)).lerp(Vector(A0(0, 2, 1.75)), k)), 23, None, None, t, L)
     return f
 @shot
 def s34(s, L, w):
@@ -373,7 +378,7 @@ def s34(s, L, w):
     def f(t):
         near(s, t); s.g2.eye(-1, 1, (.5 * sin(t * 2), -.5))
         for i, (n, a, b) in enumerate(P): h = s.c[n]; path(h, t, A0(*a), A0(*b), 'tip', -.15 - .1 * (i % 3), v=1.35); h.p['head'] = (-.18, .3 * sin(t * 2 + i), 0); h.p['f'] = dict(lid=1.12, brow=.55, mo=.35, mw=.5, sm=0, look=(0, .5))
-        m.p.update(pos=A0(0, -1.3), yaw=.3 * sin(t * 2.2), f=dict(FEAR), hr=lip(m, -1, .15, -.08), hl=lip(m, 1, .15, -.08)); s.shot(A0(-2.0, -5.9, 2.0), A0(-.8, 1.5, 1.6), 20, A0(1.4, -5.9, 1.9), A0(.6, 1.5, 1.6), t, L)
+        m.p.update(pos=A0(0, -1.3), yaw=.3 * sin(t * 2.2), f=dict(FEAR), hr=lip(m, -1, .15, -.08), hl=lip(m, 1, .15, -.08)); s.shot(A0(-2.0, -5.6, 2.0), A0(-.8, 1.5, 1.05), 21, A0(1.4, -5.6, 1.9), A0(.6, 1.5, 1.05), t, L)
     return f
 @shot
 def s35(s, L, w):
@@ -388,12 +393,12 @@ def s36(s, L, w):
 @shot
 def s37(s, L, w):
     s.use('street', 'milo'); m = s.c['milo']; me = w('10', 8) - .10; bk = me + .55
-    def f(t): near(s, t); s.g2.eye(-1, 1. + .12 * ss(t, me, me + .2), (lerp(1., .0, ss(t, me, me + .16)), lerp(.05, -.62, ss(t, me, me + .16)))); m.p.update(pos=A0(.28, -1.0), yaw=.05, head=(-.04, .12 * (t < me), 0), lean=-.04, hr=(-.40, -.20, .18), hl=(.40, -.20, .18), f=dict(lid=1.14 if t < bk or t > bk + .14 else .05, brow=.5, look=(-.2, .5) if t < me else (0, .1), mo=.04, mw=.5, sm=-.1, pup=.7)); s.shot(A0(.55, -3.7, .85), A0(-.15, 2, 2.35), 20, A0(.35, -3.2, .90), A0(-.10, 2, 2.50), t, L)
+    def f(t): near(s, t); s.g2.eye(-1, 1. + .12 * ss(t, me, me + .2), (lerp(1., .0, ss(t, me, me + .16)), lerp(.05, -.62, ss(t, me, me + .16)))); m.p.update(pos=A0(.28, -1.0), yaw=.05, head=(-.04, .12 * (t < me), 0), lean=-.04, hr=(-.40, -.20, .18), hl=(.40, -.20, .18), f=dict(lid=1.14 if t < bk or t > bk + .14 else .05, brow=.5, look=(-.2, .5) if t < me else (0, .1), mo=.04, mw=.5, sm=-.1, pup=.7)); s.shot(A0(.55, -3.9, 1.05), A0(-.15, 2, 1.95), 19, A0(.35, -3.4, 1.10), A0(-.10, 2, 2.0), t, L)
     return f
 @shot
 def s38(s, L, w):
     s.use('street', 'milo'); m = s.c['milo']; c = w('W2', 1) - .1
-    def f(t): near(s, t); s.g2.eye(-1, 1., (0, -.6)); k = t > c; m.p.update(pos=A0(0, -1.0), yaw=.0, lean=.05 * k, head=(0, -.25 * (t < c), .12 * k), f=dict(lid=1.12, brow=.55, look=(-.6, .3) if t < c else (0, 0), mo=.05 + .55 * VO(s, t), mw=.6, sm=.1) if t < L - .55 else dict(lid=1.15, brow=.7, bang=-.2, mo=.0, mw=.5, sm=-.3), hr=(-.10, -.36, .36 + .02 * sin(t * 13)) if k else None); cm(s, t, L, A0(0, -1.0), .62, .80, -.06, .02, 1.4, 1.38, 1.10, 1.17)
+    def f(t): near(s, t); s.g2.eye(-1, 1., (0, -.6)); k = t > c; m.p.update(pos=A0(0, -1.0), yaw=.0, lean=.05 * k, head=(0, -.25 * (t < c), .12 * k), f=dict(lid=1.12, brow=.55, look=(-.6, .3) if t < c else (0, 0), mo=.05 + .55 * VO(s, t), mw=.6, sm=.1) if t < L - .55 else dict(lid=1.15, brow=.7, bang=-.2, mo=.0, mw=.5, sm=-.3), hr=(.02, -.30, .33 + .02 * sin(t * 13)) if k else None); cm(s, t, L, A0(0, -1.0), .62, .80, -.06, .02, 1.4, 1.38, 1.10, 1.17)
     return f
 SCR = [('mayor', (-1.0, 1.4)), ('baker', (1.15, 1.3)), ('mom', (.1, 1.9)), ('teach', (-1.75, .3)), ('kbeard', (1.8, .2)), ('mail', (-.6, 2.6)), ('kid1', (-.85, -.3)), ('otto', (.95, 2.6)), ('nia', (.9, -.35)), ('milo', (.05, .0))]
 def scream(s, t, N, c, B=A0):
@@ -413,17 +418,17 @@ def s39b(s, L, w):
     return f
 # 40-46: the finger, the tickle, the talk
 MP = (.35, -3.0)
-def fing(s, tip, b=0., rz=-pi / 2 + .55, rx=.34, k=.72): s.p['finger'].root.matrix_basis = T(*AH(s, *tip, b)) @ R('Z', rz) @ R('X', rx) @ Sc(k, k, k)
+def fing(s, tip, b=0., rz=-pi / 2 + .22, rx=.72, k=.52, roll=.85): s.p['finger'].root.matrix_basis = T(*AH(s, *tip, b)) @ R('Z', rz) @ R('X', rx) @ R('Y', roll) @ Sc(k, k, k)      # comes down from the upper right, nail towards us
 @shot
 def s40(s, L, w):
     P = [('mom', -2.0, -1.7, .9, 'look'), ('kid1', -1.3, -3.7, 1.0, 'look'), ('mail', -2.9, -2.8, 1.1, 'gasp'), ('baby', -.75, -1.6, .8, 'look')]; s.use('home', 'milo', 'finger', *[p[0] for p in P]); m = s.c['milo']; c = w('12', 5) - .3
     def f(t):
-        b = breathe(s, t, .3); k = ss(t, .1, 1.1); k2 = ss(t, c, L); ppl(s, t, [(n, AH(s, x, y, 0, b), a, q) for n, x, y, a, q in P]); d = 3.9 - 2.3 * k - .5 * k2; fing(s, (MP[0] + .45 + d, MP[1], 1.1 + d * .42 + .1 * sin(t * 3)), b); st = path(m, t, AH(s, *MP), AH(s, MP[0] - .55, MP[1] - .03), 'walk', .9, v=.9, arms=False); m.p['pos'] = (*m.p['pos'][:2], m.p['pos'][2] + b); m.p.update(yaw=.95, head=(-.25, 0, .05), f=dict(lid=1.1, brow=.6, look=(.4, .6), mo=.2 + .3 * VO(s, t), mw=.6, sm=.8)); s.shot(AH(s, -.5, -9.2, 1.7, b), AH(s, .9, -2, 1.95, b), 21, AH(s, -.2, -8.0, 1.6, b), AH(s, .9, -2, 1.75, b), t, L)
+        b = breathe(s, t, .3); k = ss(t, .1, 1.1); k2 = ss(t, c, L); ppl(s, t, [(n, AH(s, x, y, 0, b), a, q) for n, x, y, a, q in P]); d = 2.9 - 1.9 * k - .5 * k2; fing(s, (MP[0] + .30 + d * .75, MP[1] - .2, .95 + d * .85 + .1 * sin(t * 3)), b, k=.85); st = path(m, t, AH(s, *MP), AH(s, MP[0] - .55, MP[1] - .03), 'walk', .9, v=.9, arms=False); m.p['pos'] = (*m.p['pos'][:2], m.p['pos'][2] + b); m.p.update(yaw=.95, head=(-.25, 0, .05), f=dict(lid=1.1, brow=.6, look=(.4, .6), mo=.2 + .3 * VO(s, t), mw=.6, sm=.8)); s.shot(AH(s, -.5, -9.2, 1.7, b), AH(s, .9, -2, 1.95, b), 21, AH(s, -.2, -8.0, 1.6, b), AH(s, .9, -2, 1.75, b), t, L)
     return f
 @shot
 def s41(s, L, w):
     P = [('baker', AD(-1.9, .9), pi - .1, 'cover'), ('boy', AD(1.45, .7), pi + .5, 'cover'), ('nia', AD(.45, 1.5), pi + .9, 'cover'), ('otto', AD(-.9, 1.6), pi - .8, 'cover'), ('kid2', AD(-.35, .3), pi - 1.0, 'gasp'), ('teach', AD(2.3, 1.7), pi + 1.0, 'cover'), ('bob', AD(-2.7, 1.9), pi - 1.0, 'cover'), ('pony', AD(1.2, 2.1), pi, 'cover')]; s.use('deck', *N_(P))
-    def f(t): breathe(s, t, .4); s.v.wave(.34, .10 * sin(t * 2.2)); s.g.eye(-1, 1, (.9, -.5)); ppl(s, t, P); s.shot(AD(.3, -5.6, 2.5), AD(.6, 3, 2.45), 21, AD(.3, -4.9, 2.5), AD(.8, 3, 2.7), t, L)
+    def f(t): breathe(s, t, .4); s.v.wave(.9, .10 * sin(t * 2.2)); s.g.eye(-1, 1, (.9, -.5)); ppl(s, t, P); s.shot(AD(.3, -5.6, 2.5), AD(.6, 3, 2.45), 21, AD(.3, -4.9, 2.5), AD(.8, 3, 2.7), t, L)
     return f
 @shot
 def s42(s, L, w):
@@ -449,8 +454,8 @@ def s44(s, L, w):
     return f
 @shot
 def s44b(s, L, w):
-    s.use('street', 'milo'); m = s.c['milo']
-    def f(t): near(s, t); both(s, .9, (-.1, -.55)); m.p.update(pos=A0(-.55, -.8), yaw=pi - .55, head=(-.30, .12, .05 * sin(t * 3)), hr=(-.10, -.38, .36), hl=(.10, -.38, .36), f=dict(SADF, mo=.5 * VO(s, t))); s.shot(A0(.9, -4.1, 1.05), A0(-.2, 2, 2.35), 19, A0(.6, -3.6, 1.0), A0(-.15, 2, 2.5), t, L)
+    s.use('street')
+    def f(t): gsmile(s, t, .9 * (1 - .92 * math.exp(-((t - .8) / .07) ** 2)), .05 * sin(t * 2), (-.05, -.6)); s.g2.talk(0); face(s, t, L, (-3.5, -14, 10.5), (-2.5, -10, 11))
     return f
 def gsmile(s, t, k=1., nod=0., look=(0, -.4), turn=0.): near(s, t, .3 * sin(t * 2), nod=nod, turn=turn); both(s, k, look)
 @shot
@@ -509,12 +514,12 @@ def flight(s, t, L, k): s.shot(VC(-17 + 12 * k, 22 + 12 * k, -3 - 1 * k), VC(-4 
 @shot
 def s53(s, L, w):
     s.use('vista')
-    def f(t): u = t / L; breathe(s, t * 3, .5); s.lk = days(u * 1.0); pl.tick(t * 3); flight(s, t, L, .5 * u)
+    def f(t): u = t / L; breathe(s, t * 3, .5); [s.g.eye(d_, .62, (0, -.35)) for d_ in (-1, 1)]; s.lk = days(u * 1.0); pl.tick(t * 3); flight(s, t, L, .5 * u)
     return f
 @shot
 def s54(s, L, w):
     s.use('vista')
-    def f(t): u = t / L; breathe(s, t * 2, .3); s.lk = days(1. + u); flight(s, t, L, .5 + .5 * u)
+    def f(t): u = t / L; breathe(s, t * 2, .3); [s.g.eye(d_, .62 * (1 - .95 * math.exp(-((t - .8) / .08) ** 2)), (0, -.35)) for d_ in (-1, 1)]; s.lk = days(1. + u); flight(s, t, L, .5 + .5 * u)
     return f
 # 55-61: what do you miss the most?
 ASK = [('mayor', (.95, -.9), -.25), ('mom', (-1.7, .1), .5), ('teach', (1.9, .2), -.5), ('kid1', (-.95, .5), .3), ('kid2', (.35, .6), -.1), ('boy', (1.15, 1.2), -.4), ('otto', (-2.2, 1.4), .6), ('kbeard', (-.25, 1.9), .1), ('bob', (2.4, 1.9), -.6), ('nia', (-1.35, 2.3), .3)]
@@ -531,12 +536,12 @@ def s56(s, L, w):
 @shot
 def s57(s, L, w):
     P = [('kid1', (-.85, -1.1), .55), ('kid2', (-.1, -1.0), -.5), ('boy', (.75, -1.1), .5), ('nia', (1.45, -.9), -.6), ('baby', (-1.6, -.6), .5), ('bob', (.3, .2), .2), ('pony', (-.75, .4), .2)]; s.use('lane', *N_(P)); lanegiant(s); both(s, .8, (-.5, -.5))
-    def f(t): ppl(s, t, [(n, A4(*p), y, ('hush', 'nod', 'hush', 'gig', 'nod', 'hush', 'idle')[i]) for i, (n, p, y) in enumerate(P)]); h = s.c['kid2']; h.p.update(hl=up(h, 1, .05 * sin(t * 9), .9, .3), hr=up(h, -1, .05 * sin(t * 9), .9, .3)) if t < L * .5 else None; s.shot(A4(-.7, -5.2, 1.65), A4(0, -.8, 1.2), 25, A4(.5, -4.7, 1.6), A4(.05, -.8, 1.2), t, L)
+    def f(t): ppl(s, t, [(n, A4(*p), y, ('nod', 'nod', 'hush', 'gig', 'nod', 'hush', 'idle')[i]) for i, (n, p, y) in enumerate(P)]); h = s.c['kid2']; h.p.update(hl=up(h, 1, .05 * sin(t * 9), .9, .3), hr=up(h, -1, .05 * sin(t * 9), .9, .3)) if t < L * .5 else None; s.shot(A4(-.7, -5.2, 1.65), A4(0, -.8, 1.2), 25, A4(.5, -4.7, 1.6), A4(.05, -.8, 1.2), t, L)
     return f
 @shot
 def s58(s, L, w):
-    s.use('lane', *N_(ASK[2:8])); a = w('20', 0)
-    def f(t): bl = 1 - .9 * math.exp(-((t - a + .12) / .07) ** 2); lanegiant(s, nod=.05 * ss(t, a, a + .5)); both(s, .85 * bl, (-.25, -.45)); s.g2.talk(VO(s, t) * (t < a + .6)); ppl(s, t, [(n, A4(p[0], p[1]), pi - .1 * p[0], 'look') for n, p, y in ASK[2:8]]); s.shot(A4(-.9, -4.4, 1.2), A4(1.3, 5, 3.75), 20, A4(-.2, -3.6, 1.2), A4(1.7, 5, 4.05), t, L)
+    P = [('kid1', (-.95, -.6)), ('kid2', (1.25, -.4)), ('baby', (-.15, -.9)), ('mom', (-2.1, .8)), ('otto', (2.7, 1.2))]; s.use('lane', *N_(P)); a = w('20', 0)
+    def f(t): bl = 1 - .9 * math.exp(-((t - a + .12) / .07) ** 2); lanegiant(s, nod=.05 * ss(t, a, a + .5)); both(s, .85 * bl, (-.25, -.45)); s.g2.talk(VO(s, t) * (t < a + .6)); ppl(s, t, [(n, A4(*p), pi - .1 * p[0], 'look') for n, p in P]); s.shot(A4(-.5, -5.2, 2.5), A4(1.5, 5, 3.9), 19, A4(.1, -4.4, 2.6), A4(1.9, 5, 4.2), t, L)
     return f
 @shot
 def s59(s, L, w):
@@ -545,11 +550,11 @@ def s59(s, L, w):
     return f
 @shot
 def s60(s, L, w):
-    s.use('palm', 'nest', 'bird'); s.p['nest'].at((X1, .2, .12), 0, 0, 0, 1.); c = w('N9', 6) - .15
+    s.use('palm', 'nest', 'bird'); s.p['nest'].at((X1 + 2.0, .3, .12), 0, 0, 0, 1.); c = w('N9', 6) - .25
     def f(t):
-        old(s, t, .7); s.g2.eye(-1, .6, (.2, -.8)); s.g2.eye(1, .6, (.2, -.8)); birdpose(s, t * .3, (X1, -.15, .38), .2)
-        for i, (e, M, r) in enumerate(pl.FNG): a = .20 * max(0, sin((t - c) * 7)) * (c < t < c + .95) * (1 - .35 * (t - c)); e.matrix_basis = M @ R('Y', -np.sign(r) * a) @ R('X', .10 * a)      # the fingers want to wave ... and stop
-        s.shot((X1 - 1.2, -9.5, 4.8), (X1, 3.5, 2.6), 21, (X1 + .8, -8.3, 4.4), (X1, 3.5, 2.7), t, L)
+        old(s, t, .7); [s.g2.eye(d, .7, (.75, -.7)) for d in (-1, 1)]; birdpose(s, t * .3, (X1 + 2.0, -.05, .38), .2)
+        for i, (e, M, r) in enumerate(pl.FNG): q = t - c - .07 * (i // 2); a = .42 * max(0, sin(q * 7.5)) * (0 < q < 1.25) * (1 - .45 * q); e.matrix_basis = M @ R('Y', -np.sign(r) * a * .6) @ R('X', .55 * a)      # the fingers want to wave ... and stop
+        s.shot((X1 + 1.2, -7.6, 3.4), (X1 + 3.5, 4.5, 2.0), 21, (X1 + 1.9, -5.8, 3.0), (X1 + 4.3, 4.5, 1.9), t, L)
     s.undo = lambda: [setattr(e, 'matrix_basis', M) for e, M, r in pl.FNG]; return f
 @shot
 def s61(s, L, w):
@@ -559,7 +564,7 @@ def s61(s, L, w):
         for i, n in enumerate(N): h = s.c[n]; h.p.update(pos=P[i], yaw=-.12 * D[i], roll=.05 * sin(t * 3.2 + .0) * k); act(h, t, 'nod' if t < c else 'sway')
         m.p.update(f=dict(GLAD, brow=.6, mo=.2 + .4 * abs(sin(t * 6)) if t < c else .5, arc=float(t > c + .4)), hr=(-.55, -.34, .55) if t < c else None, hl=(.55, -.34, .55) if t < c else None)
         for i in range(4):
-            a, d = s.c[N[i]], s.c[N[i + 1]]; q = (Vector(P[i]) + Vector(P[i + 1])) / 2 + Vector((0, -.12, .62 + .10 * sin(t * 3.2) * k)); 
+            a, d = s.c[N[i]], s.c[N[i + 1]]; q = (Vector(P[i]) + Vector(P[i + 1])) / 2 + Vector((0, -.16, .62 + (.50 + .08 * sin(t * 3.2)) * k)); 
             if k > .3: z = lerp(.25, 0, ss(k, .3, 1)); a.p['hl'] = ('w', tuple(q + Vector((-.03, 0, -z)))); d.p['hr'] = ('w', tuple(q + Vector((.03, 0, -z))))
         cm(s, t, L, AH(s, .05, -3.0, 0, b), .46, .38, .12, -.05, 1.45, 1.55, 1.02, 1.05)
     return f
@@ -581,6 +586,7 @@ def s62(s, L, w):
 @shot
 def s63(s, L, w):
     N = ('mom', 'kid1', 'mayor', 'boy', 'teach', 'kid2', 'otto', 'nia', 'milo', 'kbeard', 'baker', 'pony'); s.use('bridge', 'stars', 'dog', *N); night(s)
+    _n = -globals()['_n']
     def f(t):
         s.g.eye(-1, .8, (0, .1)); s.g.eye(1, .8, (0, .1)); q = sin(t * 2.6)
         for i, n in enumerate(N[:10]):
@@ -591,32 +597,36 @@ def s63(s, L, w):
 @shot
 def s64(s, L, w):
     s.use('vista', 'stars'); night(s)
-    def f(t): k = ss(t, 0, L * .8); breathe(s, t, .5); s.v.wave(max(.03, k), .06 * sin(t * 3)); s.g.eye(-1, .85, (.5, .1 + .3 * k)); s.g.eye(1, .85, (.5, .1 + .3 * k)); F = W(s, 13, 64, 27); s.shot(tuple(F + Vector((-16, -88, 18))), tuple(F + Vector((0, 0, -2))), 20, tuple(F + Vector((-6, -80, 15))), tuple(F + Vector((1, 0, 4))), t, L)
+    def f(t): k = ss(t, 0, L * .8); breathe(s, t, .5); s.v.wave(max(.03, k * .8), .06 * sin(t * 3)); s.g.eye(-1, .85, (.5, .1 + .3 * k)); s.g.eye(1, .85, (.5, .1 + .3 * k)); F = W(s, 13, 64, 27); s.shot(tuple(F + Vector((-12, -86, 6))), tuple(F + Vector((-2, 0, -3))), 19, tuple(F + Vector((-6, -84, 2))), tuple(F + Vector((3, 0, 2))), t, L)
     return f
 @shot
 def s65(s, L, w):
     s.use('bridge', 'stars', *BN[:12]); night(s); t0 = .25
     def f(t):
         a = .30 * sin((t - t0) * 4.6) * ss(t, t0, t0 + .3); s.v.wave(1., a); s.g.eye(-1, .8, (.2, .1)); s.g.eye(1, .8, (.2, .1)); q = sin(t * 4.6 - .5)
-        for i, n in enumerate(BN[:12]): h = s.c[n]; x = (-.95, .92, -.25, .30)[i % 4]; u = .115 + .0062 * i; h.p.update(pos=BU(u, x, .03 * q), yaw=BY + .25 * sin(i * 2)); act(h, t, ('cheer', 'sway', 'wave')[i % 3]); h.p['roll'] += .09 * q
-        p = pl.bpt(.055); F = W(s, 20, 58, 32); a_, b_ = p + Vector((-.5, -1.3, 2.5)), p + Vector((-.5, -.5, 2.4)); s.shot(tuple(a_), toward(a_, pl.bpt(.2) + Vector((0, 0, 2.6)), F, .62), 18, tuple(b_), toward(b_, pl.bpt(.2) + Vector((0, 0, 2.6)), F, .72), t, L)
+        for i, n in enumerate(BN[:12]): h = s.c[n]; x = (-.95, .92, -.25, .30)[i % 4]; u = .515 + .0062 * i; h.p.update(pos=BU(u, x, .03 * q), yaw=BY + .25 * sin(i * 2)); act(h, t, ('cheer', 'sway', 'wave')[i % 3]); h.p['roll'] += .09 * q
+        p = pl.bpt(.440); F = W(s, 27, 58, 33); a_, b_ = p + Vector((-.5, -1.3, 2.5)), p + Vector((-.5, -.5, 2.4)); s.shot(tuple(a_), toward(a_, pl.bpt(.56) + Vector((0, 0, 2.6)), F, .62), 17, tuple(b_), toward(b_, pl.bpt(.56) + Vector((0, 0, 2.6)), F, .74), t, L)
     return f
 @shot
 def s66(s, L, w):
     s.use('bridge', 'stars', *BN); night(s)
     def f(t):
         s.v.wave(1., .30 * sin(t * 4.6)); s.g.eye(-1, .8, (0, .1)); s.g.eye(1, .8, (0, .1)); q = sin(t * 4.6)
-        for i, n in enumerate(BN): h = s.c[n]; x = (.02 if i == 0 else (-.85, .80, -.10)[i % 3] + .1 * sin(i * 5)); u = .150 + .0068 * i; h.p.update(pos=BU(u, x, .02 * q), yaw=BY + pi + .08 * sin(i)); act(h, t, ('cheer', 'wave')[i % 2]); i == 0 and h.p['f'].update(mo=.2 + .6 * VO(s, t))
-        p = pl.bpt(.150 - .065); F = W(s, 20, 58, 32); a_, b_ = p + Vector((-.2, .2, 2.0)), p + Vector((-.3, -1.0, 2.4)); s.shot(tuple(a_), toward(a_, pl.bpt(.2) + Vector((-.1, 0, 1.6)), F, .30), 18, tuple(b_), toward(b_, pl.bpt(.2) + Vector((-.1, 0, 1.8)), F, .42), t, L)
+        for i, n in enumerate(BN): h = s.c[n]; x = (.02 if i == 0 else (-.85, .80, -.10)[i % 3] + .1 * sin(i * 5)); u = .520 + .0068 * i; h.p.update(pos=BU(u, x, .02 * q), yaw=BY + pi + .08 * sin(i)); act(h, t, ('cheer', 'wave')[i % 2]); i == 0 and h.p['f'].update(mo=.2 + .6 * VO(s, t))
+        p = pl.bpt(.455); F = W(s, 27, 58, 32); a_, b_ = p + Vector((-.2, .2, 2.0)), p + Vector((-.3, -1.0, 2.4)); s.shot(tuple(a_), toward(a_, pl.bpt(.56) + Vector((-.1, 0, 1.0)), F, .42), 16, tuple(b_), toward(b_, pl.bpt(.56) + Vector((-.1, 0, 1.2)), F, .48), t, L)
     return f
 @shot
 def s67(s, L, w):
     s.use('garden', 'kid1', 'cake', 'stars', *N_(GUEST)); s.lk = NIGHT; s.p['stars'].at((XG, 0, 0))
     def f(t): cake(s, 9, t); guests(s, t, ('cheer', 'wave')); kiddo(s, t); act(s.c['kid1'], t, 'cheer'); s.shot(AG(.9, -5.4, 2.0), AG(0, 1.2, 2.0), 20, AG(-.3, -6.2, 2.2), AG(0, 1.2, 2.15), t, L)
     return f
-FAR = va.at(330, 560, 230)
-def faraway(s, t, k, a=0.): r = s.p['far']; r.at((FAR.x, FAR.y, FAR.z - 95 + 95 * k), 0, 0, 0, 1.9); r.arm.matrix_basis = T(20, 0, -6) @ R('Y', .12 + a)
-LC = Vector((FAR.x + 6, FAR.y - 28, FAR.z + 21))
+CF = lambda: Vector(AD(.25, -5.6, 2.35)); FAR = lambda: CF() + Vector((-20, 190, 20)); CH = []
+def somebody(s, t, k, a=0., lamp=1., b=0.):
+    """clear sky, dark mountains and behind them another giant with a small warm light in his hand; k = how far he has come up"""
+    F = FAR(); r = s.p['far']; r.at((F.x, F.y, F.z - 62 + 62 * k), 0, 0, .03 * sin(t * 2), 1.); r.arm.matrix_basis = T(20, 0, -6) @ R('Y', -.10 + a); s.p['ridge'].at((F.x + 4, F.y - 22, F.z + 3), 0, 0, 0, 1.)
+    if not CH: m = va.LINK[0].data if hasattr(va.LINK[0], 'data') else va.LINK[0]; CH.extend(o for o in bpy.data.objects if o.data == m)
+    [setattr(o, 'hide_render', True) for o in CH]; s.undo = lambda: [setattr(o, 'hide_render', False) for o in CH]
+    fl = 1 + .08 * sin(t * 15) + .05 * sin(t * 23); H = r.root.matrix_basis @ r.arm.matrix_basis @ Vector((0, -9, 34)) if b else F + Vector((18, -6, 17)); q = s.p['spark']; q.at(tuple(H), 0, 0, 0, 1.); q.b.matrix_basis = Sc(*[max(.001, 1.5 * lamp * fl)] * 3); [setattr(o, 'matrix_basis', Sc(*[max(.001, 1.5 * lamp * fl * (1 + .06 * sin(t * 5 + i)))] * 3)) for i, o in enumerate(q.g)]; return H
 @shot
 def s68(s, L, w):
     N = ('milo', 'kid1', 'boy', 'mom', 'mayor'); s.use('vista', 'stars', *N); night(s)
@@ -624,13 +634,13 @@ def s68(s, L, w):
     return f
 @shot
 def s69(s, L, w):
-    s.use('vista', 'stars', 'spark'); night(s); p0 = w('23', 5) + .30
-    def f(t): k = back((t - p0) / .5, 1.8) if t > p0 else 0; fl = 1 + .10 * sin(t * 15) + .06 * sin(t * 23); r = s.p['spark']; r.at(tuple(LC), 0, 0, 0, 1.); r.b.matrix_basis = Sc(*[max(.001, 2.6 * k * fl)] * 3); [setattr(o, 'matrix_basis', R('Y', i * pi / 2 + .1 * sin(t * 2)) @ Sc(*[max(.001, 15 * k * fl)] * 3)) for i, o in enumerate(r.g)]; C = va.CAM['pos']; d = (LC - C); s.shot(tuple(C + d * .12), tuple(LC + Vector((10, 0, -16))), 30, tuple(C + d * .26), tuple(LC + Vector((4, 0, -9))), t, L)
+    s.use('deck', 'stars', 'spark', 'far', 'ridge'); night(s); p0 = w('23', 5) + .30
+    def f(t): k = back((t - p0) / .5, 1.8) if t > p0 else 0; H = somebody(s, t, 0, 0, k); C = CF(); s.shot(tuple(C), tuple(H + Vector((-6, 0, -22))), 52, tuple(C + Vector((0, 8, 0))), tuple(H + Vector((-3, 0, -14))), t, L)
     return f
 @shot
 def s70(s, L, w):
-    N = ('milo', 'kid1', 'boy', 'mom', 'mayor', 'nia', 'otto'); s.use('vista', 'stars', 'spark', 'far', *N); night(s); c = L * .52
+    N = ('milo', 'kid1', 'boy', 'mom', 'mayor', 'nia'); s.use('deck', 'stars', 'spark', 'far', 'ridge', *N); night(s); c = L * .56
     def f(t):
-        breathe(s, t, .3); k = ss(t, -.3, .9); faraway(s, t, k, .30 * sin(t * 4.4) * ss(t, .5, .9)); s.g.eye(-1, .8, (-.6, .6)); s.g.eye(1, .8, (-.6, .6)); r = s.p['spark']; fl = 1 + .1 * sin(t * 15); r.at(tuple(LC + Vector((-46, -5, -19))), 0, 0, 0, 1.); r.b.matrix_basis = Sc(*[2.4 * fl] * 3); [setattr(o, 'matrix_basis', R('Y', i * pi / 2) @ Sc(*[9 * fl] * 3)) for i, o in enumerate(r.g)]
-        D_ = dict(kid1=(-.85, .30), boy=(1.0, .25), mom=(-1.7, .75), mayor=(1.85, .7), nia=(-.45, 1.05), otto=(.75, 1.1)); [s.c[n].p.update(pos=(*p, 0), yaw=pi - .25) for n, p in D_.items()]; [act(s.c[n], t, q) for n, q in zip(D_, ('cheer', 'wave', 'wave', 'wave', 'cheer', 'wave'))]; m = s.c['milo']; m.p.update(yaw=pi - .30 if t < c else .28, hl=up(m, 1, .1 * sin(t * 9)), f=dict(JOY, mo=.35, arc=float(t > c + 1.)), head=(-.06, 0, .05 * sin(t * 2))); sky_(s, t, L, (.05, -.9, .25), (-.05, .15, .02), 17, 15)
+        breathe(s, t, .3); k = back((t + .25) / .8, 1.1); somebody(s, t, k, .34 * sin(t * 4.4) * ss(t, .1, .5), 1., 1); [s.g.eye(d, .8, (-.5, .6)) for d in (-1, 1)]
+        D_ = dict(kid1=(-.95, .9, 'cheer'), boy=(1.35, 1.0, 'wave'), mom=(-1.9, 1.5, 'wave'), mayor=(2.2, 1.6, 'wave'), nia=(.45, 1.7, 'cheer')); ppl(s, t, [(n, AD(x, y), pi, q) for n, (x, y, q) in D_.items()]); m = s.c['milo']; m.p.update(pos=AD(.05, -.1), yaw=pi - .15 if t < c else .05, hl=up(m, 1, .1 * sin(t * 9)), f=dict(JOY, mo=.35, arc=float(t > c + 1.)), head=(-.06, 0, .05 * sin(t * 2))); C = CF(); s.shot(tuple(C + Vector((0, -.5, .1))), tuple(C + Vector((0, 10, .35))), 22, tuple(C + Vector((0, .4, 0))), tuple(C + Vector((0, 10, .25))), t, L)
     return f
