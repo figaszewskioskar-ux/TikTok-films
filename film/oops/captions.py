@@ -1,9 +1,9 @@
 """Big word-by-word captions inside the safe zone."""
 import os, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageFilter
-Y = 1335; SIZE = 96; MAXW = 860; MAXN = 4; HI = '#ffd93b'; EDGE = 13; FONT = ''; POP = 0.; BASE = 0      # BASE: baseline on screen; POP: each new word starts bigger and settles
+Y = 1335; SIZE = 96; MAXW = 860; MAXN = 4; HI = '#ffd93b'; EDGE = 13; FONT = ''; POP = 0.; BASE = 0; KEY = 1.; KEYS = {}      # BASE: baseline on screen; POP: each new word starts bigger and settles
 class Captions:
     def __init__(s, cues, font):
-        s.f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'fonts', FONT) if FONT else font, SIZE); FONT or s.f.set_variation_by_axes([800]); s.c = {}; s.b = []
+        s.f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lib', 'fonts', FONT) if FONT else font, SIZE); FONT or s.f.set_variation_by_axes([800]); s.c = {}; s.b = []; s.key = {}; n_ = 0
         for c in cues:
             g = []; L = []
             for w, t in c['words']:
@@ -11,12 +11,14 @@ class Captions:
                 g.append((w, t))
                 if w != 'Mr.' and (w.rstrip('"')[-1] in '.!?,' and len(g) > 1 or w.rstrip('"')[-1] in '.!?'): L.append(g); g = []
             if g: L.append(g)
-            for i, g in enumerate(L): s.b.append((g[0][1] - .03, L[i + 1][0][1] - .03 if i + 1 < len(L) else min(c['b'], c['v'] + c['d'] + .30), g))
+            for i, g in enumerate(L):
+                if g[0][0].lower().strip('".,!?;:…') in KEYS.get(c['id'], ()): s.key[len(s.b)] = ('#ffe600', '#7cff4a')[len(s.key) % 2]
+                s.b.append((g[0][1] - .03, L[i + 1][0][1] - .03 if i + 1 < len(L) else min(c['b'], c['v'] + c['d'] + .30), g))
     def word(s, k, z):
         """one word, tight black edge, soft shadow; z = size"""
         q = (k, 'w', z)
         if q not in s.c:
-            w = s.b[k][2][0][0]; f = s.f.font_variant(size=int(round(SIZE * z))); w = w.strip('".,!?;:…'); W = int(f.getlength(w)) + 80; H_ = int(SIZE * 1.9); im = Image.new('RGBA', (W, H_)); o = (40, int(SIZE * 1.2)); e = int(round(EDGE * z)); sh = Image.new('RGBA', (W, H_)); ImageDraw.Draw(sh).text((o[0] + 5, o[1] + 7), w, font=f, fill=(0, 0, 0, 150), stroke_width=e, stroke_fill=(0, 0, 0, 150), anchor='ls'); im = sh.filter(ImageFilter.GaussianBlur(4)); t = Image.new('RGBA', (W, H_)); ImageDraw.Draw(t).text(o, w, font=f, fill=HI, stroke_width=e, stroke_fill='#000000', anchor='ls'); ImageDraw.Draw(t).text(o, w, font=f, fill=HI, anchor='ls'); im.alpha_composite(t); s.c[q] = np.asarray(im).astype('f')
+            w = s.b[k][2][0][0]; hi = s.key.get(k, '#ffffff' if KEYS else HI); f = s.f.font_variant(size=int(round(SIZE * z))); w = w.replace('_', ' ') if w.startswith('PART') else w.strip('".,!?;:…'); W = int(f.getlength(w)) + 80; H_ = int(SIZE * 2.4); im = Image.new('RGBA', (W, H_)); o = (40, int(SIZE * 1.2)); e = int(round(EDGE * z)); sh = Image.new('RGBA', (W, H_)); ImageDraw.Draw(sh).text((o[0] + 5, o[1] + 7), w, font=f, fill=(0, 0, 0, 150), stroke_width=e, stroke_fill=(0, 0, 0, 150), anchor='ls'); im = sh.filter(ImageFilter.GaussianBlur(4)); t = Image.new('RGBA', (W, H_)); ImageDraw.Draw(t).text(o, w, font=f, fill=hi, stroke_width=e, stroke_fill='#000000', anchor='ls'); ImageDraw.Draw(t).text(o, w, font=f, fill=hi, anchor='ls'); im.alpha_composite(t); s.c[q] = np.asarray(im).astype('f')
         return s.c[q]
     def img(s, k, j):
         if (k, j) in s.c: return s.c[k, j]
@@ -34,7 +36,7 @@ class Captions:
     def draw(s, im, t):
         for k, (a, b, g) in enumerate(s.b):
             if a <= t < b and BASE:
-                z = 1 + POP * round(max(0., 1 - (t - a) / .12), 1); q = s.word(k, z); h, w = q.shape[:2]; x0 = max(0, (1080 - w) // 2); y0 = BASE - int(SIZE * 1.2); q = q[:, :1080 - x0]; w = q.shape[1]; al = q[..., 3:] / 255; r = im[y0:y0 + h, x0:x0 + w]; im[y0:y0 + h, x0:x0 + w] = (r * (1 - al) + q[..., :3] * al).astype('u1'); break
+                z = (KEY if k in s.key else 1.) * (1 + POP * round(max(0., 1 - (t - a) / .12), 1)); q = s.word(k, z); h, w = q.shape[:2]; x0 = max(0, (1080 - w) // 2); y0 = BASE - int(SIZE * 1.2); q = q[:, :1080 - x0]; w = q.shape[1]; al = q[..., 3:] / 255; r = im[y0:y0 + h, x0:x0 + w]; im[y0:y0 + h, x0:x0 + w] = (r * (1 - al) + q[..., :3] * al).astype('u1'); break
             if a <= t < b:
                 j = max(i for i, x in enumerate(g) if i == 0 or x[1] - .03 <= t); q = s.img(k, j); h, w = q.shape[:2]; x0 = (1080 - w) // 2; y0 = Y - h // 2; al = q[..., 3:] / 255; r = im[y0:y0 + h, x0:x0 + w]; im[y0:y0 + h, x0:x0 + w] = (r * (1 - al) + q[..., :3] * al).astype('u1'); break
         return im

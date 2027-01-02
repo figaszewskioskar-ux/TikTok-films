@@ -61,6 +61,7 @@ def undo():
     """before a new shot: only the lanterns; objects and light meshes are changed later, and only where the new shot differs"""
     for l in S.get('lit', ()): l.hide_render = False
     S['lit'] = []
+LODS = True
 def shot(st, run, L):
     """run(t) poses everything at time t of the shot; called once at its start"""
     if not ON: return
@@ -91,7 +92,7 @@ def shot(st, run, L):
         b += T[i]; x = T[i]
         m = S['mesh'][i]
         if not S['mod'][i] and 'kit' in m:      # houses, people, carts: rounded edges smaller than a pixel -> plain edges
-            if .022 * R[i] / S['loc'][i, 3] < .65 or (not see[i] and not near[i]): u_ = R[i] / S['loc'][i, 3]; LO.append((i, m, -3 if u_ < FAR else -2)); x = tris(lod(m, LO[-1][2]))
+            if .022 * R[i] / S['loc'][i, 3] < .65 or (not see[i] and not near[i]): u_ = R[i] / S['loc'][i, 3]; LO.append((i, m, -3 if u_ < FAR else -2)); x = tris(lod(m, LO[-1][2])) if LODS else x
         elif T[i] > MIN and not S['mod'][i] and S['one'][i] and use[m.name] > 15000:      # clouds, rocks, leaves, chains: one smooth material
             w_ = (want[i] if see[i] or near[i] else want[i] * .1) * (CLOUD / DENS if m.name.startswith('cl') else 1); k = next((k for k in range(len(LEV) - 1, -1, -1) if T[i] * LEV[k] >= max(w_, min(MIN if T[i] < 20000 else 700 if m.name.startswith('cl') else 1700, T[i] * .5))), -1)
             if k >= 0: LO.append((i, m, k)); x = T[i] * LEV[k]
@@ -99,6 +100,7 @@ def shot(st, run, L):
     T_.append(time.time()); run(0.); old = S['off']; off |= {i for i in old if ch[i]}      # the place is away anyway: no need to touch its objects
     for i in old - off: O[i].hide_render = CUT.pop(S['nm'][i])
     for i in off - old: CUT[S['nm'][i]] = O[i].hide_render; O[i].hide_render = True
+    if not LODS: LO = []      # a light scene (from ep04 on): hiding what is off screen is enough
     S['off'] = off; now = {i: lod(m, k) for i, m, k in LO}; was = S['lod']
     for i in was.keys() - now.keys():
         if vis[i] and keep[i] or HID[i] and not NEV[i]: O[i].data = S['mesh'][i]

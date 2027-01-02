@@ -1,6 +1,6 @@
 """Brightness calibration:  light.py fit RAWDIR  /  light.py table RAWDIR   (RAWDIR: middle frame of every shot, named <shot>.jpg, straight from the renderer)"""
-import sys, os, json, math; from PIL import Image; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); from lib import tone; from episodes.ep03_story import CUTS
-P = f'{H}/episodes/ep03_light.json'; J = json.load(open(P)) if os.path.exists(P) else {}; NI = {'62', '63', '64', '65', '66', '67', '68', '69', '70'}; T = lambda n: tone.NIGHT if n in NI else tone.DAY
+import sys, os, json, math; from PIL import Image; H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); from lib import tone; import importlib; EP = os.environ.get('EP', 'ep03'); CUTS = importlib.import_module(f'episodes.{EP}_story').CUTS
+P = f'{H}/episodes/{EP}_light.json'; J = json.load(open(P)) if os.path.exists(P) else {}; NI = {} if EP != 'ep03' else {'62', '63', '64', '65', '66', '67', '68', '69', '70'}; T = lambda n: tone.NIGHT if n in NI else tone.DAY
 def light(D):
     """step 1: more fill light and exposure where the raw picture is too dark (raw median should already be close)"""
     for n, _ in CUTS:

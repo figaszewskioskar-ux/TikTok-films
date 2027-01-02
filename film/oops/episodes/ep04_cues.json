@@ -1,0 +1,1826 @@
+[
+{
+"id": "01",
+"text": "In this snow globe town, every snowball turns into a snow puppy... except mine.",
+"a": 0.0,
+"v": 0.15,
+"d": 5.1,
+"b": 5.75,
+"words": [
+[
+"In",
+0.15
+],
+[
+"this",
+0.39
+],
+[
+"snow",
+0.727
+],
+[
+"globe",
+1.064
+],
+[
+"town,",
+1.443
+],
+[
+"every",
+1.827
+],
+[
+"snowball",
+2.207
+],
+[
+"turns",
+2.7
+],
+[
+"into",
+3.08
+],
+[
+"a",
+3.416
+],
+[
+"snow",
+3.597
+],
+[
+"puppy...",
+3.934
+],
+[
+"except",
+4.494
+],
+[
+"mine.",
+4.913
+]
+]
+},
+{
+"id": "A1",
+"text": "Almost... almost!",
+"a": 5.75,
+"v": 5.75,
+"d": 1.7,
+"b": 7.85,
+"words": [
+[
+"Almost...",
+5.75
+],
+[
+"almost!",
+6.751
+]
+]
+},
+{
+"id": "G1",
+"text": "Grandma Flake's puppy is so fluffy, it has its own snowstorm.",
+"a": 7.85,
+"v": 7.85,
+"d": 3.7,
+"b": 11.95,
+"words": [
+[
+"Grandma",
+7.85
+],
+[
+"Flake's",
+8.286
+],
+[
+"puppy",
+8.721
+],
+[
+"is",
+9.083
+],
+[
+"so",
+9.312
+],
+[
+"fluffy,",
+9.541
+],
+[
+"it",
+9.985
+],
+[
+"has",
+10.214
+],
+[
+"its",
+10.492
+],
+[
+"own",
+10.769
+],
+[
+"snowstorm.",
+11.046
+]
+]
+},
+{
+"id": "G2",
+"text": "Tomo's puppy is so big, it needs its own sleigh.",
+"a": 11.95,
+"v": 11.95,
+"d": 3.3,
+"b": 15.65,
+"words": [
+[
+"Tomo's",
+11.95
+],
+[
+"puppy",
+12.377
+],
+[
+"is",
+12.764
+],
+[
+"so",
+13.009
+],
+[
+"big,",
+13.253
+],
+[
+"it",
+13.598
+],
+[
+"needs",
+13.843
+],
+[
+"its",
+14.23
+],
+[
+"own",
+14.526
+],
+[
+"sleigh.",
+14.823
+]
+]
+},
+{
+"id": "G3",
+"text": "Pip has so many puppies, she can't find her front door.",
+"a": 15.65,
+"v": 15.65,
+"d": 3.7,
+"b": 19.75,
+"words": [
+[
+"Pip",
+15.65
+],
+[
+"has",
+15.943
+],
+[
+"so",
+16.235
+],
+[
+"many",
+16.477
+],
+[
+"puppies,",
+16.816
+],
+[
+"she",
+17.324
+],
+[
+"can't",
+17.617
+],
+[
+"find",
+17.998
+],
+[
+"her",
+18.337
+],
+[
+"front",
+18.63
+],
+[
+"door.",
+19.011
+]
+]
+},
+{
+"id": "02",
+"text": "So why are all the snow puppies carrying their little blankets to me?",
+"a": 19.75,
+"v": 19.75,
+"d": 4.4,
+"b": 24.55,
+"words": [
+[
+"So",
+19.75
+],
+[
+"why",
+19.987
+],
+[
+"are",
+20.274
+],
+[
+"all",
+20.56
+],
+[
+"the",
+20.847
+],
+[
+"snow",
+21.134
+],
+[
+"puppies",
+21.466
+],
+[
+"carrying",
+21.916
+],
+[
+"their",
+22.403
+],
+[
+"little",
+22.777
+],
+[
+"blankets",
+23.19
+],
+[
+"to",
+23.676
+],
+[
+"me?",
+23.913
+]
+]
+},
+{
+"id": "03",
+"text": "Tonight I'm hosting the puppy sleepover... and I don't have a single puppy of my own.",
+"a": 24.55,
+"v": 24.55,
+"d": 5.6,
+"b": 30.55,
+"words": [
+[
+"Tonight",
+24.55
+],
+[
+"I'm",
+25.014
+],
+[
+"hosting",
+25.309
+],
+[
+"the",
+25.772
+],
+[
+"puppy",
+26.067
+],
+[
+"sleepover...",
+26.452
+],
+[
+"and",
+27.171
+],
+[
+"I",
+27.466
+],
+[
+"don't",
+27.649
+],
+[
+"have",
+28.034
+],
+[
+"a",
+28.375
+],
+[
+"single",
+28.558
+],
+[
+"puppy",
+28.983
+],
+[
+"of",
+29.368
+],
+[
+"my",
+29.611
+],
+[
+"own.",
+29.855
+]
+]
+},
+{
+"id": "04",
+"text": "I'm Milo. Every morning, kids here roll a snowball, pat it twice, and... pop!",
+"a": 30.55,
+"v": 30.55,
+"d": 5.2,
+"b": 36.15,
+"words": [
+[
+"I'm",
+30.55
+],
+[
+"Milo.",
+30.848
+],
+[
+"Every",
+31.301
+],
+[
+"morning,",
+31.69
+],
+[
+"kids",
+32.208
+],
+[
+"here",
+32.553
+],
+[
+"roll",
+32.899
+],
+[
+"a",
+33.244
+],
+[
+"snowball,",
+33.43
+],
+[
+"pat",
+33.985
+],
+[
+"it",
+34.283
+],
+[
+"twice,",
+34.53
+],
+[
+"and...",
+34.968
+],
+[
+"pop!",
+35.452
+]
+]
+},
+{
+"id": "06",
+"text": "Mine? I rolled it. I patted it. I even said please.",
+"a": 36.15,
+"v": 36.15,
+"d": 3.9,
+"b": 41.25,
+"words": [
+[
+"Mine?",
+36.15
+],
+[
+"I",
+36.628
+],
+[
+"rolled",
+36.823
+],
+[
+"it.",
+37.277
+],
+[
+"I",
+37.65
+],
+[
+"patted",
+37.845
+],
+[
+"it.",
+38.299
+],
+[
+"I",
+38.672
+],
+[
+"even",
+38.868
+],
+[
+"said",
+39.232
+],
+[
+"please.",
+39.596
+]
+]
+},
+{
+"id": "A2",
+"text": "Almost... almost!",
+"a": 41.25,
+"v": 41.25,
+"d": 1.9,
+"b": 43.75,
+"words": [
+[
+"Almost...",
+41.25
+],
+[
+"almost!",
+42.369
+]
+]
+},
+{
+"id": "07",
+"text": "Still a snowball. Have you ever seen a snowball this stubborn?",
+"a": 43.75,
+"v": 43.75,
+"d": 3.9,
+"b": 48.0,
+"words": [
+[
+"Still",
+43.75
+],
+[
+"a",
+44.123
+],
+[
+"snowball.",
+44.301
+],
+[
+"Have",
+44.89
+],
+[
+"you",
+45.221
+],
+[
+"ever",
+45.507
+],
+[
+"seen",
+45.838
+],
+[
+"a",
+46.17
+],
+[
+"snowball",
+46.348
+],
+[
+"this",
+46.833
+],
+[
+"stubborn?",
+47.164
+]
+]
+},
+{
+"id": "08",
+"text": "But the puppies like me. Look! Here comes Pip's puppy, with a tiny yellow blanket.",
+"a": 48.0,
+"v": 48.0,
+"d": 4.9,
+"b": 53.25,
+"words": [
+[
+"But",
+48.0
+],
+[
+"the",
+48.263
+],
+[
+"puppies",
+48.527
+],
+[
+"like",
+48.94
+],
+[
+"me.",
+49.245
+],
+[
+"Look!",
+49.557
+],
+[
+"Here",
+49.957
+],
+[
+"comes",
+50.261
+],
+[
+"Pip's",
+50.605
+],
+[
+"puppy,",
+50.948
+],
+[
+"with",
+51.334
+],
+[
+"a",
+51.639
+],
+[
+"tiny",
+51.802
+],
+[
+"yellow",
+52.107
+],
+[
+"blanket.",
+52.486
+]
+]
+},
+{
+"id": "09",
+"text": "Then Tomo's puppy. Then three more. All carrying blankets.",
+"a": 53.25,
+"v": 53.25,
+"d": 3.0,
+"b": 56.6,
+"words": [
+[
+"Then",
+53.25
+],
+[
+"Tomo's",
+53.525
+],
+[
+"puppy.",
+53.867
+],
+[
+"Then",
+54.262
+],
+[
+"three",
+54.537
+],
+[
+"more.",
+54.846
+],
+[
+"All",
+55.207
+],
+[
+"carrying",
+55.444
+],
+[
+"blankets.",
+55.847
+]
+]
+},
+{
+"id": "10",
+"text": "They drop them at my feet and wag their tails. Like this.",
+"a": 56.6,
+"v": 56.6,
+"d": 3.7,
+"b": 60.7,
+"words": [
+[
+"They",
+56.6
+],
+[
+"drop",
+56.916
+],
+[
+"them",
+57.232
+],
+[
+"at",
+57.547
+],
+[
+"my",
+57.773
+],
+[
+"feet",
+57.998
+],
+[
+"and",
+58.314
+],
+[
+"wag",
+58.586
+],
+[
+"their",
+58.859
+],
+[
+"tails.",
+59.215
+],
+[
+"Like",
+59.668
+],
+[
+"this.",
+59.984
+]
+]
+},
+{
+"id": "12",
+"text": "I gave the blankets back. They brought them right back. Again. And again.",
+"a": 60.7,
+"v": 60.7,
+"d": 3.8,
+"b": 64.9,
+"words": [
+[
+"I",
+60.7
+],
+[
+"gave",
+60.842
+],
+[
+"the",
+61.106
+],
+[
+"blankets",
+61.334
+],
+[
+"back.",
+61.72
+],
+[
+"They",
+62.066
+],
+[
+"brought",
+62.33
+],
+[
+"them",
+62.689
+],
+[
+"right",
+62.952
+],
+[
+"back.",
+63.25
+],
+[
+"Again.",
+63.596
+],
+[
+"And",
+63.975
+],
+[
+"again.",
+64.203
+]
+]
+},
+{
+"id": "13",
+"text": "So I made a plan. If my snowball won't be a puppy, I'll make the coziest sleepover in the globe.",
+"a": 64.9,
+"v": 64.9,
+"d": 6.0,
+"b": 71.4,
+"words": [
+[
+"So",
+64.9
+],
+[
+"I",
+65.124
+],
+[
+"made",
+65.292
+],
+[
+"a",
+65.606
+],
+[
+"plan.",
+65.774
+],
+[
+"If",
+66.185
+],
+[
+"my",
+66.409
+],
+[
+"snowball",
+66.633
+],
+[
+"won't",
+67.093
+],
+[
+"be",
+67.446
+],
+[
+"a",
+67.67
+],
+[
+"puppy,",
+67.838
+],
+[
+"I'll",
+68.235
+],
+[
+"make",
+68.549
+],
+[
+"the",
+68.863
+],
+[
+"coziest",
+69.134
+],
+[
+"sleepover",
+69.56
+],
+[
+"in",
+70.052
+],
+[
+"the",
+70.276
+],
+[
+"globe.",
+70.547
+]
+]
+},
+{
+"id": "14",
+"text": "At the market, the cocoa lady gave me little cups for everyone.",
+"a": 71.4,
+"v": 71.4,
+"d": 3.7,
+"b": 75.5,
+"words": [
+[
+"At",
+71.4
+],
+[
+"the",
+71.616
+],
+[
+"market,",
+71.877
+],
+[
+"the",
+72.296
+],
+[
+"cocoa",
+72.557
+],
+[
+"lady",
+72.897
+],
+[
+"gave",
+73.199
+],
+[
+"me",
+73.502
+],
+[
+"little",
+73.717
+],
+[
+"cups",
+74.094
+],
+[
+"for",
+74.396
+],
+[
+"everyone.",
+74.657
+]
+]
+},
+{
+"id": "15",
+"text": "Grandma Flake gave me the softest blankets, pink and turquoise.",
+"a": 75.5,
+"v": 75.5,
+"d": 3.5,
+"b": 79.4,
+"words": [
+[
+"Grandma",
+75.5
+],
+[
+"Flake",
+75.915
+],
+[
+"gave",
+76.259
+],
+[
+"me",
+76.564
+],
+[
+"the",
+76.782
+],
+[
+"softest",
+77.046
+],
+[
+"blankets,",
+77.46
+],
+[
+"pink",
+77.951
+],
+[
+"and",
+78.257
+],
+[
+"turquoise.",
+78.521
+]
+]
+},
+{
+"id": "16",
+"text": "On the ice bridge, my backpack wobbled. The snowball peeked out.",
+"a": 79.4,
+"v": 79.4,
+"d": 3.6,
+"b": 84.0,
+"words": [
+[
+"On",
+79.4
+],
+[
+"the",
+79.612
+],
+[
+"ice",
+79.869
+],
+[
+"bridge,",
+80.126
+],
+[
+"my",
+80.537
+],
+[
+"backpack",
+80.749
+],
+[
+"wobbled.",
+81.185
+],
+[
+"The",
+81.681
+],
+[
+"snowball",
+81.938
+],
+[
+"peeked",
+82.373
+],
+[
+"out.",
+82.743
+]
+]
+},
+{
+"id": "A3",
+"text": "Almost... almost!",
+"a": 84.0,
+"v": 84.0,
+"d": 1.8,
+"b": 86.3,
+"words": [
+[
+"Almost...",
+84.0
+],
+[
+"almost!",
+85.06
+]
+]
+},
+{
+"id": "17",
+"text": "I carried them up the pink hill. My snowball rode in my backpack.",
+"a": 86.3,
+"v": 86.3,
+"d": 3.4,
+"b": 90.1,
+"words": [
+[
+"I",
+86.3
+],
+[
+"carried",
+86.442
+],
+[
+"them",
+86.801
+],
+[
+"up",
+87.066
+],
+[
+"the",
+87.254
+],
+[
+"pink",
+87.483
+],
+[
+"hill.",
+87.747
+],
+[
+"My",
+88.094
+],
+[
+"snowball",
+88.283
+],
+[
+"rode",
+88.67
+],
+[
+"in",
+88.935
+],
+[
+"my",
+89.124
+],
+[
+"backpack.",
+89.312
+]
+]
+},
+{
+"id": "18",
+"text": "On top, I hung little lanterns and made a circle of pillows.",
+"a": 90.1,
+"v": 90.1,
+"d": 4.0,
+"b": 94.5,
+"words": [
+[
+"On",
+90.1
+],
+[
+"top,",
+90.344
+],
+[
+"I",
+90.688
+],
+[
+"hung",
+90.872
+],
+[
+"little",
+91.215
+],
+[
+"lanterns",
+91.641
+],
+[
+"and",
+92.143
+],
+[
+"made",
+92.439
+],
+[
+"a",
+92.781
+],
+[
+"circle",
+92.965
+],
+[
+"of",
+93.391
+],
+[
+"pillows.",
+93.635
+]
+]
+},
+{
+"id": "19",
+"text": "Then the glitter snow fell faster, and the sky turned sleepy purple.",
+"a": 94.5,
+"v": 94.5,
+"d": 4.0,
+"b": 98.9,
+"words": [
+[
+"Then",
+94.5
+],
+[
+"the",
+94.809
+],
+[
+"glitter",
+95.076
+],
+[
+"snow",
+95.496
+],
+[
+"fell",
+95.806
+],
+[
+"faster,",
+96.115
+],
+[
+"and",
+96.544
+],
+[
+"the",
+96.811
+],
+[
+"sky",
+97.078
+],
+[
+"turned",
+97.345
+],
+[
+"sleepy",
+97.73
+],
+[
+"purple.",
+98.115
+]
+]
+},
+{
+"id": "20",
+"text": "Where were the puppies? The puppy park was empty.",
+"a": 98.9,
+"v": 98.9,
+"d": 3.1,
+"b": 102.3,
+"words": [
+[
+"Where",
+98.9
+],
+[
+"were",
+99.262
+],
+[
+"the",
+99.584
+],
+[
+"puppies?",
+99.862
+],
+[
+"The",
+100.398
+],
+[
+"puppy",
+100.676
+],
+[
+"park",
+101.038
+],
+[
+"was",
+101.36
+],
+[
+"empty.",
+101.638
+]
+]
+},
+{
+"id": "21",
+"text": "They weren't at the puppy park. They were coming to my pink hill!",
+"a": 102.3,
+"v": 102.3,
+"d": 4.2,
+"b": 107.0,
+"words": [
+[
+"They",
+102.3
+],
+[
+"weren't",
+102.622
+],
+[
+"at",
+103.059
+],
+[
+"the",
+103.289
+],
+[
+"puppy",
+103.567
+],
+[
+"park.",
+103.93
+],
+[
+"They",
+104.352
+],
+[
+"were",
+104.674
+],
+[
+"coming",
+104.996
+],
+[
+"to",
+105.397
+],
+[
+"my",
+105.626
+],
+[
+"pink",
+105.856
+],
+[
+"hill!",
+106.178
+]
+]
+},
+{
+"id": "22",
+"text": "Wait... all of them?",
+"a": 107.0,
+"v": 107.0,
+"d": 1.6,
+"b": 109.0,
+"words": [
+[
+"Wait...",
+107.0
+],
+[
+"all",
+107.598
+],
+[
+"of",
+107.934
+],
+[
+"them?",
+108.211
+]
+]
+},
+{
+"id": "23",
+"text": "They circled my snowball and pushed it, gently, with their noses.",
+"a": 109.0,
+"v": 109.0,
+"d": 3.8,
+"b": 113.1,
+"words": [
+[
+"They",
+109.0
+],
+[
+"circled",
+109.313
+],
+[
+"my",
+109.738
+],
+[
+"snowball",
+109.961
+],
+[
+"and",
+110.42
+],
+[
+"pushed",
+110.691
+],
+[
+"it,",
+111.08
+],
+[
+"gently,",
+111.348
+],
+[
+"with",
+111.782
+],
+[
+"their",
+112.095
+],
+[
+"noses.",
+112.447
+]
+]
+},
+{
+"id": "24",
+"text": "And my snowball... squished! Soft and flat, like a big round pillow!",
+"a": 113.1,
+"v": 113.1,
+"d": 4.4,
+"b": 117.9,
+"words": [
+[
+"And",
+113.1
+],
+[
+"my",
+113.389
+],
+[
+"snowball...",
+113.628
+],
+[
+"squished!",
+114.299
+],
+[
+"Soft",
+114.895
+],
+[
+"and",
+115.23
+],
+[
+"flat,",
+115.519
+],
+[
+"like",
+115.901
+],
+[
+"a",
+116.236
+],
+[
+"big",
+116.416
+],
+[
+"round",
+116.706
+],
+[
+"pillow!",
+117.083
+]
+]
+},
+{
+"id": "25",
+"text": "That's when I understood. Every snowball turns into a snow puppy... except mine.",
+"a": 117.9,
+"v": 117.9,
+"d": 4.7,
+"b": 122.9,
+"words": [
+[
+"That's",
+117.9
+],
+[
+"when",
+118.292
+],
+[
+"I",
+118.607
+],
+[
+"understood.",
+118.776
+],
+[
+"Every",
+119.4
+],
+[
+"snowball",
+119.754
+],
+[
+"turns",
+120.216
+],
+[
+"into",
+120.571
+],
+[
+"a",
+120.886
+],
+[
+"snow",
+121.055
+],
+[
+"puppy...",
+121.369
+],
+[
+"except",
+121.893
+],
+[
+"mine.",
+122.285
+]
+]
+},
+{
+"id": "26",
+"text": "Mine turns into the coziest bed, so every puppy has a place to sleep.",
+"a": 122.9,
+"v": 122.9,
+"d": 4.8,
+"b": 128.1,
+"words": [
+[
+"Mine",
+122.9
+],
+[
+"turns",
+123.251
+],
+[
+"into",
+123.646
+],
+[
+"the",
+123.996
+],
+[
+"coziest",
+124.3
+],
+[
+"bed,",
+124.776
+],
+[
+"so",
+125.128
+],
+[
+"every",
+125.379
+],
+[
+"puppy",
+125.774
+],
+[
+"has",
+126.168
+],
+[
+"a",
+126.472
+],
+[
+"place",
+126.66
+],
+[
+"to",
+127.055
+],
+[
+"sleep.",
+127.305
+]
+]
+},
+{
+"id": "T1",
+"text": "Best snowball ever!",
+"a": 128.1,
+"v": 128.1,
+"d": 1.5,
+"b": 130.1,
+"words": [
+[
+"Best",
+128.1
+],
+[
+"snowball",
+128.533
+],
+[
+"ever!",
+129.167
+]
+]
+},
+{
+"id": "WF",
+"text": "Woof?",
+"a": 130.1,
+"v": 130.1,
+"d": 0.6,
+"b": 131.2,
+"words": [
+[
+"Woof?",
+130.1
+]
+]
+},
+{
+"id": "27",
+"text": "Pip, Tomo, Grandma Flake, and all the puppies curled up.",
+"a": 131.2,
+"v": 131.2,
+"d": 4.0,
+"b": 135.6,
+"words": [
+[
+"Pip,",
+131.2
+],
+[
+"Tomo,",
+131.577
+],
+[
+"Grandma",
+132.004
+],
+[
+"Flake,",
+132.513
+],
+[
+"and",
+132.987
+],
+[
+"all",
+133.311
+],
+[
+"the",
+133.634
+],
+[
+"puppies",
+133.958
+],
+[
+"curled",
+134.467
+],
+[
+"up.",
+134.933
+]
+]
+},
+{
+"id": "30",
+"text": "So if your snowball is different... maybe it's saving a spot for everyone.",
+"a": 135.6,
+"v": 135.6,
+"d": 5.0,
+"b": 141.0,
+"words": [
+[
+"So",
+135.6
+],
+[
+"if",
+135.856
+],
+[
+"your",
+136.111
+],
+[
+"snowball",
+136.47
+],
+[
+"is",
+136.995
+],
+[
+"different...",
+137.251
+],
+[
+"maybe",
+138.006
+],
+[
+"it's",
+138.41
+],
+[
+"saving",
+138.768
+],
+[
+"a",
+139.214
+],
+[
+"spot",
+139.407
+],
+[
+"for",
+139.765
+],
+[
+"everyone.",
+140.075
+]
+]
+},
+{
+"id": "P2",
+"text": "Wait... why is that one glowing?",
+"a": 141.0,
+"v": 141.0,
+"d": 2.1,
+"b": 143.35,
+"words": [
+[
+"Wait...",
+141.0
+],
+[
+"why",
+141.509
+],
+[
+"is",
+141.796
+],
+[
+"that",
+142.032
+],
+[
+"one",
+142.364
+],
+[
+"glowing?",
+142.65
+]
+]
+},
+{
+"id": "PT",
+"text": "PART_2?",
+"a": 143.35,
+"v": 143.35,
+"d": 1.85,
+"b": 145.6,
+"words": [
+[
+"PART_2?",
+143.35
+]
+]
+}
+]

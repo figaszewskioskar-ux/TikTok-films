@@ -39,14 +39,15 @@ def look(im):
     if not VIG: y, x = np.mgrid[0:h, 0:w]; d = ((x / w - .5) ** 2 * 1.1 + (y / h - .5) ** 2) * 2; VIG.append(((1 - .30 * d[..., None] ** 1.4) * np.array([1.025, 1., .945])).astype('f'))
     g = np.asarray(im.resize((w // 8, h // 8), 2).filter(ImageFilter.GaussianBlur(9))).astype('f'); g = np.clip(g - 150, 0, 255) * .22; g = np.asarray(Image.fromarray(g.astype('u1')).resize((w, h), 2)).astype('f'); a = np.asarray(im).astype('f') * VIG[0]; a = 255 - (255 - a) * (1 - g / 255); q = a / 255 - .5; return np.clip(a + 255 * .12 * q * (1 - np.abs(2 * q)), 0, 255).astype('u1')
 big = lambda im: im if im.size == (1080, 1920) else im.resize((1080, 1920))      # only for small test runs (SKALA)
-INSERT = dict(file=f'{H}/wstawka/WSTAWKA_SAMOLOT_EN.mov', y=126, h=580, sec=4.)      # the owner's plane banner: last 4 s of EVERY episode, full size, x = 0, flies in from the edge of the screen
+INSERT = dict(at=None, size=(1080, 580), x=0, slide=0., file=f'{H}/wstawka/WSTAWKA_SAMOLOT_EN.mov', y=126, h=580, sec=4.)      # the owner's plane banner: ep03 = last 4 s, full size; from ep04 on each story says where (INSERT): the middle, smaller, sliding in and out at the top
+INSERT.update({k: v for k, v in getattr(_S, 'INSERT', {}).items() if k != 'crop'}); INS_AT = round(INSERT['at'] * FPS) if INSERT['at'] is not None else None
 def insert(OUT):
     """the banner as plain RGBA frames on the disk (each worker only maps the file)"""
     import imageio_ffmpeg, numpy as np
     if not os.path.exists(INSERT['file']): raise RuntimeError('Brak wstawki: ' + INSERT['file'])
-    p = os.path.join(OUT, f'wstawka_{FPS}.rgba'); n = round(INSERT['sec'] * FPS); size = n * INSERT['h'] * 1080 * 4
+    p = os.path.join(OUT, f"wstawka_{FPS}_{INSERT['size'][0]}.rgba"); n = round(INSERT['sec'] * FPS); W, Hh = INSERT['size']; size = n * W * Hh * 4
     if not os.path.exists(p) or os.path.getsize(p) != size:
-        r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', INSERT['file'], '-vf', f"fps={FPS},crop=1080:{INSERT['h']}:0:{INSERT['y']}", '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], capture_output=True)
+        r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', INSERT['file'], '-vf', f"fps={FPS},crop=1080:580:0:126:exact=1" + ('' if W == 1080 else f',format=rgba,scale={W}:{Hh}'), '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], capture_output=True)
         if len(r.stdout) != size: raise RuntimeError('Zla wstawka: ' + r.stderr.decode(errors='replace')[-300:])
         open(p + '.part', 'wb').write(r.stdout); os.replace(p + '.part', p)
     return p
@@ -56,9 +57,14 @@ def finished(a):
     import numpy as np; from PIL import Image; i, j, FR, ins, tones = a
     if 'cap' not in W_:
         global TONE
-        import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); W_['cap'] = captions.Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); TONE = tones; W_['ins'] = np.memmap(ins, 'u1', 'r').reshape(-1, INSERT['h'], 1080, 4)
-    im = Image.open(f'{FR}/{j:05d}.jpg').convert('RGB'); im = toned(big(im), j / FPS) if EP != 'ep01' else np.asarray(im); im = W_['cap'].draw(np.array(im), i / FPS); k = i - (NF - len(W_['ins']))
-    if k >= 0: q = W_['ins'][k]; y = INSERT['y']; r = im[y:y + INSERT['h']]; al = q[..., 3:].astype('f') / 255; im[y:y + INSERT['h']] = (r * (1 - al) + q[..., :3] * al + .5).astype('u1')
+        import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); W_['cap'] = captions.Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); TONE = tones; W_['ins'] = np.memmap(ins, 'u1', 'r').reshape(-1, INSERT['size'][1], INSERT['size'][0], 4)
+    im = Image.open(f'{FR}/{j:05d}.jpg').convert('RGB'); im = toned(big(im), j / FPS) if EP != 'ep01' else np.asarray(im); im = W_['cap'].draw(np.array(im), i / FPS)
+    k = i - (NF - len(W_['ins']) if INS_AT is None else INS_AT)
+    if 0 <= k < len(W_['ins']):
+        q = W_['ins'][k]; w, h = INSERT['size']; x, y = INSERT['x'], INSERT['y']; u = k / FPS; d = INSERT['slide']
+        if d: y = round(-h + min(1., u / d) * (y + h)) if u < d else round(y - (u - INSERT['sec'] + d) / d * (y + h)) if u > INSERT['sec'] - d else y
+        a_, b_ = max(0, y), min(1920, y + h)
+        if b_ > a_: q = q[a_ - y:b_ - y]; r = im[a_:b_, x:x + w]; al = q[..., 3:].astype('f') / 255; im[a_:b_, x:x + w] = (r * (1 - al) + q[..., :3] * al + .5).astype('u1')
     return im.tobytes()
 def montage(OUT, FR, step, log, name=None, OD=0):
     import imageio_ffmpeg, multiprocessing as mp; ff = imageio_ffmpeg.get_ffmpeg_exe(); global TONE
@@ -117,7 +123,7 @@ def part(q=None):
         while len(e) < n and s >= T * len(e) / n: e.append(i + 1)
     e += [NF] * (n + 1 - len(e)); return range(e[k - 1], e[k])
 def frames_dir(OUT, M=None):
-    import hashlib, glob; X = importlib.import_module(f'episodes.{EP}_story'); C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 20)), step=int(os.environ.get('CO', 1 if GRADE else 2)))
+    import hashlib, glob; X = importlib.import_module(f'episodes.{EP}_story'); C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 16)), step=int(os.environ.get('CO', 1 if GRADE else 2)))
     h = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob(H + '/lib/*.py'), key=os.path.basename) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'] + ([f'{H}/episodes/{EP}_story.py', f'{H}/episodes/{EP}_light.json'] if CUTS else []))).hexdigest()[:8] + f"_p{C['samples']}_co{C['step']}"; h += '' if os.environ.get('SKALA', '100') == '100' else '_proba' + os.environ['SKALA']; return os.path.join(OUT, f'frames_{EP}_{h}'), C
 def join(OUT):
     """all parts are in one folder -> brightness, captions, sound, one MP4 (no scene needed)"""
@@ -173,7 +179,7 @@ def queue(Q, FR):
         elif plan.get('koniec'): return
         else: seen = {x for x in seen if os.path.exists(f'{Q}/{x[0]:05d}_{x[1]:05d}')}; time.sleep(1)
 def main(OUT, shoot, gpu_name, anim=None):
-    import bpy; from lib.stage import Stage, avatar; M = importlib.import_module(f'episodes.{EP}'); X = importlib.import_module(f'episodes.{EP}_story')
+    import bpy; M = importlib.import_module(f'episodes.{EP}'); from lib.stage import avatar; from lib import stage; Stage = getattr(M, 'Stage', stage.Stage); X = importlib.import_module(f'episodes.{EP}_story')
     if EP == 'ep01' and not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
     FR, C = frames_dir(OUT); PT = part(); os.makedirs(FR, exist_ok=True); reuse(OUT, FR); SF = FR + '/settings.json'; log = {}; t0 = time.time(); st = Stage(1080, 1920, 12, getattr(M, 'WHO', None)); bpy.context.scene.render.resolution_percentage = int(os.environ.get('SKALA', 100)); hasattr(M, 'extra') and M.extra(st); D = Director(st); log['scena'] = time.time() - t0; ev = bpy.context.scene.eevee; fn = lambda i: f'{FR}/{i:05d}.jpg'; BUD = float(os.environ.get('MINUT', 18)) * 60
     OK_ = FR + '/zaakceptowane.txt'      # measured on GTX 1660 Ti: 0.98 s per frame at 12 samples
