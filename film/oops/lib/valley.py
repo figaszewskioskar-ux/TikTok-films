@@ -141,12 +141,13 @@ def pier():
 def build():
     rocks(); CO = CUR['col'] or bpy.context.scene.collection; old = set(CO.objects); n = 0
     sets = ((TQ, RD, BL, YE, TQ), (PK, OR, VI, RD, YE), (VI, TQ, PK, OR, BL), (RD, YE, TQ, PK, VI), (BL, PK, OR, GR, VI), (OR, VI, RD, TQ, YE)); tw = (RD, TQ, YE, VI, OR, PK); wl = ('#ffe9c4', '#fff6e6', '#f4f1ff', '#ffe0d0', '#fff3df', '#ffe9c4'); sch = kit.house(3, '#2b9fd8', '#fff3df', 'sch', '#d8402f'); bak = kit.house(4, '#ff9a1f', '#ffe9c4', 'bak', '#8a5228'); mil = kit.house(21, '#35b04a', '#fff6e6', 'two', '#d8402f'); lm = (sch, bak, mil, None, mil, bak); W_ = [kit.house(31 + i, tw[i], wl[i], 'big', YE if i % 2 else BL) for i in range(6)]; cnt = []
-    PR = [proto(lambda i=i: cnt.append(town(T(0, 0, 0), 10, sets[i], lm[i], (13, 6, 2), i + 1, 11, .80, (3, None, 4)[i % 3], W_[i])[1])) for i in range(6)]
+    from .places import folk; crowd = lambda o, n_, sd_: folk(o, 10, n_, sd_)
+    PR = [proto(lambda i=i: cnt.append(town(T(0, 0, 0), 10, sets[i], lm[i], (13, 6, 2), i + 1, 0, .80, (3, None, 4)[i % 3], W_[i])[1])) for i in range(6)]
     # the sleeping giant, middle distance
-    g = body(); g.h.matrix_basis = T(0, 0, 6) @ g.h.matrix_basis; gi.blob(gi.rock('giant'), T(0, 92, 8) @ Sc(13, 10, 11), .35, .2); hp = HAND + Vector((0, 0, 1.9)); s = HR / 10; [ARM[sd].append(show(PR[i], T(sd * hp.x, hp.y, hp.z) @ Sc(s, s, s))) for i, sd in ((0, -1), (1, 1))]; n += cnt[0] + cnt[1]
+    g = body(); g.h.matrix_basis = T(0, 0, 6) @ g.h.matrix_basis; gi.blob(gi.rock('giant'), T(0, 92, 8) @ Sc(13, 10, 11), .35, .2); hp = HAND + Vector((0, 0, 1.9)); s = HR / 10; [ARM[sd].append(show(PR[i], T(sd * hp.x, hp.y, hp.z) @ Sc(s, s, s))) or crowd(ARM[sd][-1], 9, 40 + i) for i, sd in ((0, -1), (1, 1))]; n += cnt[0] + cnt[1]
     G = empty(); G.name = 'GIANT'; [setattr(o, 'parent', G) for o in list(CO.objects) if o not in old and o.parent is None and o is not G]; GM = T(*(at(553, 765, 138) - Vector((0, 88, 24)))); G.matrix_basis = GM
     Q = {k: (at(*v[:3]), v[3]) for k, v in NET.items()}
-    for i, (k, v) in enumerate(NET.items()): q = v[3] / 10; show(PR[v[4]], T(*Q[k][0]) @ R('Z', .5 * (rnd(i * 7) - .5)) @ Sc(q, q, q)); n += cnt[v[4]]
+    for i, (k, v) in enumerate(NET.items()): q = v[3] / 10; o = show(PR[v[4]], T(*Q[k][0]) @ R('Z', .5 * (rnd(i * 7) - .5)) @ Sc(q, q, q)); k in ('n1', 'n2', 'm1', 'm2', 'm3', 'm4') and crowd(o, 12 if k[0] == 'n' else 9, i); n += cnt[v[4]]
     for a, b, k, w in LINKS: (A, ra), (B, rb) = Q[a], Q[b]; p, q = rim(A, B, ra), rim(B, A, rb); chain(curve(p, q, (q - p).length * .10), k, bool(w), 2.4)
     H = lambda x, y, z: GM @ Vector((x, y, z))
     LOOSE[:] = []
