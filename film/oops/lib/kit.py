@@ -123,13 +123,12 @@ class Kit:
         for i in range(n): q = (P[min(n - 1, i + 1)] - P[max(0, i - 1)]).to_track_quat('Z', 'Y'); v += [tuple(P[i] + q @ Vector((r * cos(a), r * sin(a), 0))) for a in np.arange(seg) * 2 * pi / seg]
         s.add(v, [(i * seg + j, i * seg + (j + 1) % seg, (i + 1) * seg + (j + 1) % seg, (i + 1) * seg + j) for i in range(n - 1) for j in range(seg)], mt, M, True)
     def mesh(s, name='kit', rec=True):
-        m = bpy.data.meshes.new(name); m.from_pydata(np.concatenate(s.v).tolist(), [], s.f); [m.materials.append(x) for x in s.mats]; m.polygons.foreach_set('material_index', np.array(s.m, 'i')); m.polygons.foreach_set('use_smooth', np.array(s.sm, bool)); uv = []
-        for loc, f, gr, o in s.lc:
-            for q in f:
-                p = loc[list(q)]; n = np.abs(np.cross(p[1] - p[0], p[2] - p[0])); k = int(n.argmax()); a = [i for i in range(3) if i != k]
-                if a[0] == gr: a = a[::-1]
-                uv += [(x[a[0]] + o[0], x[a[1]] + o[1]) for x in p]
-        m.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(uv, 'f').ravel()); c = m.color_attributes.new('j', 'FLOAT_COLOR', 'CORNER'); J = np.repeat(np.array(s.j, 'f'), [len(q) for q in s.f]); c.data.foreach_set('color', np.c_[J, J, J, np.ones_like(J)].astype('f').ravel()); m.update(); rec and len(s.bx) > 8 and (KITS.append(s), m.__setitem__('kit', len(KITS) - 1)); return m
+        m = bpy.data.meshes.new(name); m.from_pydata(np.concatenate(s.v).tolist(), [], s.f); [m.materials.append(x) for x in s.mats]; m.polygons.foreach_set('material_index', np.array(s.m, 'i')); m.polygons.foreach_set('use_smooth', np.array(s.sm, bool))
+        # flat photo mapping of every face along its main direction, all faces at once
+        V = np.concatenate([x[0] for x in s.lc]); ln = np.array([len(q) for q in s.f]); lp = np.fromiter((a for q in s.f for a in q), 'i8', int(ln.sum())); st = np.cumsum(ln) - ln; nf = [len(x[1]) for x in s.lc]; gr = np.repeat([x[2] for x in s.lc], nf); of = np.repeat(np.array([x[3] for x in s.lc]), nf, 0)
+        p0, p1, p2 = V[lp[st]], V[lp[st + 1]], V[lp[st + 2]]; a, b = p1 - p0, p2 - p0; n = np.abs(np.c_[a[:, 1] * b[:, 2] - a[:, 2] * b[:, 1], a[:, 2] * b[:, 0] - a[:, 0] * b[:, 2], a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]]); k = n.argmax(1)
+        ax = np.array([(1, 2), (0, 2), (0, 1)])[k]; sw = ax[:, 0] == gr; ax[sw] = ax[sw][:, ::-1]; ax = np.repeat(ax, ln, 0); uv = V[lp[:, None], ax] + np.repeat(of, ln, 0)
+        m.uv_layers.new(name='UVMap').data.foreach_set('uv', uv.astype('f').ravel()); c = m.color_attributes.new('j', 'FLOAT_COLOR', 'CORNER'); J = np.repeat(np.array(s.j, 'f'), ln); c.data.foreach_set('color', np.c_[J, J, J, np.ones_like(J)].astype('f').ravel()); m.update(); rec and len(s.bx) > 8 and (KITS.append(s), m.__setitem__('kit', len(KITS) - 1)); return m
     def obj(s, par=None, M=None): return put(bpy.data.objects.new('kit', s.mesh()), par, M)
 # ---------- parts ----------
 GLASS = lambda: mat('#ffd98a', .2, .55, name='glass'); DARK = '#5f3a20'; FL = ('#ff5f8f', '#ffffff', '#ffc22e', '#a95bff', '#ff4a3d')

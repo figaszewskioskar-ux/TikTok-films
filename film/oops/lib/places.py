@@ -4,9 +4,21 @@ from . import giant as gi, kit, valley as va
 SWAY, FOLK, WHI, SWG, FNG = [], [], [], [], []      # (object, rest matrix, axis, amplitude, phase) / little people of the hanging towns
 COB = lambda: pbr('cob3', 'stone', '#d9b98c', .6, .7, 1.0, (.7, 1.), .20); GRS = lambda: gi.rock('lawn')
 def sway(o, ax='Y', a=.06, ph=0.): SWAY.append((o, o.matrix_basis.copy(), ax, a, ph)); return o
+HOME = {}
+def away(o):
+    """its place is not in the picture at all (the whole collection is switched off)"""
+    if o.name not in HOME:
+        p = o
+        while p.parent and not p.users_collection: p = p.parent
+        HOME[o.name] = p.users_collection[0] if p.users_collection else None
+    c = HOME[o.name]; return c is not None and c.hide_render
 def tick(t):
-    for o, M, ax, a, ph in SWAY: o.matrix_basis = M @ R(ax, a * (sin(t * 1.9 + ph) + .35 * sin(t * 3.3 + ph * 2)))
+    OFF = {}; gone = lambda o: OFF.setdefault(HOME[o.name], away(o)) if o.name in HOME else away(o)
+    for o, M, ax, a, ph in SWAY:
+        if gone(o): continue
+        o.matrix_basis = M @ R(ax, a * (sin(t * 1.9 + ph) + .35 * sin(t * 3.3 + ph * 2)))
     for o, par, A, B, ph, sp, k in FOLK:      # there and back again, turning at the ends, each with its own rhythm
+        if gone(o): continue
         q = (t * sp + ph) % 2.; u = ss(q if q < 1 else 2 - q); d = (B - A) * (1 if q < 1 else -1); w = (t * 1.6 + ph * 5) * 2 * pi; on = min(1., 4 * min(q % 1, 1 - q % 1) + .15)
         o.matrix_basis = T(*(A + (B - A) * u)) @ T(0, 0, .10 * k * abs(sin(w)) * on) @ R('Z', math.atan2(d.x, -d.y)) @ R('Y', .10 * sin(w) * on) @ Sc(k, k, k)
 def folk(par, r, n, seed, k=1.5):
@@ -142,7 +154,7 @@ def counter(r):
     k = Kit(93); d = wood_(DARK); [k.box(.17, .17, 3.55, d, T(sd * 1.48, .10, 0), .03, 'b') for sd in (-1, 1)]; k.box(3.0, .12, 1.62, wood_('#2f7d8f'), T(0, 0, 2.75), .04); [k.box(3.12, .18, .10, wood_('#ffc22e'), T(0, -.02, 2.75 + z), .03) for z in (-.84, .84)]; [k.box(1.95, .55, .09, tile_(va.RD), T(sd * .86, 0, 3.86) @ R('Y', sd * .32), .03) for sd in (-1, 1)]; k.obj(r.root); words('DAYS THE', .36, '#fff6e0', r.root, T(0, -.07, 3.37)); words('GIANT SLEPT:', .36, '#fff6e0', r.root, T(0, -.07, 3.05)); r.t = []
     for i, D in enumerate(DIG): e = empty(r.root, T((i - 2) * .56, -.10, 2.42)); box(.51, .08, .78, mat('#fffaf0', .7), e, None, .05); box(.53, .085, .02, mat('#3a3040', .8), e, None, .004); r.t.append((e, e.matrix_basis.copy(), [words(str(q), .86, '#d8332a' if j == 3 else '#2a2030', e, T(0, -.045, 0)) for j, q in enumerate(D)]))
     def flip(k):
-        for i, (e, M, T_) in enumerate(r.t): q = clamp(k * 1.5 - .125 * (4 - i)) * 3; n = min(3, int(q + .5)); f = q - math.floor(q) if 0 < q < 3 else 0.; a = pi * f if f < .5 else pi * (f - 1); e.matrix_basis = M @ R('X', a); [setattr(o, 'hide_render', j != n) for j, o in enumerate(T_)]
+        for i, (e, M, T_) in enumerate(r.t): q = clamp(k * 1.5 - .125 * (4 - i)) * 3; n = min(3, int(q + .5)); f = q - math.floor(q) if 0 < q < 3 else 0.; a = pi * f if f < .5 else pi * (f - 1); e.matrix_basis = M @ R('X', a); [hid(o, j != n) for j, o in enumerate(T_)]
     r.flip = flip; flip(0.)
 # ---------- the classroom ----------
 PIC = Vector((.50, 3.30, 2.52)); PW, PH = 1.86, 2.48      # the old painting: centre (from the room's origin) and size

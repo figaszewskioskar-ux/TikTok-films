@@ -3,8 +3,9 @@
 import os, sys, time, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); OUT = os.environ.get('OOPS_OUT') or ('C:\\film_en' if os.name == 'nt' else os.path.join(H, 'out')); os.makedirs(OUT, exist_ok=True)
 if os.name == 'nt': import ctypes; ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
-try: import bpy
-except ImportError: bpy = None      # joining the parts needs no Blender
+bpy = None
+if not os.environ.get('OOPS_MONTAZ') and sys.argv[1:2] != ['zloz']:      # joining the parts needs no Blender
+    import bpy
 class Quiet:
     """hides Blender's per-frame chatter"""
     def __enter__(s): sys.stdout.flush(); s.o = os.dup(1); n = os.open(os.devnull, os.O_WRONLY); os.dup2(n, 1); os.close(n)

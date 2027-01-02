@@ -11,10 +11,13 @@ def curve(k):
     for i in range(1, 5): x[i] = max(x[i], x[i - 1] + 4)
     return P(x, y)(np.minimum(np.arange(256.), x[-1])).astype('f')
 def apply(a, c):
-    a = np.asarray(a).astype('f'); L = a @ W; C = curve(c['k']); Y = np.interp(L, np.arange(256), C).astype('f'); g = (Y / np.maximum(L, 1.))[..., None]
-    b = a * np.minimum(g, 2.2) ; b += (Y - b @ W)[..., None]; b = Y[..., None] + (b - Y[..., None]) * c['s']      # brighter without changing the hue, then the saturation of v6
-    hi = b.max(2, keepdims=True); f = np.where(hi > 252, (252 - Y[..., None]) / np.maximum(hi - Y[..., None], 1e-3), 1.).clip(0, 1); b = Y[..., None] + (b - Y[..., None]) * f
-    return np.clip(b, 0, 255).astype('u1')
+    """brighter without changing the hue, then the saturation of v6: out = Y + k (a - L), k and Y read from one table by the brightness L; done in strips that fit the processor cache"""
+    a = np.asarray(a); N = 16; x = np.arange(255 * N + 2) / N; Y = np.interp(x, np.arange(256), curve(c['k'])).astype('f'); K = (np.minimum(Y / np.maximum(x, 1.), 2.2) * c['s']).astype('f'); M = (Y - K * x).astype('f'); out = np.empty(a.shape, 'u1')
+    for r in range(0, a.shape[0], 32):
+        q = a[r:r + 32].astype('f'); i = (q @ W * N + .5).astype('i4'); k = K[i]; m = M[i]; y = Y[i]; h = np.maximum(np.maximum(q[..., 0], q[..., 1]), q[..., 2]) * k + m
+        if (h > 252).any(): f = np.where(h > 252, (252 - y) / np.maximum(h - y, 1e-3), 1.).clip(0, 1).astype('f'); k = k * f; m = y + (m - y) * f
+        q *= k[..., None]; q += m[..., None]; np.clip(q, 0, 255, out=q); out[r:r + 32] = q
+    return out
 def fit(a, T):
     a = np.asarray(a); m = measure(a); T = dict(T, p=[float(np.clip(v, l, h)) for v, (l, h) in zip(m, T['r'])], s=float(np.clip(m[3], *T['rs'])));      # touch the picture as little as possible
     x = [float(v) for v in m[:3]]; y = [float(v) for v in T['p']]; s = 1.

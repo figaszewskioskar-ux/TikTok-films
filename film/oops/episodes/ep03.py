@@ -19,7 +19,7 @@ def shoulder(r):
     v = r[2]; e = empty(va.build.G, T(*SH)); gi.blob(gi.rock('lawn'), T(0, 0, -1.2) @ Sc(6.6, 5, 1.4), .3, .05, par=e, p=3.); va.inst(kit.house(91, '#f0362a', '#fff6e6', 'two', '#3b7fe0'), T(1.4, 1.5, 0) @ Sc(.9, .9, .9), e); [gi.tree(x, y, 0, .7, i, e, c) for i, (x, y, c) in enumerate(((-4.6, 2.2, 3), (5.6, 1.6, None)))]; pr = va.parts(); pl.sway(va.inst(pr['laundry'], T(-2.6, .9, 0) @ R('Z', .15) @ Sc(.85, .85, .95), e), 'Y', .012); va.inst(pr['barrel'], T(3.5, .2, 0), e); k = kit.Kit(45); pl.flowers(k, 1.9, -.6, 1.5, .4, 14); pl.flowers(k, 3.9, 1.5, .6, 1.8, 12); k.obj(e); return r
 def reg(s, name, f):
     c = group(name); r = f(); CUR['col'] = None; s.town.c[name] = c; c.hide_render = True; return r
-MEM = {}
+LAST_ = {}
 def extra(s):
     bpy.context.scene.camera.data.clip_end = 900; s.p['notes'] = props.Prop(lambda r: None); s.g, s.pier, s.v = reg(s, 'vista', lambda: shoulder(va.living())); s.g2 = reg(s, 'g2', lambda: gi.Giant((X0, 50, -20))); reg(s, 'street', lambda: (square(X0), pl.market(X0))); reg(s, 'lane', lambda: pl.lane(X4)); reg(s, 'plaza', lambda: pl.plaza(X5)); reg(s, 'deck', pl.deck); reg(s, 'bridge', pl.bridge); reg(s, 'class', lambda: pl.classroom(X9)); reg(s, 'classb', lambda: pl.schoolback(X9)); reg(s, 'garden', lambda: p2.garden(XG)); reg(s, 'play', lambda: p2.play(XP)); reg(s, 'yard', lambda: p2.yard(XY)); reg(s, 'palm', lambda: (pl.palm(X1), __import__('episodes.ep03_sky', fromlist=['x']).under_sea(X1))); s.c['milo'] = hero.Hero('milo', 'a'); CUR['col'] = None; s.ride = empty(); s.c['milo'].root.parent = s.ride; s.cam.data.clip_end = 1500; W = gi.wood; P = s.p
     def sign(r):
@@ -42,25 +42,25 @@ def extra(s):
         for sd in (-1, 1): tube([(sd * 5 + 2.6 * math.cos(a), -11.3, 13 + 2.0 * math.sin(a)) for a in np.linspace(.1, pi - .1, 11)], .42, k, r.root); ball(1, mat('#ff9ab0', 1.), r.root, T(sd * 8.3, -10.2, 9.6) @ Sc(1.9, .8, 1.1)); [gi.inst(gi.lump(i % 4, gi.leafm('4', '#e07a9a', '#ffb7cc'), 3, .45, 2.2), T(sd * (2 + 3.1 * i), -1, 25.5 - .5 * i) @ Sc(3.2, 3.2, 2.8), r.root) for i in range(4)]
         tube([(4.6 * math.sin(a), -11.3, 8.6 - 2.2 * math.cos(a)) for a in np.linspace(-1.2, 1.2, 15)], .42, k, r.root); gi.inst(gi.lump(1, gi.leafm('5', '#d9861f', '#ffc24a'), 3, .45, 2.2), T(9.5, -8, 22) @ Sc(2.6, 2., 2.6), r.root)
     P.update(rail=props.Prop(lambda r: (box(4.6, .15, .17, W(), r.root, T(0, 0, .92), .04), [box(.17, .17, 1.05, W('post', '#8a4f22', '#cc8640', 2, 1.6), r.root, T(x, 0, 0), .03, org='b') for x in (-2.0, -.95, .95, 2.0)])), sign=props.Prop(sign), soup=props.Prop(soup), pil=props.Prop(pillow), pil2=props.Prop(lambda r: pillow(r, '#ffc7d8')), finger=props.Prop(finger), nest=props.Prop(nest), bird=props.Prop(bird), h1=props.Prop(house(11, 1.3)), h2=props.Prop(house(30, 1.3)), school=props.Prop(school), socks=props.Prop(socks), ridge=props.Prop(ridge), far=props.Prop(far), table=props.Prop(lambda r: (box(1.5, .8, .08, W(), r.root, T(0, 0, .70), .03), [box(.1, .1, .70, W(), r.root, T(x, y, 0), .02, org='b') for x in (-.62, .62) for y in (-.3, .3)])), stars=props.Prop(lambda r: [ball(.55 + .5 * rnd(i), mat('#fff6d8', .5, 2.5, name='star'), r.root, T(lerp(-170, 170, rnd(i * 3)), 330, lerp(45, 230, rnd(i * 3 + 1))), 6) for i in range(90)]), feather=props.Prop(lambda r: setattr(r, 'o', [box(.05, .02, .12, mat('#ffffff', .9), r.root, None, .01) for i in range(26)])))
-    D = type('D', (), {})(); D.col = group('dog'); D.root = empty(); rooms.dog(D); CUR['col'] = None; D.show = lambda v: setattr(D.col, 'hide_render', not v); P['dog'] = D
+    D = type('D', (), {})(); D.col = group('dog'); D.root = empty(); rooms.dog(D); CUR['col'] = None; D.show = lambda v: hidc(D.col, not v); P['dog'] = D
     P.update(rules=props.Prop(pl.rules), poster=props.Prop(pl.poster), counter=props.Prop(pl.counter), bus=props.Prop(p2.bus), bell=props.Prop(p2.bell), hicc=props.Prop(p2.hicc), loaf=props.Prop(p2.loaf), drop=props.Prop(p2.drop), spark=props.Prop(p2.spark), cake=rooms.Cake(9))
     for n, h in s.c.items(): h.root.parent = s.ride
     for o in P.values(): o.show(False)
     gi.haze(430., '#b3c0e5', .72, 120); s.lk = DAY; base = s.finish; rs = s.reset; us = s.use
-    def reset(): MEM.clear(); rs(); s.g.reset(); s.g2.reset(); s.v.breathe(0); s.v.wave(0); s.g.h.matrix_basis = s.g.hm; s.lk = DAY; s.town.c['g2'].hide_render = True
+    def reset(): LAST_.clear(); rs(); s.g.reset(); s.g2.reset(); s.v.breathe(0); s.v.wave(0); s.g.h.matrix_basis = s.g.hm; s.lk = DAY; hidc(s.town.c['g2'], True)
     def use(place, *n, **k):      # deck, home and bridge stand inside the valley, in world coordinates
-        us(place, *n, **k); inn = place in ('deck', 'home', 'bridge'); s.ride.matrix_basis = s.v.DM if place == 'vista' else Matrix(); s.town.c['g2'].hide_render = place not in ('street', 'palm', 'lane', 'play'); s.town.c['classb'].hide_render = True; [h.socks(place != 'vista') for n, h in s.c.items() if n != 'biscotti']; [setattr(o, 'hide_render', inn) for o in s.v.deck.children_recursive]
-        if inn: s.town.c['vista'].hide_render = False
-    MEM.clear(); li_ = lambda d: sorted((k, v) for k, v in d.items() if k in ('fill', 'ex'))
+        us(place, *n, **k); inn = place in ('deck', 'home', 'bridge'); s.ride.matrix_basis = s.v.DM if place == 'vista' else Matrix(); hidc(s.town.c['g2'], place not in ('street', 'palm', 'lane', 'play')); hidc(s.town.c['classb'], True); [h.socks(place != 'vista') for n, h in s.c.items() if n != 'biscotti']; [hid(o, inn) for o in s.v.deck.children_recursive]
+        if inn: hidc(s.town.c['vista'], False)
+    LAST_.clear(); li_ = lambda d: sorted((k, v) for k, v in d.items() if k in ('fill', 'ex'))
     def fin(t, **k):
-        base(t); pl.tick(t); L = s.lk; s.spot.hide_render = L is not NIGHT or s.place not in ('vista', 'bridge', 'deck'); LI = LIGHT.get(getattr(s, 'sid', ''), {}); ky = repr((sorted(L.items()), li_(LI), s.sky.last, L is NIGHT, L is EVE)); lamp(s, L['lamp'])
-        if ky == MEM.get('ky'): return
+        base(t); pl.tick(t); L = s.lk; hid(s.spot, L is not NIGHT or s.place not in ('vista', 'bridge', 'deck')); LI = LIGHT.get(getattr(s, 'sid', ''), {}); ky = repr((sorted(L.items()), li_(LI), s.sky.last, L is NIGHT, L is EVE)); lamp(s, L['lamp'])
+        if ky == LAST_.get('ky'): return
         [setattr(e, 'color', c if isinstance(c, tuple) else hexk(c)) for e, c in zip(s.sky.e, L['sky'])]; li = LI; s.sky.k.default_value = L['wk'] * li.get('fill', 1.); bpy.context.scene.view_settings.exposure = li.get('ex', 0.); s.sky.l.data.energy = L['en']; s.sky.l.data.angle = .026; s.sky.l.data.color = L['col'] if isinstance(L['col'], tuple) else hexk(L['col'])[:3]; s.sky.l.rotation_euler = Vector(L['sun']).to_track_quat('-Z', 'Y').to_euler(); z = L.get('z', 1. * (L is NIGHT))
         for m in HZ: m.inputs[0].default_value = tuple(lerp(a, b, z) for a, b in zip(hexk('#ffcfa6' if L is EVE else '#b3c0e5'), hexk('#4a55a0')))
-        MEM['ky'] = ky      # only when something changed: writing them every frame sent ~400 materials to the card again
+        LAST_['ky'] = ky      # only when something changed: writing them every frame sent ~400 materials to the card again
     E = s.sky.e; E[0].position = 0.; E[1].position = .40; E.new(.05); E.new(.16); ld = bpy.data.lights.new('milo', 'AREA'); ld.size = .9; ld.color = hexk('#ffdcae')[:3]; lo = bpy.data.objects.new('milo', ld); bpy.context.scene.collection.objects.link(lo)
     def lamp(s, e):      # the small warm light that keeps Milo's face bright
-        m = s.c['milo']; on = 'milo' in s.on and not m.col.hide_render; lo.hide_render = not on; ld.energy = e
+        m = s.c['milo']; on = 'milo' in s.on and not m.col.hide_render; hid(lo, not on); abs(ld.energy - e) < 1e-6 or setattr(ld, 'energy', e)
         if on: B = s.ride.matrix_basis @ T(*m.p['pos']); D = B.inverted() @ s.cam.location; D.z = 0; D.normalize(); q = B @ (D * 2.3 + Vector((-D.y * .6, D.x * .6, 1.9))); lo.location = q; lo.rotation_euler = ((B @ Vector((0, 0, 1.2))) - q).to_track_quat('-Z', 'Y').to_euler()
     sp = bpy.data.lights.new('town', 'SPOT'); sp.energy = 2.6e5; sp.color = hexk('#ffd6a4')[:3]; sp.spot_size = 1.0; sp.spot_blend = .8; sp.shadow_soft_size = 3.; so = bpy.data.objects.new('town', sp); bpy.context.scene.collection.objects.link(so); so.location = va.build.GM @ Vector((4, -25, 62)); so.rotation_euler = (va.build.GM @ Vector((12, 72, 20)) - so.location).to_track_quat('-Z', 'Y').to_euler(); s.spot = so      # at night the lanterns of the towns light his face and his hand
     HZ = [n for m in bpy.data.materials if m.get('hz') and 'halo' not in m.name for n in m.node_tree.nodes if n.type == 'EMISSION']; s.reset, s.use, s.finish = reset, use, fin
@@ -237,7 +237,7 @@ def pupils(s, N, k=1.):
     for n, (x, y) in zip(N, SEAT): h = s.c[n]; kk = .84 if n in ('bob', 'pony') else 1.; h.p['k'] = kk; sit(h, X9 + x, y, .41, pi)
 @shot
 def s15(s, L, w):
-    N = ('kid1', 'boy', 'milo', 'kid2', 'nia', 'bob', 'pony', 'baby'); s.use('class', *N, 'teach'); s.town.c['classb'].hide_render = False; T_ = s.c['teach']; [setattr(o, 'hide_render', True) for o in pl.WHI]
+    N = ('kid1', 'boy', 'milo', 'kid2', 'nia', 'bob', 'pony', 'baby'); s.use('class', *N, 'teach'); hidc(s.town.c['classb'], False); T_ = s.c['teach']; [hid(o, True) for o in pl.WHI]
     def f(t):
         pupils(s, N)
         for i, n in enumerate(N): h = s.c[n]; q = t - .45 - .10 * i; h.p.update(hl=(.16, -.44, h.torso * .55), hr=lip(h, -1) if q > 0 else (-.16, -.44, h.torso * .55), lean=.06, head=(-.06, .12 * sin(t * 1.7 + i), .05 * sin(t * 2 + i)), f=dict(SHH, mo=.30 * (q > .1) * (.5 + .5 * sin(t * 7 + i)), lid=1.05) if q > 0 else dict(GLAD, mo=.05))
@@ -247,7 +247,7 @@ def s15(s, L, w):
 def s16(s, L, w):
     N = ('milo', 'baby', 'boy', 'kid2', 'nia'); s.use('class', *N, 'teach'); T_ = s.c['teach']; XS = (-.79, -.45, -.20, .03, .29, .55, .80)
     def f(t):
-        pupils(s, N); [s.c[n].p.update(head=(-.12 + .12 * max(0, sin(t * 6 + i)) * (t > .5), .1 * sin(t + i), 0), hl=(.16, -.44, .28), hr=(-.16, -.44, .28)) for i, n in enumerate(N)]; u = clamp((t - .05) / (L - .75)) * 7; n = int(u); [setattr(o, 'hide_render', i >= n + (u - n > .5)) for i, o in enumerate(pl.WHI)]; i = min(6, n); x = lerp(XS[i], XS[min(6, i + 1)], ss(u - n, .6, 1.)) if u < 7 else XS[6]
+        pupils(s, N); [s.c[n].p.update(head=(-.12 + .12 * max(0, sin(t * 6 + i)) * (t > .5), .1 * sin(t + i), 0), hl=(.16, -.44, .28), hr=(-.16, -.44, .28)) for i, n in enumerate(N)]; u = clamp((t - .05) / (L - .75)) * 7; n = int(u); [hid(o, i >= n + (u - n > .5)) for i, o in enumerate(pl.WHI)]; i = min(6, n); x = lerp(XS[i], XS[min(6, i + 1)], ss(u - n, .6, 1.)) if u < 7 else XS[6]
         T_.p.update(pos=A9(-2.25 + x + .55, 2.62), yaw=pi - .55 if u < 7 else -.3, hl=None, hr=None, f=GLAD); q = (X9 - 2.25 + x, 3.28, 2.05 + .17 * sin(u * 2 * pi) * (u < 7)); T_.p.update(**({'hl': ('w', q)} if u < 7 else {'hr': lip(T_, -1), 'f': SHH})); s.shot(A9(-.9, -2.3, 2.15), A9(-1.78, 3.3, 1.95), 23, A9(-1.0, -1.6, 2.1), A9(-1.80, 3.3, 1.95), t, L)
     return f
 @shot
@@ -476,7 +476,7 @@ def s46(s, L, w):
 # 47-54: the painting comes alive, a hundred years
 @shot
 def s47(s, L, w):
-    N = ('kid1', 'boy', 'kid2', 'nia', 'bob', 'pony', 'baby'); s.use('class', 'milo', 'teach', *N); [setattr(o, 'hide_render', False) for o in pl.WHI]; m, T_ = s.c['milo'], s.c['teach']
+    N = ('kid1', 'boy', 'kid2', 'nia', 'bob', 'pony', 'baby'); s.use('class', 'milo', 'teach', *N); [hid(o, False) for o in pl.WHI]; m, T_ = s.c['milo'], s.c['teach']
     def f(t):
         pupils(s, N); [s.c[n].p.update(hl=(.16, -.44, .28), hr=(-.16, -.44, .28), head=(-.10, .5 * (sin(i * 2.1)) * ss(t, .2 + .1 * i, .6 + .1 * i), .05 * sin(t * 2 + i))) for i, n in enumerate(N)]; path(m, t, A9(.05, -2.9), A9(.35, 2.1), 'walk', -.35); m.p['head'] = (-.15, 0, 0); ppl(s, t, [('teach', A9(1.95, 2.1), -.5, 'idle')]); T_.p.update(hl=None, hr=(-.55, .05, T_.torso * 1.05)); y = m.p['pos'][1]; s.shot(A9(-.55, y - 3.9 - .4, 2.0), A9(.35, 3.2, 1.95), 20, None, None, t, L)
     return f
@@ -630,7 +630,7 @@ def somebody(s, t, k, a=0., lamp=1., b=0.):
     """clear sky, dark mountains and behind them another giant with a small warm light in his hand; k = how far he has come up"""
     F = FAR(); r = s.p['far']; r.at((F.x, F.y, F.z - 62 + 62 * k), 0, 0, .03 * sin(t * 2), 1.); r.arm.matrix_basis = T(20, 0, -6) @ R('Y', -.10 + a); s.p['ridge'].at((F.x + 4, F.y - 22, F.z + 3), 0, 0, 0, 1.)
     if not CH: m = va.LINK[0].data if hasattr(va.LINK[0], 'data') else va.LINK[0]; CH.extend(o for o in bpy.data.objects if o.data == m)
-    [setattr(o, 'hide_render', True) for o in CH]; s.undo = lambda: [setattr(o, 'hide_render', False) for o in CH]
+    [hid(o, True) for o in CH]; s.undo = lambda: [hid(o, False) for o in CH]
     fl = 1 + .08 * sin(t * 15) + .05 * sin(t * 23); H = r.root.matrix_basis @ r.arm.matrix_basis @ Vector((0, -9, 34)) if b else F + Vector((18, -6, 17)); q = s.p['spark']; q.at(tuple(H), 0, 0, 0, 1.); q.b.matrix_basis = Sc(*[max(.001, 1.5 * lamp * fl)] * 3); [setattr(o, 'matrix_basis', Sc(*[max(.001, 1.5 * lamp * fl * (1 + .06 * sin(t * 5 + i)))] * 3)) for i, o in enumerate(q.g)]; return H
 @shot
 def s68(s, L, w):

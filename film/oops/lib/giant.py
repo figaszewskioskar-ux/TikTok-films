@@ -121,10 +121,10 @@ class Giant:
     def place(s, pos, br=0., nod=0., turn=0.): s.e.matrix_basis = T(pos[0], pos[1], pos[2] + br); s.h.matrix_basis = s.hm @ R('Z', turn) @ R('X', nod)
     def eye(s, sd, k, look=(0., 0.), happy=0.):
         L, lo, la, wb, ir, pu, sh = s.eyes[sd]; op = k > .02
-        lo.matrix_basis = L @ T(0, .1 * k, 2.55 * k) @ R('X', -.25 * k) @ Sc(3.75, 1.75, 2.7 * (1 - .68 * k)); [setattr(o, 'hide_render', op) for o in la]; [setattr(o, 'hide_render', not op) for o in (wb, ir, pu, sh)]
+        lo.matrix_basis = L @ T(0, .1 * k, 2.55 * k) @ R('X', -.25 * k) @ Sc(3.75, 1.75, 2.7 * (1 - .68 * k)); [blink(o, op) for o in la]; [blink(o, not op) for o in (wb, ir, pu, sh)]
         X, Z = look[0] * 1.35, look[1] * .9 - .15; y = -1.30 * math.sqrt(max(.05, 1 - (X / 3.5) ** 2 - (Z / 3.1) ** 2)); ir.matrix_basis = L @ T(X, y * .86, Z) @ Sc(1.55, .42, 1.6); pu.matrix_basis = L @ T(X, y * .86 - .30, Z) @ Sc(.88, .25, .92); sh.matrix_basis = L @ T(X + .55, y * .86 - .50, Z + .62) @ Sc(.36, .14, .40)
-    def talk(s, k): s.mouth.hide_render = s.tongue.hide_render = k < .03; s.smile.hide_render = k >= .03; s.mouth.matrix_basis = T(0, -12.2 + .25, 5.0 - .6 * k) @ Sc(3.6 - .7 * k, .95, .5 + 1.5 * k); s.tongue.matrix_basis = T(0, -12.2 - .35, 4.2 - 1.3 * k) @ Sc(1.8, .5, .35 + .5 * k)
-    def wave(s, k, a=0.): [setattr(o, 'hide_render', k > 0) for o in s.arm]; [setattr(o, 'hide_render', k <= 0) for o in (*s.w.children, *s.fore.children)]; s.w.matrix_basis = T(25, 0, 12 - 30 * (1 - k)) @ R('Y', .30); s.fore.matrix_basis = T(0, 0, 21) @ R('Y', -.25 + a)
+    def talk(s, k): blink(s.mouth, k < .03); blink(s.tongue, k < .03); blink(s.smile, k >= .03); s.mouth.matrix_basis = T(0, -12.2 + .25, 5.0 - .6 * k) @ Sc(3.6 - .7 * k, .95, .5 + 1.5 * k); s.tongue.matrix_basis = T(0, -12.2 - .35, 4.2 - 1.3 * k) @ Sc(1.8, .5, .35 + .5 * k)
+    def wave(s, k, a=0.): [blink(o, k > 0) for o in s.arm]; [blink(o, k <= 0) for o in (*s.w.children, *s.fore.children)]; s.w.matrix_basis = T(25, 0, 12 - 30 * (1 - k)) @ R('Y', .30); s.fore.matrix_basis = T(0, 0, 21) @ R('Y', -.25 + a)
 def giant(br=0.): return Giant(G)
 def town():
     from .dress import bunting

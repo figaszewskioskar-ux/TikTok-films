@@ -77,7 +77,7 @@ class Human:
             D = max(D, L * .35); q = S + d.normalized() * D; k = math.sqrt(max(0, L * L - D * D / 4)); pole = Vector((sd * .75, .45, -.8)); ax = d.normalized(); pole = (pole - ax * pole.dot(ax)).normalized(); E_ = S + ax * D / 2 + pole * k
             seg(u, S + (S - E_).normalized() * s.armw * .22, E_); seg(f, E_ + (E_ - q).normalized() * s.armw * .25, q); z = (E_ - q).normalized(); seg(ha, q - z * s.armw * .28, q - z); ha.matrix_basis = ha.matrix_basis; th.matrix_basis = ha.matrix_basis @ T(-sd * s.armw * .5, -s.armw * .25, .0) @ R('Y', sd * .5); s.hands[key] = MR @ MB @ (q - z * s.armw * .3)
         f = dict(p['f']); b = t * .37 + rnd(s.seed); ph = b - math.floor(b); bl = 1 - math.exp(-((ph - .5) / .022) ** 2); f['lid'] = f.get('lid', 1.) * bl; s.face.draw(**f)
-    def show(s, v): s.col.hide_render = not v
+    def show(s, v): hidc(s.col, not v)
 def make(n):
     D = dict(
         nia=dict(kind='nia'),
@@ -103,4 +103,4 @@ class Pigeon:
         p = s.p; s.root.matrix_basis = T(*p['pos']) @ R('Z', p['yaw']) @ Sc(1, 1, 1); s.b.matrix_basis = T(0, 0, .06) @ R('X', p['lean']) @ R('Y', p['roll']) @ Sc(2 - p['sq'], 1, p['sq']); h = p['head']; s.h.matrix_basis = T(0, -.06, .20) @ R('Z', h[1]) @ R('X', h[0]) @ R('Y', h[2])
         for sd, w, a, f, l in zip((-1, 1), s.w, p['wings'], s.ft, s.lg): w.matrix_basis = T(sd * .125, .01, .18) @ R('Y', -sd * (.10 + a)); f.matrix_basis = T(sd * .055, -.03, 0); l.matrix_basis = T(sd * .055, 0, 0)
         k = p['beak']; s.bk[0].matrix_basis = T(0, -.115, .052 + .012 * k) @ R('X', -.25 * k); s.bk[1].matrix_basis = T(0, -.108, .034 - .016 * k) @ R('X', .4 * k); f = dict(p['f']); b = t * .31 + .2; ph = b - math.floor(b); f['lid'] = f.get('lid', 1.) * (1 - math.exp(-((ph - .5) / .02) ** 2)); s.face.draw(**f)
-    def show(s, v): s.col.hide_render = not v
+    def show(s, v): hidc(s.col, not v)

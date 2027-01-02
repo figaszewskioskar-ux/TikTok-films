@@ -51,7 +51,7 @@ class Cake:
     def at(s, pos, k=1., ry=0., rz=0.): s.M = T(*pos) @ R('Z', rz) @ R('Y', ry) @ Sc(k, k, k); s.root.matrix_basis = s.M
     def lit(s, k, t=0., bend=0.):
         for i, (p, o) in enumerate(s.fl): g = clamp(k - i); j = 1 + .15 * math.sin(t * 17 + i * 2.1); o.matrix_basis = T(p[0], p[1] + bend * .05, p[2]) @ R('X', -bend) @ Sc(g, g, g * j) if g > .02 else T(0, 0, -50)
-    def show(s, v): s.col.hide_render = not v
+    def show(s, v): hidc(s.col, not v)
 def bus(r):
     r = r.root
     y = mat('#ffb81f', .4); k = mat('#2c2838', .5); g = mat('#8fd8f5', .1); w = mat('#ffffff'); box(1.9, 4.2, 1.75, y, r, T(0, 0, .35), .16, org='b'); box(1.93, 4.24, .12, k, r, T(0, 0, .85), .02); box(1.6, .05, .75, g, r, T(0, -2.11, 1.45), .05); [box(.05, .62, .6, g, r, T(sd * .95, -1.3 + i * .85, 1.5), .04) for sd in (-1, 1) for i in range(4)]; [ball(.14, mat('#fff3b0', .2, 2., name='lit'), r, T(sd * .68, -2.1, .68), 12, (1, .4, 1)) for sd in (-1, 1)]; box(1.0, .06, .26, k, r, T(0, -2.12, 1.98), .03); text('OOPS', .24, mat('#ffd93b', .5, .6), r, T(0, -2.16, 1.98) @ R('X', pi / 2), .005); [lathe([(0, -.13), (.34, -.13), (.34, .13), (0, .13)], k, r, T(sd * .85, yy, .34) @ R('Y', pi / 2), 18, False) for sd in (-1, 1) for yy in (-1.35, 1.35)]; box(1.9, .12, .16, k, r, T(0, -2.13, .42), .03)

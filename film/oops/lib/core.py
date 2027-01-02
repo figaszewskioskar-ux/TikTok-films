@@ -41,7 +41,29 @@ def mesh(v, f, mats, par=None, M=None, smooth=False, mi=None):
     if mi is not None: m.polygons.foreach_set('material_index', np.asarray(mi, 'i'))
     if smooth: m.polygons.foreach_set('use_smooth', np.ones(len(m.polygons), bool))
     m.update(); return put(bpy.data.objects.new('o', m), par, M)
-def setv(o, v): o.data.vertices.foreach_set('co', np.asarray(v, 'f').ravel()); o.data.update()
+CUT = {}
+def hid(o, v):
+    """switch an object off or on - only when that is a change (writing the same value still makes Blender sort the whole scene again)"""
+    v = bool(v)
+    if CUT and o.name in CUT: CUT[o.name] = v; return      # switched off by lib/fast.py for this shot: only remember the wish
+    if o.hide_render != v: o.hide_render = v
+ZERO = {}; PINV = {}
+def blink(o, v):
+    """parts that come and go inside a shot (lashes, fingers, a mouth): shrunk to nothing instead of switched off - a switch makes Blender sort all 9500 objects again (0.6 s)"""
+    v = bool(v)
+    if ZERO.get(o.name) is v: return
+    if o.parent is None: return hid(o, v)
+    if not v: hid(o, False)
+    PINV.setdefault(o.name, o.matrix_parent_inverse.copy()); ZERO[o.name] = v; o.matrix_parent_inverse = Matrix.Diagonal((1e-5, 1e-5, 1e-5, 1)) @ PINV[o.name] if v else PINV[o.name]
+def hidc(c, v):
+    v = bool(v)
+    if c.hide_render != v: c.hide_render = v
+CO = {}
+def setv(o, v):
+    """new shape of a small mesh - only when it really changed (an eye that looks the same need not go to the card again)"""
+    v = np.asarray(v, 'f').ravel(); w = CO.get(o.data.name)
+    if w is not None and w.size == v.size and np.abs(w - v).max() < 1e-6: return
+    CO[o.data.name] = v.copy(); o.data.vertices.foreach_set('co', v); o.data.update()
 BOX = {}
 def box(sx, sy, sz, mt, par=None, M=None, r=.03, top=1., topy=None, org='c', seg=3):
     """bevelled block; top = taper of the upper end; org 'c' centre, 'b' bottom, 't' top"""

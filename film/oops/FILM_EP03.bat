@@ -25,7 +25,13 @@ echo Pobieram biblioteki, ok. 500 MB, tylko za pierwszym razem ...
 echo [1/2] Dzwiek: lektor, efekty, Chek ...
 "%PY%" sound.py ep03 || goto blad
 echo [2/2] Obraz i montaz ...
+if defined N goto kilka
 "%PY%" render_en.py film || goto blad
+goto gotowe
+:kilka
+rem set N=2 : dwa procesy naraz na jednej karcie
+"%PY%" rownolegle.py %N% || goto blad
+:gotowe
 echo.
 echo GOTOWE: %W%\EPISODE_03.mp4
 if not defined OOPS_NOPAUSE start "" "%W%"

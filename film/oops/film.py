@@ -39,24 +39,47 @@ def look(im):
     if not VIG: y, x = np.mgrid[0:h, 0:w]; d = ((x / w - .5) ** 2 * 1.1 + (y / h - .5) ** 2) * 2; VIG.append(((1 - .30 * d[..., None] ** 1.4) * np.array([1.025, 1., .945])).astype('f'))
     g = np.asarray(im.resize((w // 8, h // 8), 2).filter(ImageFilter.GaussianBlur(9))).astype('f'); g = np.clip(g - 150, 0, 255) * .22; g = np.asarray(Image.fromarray(g.astype('u1')).resize((w, h), 2)).astype('f'); a = np.asarray(im).astype('f') * VIG[0]; a = 255 - (255 - a) * (1 - g / 255); q = a / 255 - .5; return np.clip(a + 255 * .12 * q * (1 - np.abs(2 * q)), 0, 255).astype('u1')
 big = lambda im: im if im.size == (1080, 1920) else im.resize((1080, 1920))      # only for small test runs (SKALA)
-def montage(OUT, FR, step, log, name=None):
-    import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); from captions import Captions; from PIL import Image; import imageio_ffmpeg, numpy as np
-    ff = imageio_ffmpeg.get_ffmpeg_exe(); cap = Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); J = f'{H}/audio/{EP}.json'; lek = not os.path.exists(J) or json.load(open(J))['lektor']; out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}' + ('' if lek else '_BEZ_LEKTORA') + '.mp4'); tmp = os.path.join(OUT, 'work.mp4')
-    for enc in (['h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '19', '-b:v', '12M', '-maxrate', '18M', '-bufsize', '24M'], ['libx264', '-preset', 'veryfast', '-crf', '18']):
-        p = subprocess.Popen([ff, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-i', f'{H}/audio/{EP}.wav', '-c:v', *enc, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{NF / FPS:.3f}', tmp], stdin=subprocess.PIPE)
-        try:
-            last = None
-            for i in range(NF):
-                j = i // step * step
-                if j != last: im = toned(big(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')), j / FPS) if EP != 'ep01' else np.asarray(Image.open(f'{FR}/{j:05d}.jpg').convert('RGB')); last = j
-                p.stdin.write(cap.draw(im.copy(), i / FPS).tobytes())
-                if i % 48 == 0: print(f'\rMontaz {i * 100 // NF}%  ', end='', flush=True)
-            p.stdin.close(); ok = p.wait() == 0
-        except (BrokenPipeError, OSError): ok = False; p.wait()
-        if ok: break
-        print('\nTen koder nie dziala, probuje nastepny', flush=True)
+INSERT = dict(file=f'{H}/wstawka/WSTAWKA_SAMOLOT_EN.mov', y=126, h=580, sec=4.)      # the owner's plane banner: last 4 s of EVERY episode, full size, x = 0, flies in from the edge of the screen
+def insert(OUT):
+    """the banner as plain RGBA frames on the disk (each worker only maps the file)"""
+    import imageio_ffmpeg, numpy as np
+    if not os.path.exists(INSERT['file']): raise RuntimeError('Brak wstawki: ' + INSERT['file'])
+    p = os.path.join(OUT, f'wstawka_{FPS}.rgba'); n = round(INSERT['sec'] * FPS); size = n * INSERT['h'] * 1080 * 4
+    if not os.path.exists(p) or os.path.getsize(p) != size:
+        r = subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-v', 'error', '-i', INSERT['file'], '-vf', f"fps={FPS},crop=1080:{INSERT['h']}:0:{INSERT['y']}", '-frames:v', str(n), '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], capture_output=True)
+        if len(r.stdout) != size: raise RuntimeError('Zla wstawka: ' + r.stderr.decode(errors='replace')[-300:])
+        open(p + '.part', 'wb').write(r.stdout); os.replace(p + '.part', p)
+    return p
+W_ = {}
+def finished(a):
+    """one finished picture: brightness of the shot, caption, banner (runs in several processes at once)"""
+    import numpy as np; from PIL import Image; i, j, FR, ins, tones = a
+    if 'cap' not in W_:
+        global TONE
+        import captions; captions.__dict__.update(getattr(importlib.import_module(f'episodes.{EP}_story'), 'CAP', {})); W_['cap'] = captions.Captions(json.load(open(f'{H}/episodes/{EP}_voice.json')), H + '/lib/fonts/Baloo2.ttf'); TONE = tones; W_['ins'] = np.memmap(ins, 'u1', 'r').reshape(-1, INSERT['h'], 1080, 4)
+    im = Image.open(f'{FR}/{j:05d}.jpg').convert('RGB'); im = toned(big(im), j / FPS) if EP != 'ep01' else np.asarray(im); im = W_['cap'].draw(np.array(im), i / FPS); k = i - (NF - len(W_['ins']))
+    if k >= 0: q = W_['ins'][k]; y = INSERT['y']; r = im[y:y + INSERT['h']]; al = q[..., 3:].astype('f') / 255; im[y:y + INSERT['h']] = (r * (1 - al) + q[..., :3] * al + .5).astype('u1')
+    return im.tobytes()
+def montage(OUT, FR, step, log, name=None, OD=0):
+    import imageio_ffmpeg, multiprocessing as mp; ff = imageio_ffmpeg.get_ffmpeg_exe(); global TONE
+    if TONE is None: p = f'{H}/episodes/{EP}_light.json'; TONE = json.load(open(p)) if os.path.exists(p) else {}
+    J = f'{H}/audio/{EP}.json'; lek = not os.path.exists(J) or json.load(open(J))['lektor']; out = os.path.join(OUT, name or f'EPISODE_{EP[2:]}' + ('' if lek else '_BEZ_LEKTORA') + '.mp4'); tmp = os.path.join(OUT, 'work.mp4'); ins = insert(OUT); t0 = time.time()
+    os.environ['OOPS_MONTAZ'] = '1'; [os.environ.setdefault(k, '1') for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS')]; n = max(2, min(12, (os.cpu_count() or 4) - 1)); pool = mp.get_context('spawn').Pool(n)
+    try:
+        for enc in (['h264_nvenc', '-preset', 'p5', '-rc', 'vbr', '-cq', '19', '-b:v', '12M', '-maxrate', '18M', '-bufsize', '24M'], ['libx264', '-preset', 'veryfast', '-crf', '18']):
+            if subprocess.run([ff, '-v', 'quiet', '-f', 'lavfi', '-i', 'color=black:s=256x256:d=0.2', '-c:v', enc[0], '-f', 'null', '-']).returncode: print(f'Koder {enc[0]} nie dziala na tym komputerze, biore nastepny', flush=True); continue
+            p = subprocess.Popen([ff, '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', str(FPS), '-i', '-', '-ss', f'{OD / FPS:.3f}', '-i', f'{H}/audio/{EP}.wav', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', *enc, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{(NF - OD) / FPS:.3f}', tmp], stdin=subprocess.PIPE)
+            try:
+                for a in range(OD, NF, 4 * n):      # a few pictures ahead, never the whole film in memory
+                    for b in pool.map(finished, [(i, i // step * step, FR, ins, TONE) for i in range(a, min(NF, a + 4 * n))], 1): p.stdin.write(b)
+                    print(f'\rMontaz {(a - OD) * 100 // (NF - OD)}%  ', end='', flush=True)
+                p.stdin.close(); ok = p.wait() == 0
+            except (BrokenPipeError, OSError): ok = False; p.wait()
+            if ok: break
+            print('\nTen koder nie dziala, probuje nastepny', flush=True)
+    finally: pool.terminate(); os.environ.pop('OOPS_MONTAZ', None)
     if not ok: raise RuntimeError('Kodowanie filmu nie udalo sie')
-    os.replace(tmp, out); return out
+    os.replace(tmp, out); print(f'\rMontaz: {NF - OD} klatek, {time.time() - t0:.0f} s, {enc[0]}, {n} procesow', flush=True); return out
 def reuse(OUT, FR):
     """new package, same film: take over finished frames of every shot that did not change"""
     import shutil; p = f'{H}/episodes/{EP}_reuse.json'
@@ -124,6 +147,28 @@ def whole(p):
     """a finished JPEG ends with FF D9; a picture cut off by a crash does not"""
     if not os.path.exists(p) or os.path.getsize(p) < 3000: return False
     with open(p, 'rb') as f: f.seek(-2, 2); return f.read() == b'\xff\xd9'
+def sid(i): return max((j for j, (_, a) in enumerate(CUTS) if a <= i / FPS + 1e-6), default=0)
+def blocks(idx, n=48):
+    """frames -> pieces of one shot, at most n frames long (one piece = what a worker takes at a time)"""
+    R = []
+    for i in idx: R[-1].append(i) if R and i == R[-1][-1] + 1 and sid(i) == sid(R[-1][-1]) and len(R[-1]) < n else R.append([i])
+    return R
+def queue(Q, FR):
+    """shared list of pieces in Q/plan.json ([first, last] ... in the order of work); a piece belongs to the worker that creates its file. STOP file = no new pieces"""
+    me = str(os.getpid()); seen = set()
+    while True:
+        if os.path.exists(f'{Q}/STOP'): return
+        plan = json.load(open(f'{Q}/plan.json')); got = None
+        for a, b in plan['bloki']:
+            if (a, b) in seen: continue
+            seen.add((a, b))
+            try: fd = os.open(f'{Q}/{a:05d}_{b:05d}', os.O_CREAT | os.O_EXCL | os.O_WRONLY); os.write(fd, me.encode()); os.close(fd)
+            except OSError: continue
+            got = [i for i in range(a, b + 1) if not whole(f'{FR}/{i:05d}.jpg')]
+            if got: break
+        if got: yield got
+        elif plan.get('koniec'): return
+        else: seen = {x for x in seen if os.path.exists(f'{Q}/{x[0]:05d}_{x[1]:05d}')}; time.sleep(1)
 def main(OUT, shoot, gpu_name, anim=None):
     import bpy; from lib.stage import Stage, avatar; M = importlib.import_module(f'episodes.{EP}'); X = importlib.import_module(f'episodes.{EP}_story')
     if EP == 'ep01' and not os.path.exists(PRO := os.path.join(OUT, 'PROFILE_v3.png')): print('Zdjecie profilowe...', flush=True); q = Stage(1080, 1080, 32); avatar(q); shoot(PRO, 'PNG'); print('Gotowe:', PRO, flush=True)
@@ -134,7 +179,14 @@ def main(OUT, shoot, gpu_name, anim=None):
         if not os.path.exists(OK_): ev.taa_render_samples = 32; D.at(next(c['a'] for c in CUES if c['id'] == i) + q); tt = time.time(); shoot(p, 'PNG'); print(f'Klatka probna: {p}  {time.time() - tt:.1f} s', flush=True)
     if getattr(X, 'TEST', []) and not os.path.exists(OK_): accept(OUT, tt * C['samples'] / 32 * NF / C['step'] / 60); open(OK_, 'w').write('ok')
     ev.taa_render_samples = C['samples']; step = C['step']; todo = [i for i in PT if i % step == 0 and not whole(fn(i))]; print(f"Karta: {gpu_name()}\nKlatek do policzenia: {len(todo)} z {len(PT)} (klatki {PT[0]}-{PT[-1]}, {C['samples']} probek, co {step}. klatka)", flush=True); t = time.time()
-    COST = {}
+    COST = {}; Q = os.environ.get('KOLEJKA')
+    if Q:      # a worker of budzet.py: takes pieces from the shared list until it is empty
+        from lib import cache; cache.save(); print('Karta:', gpu_name(), flush=True); open(f'{Q}/gotowy_{os.getpid()}', 'w').write(gpu_name()); f = open(f'{Q}/tempo_{os.getpid()}.txt', 'a', buffering=1)
+        for r_ in queue(Q, FR):
+            t1 = time.time(); D.at(r_[0] / FPS); f.write(f'P {r_[0]} {time.time() - t1:.3f}\n'); anim(FR, r_, FPS, D, lambda i, dt: f.write(f'K {i} {dt:.3f}\n'), lambda i: not whole(fn(i)))
+            for i in r_:
+                if not whole(fn(i)): D.cur = None; D.at(i / FPS); shoot(fn(i))
+        cache.save(); print('ROBOTNIK GOTOWY', flush=True); return
     if anim and CUTS and step == 1 and os.environ.get('CIAGLY', '1') != '0':      # one unbroken run per shot; resumes at the first missing frame
         sh = lambda i: max(j for j, (_, a) in enumerate(CUTS) if a <= i / FPS + 1e-6); R_ = []; done = [0]
         for i in todo: R_[-1].append(i) if R_ and i == R_[-1][-1] + 1 and sh(i) == sh(R_[-1][-1]) else R_.append([i])
@@ -151,7 +203,7 @@ def main(OUT, shoot, gpu_name, anim=None):
                 if pr == 2: raise
                 D.cur = None
         if k % 5 == 4: r = (time.time() - t) / (k + 1); print(f'\r{k + 1}/{len(todo)}  {r:.2f} s/klatke  zostalo {(len(todo) - k - 1) * r / 60:.1f} min   ', end='', flush=True)
-    log['render'] = time.time() - t; json.dump(COST, open(f'{FR}/czas_{PT[0]:05d}.json', 'w')); miss = [i for i in PT if i % step == 0 if not os.path.exists(fn(i))]
+    from lib import cache; cache.save(); log['render'] = time.time() - t; json.dump(COST, open(f'{FR}/czas_{PT[0]:05d}.json', 'w')); miss = [i for i in PT if i % step == 0 if not os.path.exists(fn(i))]
     if miss: raise RuntimeError(f'Brakuje klatek: {miss[:9]}')
     print('\ns/klatke wg ujec:', {k: round(sum(v) / len(v), 2) for k, v in COST.items()})
     if os.environ.get('CZESC') or any(not os.path.exists(fn(i)) for i in range(0, NF, step)): print(f'\nCZESC GOTOWA: klatki {PT[0]}-{PT[-1]} w {FR}'); return

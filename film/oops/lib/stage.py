@@ -20,7 +20,7 @@ class Stage:
         for n in s.on: s.c[n].apply(t)
         s.sky.set(*s.weather, **sky); s.town.tick(t)
         if s.rain.amt > 0: s.rain.tick(t, s.tgt, s.rain.amt, s.rainbox, cam=s.cam.location)
-        else: s.rain.col.hide_render = True
+        else: hidc(s.rain.col, True)
     def shelter(s, u): m = s.u[u].M @ Vector((0, 0, s.u[u].L)); s.rain.sh.append((m.x, m.y, m.z, s.u[u].rad * 1.05 * s.u[u].k))
 def avatar(s):
     """channel picture: Nia's big OOPS grimace, one hand on her head, a sweat drop"""

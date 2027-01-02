@@ -55,6 +55,6 @@ class Town:
         B(41.6, 2.25, 0, .09, .09, 1.1, P['wood'], None, .02, org='b'); B(41.6, 2.2, 1.1, .5, .3, .32, '#e8705f', None, .08, org='b'); cloud(33, 32, 15, 2.2); cloud(48, 34, 19, 2.4)
         s.c['park'] = group('park'); ground(-40, 110, 110, cob=False); hills(-40); q = ground(-40, 60, 3.0, -1.0); bench(-40, 1.0); lamp(-42.0, 1.3); tree(-43.6, 3.4, 1.25); tree(-36.6, 3.0, 1.1, 'leaf2'); tree(-40.5, 6.5, 1.5, 'leaf2'); tree(-46.5, 6, 1.5); tree(-34, 7, 1.5); [bush(x, y, k, c) for x, y, k, c in ((-42.3, 2.6, 1, '#ff6f7d'), (-37.9, 2.2, .9, '#ffd15a'), (-45, 1.6, .9, None))]; tree(-43.2, -8.5, 1.3); tree(-36.5, -9.5, 1.4, 'leaf2'); tree(-46, -12, 1.6, 'leaf2'); house(-40.3, -15, pi, 4.4, 4, 5.2, P['sky'], P['roof1'], .3); house(-34, -15, pi, 4, 4, 5, P['lilac'], P['roof4'], .2); bush(-41.9, -5.5, 1, '#ffd15a'); house(-44, 15, .1, 4, 4, 5.2, P['pink'], P['roof2']); house(-36, 16, -.1, 4, 4, 6, P['butter'], P['roof3']); cloud(-46, 32, 16, 2.2); cloud(-33, 34, 20, 2.4); CUR['col'] = None
     def use(s, n):
-        for k, c in s.c.items(): c.hide_render = k != n
+        for k, c in s.c.items(): hidc(c, k != n)
     def tick(s, t):
         for i, o in enumerate(s.jet): a = (i % 8) * pi / 4; k = (t * .9 + (i // 8) / 5 + rnd(i) * .05) % 1; r = k * .95; o.matrix_basis = T(math.cos(a) * r, math.sin(a) * r, 2.15 + .55 * k - 2.2 * k * k) @ Sc(1, 1, 1 - .3 * k)

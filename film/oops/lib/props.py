@@ -17,14 +17,14 @@ class Umbrella:
         rr = r[:, None] * (1 - sc[None] * w); zz = z[:, None] + sc[None] * w * s.rad * .55 + 0 * a[None]; rr = rr + (1 - k) * .012 * np.sin(fr * pi)[None]; tw = (1 - k) * .5 * w; v = np.stack([rr * np.cos(a + tw), rr * np.sin(a + tw), zz + s.L + .03], -1).reshape(-1, 3); d = .008; v2 = np.stack([rr * .99 * np.cos(a + tw), rr * .99 * np.sin(a + tw), zz + s.L + .03 - d], -1).reshape(-1, 3); setv(s.can, np.r_[v, v2])
     def at(s, pos, tx=0., ty=0., yaw=0.): s.M = T(*pos) @ R('Z', yaw) @ R('X', tx) @ R('Y', ty); s.root.matrix_basis = s.M
     def grip(s, z): return ('w', s.M @ Vector((0, 0, z)))
-    def show(s, v): s.col.hide_render = not v
+    def show(s, v): hidc(s.col, not v)
 class Rain:
     """drops fall in a box around the camera target and stop on open umbrellas; rings on the ground"""
     ND, NR = 620, 90
     def __init__(s):
         s.col = group('rain'); n = s.ND; g = np.random.default_rng(3); s.p = g.random((n, 3)); s.v = .8 + .4 * g.random(n); f = [[i * 8 + x for x in q] for i in range(n) for q in ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (3, 2, 1, 0))]; s.o = mesh(np.zeros((n * 8, 3)), f, mat('#bfe4ff', .2, .25, name='rain')); a = np.arange(8) * pi / 4; s.ring = np.r_[np.c_[np.cos(a), np.sin(a), a * 0], np.c_[np.cos(a) * .72, np.sin(a) * .72, a * 0]]; s.rp = g.random((s.NR, 4)); s.r = mesh(np.zeros((s.NR * 16, 3)), [[i * 16 + x for x in (j, (j + 1) % 8, 8 + (j + 1) % 8, 8 + j)] for i in range(s.NR) for j in range(8)], mat('#eaf7ff', .3, .4, name='ring')); CUR['col'] = None; s.sh = []; s.amt = 0
     def tick(s, t, c, amt=1., box_=(7., 8., 6.5), stop=None, cam=None):
-        s.col.hide_render = amt <= 0
+        hidc(s.col, amt <= 0)
         if amt <= 0: return
         b = np.array(box_); tt = t if stop is None else min(t, stop); q = s.p.copy(); q[:, 2] = (q[:, 2] - tt * s.v * 11 / b[2]) % 1; p = (q - [.5, .5, 0]) * b + [c[0], c[1], 0]; on = np.arange(s.ND) < s.ND * amt
         if cam is not None: on &= np.hypot(p[:, 0] - cam[0], p[:, 1] - cam[1]) > 1.5
@@ -36,7 +36,7 @@ class Rain:
 class Burst:
     """confetti pop"""
     def __init__(s, n=26): s.col = group('burst'); C = ['#ffd15a', '#ff6f7d', '#4fc3f0', '#54c46a', '#b06cf0', '#ffffff']; s.o = [box(.07, .025, .07, mat(C[i % 6], .5, .35, name='conf'), None, r=.012) for i in range(n)]; CUR['col'] = None; s.show(False)
-    def show(s, v): s.col.hide_render = not v
+    def show(s, v): hidc(s.col, not v)
     def tick(s, t, pos, size=1., life=.9):
         on = 0 <= t < life; s.show(on)
         if on:
@@ -47,7 +47,7 @@ class Prop:
     def __init__(s, f): s.col = group('prop'); s.root = empty(); f(s); CUR['col'] = None
     def at(s, pos, yaw=0., tx=0., ty=0., k=1.): s.M = T(*pos) @ R('Z', yaw) @ R('X', tx) @ R('Y', ty) @ Sc(k, k, k); s.root.matrix_basis = s.M
     def grip(s, *v): return ('w', s.M @ Vector(v))
-    def show(s, v): s.col.hide_render = not v
+    def show(s, v): hidc(s.col, not v)
 def mop(s):
     from .cast import Face
     box(.05, .05, 1.0, mat('#c98a4b', .6), s.root, None, .015, org='b'); w = mat('#f4ecd8', .95); box(.34, .28, .14, w, s.root, T(0, 0, .98), .05, org='b')

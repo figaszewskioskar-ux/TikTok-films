@@ -1,6 +1,6 @@
 """Episode 3 opening world: the whole sleeping giant seen from above, four small towns on him, huge chains, a sea of clouds"""
 from .kit import *
-from . import giant as gi, kit
+from . import giant as gi, kit, cache
 from mathutils import noise
 def inst(m, M, par=None): return put(bpy.data.objects.new('i', m), par, M)
 def rocks():
@@ -20,13 +20,15 @@ def cloud(i):
     """big rounded cumulus ~2 units wide: a few large domes carrying smaller ones"""
     if CL: return CL[i % len(CL)]
     for k in range(6):
+        m2 = cache.get(f'cloud{k}', 'cl', [cloudm()])
+        if m2: m2['id'] = f'cloud{k}'; CL.append(m2); continue
         g = np.random.default_rng(k + 40); B = []; n0 = 6 + k % 3
         for j in range(n0): a = j * 6.28 / n0 + g.random(); q = (.25 + .55 * g.random()) * (j > 0); B.append((Vector((q * 1.1 * cos(a), q * .75 * sin(a), .16 + .34 * (1 - q) * (.5 + .5 * g.random()))), .27 + .20 * (1 - q)))
         for c, r in list(B):
             for j in range(8):
                 d = Vector((g.normal(), g.normal(), abs(g.normal()) * 1.1 + .05)).normalized(); r1 = r * (.40 + .24 * g.random()); c1 = c + d * r * .80; B.append((c1, r1))
                 for i_ in range(3): e_ = (d + Vector((g.normal(), g.normal(), g.normal())) * .6).normalized(); B.append((c1 + e_ * r1 * .84, r1 * (.34 + .2 * g.random())))
-        b = bmesh.new(); [bmesh.ops.create_icosphere(b, subdivisions=3 if r > .2 else 2, radius=r, matrix=T(*c)) for c, r in B]; m = bpy.data.meshes.new('cl'); b.to_mesh(m); b.free(); o = put(bpy.data.objects.new('cl', m)); d = o.modifiers.new('r', 'REMESH'); d.mode = 'VOXEL'; d.voxel_size = .024; s = o.modifiers.new('s', 'SMOOTH'); s.iterations = 5; e = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(e)); bpy.data.objects.remove(o); m2.polygons.foreach_set('use_smooth', np.ones(len(m2.polygons), bool)); m2.materials.clear(); m2.materials.append(cloudm()); m2.update(); CL.append(m2)
+        b = bmesh.new(); [bmesh.ops.create_icosphere(b, subdivisions=3 if r > .2 else 2, radius=r, matrix=T(*c)) for c, r in B]; m = bpy.data.meshes.new('cl'); b.to_mesh(m); b.free(); o = put(bpy.data.objects.new('cl', m)); d = o.modifiers.new('r', 'REMESH'); d.mode = 'VOXEL'; d.voxel_size = .024; s = o.modifiers.new('s', 'SMOOTH'); s.iterations = 5; e = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(e)); bpy.data.objects.remove(o); m2.polygons.foreach_set('use_smooth', np.ones(len(m2.polygons), bool)); m2.materials.clear(); m2.materials.append(cloudm()); m2.update(); m2['id'] = f'cloud{k}'; cache.put(f'cloud{k}', m2); CL.append(m2)
     return CL[i % len(CL)]
 LINK = []
 def chain(P, k=1.2, walk=False, w=2.2):
@@ -170,5 +172,5 @@ def living():
     for o in ARM[1][1:]: o.parent = v.hand; o.matrix_basis = T(*-wr) @ o.matrix_basis
     def breathe(b): G.matrix_basis = T(0, 0, b) @ GM; p.matrix_basis = T(0, 0, b * .035) @ v.DM
     def wave(k, a=0.):
-        q = .62 * k; v.arm.matrix_basis = T(el.x - 1. * k, el.y - 4. * k, el.z + 15. * k) @ R('Y', q + a * .35) ; v.hand.matrix_basis = T(*(wr - el)) @ R('Y', -q * .9 + a) @ Sc(1 + .30 * k, 1 + .30 * k, 1 + .30 * k); [setattr(o, 'hide_render', k > .02) for i in (1, 2) for o in LOOSE[i]]
+        q = .62 * k; v.arm.matrix_basis = T(el.x - 1. * k, el.y - 4. * k, el.z + 15. * k) @ R('Y', q + a * .35) ; v.hand.matrix_basis = T(*(wr - el)) @ R('Y', -q * .9 + a) @ Sc(1 + .30 * k, 1 + .30 * k, 1 + .30 * k); [hid(o, k > .02) for i in (1, 2) for o in LOOSE[i]]
     v.breathe, v.wave = breathe, wave; breathe(0); return g, p, v

@@ -108,9 +108,9 @@ class Bloc(Human):
         for sd, l in s.lg:
             s.sok += [box(w * 1.20, td * 1.42, lg * .235, mat(c[0], .95), l, T(0, -td * .07, -lg - .006), .045, org='b')] + [box(w * (1.17 if q % 2 else 1.20), td * 1.24, lg * .085, mat(c[(q + 1) % 2], .95), l, T(0, 0, -lg * (.775 - .082 * q)), .016, org='b') for q in range(3)] + [box(w * 1.21, td * .36, lg * .15, mat(c[1], .95), l, T(0, -td * .62, -lg + .012), .035, org='b')]
         for sd, u, cu, ha, _ in s.ar: s.fin.append([box(s.armw * .215, s.armw * .26, s.AL * .20, s.sk, ha, T(s.armw * .25 * (q - 1.5), 0, -s.AL * .30), .018, org='t') for q in range(4)])
-        s.idx = [box(s.armw * .34, s.armw * .38, s.armw * .74, s.sk, s.body, r=.035, org='b') for _ in s.ar]; [setattr(o, 'hide_render', True) for o in s.idx]      # one raised finger: shhh
-        CUR['col'] = None; s.socks(False); [setattr(o, 'hide_render', True) for L in s.fin for o in L]
-    def socks(s, v): [setattr(o, 'hide_render', not v) for o in s.sok]
+        s.idx = [box(s.armw * .34, s.armw * .38, s.armw * .74, s.sk, s.body, r=.035, org='b') for _ in s.ar]; [hid(o, True) for o in s.idx]      # one raised finger: shhh
+        CUR['col'] = None; s.socks(False); [hid(o, True) for L in s.fin for o in L]
+    def socks(s, v): [hid(o, not v) for o in s.sok]
     def detail(s, k, to, tw, td, top, pants, shoe, sleeve, hw, hd, hh, hair):
         """tailoring that makes a plain block look made: belt, pockets, collar, seams, patches, laced boots"""
         if s.n in ('baby', 'bmilo'): return
@@ -143,12 +143,12 @@ class Bloc(Human):
             q = p[key]; S = Vector((sd * (s.tw * .5 + s.armw * .48), 0, s.torso - s.armw * .35 + p.get('shr', 0.))); q = S + Vector((sd * .05, -.03, -s.AL)) if q is None else inv @ Vector(q[1]) if q[0] == 'w' else Vector(q)
             d = q - S; k = clamp(d.length / s.AL, .72, 1.25); z = d.normalized(); E = S + z * s.AL * k; top = S - z * s.armw * .38; up = Vector((-sd * .20, 0, .46)) * s.armw * max(0, z.z) * (p[key] is not None and p[key][0] != 'w'); top += up; E += up; seg(u, top, E); u.matrix_basis = u.matrix_basis @ Sc(1, 1, k); w = top + z * s.AL * .76 * k; seg(cu, w, E); seg(ha, w, E); ha.matrix_basis = ha.matrix_basis @ Sc(1, 1, k * (1 + .38 * s.armw / s.AL)); s.hands[key] = MR @ MB @ E
         for (sd, *_), key, o in zip(s.ar, ('hr', 'hl'), s.idx):
-            q, r = p[key], p['hl' if key == 'hr' else 'hr']; num = lambda v: v is not None and v[0] != 'w'; on = num(q) and abs(q[0]) < .125 and q[1] < -s.td * .5 and -.30 < q[2] - s.torso < 0 and not (num(r) and abs(r[0]) < .2); o.hide_render = not on
+            q, r = p[key], p['hl' if key == 'hr' else 'hr']; num = lambda v: v is not None and v[0] != 'w'; on = num(q) and abs(q[0]) < .125 and q[1] < -s.td * .5 and -.30 < q[2] - s.torso < 0 and not (num(r) and abs(r[0]) < .2); blink(o, not on)
             if on: o.matrix_basis = T(q[0] + sd * .02, q[1] - .01, q[2] + s.armw * .06) @ R('Y', -sd * .10) @ Sc(.92, .92, .78)
         v = p.get('fin', 0.)
         for j, L in enumerate(s.fin):
             for q, o in enumerate(L):
-                o.hide_render = v < .05
+                blink(o, v < .05)
                 if v > .05: o.matrix_basis = T(s.armw * .25 * (q - 1.5), 0, -s.AL * .28) @ R('Y', -.13 * (q - 1.5)) @ R('X', .30 + .55 * math.sin(t * 15 + q * 1.3 + j * 2 + s.seed))
     def dress(s, k, hr, hw, hd, hh, to, tw, td, top, skin):
         h, b = s.hd, s.body; B = lambda x, y, z, sx, sy, sz, m, r=.03, M=None, p=h, **q: box(sx, sy, sz, m, p, T(x, y, z) @ (M or Matrix()), r, **q); W = mat('#fbfaf5', .8); rn = lambda i: rnd(i * 7 + 3) - .5
