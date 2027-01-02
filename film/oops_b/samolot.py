@@ -3,7 +3,7 @@ python samolot.py szer próbki katalog od do [krok]   (1 jednostka = 100 px przy
 import sys, os, time; from odkrywca import *; from PIL import ImageFont
 W, SP, KAT, OD, DO = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); KR = int(sys.argv[6]) if len(sys.argv) > 6 else 1; FPS, N = 30, 96
 czysto(); ustawienia(W, W * 16 // 9, SP); s = bpy.context.scene; s.render.threads_mode = 'FIXED'; s.render.threads = 4; s.render.film_transparent = True; s.render.image_settings.color_mode = 'RGBA'; s.render.fps = FPS; s.render.use_motion_blur = True; s.render.motion_blur_shutter = .35
-s.render.use_border = True; s.render.use_crop_to_border = False; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0, 1, .60, .955
+s.render.use_border = True; s.render.use_crop_to_border = False; s.render.border_min_x, s.render.border_max_x, s.render.border_min_y, s.render.border_max_y = 0, 1, .58, .955
 w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; b = w.node_tree.nodes['Background']; b.inputs[0].default_value = hexk('#dfe9ff'); b.inputs[1].default_value = .65
 lampa('SUN', (-5, -7, 8), 3.6, '#ffe6c4', .05, (0, 0, 0)); lampa('AREA', (7, 5, 12), 900, '#ffd08a', 4., (2, 0, 5.5)); lampa('AREA', (3, -10, 5), 260, '#cfe0ff', 5., (0, 0, 5.5)); s.view_settings.look = 'AgX - High Contrast'; s.view_settings.exposure = -.15
 def sm(t, a, b): x = min(1, max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x)
@@ -57,6 +57,9 @@ def scieg(z, kol):
 scieg(HB - .075, '#ffc21a'); scieg(-HB + .075, '#5b25cf'); scieg(.055, '#5b25cf')
 blok('drag', .09, .09, 2.3, pl('#7a4a22', .5), BN, (X1 + .06, 0, 0), f=.03); lin = mat('#f6ead2', .8)
 for z in (-1.05, 1.05): rura('lina', krzywa([(X1 + .06, 0, z - .45), (X1 + .42, 0, z * .55 - .42), (1.62, 0, -.42)], 14), .026, lin, 8, rodzic=CALY)
+TA = pusty('tab', BN, (-2.75, -.06, -HB - .02)); [rura('li', [(x, 0, .04), (x * .96, 0, -.30)], .03, lin, 8, rodzic=TA) for x in (-1.15, 1.15)]
+blok('tar', 3.15, .16, .74, pl('#ffc21a', .28), TA, (0, 0, -.62), f=.12); blok('tat', 2.98, .17, .57, mat('#e5251d', .4), TA, (0, -.02, -.62), f=.09); tekst('LINK IN BIO', .76, mat('#fffdf2', .4, ems=.7), TA, (0, -.14, -.63), gr=.02, faz=.008); tekst('LINK IN BIO', .76, mat('#5e0808', .6), TA, (.025, -.115, -.665), gr=.015, faz=.008)
+for q in (-1, 1): bryla('gwz', .05, .04, .05, pl('#ffc21a', .2), TA, (q * 1.36, -.12, -.62), e=2., k=8)
 # ---------- kursor klikający w adres ----------
 KU = pusty('kur', CALY, (0, 0, 0)); pk = np.array([(0, 0), (0, -1.0), (.235, -.78), (.40, -1.14), (.56, -1.07), (.40, -.72), (.72, -.70)]) * .78
 for sk_, y, m in ((1., 0., mat('#1a1030', .5)), (1., -.05, mat('#ffffff', .3, lak=.6, ems=.5))):
@@ -75,11 +78,12 @@ Z0 = 5.55; kamera((0, -40, 0), (0, 0, 0), 75, False)
 def klatka(t):
     wj = spr(t, 0., 3.4, 1.05); wy = max(0, (t - 2.62) / .52); x = -14.5 * (1 - wj) + 15.5 * wy ** 2.3 - .35 * math.sin(pi * sm(t, 2.42, 2.72)); dx = -.06 + .14 * math.sin(1.9 * (t - .6)) * sm(t, .5, .9); CALY.scale = (.96,) * 3; CALY.location = (x + dx, 0, Z0 + .13 * math.sin(4.4 * t) + 1.6 * wy ** 2 - .9 * (1 - sm(t, 0, .5))); pi_ = -.16 * (1 - sm(t, .1, .55)) - .10 * sm(t, 2.5, 2.9); SA.rotation_euler = (.20 + .07 * math.sin(4.4 * t + .8), pi_ + .045 * math.sin(4.4 * t + 1.6), .05 * math.sin(3 * t)); SA.location = (3.30, 0, .06 * math.sin(6 * t)); SM.rotation_euler = (t * 31, 0, 0)
     f = 2 * pi * 2.3 * t; L.reka(-1, (-1.35 + .42 * math.sin(f), -.45, 3.6)); L.reka(1, (1.00, -.80, 1.66 + .05 * math.sin(f))); L.gl.rotation_euler = (-.04 + .05 * math.sin(f), .10 * math.sin(f / 2), -.40 + .06 * math.sin(f / 2)); L.szal.rotation_euler = (-.25 + .2 * math.sin(f * 1.3), .45 + .22 * math.sin(f * 1.3 + 1), 0)
+    zt = max(.0001, spr(t, .42, 5, 2.2)); TA.scale = (zt * (1 + .05 * math.exp(-((t - 1.5) / .07) ** 2) + .05 * math.exp(-((t - 1.95) / .07) ** 2)),) * 3; TA.rotation_euler = (.10 * math.sin(5 * t), .30 * math.exp(-1.6 * max(0, t - .42)) * math.cos(7 * (t - .42)) + .05 * math.sin(4.2 * t) + .22 * sm(t, 2.55, 2.85), 0)
     u = sm(t, 1.0, 1.38); kl = math.exp(-((t - 1.50) / .05) ** 2) + math.exp(-((t - 1.95) / .05) ** 2); zz = max(.0001, u * (1 - sm(t, 2.3, 2.45))); KU.scale = (zz * (1 - .18 * kl),) * 3; KU.location = (.02 + 1.2 * (1 - u), -.45 + .15 * kl, -1.26 - 1.3 * (1 - u)); kz = max(.0001, max(sm(t, 1.49, 1.58) * (1 - sm(t, 1.66, 1.78)), sm(t, 1.94, 2.03) * (1 - sm(t, 2.11, 2.23)))); KL.scale = (kz * 1.05,) * 3; KL.location = (.02, -.42, -1.26)
     for o, t0_, dz_, ro in DY:
         d = t - t0_; x0_, z0_ = SX(t0_); z = max(.0001, sm(d, 0, .10) * (1 - sm(d, .30, .62)) * (.75 + .9 * max(0, d))) if d > 0 else .0001; o.scale = (z,) * 3; o.location = (x0_ + 3.62 - 1.5 * (1 - math.exp(-3 * max(0, d))), -1.15, Z0 + z0_ - 1.42 + dz_ - .55 * max(0, d)); o.rotation_euler = (0, ro + d, 0)
     for o, gx, gz, r0, vr in GW: op = .18 + (4.9 - gx) * .028 if 0 else .12 + (gx + 5) * .030; z = max(.0001, spr(t, op, 5, 2.) * (1 - sm(t, op + .55 + abs(r0) * .12, op + 1.0 + abs(r0) * .12))); z2 = max(.0001, spr(t, 2.60 + (gx + 5) * .030, 6, 2.) * (1 - sm(t, 2.80 + (gx + 5) * .024, 3.10))); z = max(z, z2); o.scale = (z,) * 3; o.location = (gx, .6, Z0 + gz - .25 * max(0, t - op) * .6); o.rotation_euler = (.3, r0 + vr * t, .5 * math.sin(t * 3 + r0))
-ob = [CALY, SA, SM, L.gl, L.szal, KU, KL, *[g[0] for g in GW], *[d[0] for d in DY], *L.ram.values()]
+ob = [CALY, TA, SA, SM, L.gl, L.szal, KU, KL, *[g[0] for g in GW], *[d[0] for d in DY], *L.ram.values()]
 for o in L.ram.values(): o.rotation_mode = 'QUATERNION'
 pop = {}
 for k in range(-1, N + 1):
