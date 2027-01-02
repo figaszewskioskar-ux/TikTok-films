@@ -115,7 +115,7 @@ W_ = lambda t, a, b: ss(t, a, b)
 def M0(s, pos=(0, 0, 0), yaw=0., f=GLAD, **k): h = s.c['milo']; h.p.update(pos=pos if len(pos) == 3 else (*pos, 0.), yaw=yaw, f=dict(f)); h.p.update(**k); return h
 def hold(s, t=0., z=.24, r=.205, jig=0., hop=0., tilt=-.10, sq=0.):
     """Milo keeps his snowball in both hands"""
-    h = s.c['milo']; j = jig * sin(t * 46); hands(h, .285, -.37, z - .085); s.p['ball'].root.matrix_basis = h.M_root() @ h.M_body() @ T(.02 * j, -.50, z + hop) @ R('X', tilt) @ R('Y', .22 * j) @ Sc(r * (1 + sq), r * (1 + sq), r * (1 - sq))
+    h = s.c['milo']; j = jig * sin(t * 46); hands(h, .235, -.42, z - .11); s.p['ball'].root.matrix_basis = h.M_root() @ h.M_body() @ T(.02 * j, -.50, z + hop) @ R('X', tilt) @ R('Y', .22 * j) @ Sc(r * (1 + sq), r * (1 + sq), r * (1 - sq))
 def ride(s, t=0., pk=0.): h = s.c['milo']; s.p['ball'].root.matrix_basis = h.M_root() @ h.M_body() @ T(0, .46, .50 + .05 * abs(sin(t * 6)) + pk) @ R('Y', .10 * sin(t * 5)) @ R('Z', pi) @ Sc(.20, .20, .20)
 def kid(s, n, pos, yaw=0., f=GLAD, arms=None, **k):
     h = s.c[n]; h.p.update(pos=pos if len(pos) == 3 else (*pos, 0.), yaw=yaw, f=dict(f)); h.p.update(**k)
@@ -137,27 +137,27 @@ def s1(s, L, w):
     s.use('k1', 'milo', 'pip', 'tomo', 'lina', 'oli', 'tot', 'greg', 'flake', *PUPS, 'ball', 'b1', 'e1', 'e2', 'pop', 'pop2')
     def f(t):
         C = s.c; P = s.p; m = C['milo']; pat = abs(sin(t * 7.)); q = sin(t * 2.2)
-        fly = 1 - (1 - clamp(t / 1.7)) ** 3; m.p.update(pos=(-.28, -4.95, 0), yaw=.06 + .05 * q, head=(.05, .10 * sin(t * 1.4) - .04, -.10), roll=-.02, f=dict(lid=1., brow=.50, bang=-.20, mo=0., sm=.42, mw=.80, mx=.016, look=(.0, .0))); hands(m, .285, -.37, .20, .01); inhand(m, P['ball'], (0, -.50, .285), .225, -.10)
+        fly = 1 - (1 - clamp(t / 1.7)) ** 3; m.p.update(pos=(-.28, -4.35, 0), yaw=.06 + .05 * q, head=(.05, .10 * sin(t * 1.4) - .04, -.10), roll=-.02, f=dict(lid=1., brow=.60, bang=-.30, mo=0., sm=.10 if t > 1.5 else .35, mw=.80, mx=.016, look=(.0, -.45 if t < 1.5 else 0.))); hands(m, .235, -.42, .17, .01); inhand(m, P['ball'], (0, -.50, .30), .215, -.10)
         # the rule, left to right: pat ... ears ... pop ... hug
-        o = C['oli']; o.p.update(pos=(-2.02, .75, 0), yaw=.25, lean=.28, head=(.10, 0, 0), f=dict(GLAD, mo=.3)); o.p['hr'] = (-.24, -.36, .18 + .16 * pat); o.p['hl'] = (.24, -.36, .18 + .16 * (1 - pat)); P['b1'].at((-1.85, .07, .36), 0, k=.36)
-        h = C['tomo']; h.p.update(pos=(-.78, 1.2, 0), yaw=.08, lean=.22, f=dict(WOW)); h.p['hr'] = (-.36, -.34, .30 + .10 * pat); h.p['hl'] = (.36, -.34, .30 + .10 * pat); P['e1'].at((-.72, .46, .40 + .03 * pat), .05, 0, .05 * sin(t * 22), k=.36 if t < 1.15 else 1e-3); P['pop2'].at((-.72, .42, .30), k=.9 if 1.15 <= t < 1.95 else 1e-3); P['pop2'].go(clamp((t - 1.10) / .85))
-        h = C['pip']; h.p.update(pos=(.88, 1.35, 0), yaw=-.10, sq=1 + .01 * q, f=dict(GLAD, mo=.7)); h.p['hr'] = (-.52, -.10, .78 + .05 * q); h.p['hl'] = (.52, -.10, .80 - .05 * q); u = .55 + .06 * sin(t * 6); pup(s, 'w1', (.42, .10, .20 + .10 * abs(sin(t * 5))), -.15, pitch=-.50, paw=.9, mo=1., ears=.9, go=.35, ph=.2); P['pop'].at((.42, .45, .22), k=.92); P['pop'].go(u)
-        h = C['lina']; h.p.update(pos=(2.05, .7, 0), yaw=-.22, head=(.02, .1, .12), f=dict(GLAD, mo=.35)); h.p['hr'] = (-.22, -.44, .16); h.p['hl'] = (.22, -.44, .12); pup(s, 'cr', (1.93, .16, .42), -.15, sit=.35, mo=.8, head=(0, .1, -.1), k=.82)
-        h = C['tot']; h.p.update(pos=(1.62, 4.9, 0), yaw=-.1, f=dict(JOY)); h.p['hr'] = (-.40, -.1, .58); h.p['hl'] = (.40, -.1, .58); P['e2'].at((1.55, 4.1, .34), -.2, 0, .05 * sin(t * 19), k=.32); 
+        o = C['oli']; o.p.update(pos=(-2.0, -.05, 0), yaw=.25, lean=.28, head=(.10, 0, 0), f=dict(GLAD, mo=.3)); o.p['hr'] = (-.24, -.36, .18 + .16 * pat); o.p['hl'] = (.24, -.36, .18 + .16 * (1 - pat)); o.p['f'] = dict(GLAD if t < 1.65 else JOY); P['b1'].at((-1.80, -.73, .38), 0, k=.38 if t < 1.0 else 1e-3); P['e2'].at((-1.80, -.73, .40), 0, 0, .07 * sin(t * 40), k=.40 if 1.0 <= t < 1.65 else 1e-3)
+        h = C['tomo']; h.p.update(pos=(-.92, .55, 0), yaw=.08, lean=.22 if t < .55 else 0., f=dict(WOW) if t < .55 else dict(JOY)); h.p['hr'] = (-.36, -.34, .30 + .10 * pat); h.p['hl'] = (.36, -.34, .30 + .10 * pat); P['e1'].at((-.86, -.22, .42 + .03 * pat), .05, 0, .05 * sin(t * 30), k=.40 if t < .55 else 1e-3); Q = (-.86, -.26, .30) if t < 1.45 else (-1.80, -.76, .30); a = .5 if t < 1.45 else 1.6; P['pop2'].at(Q, k=1. if a <= t < a + .8 else 1e-3); P['pop2'].go(clamp((t - a) / .8))
+        h = C['pip']; h.p.update(pos=(.98, .65, 0), yaw=-.10, sq=1 + .01 * q, f=dict(GLAD, mo=.7)); h.p['hr'] = (-.52, -.10, .78 + .05 * q); h.p['hl'] = (.52, -.10, .80 - .05 * q); u = .55 + .06 * sin(t * 6); pup(s, 'w1', (.62, -.45, .20 + .10 * abs(sin(t * 5))), -.15, pitch=-.50, paw=.9, mo=1., ears=.9, go=.35, ph=.2); P['pop'].at((.62, -.1, .22), k=1e-3); P['pop'].go(u)
+        h = C['lina']; h.p.update(pos=(2.05, -.1, 0), yaw=-.22, head=(.02, .1, .12), f=dict(GLAD, mo=.35)); h.p['hr'] = (-.22, -.44, .16); h.p['hl'] = (.22, -.44, .12); pup(s, 'cr', (1.93, -.64, .42), -.15, sit=.35, mo=.8, head=(0, .1, -.1), k=.82)
+        h = C['tot']; h.p.update(pos=(1.62, 4.9, 0), yaw=-.1, f=dict(JOY)); h.p['hr'] = (-.40, -.1, .58); h.p['hl'] = (.40, -.1, .58); 0; 
         h = C['greg']; h.p.update(pos=(-2.75, 4.9, 0), yaw=.35, f=dict(GLAD)); h.p['hl'] = (.62, -.12, 1.05 + .1 * q); h = C['flake']; h.p.update(pos=(-1.15, 5.4, 0), yaw=.1, f=dict(JOY, mo=.3)); h.p['hr'] = (-.28, -.36, .46); h.p['hl'] = (.28, -.36, .46)
-        pup(s, 'pk', (.66, -4.1), -.55, sit=1., head=(-.28, .25, .14), mo=.8); pup(s, 'bl', (-1.30, -2.0), .75, go=.8, ph=t * 2.2, mo=.9); pup(s, 'ye', (1.38, -1.7), -.9, go=.8, ph=t * 2.2 + .4, mo=.6); pup(s, 'w2', (-.1, 3.3), .5, sit=1., head=(-.2, -.2, 0)) if t < 1.15 else pup(s, 'w2', (-.72, .25, .32 * abs(sin(min(1, (t - 1.15) / .5) * pi)) + .0), .05, mo=1., ears=.8, sit=.3, head=(-.1, 0, .1)); pup(s, 'w3', (2.75, 3.6), -.5, go=.7, ph=t * 2., mo=1.)
-        s.shot((.0, lerp(-10.3, -8.75, fly), lerp(4.3, 2.70, fly)), (.0, -.2, lerp(1.62, 1.53, fly)), 21.5)
+        pup(s, 'pk', (.68, -3.7), -.55, sit=1., head=(-.28, .25, .14), mo=.8); pup(s, 'bl', (-1.62, -2.9), .6, go=.8, ph=t * 2.2, mo=.9); pup(s, 'ye', (1.70, -2.7), -.9, go=.8, ph=t * 2.2 + .4, mo=.6); B = lambda a: 1 + .30 * math.exp(-5 * max(0, t - a)) * sin((t - a) * 16); pup(s, 'w2', (-.1, 3.3), .5, sit=1.) if t < .55 else pup(s, 'w2', (-.86, -.45, .40 * max(0, sin(min(1, (t - .55) / .5) * pi))), .05, k=1.1, sq=B(.55), mo=1., ears=.8, sit=.3, head=(-.1, 0, .1)); pup(s, 'w3', (2.75, 3.6), -.5, go=.7, ph=t * 2., mo=1.) if t < 1.65 else pup(s, 'w3', (-1.80, -.95, .40 * max(0, sin(min(1, (t - 1.65) / .5) * pi))), .15, k=1.1, sq=B(1.65), mo=1., ears=.8, sit=.3, head=(-.1, 0, -.1))
+        s.shot((.0, lerp(-9.9, -8.75, fly), lerp(4.1, 2.85, fly)), (.0, -.2, lerp(1.30, 1.08, fly)), 21.5)
     return f
 def crowd1():
     """all over the square, the statue, the snow banks and between the houses"""
-    W = [(x, y, 0., None, 1.0 + .25 * rnd(i)) for i in range(900) for x, y in [((rnd(i * 2) - .5) * 19, -6 + 19 * rnd(i * 2 + 1))] if math.hypot(x, y - 3.5) < 9.3 and math.hypot(x + .2, y + 2.2) > 1.15 and math.hypot(x, y - 9.2) > 1.8]; K = []
+    W = [(x, y, 0., None, 1.0 + .25 * rnd(i)) for i in range(1500) for x, y in [((rnd(i * 2) - .5) * 19, -6 + 19 * rnd(i * 2 + 1))] if math.hypot(x, y - 3.5) < 9.8 and math.hypot(x + .2, y + 3.0) > 1.55 and not (abs(x + .2) < .75 and -3 < y < -.4) and math.hypot(x, y - 9.2) > 1.8]; K = []
     for w in W:
-        if all((w[0] - u[0]) ** 2 + (w[1] - u[1]) ** 2 > .60 ** 2 for u in K): K.append(w)
+        if all((w[0] - u[0]) ** 2 + (w[1] - u[1]) ** 2 > .70 ** 2 for u in K): K.append(w)
     return K + [(1.35 * cos(a), 9.2 + 1.35 * sin(a), .42, a + pi / 2, .9) for a in np.linspace(-pi * .95, -.05 * pi, 7)] + [(10.2 * cos(a), 3.5 + 10.2 * sin(a), .30, None, 1.1) for a in np.linspace(-.35, pi + .35, 34)]
 @shot
 def s2(s, L, w):
     s.use('k1', 'milo', 'ball', 'flock')
-    def f(t): m = s.c['milo']; m.p.update(pos=(-.2, -2.2, 0), yaw=.05, head=(-.42, .25 * sin(t * 1.6), 0), f=dict(WOW, look=(.3 * sin(t * 1.6), .3))); hands(m, .285, -.37, .24); inhand(m, s.p['ball'], (0, -.50, .33), .225, -.3); s.p['flock'].hop(t); s.shot((0, -9.4, 5.9), (0, 2., 2.15), 18, (0, -10.6, 7.0), (0, 2., 2.2), t, L)
+    def f(t): m = s.c['milo']; m.p.update(pos=(-.2, -3.0, 0), yaw=.05, k=1., head=(-.30, .25 * sin(t * 1.6), 0), f=dict(WOW, look=(.3 * sin(t * 1.6), .3))); hands(m, .285, -.37, .24); inhand(m, s.p['ball'], (0, -.50, .33), .225, -.3); s.p['flock'].hop(t); s.shot((0, -9.4, 5.9), (0, 2., 2.15), 18, (0, -10.6, 7.0), (0, 2., 2.2), t, L)
     return f
 # ---------- hook ----------
 GOLD = ('#fff6d8', '#ffe08a')
@@ -195,12 +195,12 @@ def s6(s, L, w):
 @shot
 def s7(s, L, w):
     s.use('k2', 'tomo', 'bl', 'sleigh', 'milo', 'ball', 'ye', 'cr')
-    def f(t): x = lerp(-.9, .15, t / L); q = .9 + 0 * x; y = lerp(1.6, .7, t / L); s.p['sleigh'].root.matrix_basis = T(x, y, .02 * abs(sin(t * 9))) @ R('Z', .30) @ Sc(1.25, 1.25, 1.25); pup(s, 'bl', (x + .02, y + .15, .50), .25, k=3.1, sit=1., sq=1 + .03 * sin(t * 9), head=(-.05, .2 * sin(t * 1.7), .12 * sin(t * 2.3)), mo=1.); h = s.c['tomo']; kid(s, 'tomo', (x + .95, y - 2.75), .30, dict(GLAD, sweat=.0)); gait(h, t * .9, 'walk', 1., arms=False); h.p['hr'] = (-.18, .30, .36); h.p['hl'] = (.18, .30, .36); h.p['lean'] += .12; M0(s, (1.75, 1.1), -.6, dict(WOW, look=(-.5, .5))); hold(s, t); pup(s, 'ye', (-1.6, -1.2), .6, sit=1., mo=1., head=(-.3, .2, 0)); pup(s, 'cr', (1.7, -1.1), -.7, sit=1., mo=1., head=(-.3, -.2, 0)); s.shot((.1, -6.9, 1.75), (.05, .5, 1.62), 23.5, (.1, -6.3, 1.7), (.05, .5, 1.6), t, L)
+    def f(t): [setattr(o, 'hide_render', False) for o in s.p['sleigh'].rope]; x = lerp(-.35, .45, t / L); q = .9 + 0 * x; y = lerp(1.6, .7, t / L); s.p['sleigh'].root.matrix_basis = T(x, y, .02 * abs(sin(t * 9))) @ R('Z', .30) @ Sc(1.25, 1.25, 1.25); pup(s, 'bl', (x + .02, y + .15, .50), .25, k=3.1, sit=1., sq=1 + .03 * sin(t * 9), head=(-.05, .2 * sin(t * 1.7), .12 * sin(t * 2.3)), mo=1.); h = s.c['tomo']; kid(s, 'tomo', (x + .95, y - 2.75), .30, dict(GLAD, sweat=.0)); gait(h, t * .9, 'walk', 1., arms=False); h.p['hr'] = (-.18, .30, .36); h.p['hl'] = (.18, .30, .36); h.p['lean'] += .12; M0(s, (-1.55, -.9), .55, dict(WOW, look=(.5, .5))); hold(s, t); pup(s, 'ye', (1.9, .6), -.6, sit=1., mo=1., head=(-.3, .2, 0)); pup(s, 'cr', (1.7, -1.1), -.7, sit=1., mo=1., head=(-.3, -.2, 0)); s.shot((.1, -6.9, 1.75), (.05, .5, 1.62), 23.5, (.1, -6.3, 1.7), (.05, .5, 1.6), t, L)
     return f
 @shot
 def s8(s, L, w):
     s.use('k2', 'tomo', 'bl', 'sleigh')
-    def f(t): s.p['sleigh'].root.matrix_basis = T(.35, 1.0, 0) @ R('Z', .15) @ Sc(1.25, 1.25, 1.25); b = 1 - (1 - clamp((t - .35) / .35)) ** 2; pup(s, 'bl', (.35, 1.1, .5), .1, k=3.1, sit=1., head=(.35 * b, .35 * b, .25 * b), mo=1. + .9 * b, lid=1 - .5 * b); kid(s, 'tomo', (-.75, -.75), .15, dict(JOY) if t > .6 else dict(WOW, look=(.5, .5)), 'up' if t > .6 else None, head=(-.1, -.2, .12 * sin(t * 6) * b)); s.shot((.1, -4.6, 1.35), (.05, .6, 1.62), 23, (.1, -4.3, 1.35), (.05, .6, 1.6), t, L)
+    def f(t): [setattr(o, 'hide_render', t >= 0) for o in s.p['sleigh'].rope]; s.p['sleigh'].root.matrix_basis = T(.35, 1.0, 0) @ R('Z', .15) @ Sc(1.25, 1.25, 1.25); b = 1 - (1 - clamp((t - .35) / .35)) ** 2; pup(s, 'bl', (.35, 1.1, .5), .1, k=3.1, sit=1., head=(.35 * b, .35 * b, .25 * b), mo=1. + .9 * b, lid=1 - .5 * b); kid(s, 'tomo', (-.75, -.75), .15, dict(JOY) if t > .6 else dict(WOW, look=(.5, .5)), 'up' if t > .6 else None, head=(-.1, -.2, .12 * sin(t * 6) * b)); s.shot((.1, -4.6, 1.35), (.05, .6, 1.62), 23, (.1, -4.3, 1.35), (.05, .6, 1.6), t, L)
     return f
 def heap():
     """a mountain of puppies in front of Pip's door"""
@@ -229,7 +229,7 @@ def parade(s, t, L, y0=-.6, dy=1.35, sp=.9, x=(-1.1, 1.0, -.25, 1.6, -1.8)):
 @shot
 def s11(s, L, w):
     s.use('k4', 'milo', 'ball', 'w1', 'bl', 'pk', 'cr', 'ye', 'cy', 'ct', 'cp')
-    def f(t): M0(s, (-.95, -2.0), pi * .62, dict(WOW, look=(.3, -.5)), head=(.1, .1 * sin(t * 2), 0)); hold(s, t); parade(s, t, L, -.6, 1.2, .95, (.15, 1.2, .55, -.3, 1.7)); s.shot((.1, -5.8, 2.0), (.1, -.4, 1.12), 25, (.1, -5.4, 1.9), (.1, -.4, 1.08), t, L)
+    def f(t): M0(s, (-.72, -1.5), pi * .30, dict(WOW, look=(.3, -.3)), head=(.1, .1 * sin(t * 2), 0)); hold(s, t); parade(s, t, L, -.6, 1.2, .95, (.45, 1.35, .9, .1, 1.8)); s.shot((.1, -5.8, 2.0), (.1, -.4, 1.12), 25, (.1, -5.4, 1.9), (.1, -.4, 1.08), t, L)
     return f
 @shot
 def s12(s, L, w):
@@ -457,7 +457,7 @@ def s51(s, L, w):
 @shot
 def s52(s, L, w):
     s.use('k9', 'milo', 'ball', *PUPS, 'flring'); s.lk = EVE
-    def f(t): r = .80; s.p['ball'].at((0, 1.2, r), 0, k=r); M0(s, (1.7, 1.6), -.85, dict(WOW, sm=.4), 
+    def f(t): r = .80; s.p['ball'].at((0, 1.2, r), 0, k=r); M0(s, (1.42, 2.3), -.6, dict(WOW, sm=.4), 
         hr=(-.3, -.35, .5), hl=(.3, -.35, .5)); [pup(s, n, (1.55 * cos(a) * (1.0 if sin(a) < 0 else 1.05), 1.2 + 1.35 * sin(a)), a - pi / 2 + 0 * t + pi * 0, go=1., ph=t * 2 + i * .2, head=(-.2, 0, 0), mo=1.) for i, n in enumerate(PUPS) for a in [-2.9 + i * .44 + .15 * t]]; s.p['flring'].hop(t, .10, 1.8); s.shot((0, -5.7, 2.5), (0, 1.2, 1.12), 24, (0, -5.1, 2.3), (0, 1.2, 1.1), t, L)
     return f
 @shot
@@ -469,7 +469,7 @@ def s53(s, L, w):
 def s54(s, L, w):
     s.use('k9', 'ball', 'bed', 'pop', 'milo', 'w1', 'bl', 'pk', 'ye', 'flring'); s.lk = EVE
     def f(t):
-        a = .75; k = W_(t, .30, a); r = .80; q = 1 - .55 * k; s.p['ball'].root.matrix_basis = T(0, 1.2, r * q) @ Sc(r * (1 + .55 * k), r * (1 + .55 * k), r * q) @ (Sc(1, 1, 1) if t < a else Sc(1e-3, 1e-3, 1e-3)); b = 1 + .16 * math.exp(-4 * max(0, t - a)) * sin((t - a) * 17); s.p['bed'].root.matrix_basis = T(0, 1.2, 0) @ (Sc(1, 1, b) if t >= a else Sc(1e-3, 1e-3, 1e-3)); s.p['pop'].at((0, .3, .55), k=1.7 if a - .05 < t < a + .9 else 1e-3); s.p['pop'].go(clamp((t - a + .05) / .95)); M0(s, (1.95, 2.9), -.55, dict(WOW, mo=1.) if t < 1.3 else JOY, hr=(-.5, -.1, .8), hl=(.5, -.1, .8)); j = .35 * max(0, sin(clamp((t - a) / .45) * pi)); [pup(s, n, (x, y, j), c, mo=1., ears=j * 2, head=(-.1, 0, 0), sit=.3) for n, x, y, c in (('w1', -1.95, .8, 1.2), ('bl', 1.95, .8, -1.2), ('pk', -1.1, -.75, pi * .8), ('ye', 1.1, -.75, -pi * .8))]; s.p['flring'].hop(t, .10, 1.8); s.shot((0, -5.2, 2.3), (0, 1.3, .98), 24.5, (0, -5.0, 2.25), (0, 1.3, .95), t, L)
+        a = .75; k = W_(t, .30, a); r = .80; q = 1 - .55 * k; s.p['ball'].root.matrix_basis = T(0, 1.2, r * q) @ Sc(r * (1 + .55 * k), r * (1 + .55 * k), r * q) @ (Sc(1, 1, 1) if t < a else Sc(1e-3, 1e-3, 1e-3)); b = 1 + .16 * math.exp(-4 * max(0, t - a)) * sin((t - a) * 17); s.p['bed'].root.matrix_basis = T(0, 1.2, 0) @ (Sc(1, 1, b) if t >= a else Sc(1e-3, 1e-3, 1e-3)); s.p['pop'].at((0, .3, .55), k=1.7 if a - .05 < t < a + .9 else 1e-3); s.p['pop'].go(clamp((t - a + .05) / .95)); M0(s, (1.25, 3.2), -.35, dict(WOW, mo=1.) if t < 1.3 else JOY, hr=(-.5, -.1, .8), hl=(.5, -.1, .8)); j = .35 * max(0, sin(clamp((t - a) / .45) * pi)); [pup(s, n, (x, y, j), c, mo=1., ears=j * 2, head=(-.1, 0, 0), sit=.3) for n, x, y, c in (('w1', -1.95, .8, 1.2), ('bl', 1.95, .8, -1.2), ('pk', -1.1, -.75, pi * .8), ('ye', 1.1, -.75, -pi * .8))]; s.p['flring'].hop(t, .10, 1.8); s.shot((0, -5.2, 2.3), (0, 1.3, .98), 24.5, (0, -5.0, 2.25), (0, 1.3, .95), t, L)
     return f
 BED = lambda s, y=1.2: setattr(s.p['bed'].root, 'matrix_basis', T(0, y, 0))
 @shot
@@ -485,7 +485,7 @@ def s56(s, L, w):
 @shot
 def s57(s, L, w):
     s.use('k9', 'milo', 'bed', 'w1', 'bl', 'pk', 'flring'); s.lk = EVE
-    def f(t): BED(s); M0(s, (-1.75, 1.5), .9, dict(WARM, look=(.5, -.5)), lean=.22, hr=(-.15, -.46, .02), hl=(.25, -.48, .02)); k = W_(t, .4, 1.1); pup(s, 'w1', (.1, 1.2, .2), -.9, curl=k, head=(.1 * k, 0, .1)); pup(s, 'bl', (1.5, .2), -.7, sit=1., mo=1.); pup(s, 'pk', (-.9, -.7), .4, sit=1., mo=1.); s.p['flring'].hop(t, .06, 1.2); s.shot((.3, -5.0, 2.3), (-.1, 1.2, .95), 25.5, (.2, -4.6, 2.2), (-.1, 1.2, .92), t, L)
+    def f(t): BED(s); M0(s, (-1.30, 2.0), .7, dict(WARM, look=(.5, -.5)), lean=.22, hr=(-.15, -.46, .02), hl=(.25, -.48, .02)); k = W_(t, .4, 1.1); pup(s, 'w1', (.1, 1.2, .2), -.9, curl=k, head=(.1 * k, 0, .1)); pup(s, 'bl', (1.5, .2), -.7, sit=1., mo=1.); pup(s, 'pk', (-.9, -.7), .4, sit=1., mo=1.); s.p['flring'].hop(t, .06, 1.2); s.shot((.3, -5.0, 2.3), (-.1, 1.2, .95), 25.5, (.2, -4.6, 2.2), (-.1, 1.2, .92), t, L)
     return f
 @shot
 def s58(s, L, w):
@@ -518,7 +518,7 @@ def s61(s, L, w):
 @shot
 def s62(s, L, w):
     s.use('k9', 'bed', *PUPS, 'pip', 'tomo', 'flake', 'cocoa', 'milo', 'slp'); s.lk = EVE
-    def f(t): night(s, t); M0(s, (-1.75, .55), .9, dict(WARM, look=(.4, -.5)), head=(.1, 0, .1)); s.shot((0, -6.4, 3.4), (0, 1.5, 1.25), 23, (0, -5.9, 3.2), (0, 1.5, 1.2), t, L)
+    def f(t): night(s, t); M0(s, (-1.42, -.05), 1.0, dict(WARM, look=(.4, -.5)), head=(.1, 0, .1)); s.shot((0, -6.4, 3.4), (0, 1.5, 1.25), 23, (0, -5.9, 3.2), (0, 1.5, 1.2), t, L)
     return f
 @shot
 def s63(s, L, w):
@@ -538,12 +538,12 @@ def s65(s, L, w):
 @shot
 def s66(s, L, w):
     s.use('k9', 'bed', 'milo', *PUPS, 'glow', 'slp'); s.lk = EVE
-    def f(t): BED(s, .3); [pup(s, n, (x, y - .9, .17), a, curl=1., lid=.08, wag=0., head=(.12, .2, .2)) for n, x, y, a in SLP]; M0(s, (-1.45, .9), pi - .75, dict(HMM, sm=.3), head=(-.05, .2, .1)); g = .5 + .5 * sin(t * 5); s.p['glow'].at((1.55, 6.3, 1.0 + .05 * g), 0, 0, 0, k=.34 + .05 * g); s.shot((0, -5.2, 2.2), (.1, 2.2, 1.35), 24, (.2, -4.3, 2.0), (.5, 2.8, 1.3), t, L)
+    def f(t): BED(s, .3); [pup(s, n, (x, y - .9, .17), a, curl=1., lid=.08, wag=0., head=(.12, .2, .2)) for n, x, y, a in SLP]; M0(s, (-1.45, .9), pi - .75, dict(HMM, sm=.3), head=(-.05, .2, .1)); g = .5 + .5 * sin(t * 5); s.p['glow'].at((1.5, 6.0, 1.75 + .06 * g), 0, 0, 0, k=.50 + .06 * g); s.shot((0, -5.2, 2.2), (.1, 2.2, 1.35), 24, (.2, -4.3, 2.0), (.5, 2.8, 1.3), t, L)
     return f
 @shot
 def s67(s, L, w):
     s.use('k9', 'bed', *PUPS, 'pip', 'tomo', 'flake', 'cocoa', 'milo', 'glow', 'slp'); s.lk = EVE
-    def f(t): night(s, t); M0(s, (-1.75, .5), .8, dict(WARM, arc=1.), head=(.15, 0, .2)); g = .5 + .5 * sin(t * 5 + 2); s.p['glow'].at((1.15, 6.3, 1.5 + .05 * g), 0, 0, 0, k=.36 + .05 * g); s.shot((0, -5.8, 2.9), (0, 1.9, 1.3), 23.5, (0, -6.1, 3.1), (0, 1.9, 1.35), t, L)
+    def f(t): night(s, t); M0(s, (-1.42, -.05), 1.0, dict(WARM, arc=1.), head=(.15, 0, .2)); g = .5 + .5 * sin(t * 5 + 2); s.p['glow'].at((2.0, 5.6, 2.35 + .06 * g), 0, 0, 0, k=.50 + .06 * g); s.shot((0, -5.8, 2.9), (0, 1.9, 1.3), 23.5, (0, -6.1, 3.1), (0, 1.9, 1.35), t, L)
     return f
 def spots(n, r0, r1, c, seed=0, gap=.62, z=0., skip=None):
     K = []
@@ -553,7 +553,7 @@ def spots(n, r0, r1, c, seed=0, gap=.62, z=0., skip=None):
         K.append((x, y, TOP(x, y) + .01, None, 1.05))
         if len(K) >= n: break
     return K
-FL = dict(heap=lambda: pu.Flock(heap(), 2), flup=lambda: pu.Flock([w for w in spots(230, 1.3, 7.2, (0, 2.), 3, skip=lambda x, y: y < .9 and abs(x) < .75 and y > -.3 or (abs(x) < 1.1 and y < -.1 and y > -3.4))], 3), flhill=lambda: pu.Flock([(x, y, HZ(x, y) + .02, None, 1.) for i in range(260) for x, y in [((rnd(i * 2) - .5) * 9, -3.5 + 15 * rnd(i * 2 + 1))]], 4), flring=lambda: pu.Flock([w for w in spots(120, 3.0, 6.4, (0, 2.), 5, skip=lambda x, y: y < .4 and abs(x) < 2.2)], 5), slp=lambda: pu.Flock([w for w in spots(120, 2.55, 6.4, (0, 2.), 7, .72, skip=lambda x, y: y < -1.3 and abs(x) < 1.3 or (abs(abs(x) - 1.95) < .5 and abs(y - 2.3) < .5) or (abs(x) < 1.4 and 2.9 < y < 4.2))], 7, 12, True))
+FL = dict(heap=lambda: pu.Flock(heap(), 2), flup=lambda: pu.Flock([w for w in spots(230, 1.3, 7.2, (0, 2.), 3, skip=lambda x, y: y < .9 and abs(x) < .75 and y > -.3 or (abs(x) < 1.1 and y < -.1 and y > -3.4))], 3), flhill=lambda: pu.Flock([(x, y, HZ(x, y) + .02, None, 1.) for i in range(260) for x, y in [((rnd(i * 2) - .5) * 9, -3.5 + 15 * rnd(i * 2 + 1))]], 4), flring=lambda: pu.Flock([w for w in spots(120, 3.0, 6.4, (0, 2.), 5, skip=lambda x, y: y < .4 and abs(x) < 2.2)], 5), slp=lambda: pu.Flock([w for w in spots(120, 2.55, 6.4, (0, 2.), 7, .72, skip=lambda x, y: y < -.8 and abs(x) < 1.3 or (abs(abs(x) - 1.95) < .5 and abs(y - 2.3) < .5) or (abs(x) < 1.4 and 2.9 < y < 4.2))], 7, 12, True))
 # every place once, for checking: milo for scale
 def _look(place, loc, tgt, lens=21.5, z=0., lk=None):
     def g(s, L, w):

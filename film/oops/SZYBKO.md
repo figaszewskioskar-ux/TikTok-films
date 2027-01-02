@@ -1,6 +1,6 @@
 # Oops Town: odcinek w 60 minut (gałąź claude/oops-szybko)
 
-Jakość bez zmian: 1080×1920, 20 próbek, każda klatka liczona. Pomiary „chmura” = ten sam komputer bez karty graficznej, więc mówią o pracy procesora i zgodności obrazu. **Czasów na GTX 1660 Ti i na Kaggle T4 stąd nie da się zmierzyć** – robią to dwa polecenia niżej.
+Jakość bez zmian: 1080×1920, każda klatka liczona. Próbki: od odcinka 4 domyślnie 16 (decyzja właściciela z 2.01.2027; różnica wobec 20 próbek na ujęciach 1, 15, 38, 65 odcinka 3: 0,41 / 0,22 / 0,37 / 0,26 na 255), odcinek 3 zostaje na 20. Pomiary „chmura” = ten sam komputer bez karty graficznej, więc mówią o pracy procesora i zgodności obrazu. **Czasów na GTX 1660 Ti i na Kaggle T4 stąd nie da się zmierzyć** – robią to dwa polecenia niżej.
 
 ## Jak używać (Windows, folder `film\oops`)
 1. `ODCINEK_60MIN.bat ep03 pomiar` – prawdziwe klatki z ujęć 1, 15, 38, 65: 1 i 2 Blendery naraz, różnica wobec starego renderu, osobno 75% + Lanczos (tylko do porównania). Wynik: `C:\film_en\POMIAR.txt`. Nie uruchamiać, gdy trwa inny render.

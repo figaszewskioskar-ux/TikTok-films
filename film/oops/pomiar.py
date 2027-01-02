@@ -1,10 +1,10 @@
-"""Honest measurement on this computer (GTX 1660 Ti): real frames of shots 1, 15, 38, 65 at 1080x1920 / 20 samples, one Blender and two Blenders at once, difference to the old frames,
+"""Honest measurement on this computer (GTX 1660 Ti): real frames of shots 1, 15, 38, 65 (ep04: 1, 2, 30, 51) at 1080x1920 with the samples of the episode (16 from ep04 on), one Blender and two Blenders at once, difference to the old frames,
 and - only for comparison - 75% size (810x1440) enlarged with Lanczos.   python pomiar.py      -> POMIAR.txt; remembers how many Blenders are the fastest for budzet.py
 STARE = folder with the frames of the previous render (default frames_ep03_2d5a327a_p20_co1 in OOPS_OUT)"""
 import os, sys, json, time, shutil
 import budzet as B, film
 import numpy as np; from PIL import Image
-SH = os.environ.get('UJECIA', '1,15,38,65').split(','); K = int(os.environ.get('ILE', 5)); OLD = os.environ.get('STARE', os.path.join(B.OUT, 'frames_ep03_2d5a327a_p20_co1')); L = []
+SH = os.environ.get('UJECIA', '1,15,38,65' if B.EP == 'ep03' else '1,2,30,51').split(','); K = int(os.environ.get('ILE', 5)); OLD = os.environ.get('STARE', os.path.join(B.OUT, 'frames_ep03_2d5a327a_p20_co1')); L = []
 def say(*a): x = ' '.join(map(str, a)); print(x, flush=True); L.append(x); open(os.path.join(B.OUT, 'POMIAR.txt'), 'w', encoding='utf-8').write('\n'.join(L))
 def first(n): a = dict(film.CUTS)[n]; e = min([b for _, b in film.CUTS if b > a] + [film.DUR]); return int((a + e) / 2 * film.FPS)
 def go(n, off, N, fr):

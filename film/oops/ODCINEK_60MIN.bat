@@ -1,12 +1,13 @@
 @echo off
 rem Oops Town: caly odcinek w budzecie 60 minut, od startu do MP4.
-rem   ODCINEK_60MIN.bat ep03               pomiar, prognoza, render (PC albo PC + Kaggle), montaz
-rem   ODCINEK_60MIN.bat ep03 pomiar        sam pomiar predkosci tej karty, ok. 5 minut
-rem   ODCINEK_60MIN.bat ep03 test-kaggle   10 klatek na Kaggle i porownanie z PC
+rem   ODCINEK_60MIN.bat ep04               pomiar, prognoza, render (PC albo PC + Kaggle), montaz
+rem   ODCINEK_60MIN.bat ep04 pomiar        sam pomiar predkosci tej karty, ok. 5 minut
+rem   (od ep04: 16 probek na klatke; ep03 zostaje na 20)
+rem   ODCINEK_60MIN.bat ep04 test-kaggle   10 klatek na Kaggle i porownanie z PC
 setlocal
 chcp 65001 >nul
 set EP=%1
-if "%EP%"=="" set EP=ep03
+if "%EP%"=="" set EP=ep04
 set TRYB=%2
 set BEZ_PYTANIA=1
 set PYTHONUTF8=1

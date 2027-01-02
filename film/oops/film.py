@@ -123,7 +123,7 @@ def part(q=None):
         while len(e) < n and s >= T * len(e) / n: e.append(i + 1)
     e += [NF] * (n + 1 - len(e)); return range(e[k - 1], e[k])
 def frames_dir(OUT, M=None):
-    import hashlib, glob; X = importlib.import_module(f'episodes.{EP}_story'); C = dict(samples=int(os.environ.get('PROBKI', 12 if EP == 'ep01' else 16)), step=int(os.environ.get('CO', 1 if GRADE else 2)))
+    import hashlib, glob; X = importlib.import_module(f'episodes.{EP}_story'); C = dict(samples=int(os.environ.get('PROBKI', {'ep01': 12, 'ep02': 20, 'ep03': 20}.get(EP, 16))), step=int(os.environ.get('CO', 1 if GRADE else 2)))
     h = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob(H + '/lib/*.py'), key=os.path.basename) + [f'{H}/episodes/{EP}.py', f'{H}/episodes/{EP}_cues.json'] + ([f'{H}/episodes/{EP}_story.py', f'{H}/episodes/{EP}_light.json'] if CUTS else []))).hexdigest()[:8] + f"_p{C['samples']}_co{C['step']}"; h += '' if os.environ.get('SKALA', '100') == '100' else '_proba' + os.environ['SKALA']; return os.path.join(OUT, f'frames_{EP}_{h}'), C
 def join(OUT):
     """all parts are in one folder -> brightness, captions, sound, one MP4 (no scene needed)"""
