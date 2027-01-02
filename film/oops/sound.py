@@ -67,6 +67,9 @@ def calm(sad0, pop_, sad_end):
             if m and not (sad0 <= t < pop_ and j): add(t + j * bt / 2 + .43, pl(m, 1.1) if 0 else tone(m, 1.8, .006), .17, .4 * (-1) ** j)
         t += bt; k += 1
     y = y + .35 * np.roll(y, int(.31 * SR), 0) + .2 * np.roll(y, int(.53 * SR), 0)[:, ::-1]; return y[:N]
+def bed_track(ff, out, tr):
+    """chosen music bed: laid under the finished mix at its own level (the file is already at -32 LUFS), looped, last 1.5 s faded; the voice stays where it was"""
+    import subprocess; a = sf.read(out)[0]; d = len(a) / 48000; m = np.frombuffer(subprocess.run([ff, '-v', 'error', '-stream_loop', '-1', '-i', tr, '-t', f'{d:.4f}', '-ar', '48000', '-ac', '2', '-f', 'f32le', '-'], stdout=subprocess.PIPE, check=True).stdout, '<f4').reshape(-1, 2); n = min(len(a), len(m)); k = int(1.5 * 48000); g = np.ones(n); g[-k:] = np.cos(np.linspace(0, np.pi / 2, k)); x = a[:n] + m[:n] * g[:, None]; assert np.abs(x).max() < .99, 'przester'; sf.write(out, x, 48000, subtype='PCM_16')
 def main():
     global BPM; ST = importlib.import_module(f'episodes.{EP}_story'); BPM = getattr(ST, 'BPM', 124); CALM = getattr(ST, 'CALM', False); by = {c['id']: c for c in C}; W = lambda s, k: (lambda c: c['a'] + k if isinstance(k, float) else c['words'][k][1] if isinstance(k, int) and not isinstance(k, bool) and k < len(c['words']) and s == '26' else c['a'] + k if isinstance(k, int) else next(x[1] for x in c['words'] if x[0] == k))(by[s])
     NV = bool(os.environ.get('BEZ_LEKTORA')); vo = np.zeros(N)
@@ -77,7 +80,7 @@ def main():
     for s, k, n, g in json.load(open(os.environ.get('SFX_FILE') or f'{H}/episodes/{EP}_sfx.json')) + [[c['id'], 0, 'whoosh', .30] for c in (C[1:] if not CALM else []) if c['id'] != '26' and c['id'] != '23']:
         x = SF[n](); x = x / max(1e-6, np.abs(x).max()) * .34 * g; i = int(W(s, k) * SR); m = min(len(x), N - i)
         if m > 0: p = .25 * math.sin(i); fx[i:i + m] += np.c_[x[:m] * (1 - max(0, p)), x[:m] * (1 + min(0, p))]
-    M = (calm if CALM else music)(*ST.MUSIC(by)); M = M / np.sqrt((M ** 2).mean()) * (.030 if CALM else .050); R = np.zeros(N)
+    TR = getattr(ST, 'TRACK', None); M = np.zeros((N, 2)) if TR else (calm if CALM else music)(*ST.MUSIC(by)); M = M / max(1e-9, np.sqrt((M ** 2).mean())) * (.030 if CALM else .050); R = np.zeros(N)
     for a, b, g in ST.RAIN(by): i, j = int(a * SR), int(min(DUR, b) * SR); R[i:j] = g
     f = int(.25 * SR); R = cv(R, f)[:N]; n2 = np.c_[flt(nz(DUR + .1)[:N], 900, 7500, 1), flt(nz(DUR + .1)[:N], 900, 7500, 1)]; n2 = n2 / n2.std() * .016; dr = np.zeros((N, 2))
     for _ in range(int(DUR * 16)): i = int(G.random() * (N - 4000)); x = np.sin(pi2 * (1200 + 2600 * G.random()) * ax(.02)) * np.hanning(int(.02 * SR)) * .03 * G.random(); dr[i:i + len(x), int(G.random() * 2)] += x
@@ -88,6 +91,6 @@ def main():
     ST_ = dict(music=M * dm[:, None] * GM * 1.28, effects=fx * (.48 + .52 * duck[:, None]) * GF * (1.08 if not CALM else .62), ambience=((n2 + dr) * R[:, None] * (.72 + .28 * duck[:, None]) * 1.5 + town[:, None] * (2.6 if not CALM else 1.3)) * GA); sp_ = np.abs(vo) > .02; qi = cv(sp_, 9600) * 9600 < .5; vr = np.sqrt((vo[np.abs(vo) > .01] ** 2).mean())
     for k, x in ST_.items(): print(f'{k:9s} vs voice: while speaking {20 * np.log10(np.sqrt((x[sp_] ** 2).mean()) / vr):.1f} dB, in pauses {20 * np.log10(np.sqrt((x[qi] ** 2).mean()) / vr):.1f} dB')
     mix = (0 if NV else vo[:, None]) + sum(ST_.values()); mix = np.tanh(mix * 1.25) / 1.25; mix[-int(.03 * SR):] *= np.linspace(1, 0, int(.03 * SR))[:, None]; out = f'{H}/audio/{EP}.wav'; sf.write(out, mix * .0 + mix, SR, subtype='PCM_16')
-    import imageio_ffmpeg, subprocess; ff = imageio_ffmpeg.get_ffmpeg_exe(); subprocess.check_call([ff, '-y', '-v', 'error', '-i', out, '-af', 'loudnorm=I=-19:TP=-1.2:LRA=9', '-ar', '48000', out + '.t.wav']); os.replace(out + '.t.wav', out); json.dump(dict(lektor=not NV), open(f'{H}/audio/{EP}.json', 'w')); r = subprocess.run([ff, '-i', out, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; print([l.strip() for l in r.splitlines()[-14:] if 'I:' in l or 'Peak:' in l], 'len', sf.info(out).duration)
+    import imageio_ffmpeg, subprocess; ff = imageio_ffmpeg.get_ffmpeg_exe(); subprocess.check_call([ff, '-y', '-v', 'error', '-i', out, '-af', 'loudnorm=I=-19:TP=-1.2:LRA=9', '-ar', '48000', out + '.t.wav']); os.replace(out + '.t.wav', out); TR and bed_track(ff, out, f'{H}/{TR}'); json.dump(dict(lektor=not NV), open(f'{H}/audio/{EP}.json', 'w')); r = subprocess.run([ff, '-i', out, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; print([l.strip() for l in r.splitlines()[-14:] if 'I:' in l or 'Peak:' in l], 'len', sf.info(out).duration)
     rv = np.sqrt((vo[np.abs(vo) > .01] ** 2).mean()); bed = mix - vo[:, None]; sp = np.abs(vo) > .02; print('voice above bed: %.1f dB' % (20 * np.log10(rv / np.sqrt((bed[sp] ** 2).mean()))))
 if __name__ == '__main__': sys.path.insert(0, H); main()

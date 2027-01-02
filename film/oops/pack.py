@@ -19,4 +19,5 @@ for d in (('', 'lib', 'lib/fonts', 'episodes') if mode == 'banner' else ('', 'li
     for f in sorted(os.listdir(p)) if os.path.isdir(p) else []:
         q = os.path.join(p, f)
         if os.path.isfile(q) and f.endswith(('.py', '.json', '.ttf', '.wav')) and f not in ('t1.py', 'pack.py', 'sketch.py', 'sketch2.py', 'pt.py', 'board.py', 'cover02.py', 'avatar.py', 'sheet_hero.py', 'open_frame.py', 'open_frame_cam.py', 'grade.py', 'voice_lead.py', 'voice_here.py', 'plan.py') and (mode != 'all' or 'ep0' not in f or EP in f): z.write(q, 'film/' + (d + '/' if d else '') + f)
+if os.path.exists(f'{H}/episodes/{EP}.py') and 'valley' in open(f'{H}/episodes/{EP}.py').read(): [z.write(f'{H}/lib/tex/{f}', f'film/lib/tex/{f}') for f in sorted(os.listdir(H + '/lib/tex')) if f.endswith(('.jpg', '.txt'))]
 z.close(); print(out, os.path.getsize(out) // 1024, 'kB'); print('\n'.join(zipfile.ZipFile(out).namelist()))
