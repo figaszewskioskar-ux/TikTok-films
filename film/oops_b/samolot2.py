@@ -118,5 +118,5 @@ for k in range(OD, DO, KR):
     if os.path.exists(pf): continue
     s.frame_set(k); t = k / FPS
     for o, P, dyn in FAL: o.data.vertices.foreach_set('co', fala(dyn(P, t) if dyn else P, t).ravel()); o.data.update()
-    bl.hide_render = not (1.45 < t < 2.0 or 2.45 < t < 2.95); zrob(pf); print('KL', k, round(time.time() - t0, 1), flush=True)
+    bl.hide_render = not (1.45 < t < 1.92 or 2.45 < t < 2.86); zrob(pf); print('KL', k, round(time.time() - t0, 1), flush=True)
 print('GOTOWE')

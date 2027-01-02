@@ -448,7 +448,7 @@
 572=Contact:
 573=. We accept questions, complaints and statements at this address. We provide the seller’s full details on request, also before purchase.
 574=2. What we sell
-575=Video Workshop (Warsztat Grozy) is digital content: a downloadable ZIP file with a guide, a Creator that opens in a browser, 2D and 3D animation engines, sounds, templates and AI prompts. The materials are in Polish. We don’t send anything by post. You pay once, with no subscription, and the downloaded files stay with you.
+575=Video Workshop (Warsztat Filmów) is digital content: a downloadable ZIP file with a guide, a Creator that opens in a browser, 2D and 3D animation engines, sounds, templates and AI prompts. The materials are in Polish. We don’t send anything by post. You pay once, with no subscription, and the downloaded files stay with you.
 576=3. What you need
 577=a phone or computer with an up-to-date browser and internet access,
 578=a program that opens ZIP and PDF files,
