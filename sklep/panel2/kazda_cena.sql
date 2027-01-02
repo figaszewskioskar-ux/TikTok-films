@@ -1,12 +1,12 @@
--- każda cena wpisana w czacie trafia do panelu i na e-mail właściciela, także ta przyjęta od razu (od 20 zł) i ta bez podanego adresu
+-- każda cena wpisana w czacie trafia do panelu i na e-mail właściciela, także ta przyjęta od razu i ta bez podanego adresu
 -- st: nowa/ok/zl = propozycja z formularza, auto = czat zgodził się sam, bez = ktoś wpisał cenę, ale nie zostawił e-maila
 alter table public.po_oferty add column if not exists znak uuid unique;
 alter table public.po_oferty drop constraint if exists po_oferty_st_check;
 alter table public.po_oferty add constraint po_oferty_st_check check (st in ('nowa','ok','zl','auto','bez'));
--- tylko cena przyjęta od razu; poniżej 20 zł e-mail jest wymagany, więc propozycję zapisuje wyłącznie formularz (po_oferta)
+-- tylko cena przyjęta od razu; przy niższej cenie e-mail jest wymagany, więc propozycję zapisuje wyłącznie formularz (po_oferta)
 create or replace function public.po_cena(c int, s uuid, a boolean) returns boolean language plpgsql security definer set search_path = '' as $$
 begin
-  if a is not true or c is null or s is null or c not between 20 and 49 then return false; end if;
+  if a is not true or c is null or s is null or c > 49 or c < (select prog from public.po_prog) then return false; end if;
   if (select count(*) from public.po_oferty where st = 'auto' and utworzona > now() - interval '1 hour') >= 100 then return false; end if;
   insert into public.po_oferty (cena, mail, st, znak) values (c, '', 'auto', s) on conflict (znak) do nothing;
   return true;
